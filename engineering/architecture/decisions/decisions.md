@@ -1,6 +1,6 @@
 # decisions/
 
-*Last updated: 2026-11-16*
+*Last updated: 2026-11-26*
 
 > Identity's confirmed architecture decisions, newest last; a decision that needs its own record becomes
 > `NNNN-{slug}.md` beside this doc. Decisions spanning capabilities: `wow-two-ws/docs/platform-decisions.md`.
@@ -115,6 +115,7 @@
 | 2026-11-05 | a browser or device an account hasn't used waits for a trusted contact's press before a sign-in by the account's own code, the developer picking "any new browser or device" over only a new Telegram account, since that also catches a recycled SIM logged in to the old Telegram; a sign-in through a contact asks nobody, an account with no deliverable contact passes, and every contact's chat refusing refuses the sign-in | developer |
 | 2026-11-06 | a changed own phone rotates the stamp, ending every session, the asking browser's included, telling services and closing the account's waiting new device requests; a first phone still rotates nothing (the 2026-11-03 row). A contact's press takes effect by itself, and only the client that asked reads its answer | closing review of `ef495c2`, implementation |
 | 2026-11-16 | native apps register as public clients with authorization code, S256 PKCE and exact HTTPS or reverse-domain redirects; confidential registration stays the default | native sign-in handover; [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html) |
+| 2026-11-26 | the console's default brand and the favicon use [Keyway](../../../product/brand/brand.md#keyway) | developer |
 
 - proposed, not confirmed: one registration reading `Identity:Mode = Module | Oidc`, with a shared `IdentityMode` enum
   in Abstractions and options bound from configuration, overridable in code (Q2).

@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import brandMarkDark from '../assets/brand-mark-dark.svg?no-inline';
+import brandMarkLight from '../assets/brand-mark-light.svg?no-inline';
 
 /**
- * Shows the console's brand in the top bar: a monogram of the instance's brand name, the name itself and a "Console"
- * tag. Identity has no icon yet (`product/brand/brand.md`), so the monogram stands in for one.
+ * Shows the console's name and mark. The default Identity brand uses Keyway and named instances use their monogram.
  */
 defineOptions({ name: 'ConsoleBrand' });
 const props = withDefaults(
   defineProps<{
     /** The instance's brand name, from its sign-in declaration. */
     brandName?: string;
-    /** Shows the monogram alone, where the name does not fit. */
+    /** Shows the mark alone where the name does not fit. */
     isCompact?: boolean;
   }>(),
   { brandName: 'Identity', isCompact: false },
@@ -21,7 +22,12 @@ const initial = computed(() => props.brandName.trim().charAt(0).toUpperCase() ||
 
 <template>
   <span class="inline-flex min-w-0 items-center gap-2.5">
+    <span v-if="props.brandName.trim().toLowerCase() === 'identity'" aria-hidden="true" class="size-7 shrink-0">
+      <img :src="brandMarkLight" alt="" width="28" height="28" class="block size-full dark:hidden" />
+      <img :src="brandMarkDark" alt="" width="28" height="28" class="hidden size-full dark:block" />
+    </span>
     <span
+      v-else
       aria-hidden="true"
       class="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
     >
