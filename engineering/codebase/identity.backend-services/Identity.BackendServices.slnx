@@ -15,6 +15,7 @@
     <Project Path="service/Identity.Api/Identity.Api.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="tests/Identity.Tests.Architecture/Identity.Tests.Architecture.csproj" />
     <Project Path="tests/Identity.Tests.Conformance/Identity.Tests.Conformance.csproj" />
     <Project Path="tests/Identity.Tests.E2E/Identity.Tests.E2E.csproj" />
     <Project Path="tests/Identity.Tests.Integration/Identity.Tests.Integration.csproj" />

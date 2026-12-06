@@ -44,7 +44,7 @@
 | `packages/Server` | the OIDC server: OpenIddict over the Module, pass-through endpoints, client seeding, keys from settings (inline PEM or path) and `keys generate`, grants tied to sessions, the Data Protection ring in the database |
 | `packages/Testing` | fakes and the conformance suites (empty until brokers exist) |
 | `service/Identity.Api` | the deployable host: the module and the OIDC server over its own context, the account API, phone sign-in and the bot's webhook, the hosted pages |
-| `tests/Identity.Tests.{Unit,Integration,E2E,Conformance,Migrations}` | the test tiers |
+| `tests/Identity.Tests.{Architecture,Unit,Integration,E2E,Conformance,Migrations}` | the test tiers |
 
 ### `codebase/identity.frontend-services/`
 | Project | What it is |

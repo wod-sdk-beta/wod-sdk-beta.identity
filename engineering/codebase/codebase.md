@@ -38,7 +38,7 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
   are built in. `config check` builds the host without serving and prints one
   `config-result` line (exit `0` consistent, `1` refused, `2` failed); `Identity` is the settings root, so a key under it
   that no settings record binds is refused, and a deployed boot runs the same checks. No stranding check is registered yet.
-- Tests: `Unit` (package logic, no database: keys, the ring's wrapping and boot check, masks, claim mapping, client
+- Tests: `Architecture` (the SDK kit's entity naming rules over the Module's entities and `IdentityDbContext`'s model: every one ends with `Entity`; no database), `Unit` (package logic, no database: keys, the ring's wrapping and boot check, masks, claim mapping, client
   registration among them), `Integration` (the module over PostgreSQL, a database per host, schema from the migrator:
   every slice, sessions and the sign-in log through the account API, client seeding, session revocation through
   OpenIddict's stores, the database ring), `E2E` (the host in process over a database of its own: wire, pages,
@@ -48,7 +48,7 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
   brokers), `Migrations` (the module's SQL: apply → rollback → apply, model parity, the registration, the spine and
   phone sign-in tables' round trip). Fakes live in the test projects only: the runtime ships no test mode, fake bot or
   message sink.
-  `Integration`, `E2E` and `Migrations` run on PostgreSQL in Testcontainers, one container per tier, so they need Docker; `Unit` needs none.
+  `Integration`, `E2E` and `Migrations` run on PostgreSQL in Testcontainers, one container per tier, so they need Docker; `Architecture` and `Unit` need none.
   Run them with `dotnet test Identity.BackendServices.slnx`.
 
 ## Frontend

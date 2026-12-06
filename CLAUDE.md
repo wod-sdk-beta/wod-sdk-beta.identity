@@ -40,6 +40,6 @@ engineering/             ← the HOW
   the schema. SQLite is banned for products and gone from the Module.
 - The backend build runs the frontend build (`BuildSpa`), so it needs Node and pnpm. The database tiers
   (`Identity.Tests.Integration`, `.E2E`, `.Migrations`) need Docker: each runs one PostgreSQL Testcontainers instance;
-  `Identity.Tests.Unit` needs none.
+  `Identity.Tests.Architecture` and `Identity.Tests.Unit` need none.
 - Key material never lands in the repo, a log or a message: tests make throwaway certificates, and key settings are
   vault secrets (inline PEM bundles from `keys generate`) or file paths.

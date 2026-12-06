@@ -114,9 +114,9 @@ jobs:
           dotnet build Identity.BackendServices.slnx -c Release -p:BuildSpa=false -p:Version="$VERSION"
           -p:ContinuousIntegrationBuild=true -p:RepositoryCommit="$GITHUB_SHA"
 
-      - name: Test the package gate (unit, integration, migrations, in-process conformance)
+      - name: Test the package gate (architecture, unit, integration, migrations, in-process conformance)
         run: |
-          for tier in Unit Integration Migrations Conformance; do
+          for tier in Architecture Unit Integration Migrations Conformance; do
             dotnet test "tests/Identity.Tests.$tier" -c Release --no-build
           done
 
