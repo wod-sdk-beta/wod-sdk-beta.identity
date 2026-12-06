@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// row per bot and number, the latest request replacing an earlier one; rows a day old no longer count and are pruned as
 /// new ones arrive.
 /// </summary>
-public sealed class IdentityTelegramLinkChange
+public sealed class IdentityTelegramLinkChangeEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

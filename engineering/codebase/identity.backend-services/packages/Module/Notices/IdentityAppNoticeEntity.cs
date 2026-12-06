@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
 /// then <see cref="AppNoticeStatusConstants.Sent"/> (naming the ledger row) or <see cref="AppNoticeStatusConstants.Muted"/>.
 /// The key's first outcome answers every repeat; a repeat with another body is refused. Only the body's digest is kept.
 /// </summary>
-public sealed class IdentityAppNotice
+public sealed class IdentityAppNoticeEntity
 {
     /// <summary>The status of a request being sent now.</summary>
     public const string PendingStatus = "pending";

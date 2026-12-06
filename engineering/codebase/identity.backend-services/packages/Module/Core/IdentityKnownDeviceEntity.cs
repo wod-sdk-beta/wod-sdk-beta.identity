@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// <c>011-device-confirmations</c>): a contact approved it, or a sign-in went through a contact on it. One row per account
 /// and browser (composite key user + device).
 /// </summary>
-public sealed class IdentityKnownDevice : ICompositeKeyEntity
+public sealed class IdentityKnownDeviceEntity : ICompositeKeyEntity
 {
     /// <summary>The account.</summary>
     public Guid UserId { get; set; }

@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
 /// <see cref="DeleteAt"/> passes, the minute sweep (<see cref="TelegramMessageSweeper"/>) deletes the message when it was
 /// sent under 48 hours ago, as Telegram allows, or edits it to a one-line stub with no buttons, then drops the row.
 /// </summary>
-public sealed class IdentityTelegramMessage
+public sealed class IdentityTelegramMessageEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

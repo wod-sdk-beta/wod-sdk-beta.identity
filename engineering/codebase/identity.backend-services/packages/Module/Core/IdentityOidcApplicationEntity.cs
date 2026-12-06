@@ -8,8 +8,8 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// seeds it from configuration.
 /// </summary>
 /// <remarks>The id is a uuid v7 made in code, as for every identity table.</remarks>
-public sealed class IdentityOidcApplication : OpenIddictEntityFrameworkCoreApplication<Guid, IdentityOidcAuthorization, IdentityOidcToken>
+public sealed class IdentityOidcApplicationEntity : OpenIddictEntityFrameworkCoreApplication<Guid, IdentityOidcAuthorizationEntity, IdentityOidcTokenEntity>
 {
     /// <summary>Create an application with a fresh uuid v7 id.</summary>
-    public IdentityOidcApplication() => Id = Guid.CreateVersion7();
+    public IdentityOidcApplicationEntity() => Id = Guid.CreateVersion7();
 }

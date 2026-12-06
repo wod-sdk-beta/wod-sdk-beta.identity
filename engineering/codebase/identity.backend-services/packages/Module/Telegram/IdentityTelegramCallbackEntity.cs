@@ -5,12 +5,12 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
 /// token stored only as its SHA-256; it works once, only for <see cref="AllowedTelegramUserId"/>, and pressing one spends
 /// every button of the message. The row goes with its message's row.
 /// </summary>
-public sealed class IdentityTelegramCallback
+public sealed class IdentityTelegramCallbackEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }
 
-    /// <summary>The <see cref="IdentityTelegramMessage.Id"/> of the message the button is on.</summary>
+    /// <summary>The <see cref="IdentityTelegramMessageEntity.Id"/> of the message the button is on.</summary>
     public Guid MessageRecordId { get; set; }
 
     /// <summary>The hex SHA-256 of the button's callback data.</summary>

@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
 /// (<see cref="AllClients"/>) from the bot's <c>/stop</c>. A bare <c>/start</c> lifts the person's mutes. Codes and the
 /// bot's own security notices never read it.
 /// </summary>
-public sealed class IdentityNoticeMute
+public sealed class IdentityNoticeMuteEntity
 {
     /// <summary>The <see cref="ClientId"/> that mutes every app.</summary>
     public const string AllClients = "*";

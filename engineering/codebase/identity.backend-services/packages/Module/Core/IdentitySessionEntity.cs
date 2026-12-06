@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// and in every OIDC token issued under it, and revoking it ends all of them. Consumed by the sessions slice.
 /// </summary>
 /// <remarks>A session lives while it is unrevoked, unexpired and its <see cref="SecurityStamp"/> equals the person's: a stamp rotation ends every session.</remarks>
-public sealed class IdentitySession : IKeyedEntity<Guid>
+public sealed class IdentitySessionEntity : IKeyedEntity<Guid>
 {
     /// <summary>Primary key and the <c>sid</c> claim: a uuid v7 made at sign-in.</summary>
     public Guid Id { get; set; }

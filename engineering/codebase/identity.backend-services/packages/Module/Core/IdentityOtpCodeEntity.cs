@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// schema. Digests only: the subject, the code and the origin are keyed with <c>Identity:Otp:HashKey</c>, so a copy of the
 /// table reveals no code, phone number or address. Rows past their expiry are pruned as new ones arrive.
 /// </summary>
-public sealed class IdentityOtpCode
+public sealed class IdentityOtpCodeEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

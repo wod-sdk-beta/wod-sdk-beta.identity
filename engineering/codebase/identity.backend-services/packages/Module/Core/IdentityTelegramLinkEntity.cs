@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// that number as their own contact in the bot, so the bot may send its codes there. Keyed by bot and number, so a
 /// replaced bot starts with no links; a number linked again from another chat moves to it.
 /// </summary>
-public sealed class IdentityTelegramLink
+public sealed class IdentityTelegramLinkEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

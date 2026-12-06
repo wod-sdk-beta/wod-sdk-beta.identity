@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// once and deleted after the retention window. Consumed by the sign-in log slice.
 /// </summary>
 /// <remarks>Personal data stays masked: the typed identifier (<see cref="SubjectMasked"/>) and the address (<see cref="IpMasked"/>) never land in full.</remarks>
-public sealed class IdentitySignInLogEntry
+public sealed class IdentitySignInLogEntryEntity
 {
     /// <summary>Primary key, a database identity.</summary>
     public long Id { get; set; }

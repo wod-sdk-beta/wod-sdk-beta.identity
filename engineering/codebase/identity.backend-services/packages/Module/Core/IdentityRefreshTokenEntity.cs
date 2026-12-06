@@ -6,7 +6,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// One issued refresh token, stored by digest. Tokens rotate within a family: redeeming one consumes it and issues the
 /// next; presenting a consumed token again revokes the whole family. Consumed by the refresh-token slice.
 /// </summary>
-public sealed class IdentityRefreshToken : IKeyedEntity<Guid>
+public sealed class IdentityRefreshTokenEntity : IKeyedEntity<Guid>
 {
     /// <summary>Primary key; the public half of the token.</summary>
     public Guid Id { get; set; }

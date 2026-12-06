@@ -3,7 +3,7 @@ using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
 namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>A token held for a user against one provider (composite key user + provider + name).</summary>
-public sealed class IdentityUserToken : ICompositeKeyEntity
+public sealed class IdentityUserTokenEntity : ICompositeKeyEntity
 {
     /// <summary>The owning user.</summary>
     public Guid UserId { get; set; }

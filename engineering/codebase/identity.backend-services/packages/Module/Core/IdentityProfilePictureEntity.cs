@@ -1,7 +1,7 @@
 namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>One person's profile picture (<c>identity_profile_pictures</c>): the processed square WebP, keyed by the person.</summary>
-public sealed class IdentityProfilePicture
+public sealed class IdentityProfilePictureEntity
 {
     /// <summary>The person, the primary key.</summary>
     public Guid UserId { get; set; }

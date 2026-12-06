@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// by an owner or admin. It signs a new person up even while sign-up is by invitation only, or adds a signed-in person, once.
 /// An invitation naming a phone number or an email redeems only for that identifier. Only the token's SHA-256 is stored.
 /// </summary>
-public sealed class IdentityInvitation
+public sealed class IdentityInvitationEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

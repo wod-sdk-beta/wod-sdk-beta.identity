@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// made for a phone number, or for an invitation sign-up whose number the contact names. Opening it in Telegram attaches
 /// the chat; a shared contact completes it once, holding the link's number when it names one. Only the token's SHA-256 is stored; rows past their expiry are pruned as new ones arrive.
 /// </summary>
-public sealed class IdentityTelegramLinkRequest
+public sealed class IdentityTelegramLinkRequestEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

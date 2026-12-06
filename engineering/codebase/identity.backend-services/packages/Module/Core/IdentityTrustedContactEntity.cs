@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// instance whose confirmed, bot-linked phone receives the account's sign-in codes, with the same power as the account's
 /// own phone. One row per pair (composite key user + contact); at most <c>Identity:TrustedContacts:MaxPerPerson</c> per user.
 /// </summary>
-public sealed class IdentityTrustedContact : ICompositeKeyEntity
+public sealed class IdentityTrustedContactEntity : ICompositeKeyEntity
 {
     /// <summary>The account the contact signs in for.</summary>
     public Guid UserId { get; set; }

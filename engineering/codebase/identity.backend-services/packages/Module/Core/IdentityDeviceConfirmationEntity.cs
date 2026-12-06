@@ -8,7 +8,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// account hasn't used. A new request from the account replaces its open one; an answered row goes when the client that asked
 /// reads it, and every row of the account goes when its own phone changes.
 /// </summary>
-public sealed class IdentityDeviceConfirmation : IKeyedEntity<Guid>
+public sealed class IdentityDeviceConfirmationEntity : IKeyedEntity<Guid>
 {
     /// <summary>Primary key, a Guid v7 made in code; the notice's buttons name it.</summary>
     public Guid Id { get; set; }

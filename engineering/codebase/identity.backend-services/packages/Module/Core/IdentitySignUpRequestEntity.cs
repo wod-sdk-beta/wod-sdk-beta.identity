@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// gave, waiting for the instance's bot to prove a phone through a shared contact. Only the browser holding the secret,
 /// whose SHA-256 alone is stored, reads it, and it signs that browser in once.
 /// </summary>
-public sealed class IdentitySignUpRequest
+public sealed class IdentitySignUpRequestEntity
 {
     /// <summary>Primary key, a Guid v7 made in code.</summary>
     public Guid Id { get; set; }

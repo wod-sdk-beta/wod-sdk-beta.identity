@@ -3,7 +3,7 @@ using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
 namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Join row placing a user in an organization with one role (composite key organization + user).</summary>
-public sealed class IdentityMembership : ICompositeKeyEntity
+public sealed class IdentityMembershipEntity : ICompositeKeyEntity
 {
     /// <summary>The organization.</summary>
     public Guid OrganizationId { get; set; }
