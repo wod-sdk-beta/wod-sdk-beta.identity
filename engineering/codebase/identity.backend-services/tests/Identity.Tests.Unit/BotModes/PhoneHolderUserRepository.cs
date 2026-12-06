@@ -30,38 +30,38 @@ internal sealed class PhoneHolderUserRepository : IUserRepository
     }
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByConfirmedPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByConfirmedPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
             return Task.FromResult(_confirmedPhones.Contains(phoneNumber)
-                ? new IdentityUser { UserName = phoneNumber, PhoneNumber = phoneNumber, IsPhoneNumberConfirmed = true }
+                ? new IdentityUserEntity { UserName = phoneNumber, PhoneNumber = phoneNumber, IsPhoneNumberConfirmed = true }
                 : null);
         }
     }
 
     /// <inheritdoc />
-    public Task CreateAsync(IdentityUser user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task CreateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task UpdateAsync(IdentityUser user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task DeleteAsync(IdentityUser user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<IdentityUserEntity?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<IdentityUserEntity?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<IdentityUserEntity?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task<bool> CountFailedAttemptAsync(IdentityUser user, int maxFailedAttempts, DateTimeOffset lockoutEnd, CancellationToken cancellationToken = default)
+    public Task<bool> CountFailedAttemptAsync(IdentityUserEntity user, int maxFailedAttempts, DateTimeOffset lockoutEnd, CancellationToken cancellationToken = default)
         => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task ResetFailedAttemptsAsync(IdentityUser user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task ResetFailedAttemptsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 }

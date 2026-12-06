@@ -108,7 +108,7 @@ public sealed class SignInDeclarationBuilderTests
         rules.IsUppercaseRequired = true;
         rules.IsNonAlphanumericRequired = true;
         rules.RequiredUniqueChars = 5;
-        var user = new IdentityUser { UserName = "alice", Email = "alice@example.test" };
+        var user = new IdentityUserEntity { UserName = "alice", Email = "alice@example.test" };
         var validator = new PasswordRulesValidator(options);
         var server = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var password in new[] { "aaaa", "AAAA", new string('x', 21), "alice" })

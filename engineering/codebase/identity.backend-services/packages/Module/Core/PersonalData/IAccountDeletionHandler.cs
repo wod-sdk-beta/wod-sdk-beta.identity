@@ -9,5 +9,5 @@ public interface IAccountDeletionHandler
     /// <summary>Erases or anonymizes the user's data in the product's stores.</summary>
     /// <param name="user">The user being deleted.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task HandleAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task HandleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 }

@@ -145,9 +145,9 @@ public sealed class PhoneSignInApiTests(IdentityApiFixture fixture)
             string forOtherNumber, forThisNumber;
             await using (var scope = host.Services.CreateAsyncScope())
             {
-                var owner = new IdentityUser { UserName = "owner", Email = "owner@example.test" };
+                var owner = new IdentityUserEntity { UserName = "owner", Email = "owner@example.test" };
                 (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(owner)).IsSuccess.Should().BeTrue();
-                var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+                var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
                 (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
                 organizationId = organization.Id;
                 var invitations = scope.ServiceProvider.GetRequiredService<InvitationService>();
@@ -171,7 +171,7 @@ public sealed class PhoneSignInApiTests(IdentityApiFixture fixture)
             await using var check = host.Services.CreateAsyncScope();
             var context = check.ServiceProvider.GetRequiredService<IdentityDbContext>();
             var person = await context.Users.SingleAsync(u => u.PhoneNumber == Phone);
-            (await context.Memberships.SingleAsync(m => m.UserId == person.Id)).Should().Match<IdentityMembership>(m => m.OrganizationId == organizationId && m.Role == "editor");
+            (await context.Memberships.SingleAsync(m => m.UserId == person.Id)).Should().Match<IdentityMembershipEntity>(m => m.OrganizationId == organizationId && m.Role == "editor");
             (await context.Invitations.SingleAsync(i => i.AcceptedByUserId == person.Id)).PhoneNumber.Should().Be(Phone);
         }
         finally

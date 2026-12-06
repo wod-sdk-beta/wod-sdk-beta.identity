@@ -120,9 +120,9 @@ public sealed class TrustedContactTests
     {
         await using var host = AccountsHost.Create(identity => identity.AddSignIn(), options => options.SignIn.IsConfirmedEmailRequired = true);
         await using var scope = host.Scope();
-        var person = new IdentityUser { UserName = "member-" + Guid.NewGuid().ToString("N"), DisplayName = "Maftuna" };
+        var person = new IdentityUserEntity { UserName = "member-" + Guid.NewGuid().ToString("N"), DisplayName = "Maftuna" };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
-        var unconfirmed = new IdentityUser { UserName = "lola", PhoneNumber = "+998901111111" };
+        var unconfirmed = new IdentityUserEntity { UserName = "lola", PhoneNumber = "+998901111111" };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(unconfirmed)).IsSuccess.Should().BeTrue();
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
 
@@ -156,14 +156,14 @@ public sealed class TrustedContactTests
         });
 
     /// <summary>A person holding <paramref name="phone"/> confirmed, linked to <paramref name="chatId"/> on the bot unless it is null.</summary>
-    private static async Task<IdentityUser> PersonAsync(AccountsHost host, string userName, string phone, long? chatId)
+    private static async Task<IdentityUserEntity> PersonAsync(AccountsHost host, string userName, string phone, long? chatId)
     {
         await using var scope = host.Scope();
-        var person = new IdentityUser { UserName = userName, DisplayName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var person = new IdentityUserEntity { UserName = userName, DisplayName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
         if (chatId is { } chat)
         {
-            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(),
                 BotUserName = "ocharo_bot",
@@ -178,7 +178,7 @@ public sealed class TrustedContactTests
     }
 
     /// <summary>Sends <paramref name="account"/>'s sign-in code to its one contact, as <c>phone-sign-in/send</c> with a target does.</summary>
-    private static async Task<TrustedContactSendStatus> SendAsync(AccountsHost host, IdentityUser account)
+    private static async Task<TrustedContactSendStatus> SendAsync(AccountsHost host, IdentityUserEntity account)
     {
         await using var scope = host.Scope();
         var trusted = scope.ServiceProvider.GetRequiredService<TrustedContactService>();

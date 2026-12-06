@@ -103,7 +103,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     }
 
     /// <summary>The person asking: the signed-in one, else the one a live forced-change ticket names.</summary>
-    private static async Task<(IdentityUser User, bool IsTicketed)> PasswordChangeSubjectAsync(
+    private static async Task<(IdentityUserEntity User, bool IsTicketed)> PasswordChangeSubjectAsync(
         string? ticket,
         ClaimsPrincipal principal,
         HttpContext http,
@@ -133,7 +133,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     /// </summary>
     private static async Task ReissueCookieAsync(
         IServiceProvider services,
-        IdentityUser user,
+        IdentityUserEntity user,
         ClaimsPrincipal presented,
         Guid sessionId,
         AuthenticateResult cookie,

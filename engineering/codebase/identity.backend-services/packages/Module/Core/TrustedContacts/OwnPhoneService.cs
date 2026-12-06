@@ -36,7 +36,7 @@ public sealed class OwnPhoneService(
 {
     /// <summary>Whether <paramref name="user"/> holds an own phone: a confirmed number.</summary>
     /// <param name="user">The person.</param>
-    public static bool HasOwnPhone(IdentityUser user)
+    public static bool HasOwnPhone(IdentityUserEntity user)
     {
         ArgumentNullException.ThrowIfNull(user);
         return user.IsPhoneNumberConfirmed && !string.IsNullOrWhiteSpace(user.PhoneNumber);
@@ -49,7 +49,7 @@ public sealed class OwnPhoneService(
     /// <param name="user">The person.</param>
     /// <param name="sessionId">The cookie's <c>sid</c>; null (a bearer token) is never one.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> IsOwnPhoneSessionAsync(IdentityUser user, Guid? sessionId, CancellationToken cancellationToken = default)
+    public async Task<bool> IsOwnPhoneSessionAsync(IdentityUserEntity user, Guid? sessionId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (sessionId is not { } id || !HasOwnPhone(user))
@@ -66,7 +66,7 @@ public sealed class OwnPhoneService(
     /// <param name="user">The person.</param>
     /// <param name="sessionId">The cookie's <c>sid</c>, or null.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> CanChangeAsync(IdentityUser user, Guid? sessionId, CancellationToken cancellationToken = default)
+    public async Task<bool> CanChangeAsync(IdentityUserEntity user, Guid? sessionId, CancellationToken cancellationToken = default)
         => !HasOwnPhone(user) || await IsOwnPhoneSessionAsync(user, sessionId, cancellationToken);
 
     /// <summary>Makes the bot's <c>add-phone</c> start link for <paramref name="user"/>; see <see cref="OwnPhoneService"/>.</summary>
@@ -74,7 +74,7 @@ public sealed class OwnPhoneService(
     /// <param name="sessionId">The cookie's <c>sid</c>; null for a bearer token, whose link only adds a first phone.</param>
     /// <param name="origin">Where the request came from, for rate limiting; null when unknown.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<OwnPhoneLinkResult> CreateLinkAsync(IdentityUser user, Guid? sessionId, string? origin, CancellationToken cancellationToken = default)
+    public async Task<OwnPhoneLinkResult> CreateLinkAsync(IdentityUserEntity user, Guid? sessionId, string? origin, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!telegram.IsEnabled)
@@ -99,7 +99,7 @@ public sealed class OwnPhoneService(
     public async Task<string> CompleteAsync(Guid referenceId, string phoneNumber, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(phoneNumber);
-        IdentityUser? user;
+        IdentityUserEntity? user;
         var mayChange = false;
         if (await repository.FindSessionAsync(referenceId, cancellationToken) is { } session)
         {

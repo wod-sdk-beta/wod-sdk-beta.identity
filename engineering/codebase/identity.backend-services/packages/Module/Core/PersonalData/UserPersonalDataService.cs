@@ -29,7 +29,7 @@ public sealed class UserPersonalDataService(
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <exception cref="InvalidOperationException">Two exporters claim one section.</exception>
-    public async Task<PersonalDataExportModel> ExportAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<PersonalDataExportModel> ExportAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var sections = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
@@ -47,13 +47,13 @@ public sealed class UserPersonalDataService(
                 user.LockoutEnd,
             },
         };
-        sections["claims"] = await context.Set<IdentityUserClaim>().AsNoTracking().Where(c => c.UserId == user.Id).Select(c => new { Type = c.ClaimType, Value = c.ClaimValue }).ToListAsync(cancellationToken);
-        sections["external_accounts"] = await context.Set<IdentityExternalAccount>().AsNoTracking().Where(a => a.UserId == user.Id).Select(a => new { a.Provider, DisplayName = a.ProviderDisplayName }).ToListAsync(cancellationToken);
-        sections["passkeys"] = await context.Set<IdentityPasskey>().AsNoTracking().Where(p => p.UserId == user.Id).Select(p => new { p.Name, p.CreatedAt, p.LastUsedAt }).ToListAsync(cancellationToken);
-        sections["sessions"] = await context.Set<IdentityRefreshToken>().AsNoTracking().Where(t => t.UserId == user.Id).Select(t => new { t.CreatedAt, t.ExpiresAt, t.RevokedAt }).ToListAsync(cancellationToken);
-        sections["sign_in_sessions"] = await context.Set<IdentitySession>().AsNoTracking().Where(s => s.UserId == user.Id).OrderBy(s => s.CreatedAt)
+        sections["claims"] = await context.Set<IdentityUserClaimEntity>().AsNoTracking().Where(c => c.UserId == user.Id).Select(c => new { Type = c.ClaimType, Value = c.ClaimValue }).ToListAsync(cancellationToken);
+        sections["external_accounts"] = await context.Set<IdentityExternalAccountEntity>().AsNoTracking().Where(a => a.UserId == user.Id).Select(a => new { a.Provider, DisplayName = a.ProviderDisplayName }).ToListAsync(cancellationToken);
+        sections["passkeys"] = await context.Set<IdentityPasskeyEntity>().AsNoTracking().Where(p => p.UserId == user.Id).Select(p => new { p.Name, p.CreatedAt, p.LastUsedAt }).ToListAsync(cancellationToken);
+        sections["sessions"] = await context.Set<IdentityRefreshTokenEntity>().AsNoTracking().Where(t => t.UserId == user.Id).Select(t => new { t.CreatedAt, t.ExpiresAt, t.RevokedAt }).ToListAsync(cancellationToken);
+        sections["sign_in_sessions"] = await context.Set<IdentitySessionEntity>().AsNoTracking().Where(s => s.UserId == user.Id).OrderBy(s => s.CreatedAt)
             .Select(s => new { s.CreatedAt, s.LastSeenAt, s.ExpiresAt, s.RevokedAt, s.AuthenticationMethods, s.IpMasked, s.UserAgent }).ToListAsync(cancellationToken);
-        sections["sign_in_log"] = await context.Set<IdentitySignInLogEntry>().AsNoTracking().Where(e => e.UserId == user.Id).OrderBy(e => e.Id)
+        sections["sign_in_log"] = await context.Set<IdentitySignInLogEntryEntity>().AsNoTracking().Where(e => e.UserId == user.Id).OrderBy(e => e.Id)
             .Select(e => new { e.OccurredAt, e.Method, e.Result, e.Reason, e.ClientId, e.IpMasked, e.UserAgent }).ToListAsync(cancellationToken);
 
         foreach (var exporter in exporters)
@@ -68,7 +68,7 @@ public sealed class UserPersonalDataService(
     /// <summary>
     /// Erases the account: the product's handlers, then roles, claims, external accounts, stored tokens, refresh tokens, sign-in
     /// sessions, passkeys and organization memberships leave, and the user row is scrubbed in place — names, email,
-    /// phone and password hash cleared, flags reset, the stamps replaced and <see cref="IdentityUser.DeletedAt"/> set
+    /// phone and password hash cleared, flags reset, the stamps replaced and <see cref="IdentityUserEntity.DeletedAt"/> set
     /// unless it already was. The row stays, so a product's key into <c>identity_users</c> never blocks; it resolves no
     /// more. Each session's end and each membership's removal tell their handlers, so a service that hears refuses the person's
     /// issued tokens at once; one that doesn't accepts them until they expire. Sign-in log rows stay until their retention ends.
@@ -76,7 +76,7 @@ public sealed class UserPersonalDataService(
     /// <remarks>Runs again safely after a failure, and on an account that was soft-deleted before.</remarks>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task DeleteAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         foreach (var handler in handlers)
@@ -86,24 +86,24 @@ public sealed class UserPersonalDataService(
         if (sessions is not null)
             await sessions.RevokeAllAsync(user, keep: null, SessionRevokeReasonConstants.AccountDeleted, cancellationToken);
 
-        var organizations = await context.Set<IdentityMembership>().AsNoTracking().Where(row => row.UserId == user.Id).Select(row => row.OrganizationId).ToListAsync(cancellationToken);
+        var organizations = await context.Set<IdentityMembershipEntity>().AsNoTracking().Where(row => row.UserId == user.Id).Select(row => row.OrganizationId).ToListAsync(cancellationToken);
         await using var transaction = context.Database.CurrentTransaction is null && context.Database.IsRelational()
             ? await context.Database.BeginTransactionAsync(cancellationToken)
             : null;
-        await DeleteRowsAsync<IdentityUserRole>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityUserClaim>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityExternalAccount>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityUserToken>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityRefreshToken>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentitySession>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityPasskey>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityMembership>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityUserRoleEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityUserClaimEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityExternalAccountEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityUserTokenEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityRefreshTokenEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentitySessionEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityPasskeyEntity>(row => row.UserId == user.Id, cancellationToken);
+        await DeleteRowsAsync<IdentityMembershipEntity>(row => row.UserId == user.Id, cancellationToken);
         await ScrubAsync(user.Id, cancellationToken);
         if (transaction is not null)
             await transaction.CommitAsync(cancellationToken);
 
         // A tracked copy would still carry the erased values; the next read goes to the scrubbed row.
-        if (context.ChangeTracker.Entries<IdentityUser>().FirstOrDefault(entry => entry.Entity.Id == user.Id) is { } tracked)
+        if (context.ChangeTracker.Entries<IdentityUserEntity>().FirstOrDefault(entry => entry.Entity.Id == user.Id) is { } tracked)
             tracked.State = EntityState.Detached;
 
         foreach (var organization in organizations)
@@ -130,7 +130,7 @@ public sealed class UserPersonalDataService(
         var now = time.GetUtcNow();
         var securityStamp = Guid.NewGuid().ToString("N");
         var concurrencyStamp = Guid.NewGuid().ToString();
-        return context.Set<IdentityUser>()
+        return context.Set<IdentityUserEntity>()
             .IgnoreQueryFilters()
             .Where(row => row.Id == userId)
             .ExecuteUpdateAsync(

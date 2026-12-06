@@ -12,7 +12,7 @@ public interface ITelegramLinkRepository
     /// <param name="botUserName">The bot's normalized user name.</param>
     /// <param name="phoneNumber">The number in E.164.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<IdentityTelegramLink?> FindLinkAsync(string botUserName, string phoneNumber, CancellationToken cancellationToken = default);
+    Task<IdentityTelegramLinkEntity?> FindLinkAsync(string botUserName, string phoneNumber, CancellationToken cancellationToken = default);
 
     /// <summary>The numbers among <paramref name="phoneNumbers"/> linked to a chat of <paramref name="botUserName"/>.</summary>
     /// <param name="botUserName">The bot's normalized user name.</param>
@@ -24,12 +24,12 @@ public interface ITelegramLinkRepository
     /// <param name="botUserName">The bot's normalized user name.</param>
     /// <param name="telegramUserId">The Telegram user who shared the numbers.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<IReadOnlyList<IdentityTelegramLink>> FindLinksOfUserAsync(string botUserName, long telegramUserId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentityTelegramLinkEntity>> FindLinksOfUserAsync(string botUserName, long telegramUserId, CancellationToken cancellationToken = default);
 
     /// <summary>Links the number to the chat, moving an existing link of the same bot and number to it.</summary>
     /// <param name="link">The link; its id is kept only when the number had none.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task SaveLinkAsync(IdentityTelegramLink link, CancellationToken cancellationToken = default);
+    Task SaveLinkAsync(IdentityTelegramLinkEntity link, CancellationToken cancellationToken = default);
 
     /// <summary>Removes every bot's link of <paramref name="phoneNumber"/>, and every pending change of it.</summary>
     /// <param name="phoneNumber">The number in E.164.</param>
@@ -47,21 +47,21 @@ public interface ITelegramLinkRepository
     /// <summary>Saves a new start link, pruning those a day past their expiry.</summary>
     /// <param name="request">The start link.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task AddRequestAsync(IdentityTelegramLinkRequest request, CancellationToken cancellationToken = default);
+    Task AddRequestAsync(IdentityTelegramLinkRequestEntity request, CancellationToken cancellationToken = default);
 
     /// <summary>The pending, unexpired start link of the bot with this token digest, or null.</summary>
     /// <param name="botUserName">The bot's normalized user name.</param>
     /// <param name="tokenHash">The token's hex SHA-256.</param>
     /// <param name="at">The instant expiry is judged at.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<IdentityTelegramLinkRequest?> FindPendingRequestAsync(string botUserName, string tokenHash, DateTimeOffset at, CancellationToken cancellationToken = default);
+    Task<IdentityTelegramLinkRequestEntity?> FindPendingRequestAsync(string botUserName, string tokenHash, DateTimeOffset at, CancellationToken cancellationToken = default);
 
     /// <summary>The newest pending, unexpired start link of the bot that <paramref name="telegramUserId"/> opened, or null.</summary>
     /// <param name="botUserName">The bot's normalized user name.</param>
     /// <param name="telegramUserId">The Telegram user who opened it.</param>
     /// <param name="at">The instant expiry is judged at.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<IdentityTelegramLinkRequest?> FindOpenedRequestAsync(string botUserName, long telegramUserId, DateTimeOffset at, CancellationToken cancellationToken = default);
+    Task<IdentityTelegramLinkRequestEntity?> FindOpenedRequestAsync(string botUserName, long telegramUserId, DateTimeOffset at, CancellationToken cancellationToken = default);
 
     /// <summary>Records the chat and user that opened a pending start link.</summary>
     /// <param name="requestId">The start link's id.</param>
@@ -84,14 +84,14 @@ public interface ITelegramLinkRepository
     /// <param name="change">The change; its id is kept only when the number had none pending.</param>
     /// <param name="expiredBefore">Changes requested before this instant are gone.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task SaveChangeAsync(IdentityTelegramLinkChange change, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default);
+    Task SaveChangeAsync(IdentityTelegramLinkChangeEntity change, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default);
 
     /// <summary>The pending change of the number's link on the bot, requested since <paramref name="since"/>, or null.</summary>
     /// <param name="botUserName">The bot's normalized user name.</param>
     /// <param name="phoneNumber">The number in E.164.</param>
     /// <param name="since">Changes requested before this instant no longer count.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<IdentityTelegramLinkChange?> FindChangeAsync(string botUserName, string phoneNumber, DateTimeOffset since, CancellationToken cancellationToken = default);
+    Task<IdentityTelegramLinkChangeEntity?> FindChangeAsync(string botUserName, string phoneNumber, DateTimeOffset since, CancellationToken cancellationToken = default);
 
     /// <summary>The numbers among <paramref name="phoneNumbers"/> with a pending change on the bot, requested since <paramref name="since"/>.</summary>
     /// <param name="botUserName">The bot's normalized user name.</param>
@@ -104,5 +104,5 @@ public interface ITelegramLinkRepository
     /// <param name="change">The change as read.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     /// <returns>Whether this call removed it; false when another call already did, or a newer request replaced it.</returns>
-    Task<bool> TryDeleteChangeAsync(IdentityTelegramLinkChange change, CancellationToken cancellationToken = default);
+    Task<bool> TryDeleteChangeAsync(IdentityTelegramLinkChangeEntity change, CancellationToken cancellationToken = default);
 }

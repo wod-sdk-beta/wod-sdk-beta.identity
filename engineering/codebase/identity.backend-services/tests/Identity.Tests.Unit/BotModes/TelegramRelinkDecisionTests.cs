@@ -193,7 +193,7 @@ public sealed class TelegramRelinkDecisionTests
 
     private static Task LinkAsync(TelegramTestHost host, long telegramUserId) => host.Links.SaveLinkAsync(Link(Phone, telegramUserId));
 
-    private static IdentityTelegramLink Link(string phone, long telegramUserId) => new()
+    private static IdentityTelegramLinkEntity Link(string phone, long telegramUserId) => new()
     {
         Id = Guid.NewGuid(),
         BotUserName = Bot,
@@ -207,7 +207,7 @@ public sealed class TelegramRelinkDecisionTests
     private static Task OpenAsync(RelinkTest test, long telegramUserId, string phone)
     {
         var now = test.Time.GetUtcNow();
-        return test.Host.Links.AddRequestAsync(new IdentityTelegramLinkRequest
+        return test.Host.Links.AddRequestAsync(new IdentityTelegramLinkRequestEntity
         {
             Id = Guid.CreateVersion7(now),
             TokenHash = Guid.NewGuid().ToString("N"),

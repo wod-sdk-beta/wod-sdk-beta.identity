@@ -6,11 +6,11 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
 internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository
 {
     private readonly object _gate = new();
-    private readonly List<IdentityAppNotice> _requests = [];
-    private readonly List<IdentityNoticeMute> _mutes = [];
+    private readonly List<IdentityAppNoticeEntity> _requests = [];
+    private readonly List<IdentityNoticeMuteEntity> _mutes = [];
 
     /// <summary>The mutes, as stored.</summary>
-    public IReadOnlyList<IdentityNoticeMute> Mutes
+    public IReadOnlyList<IdentityNoticeMuteEntity> Mutes
     {
         get
         {
@@ -20,7 +20,7 @@ internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository
     }
 
     /// <inheritdoc />
-    public Task<AppNoticeClaim> ClaimAsync(IdentityAppNotice request, DateTimeOffset staleBefore, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
+    public Task<AppNoticeClaim> ClaimAsync(IdentityAppNoticeEntity request, DateTimeOffset staleBefore, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -32,7 +32,7 @@ internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository
                 return Task.FromResult(new AppNoticeClaim(request.Id, null));
             }
 
-            if (existing.Status == IdentityAppNotice.PendingStatus && existing.CreatedAt < staleBefore && existing.RequestHash == request.RequestHash)
+            if (existing.Status == IdentityAppNoticeEntity.PendingStatus && existing.CreatedAt < staleBefore && existing.RequestHash == request.RequestHash)
             {
                 existing.CreatedAt = request.CreatedAt;
                 return Task.FromResult(new AppNoticeClaim(existing.Id, null));
@@ -61,7 +61,7 @@ internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository
     public Task ReleaseAsync(Guid id, CancellationToken cancellationToken = default)
     {
         lock (_gate)
-            _requests.RemoveAll(r => r.Id == id && r.Status == IdentityAppNotice.PendingStatus);
+            _requests.RemoveAll(r => r.Id == id && r.Status == IdentityAppNoticeEntity.PendingStatus);
         return Task.CompletedTask;
     }
 
@@ -69,7 +69,7 @@ internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository
     public Task<bool> IsMutedAsync(Guid userId, string clientId, CancellationToken cancellationToken = default)
     {
         lock (_gate)
-            return Task.FromResult(_mutes.Any(m => m.UserId == userId && (m.ClientId == clientId || m.ClientId == IdentityNoticeMute.AllClients)));
+            return Task.FromResult(_mutes.Any(m => m.UserId == userId && (m.ClientId == clientId || m.ClientId == IdentityNoticeMuteEntity.AllClients)));
     }
 
     /// <inheritdoc />
@@ -78,7 +78,7 @@ internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository
         lock (_gate)
         {
             if (!_mutes.Any(m => m.UserId == userId && m.ClientId == clientId))
-                _mutes.Add(new IdentityNoticeMute { UserId = userId, ClientId = clientId, MutedAt = at });
+                _mutes.Add(new IdentityNoticeMuteEntity { UserId = userId, ClientId = clientId, MutedAt = at });
         }
 
         return Task.CompletedTask;

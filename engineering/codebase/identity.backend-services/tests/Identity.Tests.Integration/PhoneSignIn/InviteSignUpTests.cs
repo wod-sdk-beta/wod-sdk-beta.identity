@@ -118,11 +118,11 @@ public sealed class InviteSignUpTests
             services.AddSingleton<ITelegramBotClient>(bot);
         });
 
-    private static async Task<(IdentityOrganization Organization, string Token)> InviteAsync(AccountsHost host, string? phone, string slug = "ocharo")
+    private static async Task<(IdentityOrganizationEntity Organization, string Token)> InviteAsync(AccountsHost host, string? phone, string slug = "ocharo")
     {
         var owner = await host.CreateUserAsync("owner-" + slug);
         await using var scope = host.Scope();
-        var organization = new IdentityOrganization { Name = slug, Slug = slug };
+        var organization = new IdentityOrganizationEntity { Name = slug, Slug = slug };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         var created = await scope.ServiceProvider.GetRequiredService<InvitationService>().CreateAsync(organization, owner, "editor", phone, null);
         return (organization, created.Token!);

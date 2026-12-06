@@ -19,7 +19,7 @@ public static class PasswordIdentityBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        builder.Services.TryAddSingleton<IPasswordHasher<IdentityUser>, Argon2PasswordHasher<IdentityUser>>();
+        builder.Services.TryAddSingleton<IPasswordHasher<IdentityUserEntity>, Argon2PasswordHasher<IdentityUserEntity>>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserPasswordValidator, PasswordRulesValidator>());
         builder.Services.TryAddScoped<UserPasswordService>();
         return builder;

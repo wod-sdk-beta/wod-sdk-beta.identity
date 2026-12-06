@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Accesses user entities through the Module's <see cref="IdentityDbContext"/>.</summary>
-/// <remarks>Every lookup sees live accounts only: the context hides rows whose <see cref="IdentityUser.DeletedAt"/> is set.</remarks>
+/// <remarks>Every lookup sees live accounts only: the context hides rows whose <see cref="IdentityUserEntity.DeletedAt"/> is set.</remarks>
 public sealed class EfUserRepository : IUserRepository
 {
     private readonly IdentityDbContext _context;
@@ -11,7 +11,7 @@ public sealed class EfUserRepository : IUserRepository
 
     /// <summary>Create the store over <paramref name="context"/>.</summary>
     /// <param name="context">The identity context.</param>
-    /// <param name="time">The clock a deletion stamps <see cref="IdentityUser.DeletedAt"/> from.</param>
+    /// <param name="time">The clock a deletion stamps <see cref="IdentityUserEntity.DeletedAt"/> from.</param>
     public EfUserRepository(IdentityDbContext context, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -20,10 +20,10 @@ public sealed class EfUserRepository : IUserRepository
         _time = time;
     }
 
-    private DbSet<IdentityUser> Users => _context.Set<IdentityUser>();
+    private DbSet<IdentityUserEntity> Users => _context.Set<IdentityUserEntity>();
 
     /// <inheritdoc />
-    public async Task CreateAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task CreateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         Users.Add(user);
@@ -31,7 +31,7 @@ public sealed class EfUserRepository : IUserRepository
     }
 
     /// <inheritdoc />
-    public async Task UpdateAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
 
@@ -39,7 +39,7 @@ public sealed class EfUserRepository : IUserRepository
         if (entry.State == EntityState.Detached)
         {
             var tracked = _context.ChangeTracker
-                .Entries<IdentityUser>()
+                .Entries<IdentityUserEntity>()
                 .FirstOrDefault(candidate =>
                     candidate.State != EntityState.Detached
                     && candidate.Entity.Id == user.Id);
@@ -47,7 +47,7 @@ public sealed class EfUserRepository : IUserRepository
             if (tracked is not null)
             {
                 throw new InvalidOperationException(
-                    $"Cannot update a detached '{typeof(IdentityUser).Name}' while another instance with key '{user.Id}' is tracked. "
+                    $"Cannot update a detached '{typeof(IdentityUserEntity).Name}' while another instance with key '{user.Id}' is tracked. "
                     + "Apply accepted changes to the tracked instance.");
             }
 
@@ -61,21 +61,21 @@ public sealed class EfUserRepository : IUserRepository
 
     /// <inheritdoc />
     /// <remarks>
-    /// A soft delete: the row stays with <see cref="IdentityUser.DeletedAt"/> set, so keys into it hold, and leaves every
+    /// A soft delete: the row stays with <see cref="IdentityUserEntity.DeletedAt"/> set, so keys into it hold, and leaves every
     /// lookup; its role, claim, external-account, stored-token and refresh-token rows leave in the same save, freeing its
     /// external accounts. The user is detached afterwards, as a removed entity would be.
     /// </remarks>
-    public async Task DeleteAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var userId = user.Id;
 
         // The schema has no foreign keys, so the user's relation rows leave in the same save.
-        _context.RemoveRange(await _context.Set<IdentityUserRole>().Where(r => r.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityUserClaim>().Where(c => c.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityExternalAccount>().Where(l => l.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityUserToken>().Where(t => t.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityRefreshToken>().Where(t => t.UserId == userId).ToListAsync(cancellationToken));
+        _context.RemoveRange(await _context.Set<IdentityUserRoleEntity>().Where(r => r.UserId == userId).ToListAsync(cancellationToken));
+        _context.RemoveRange(await _context.Set<IdentityUserClaimEntity>().Where(c => c.UserId == userId).ToListAsync(cancellationToken));
+        _context.RemoveRange(await _context.Set<IdentityExternalAccountEntity>().Where(l => l.UserId == userId).ToListAsync(cancellationToken));
+        _context.RemoveRange(await _context.Set<IdentityUserTokenEntity>().Where(t => t.UserId == userId).ToListAsync(cancellationToken));
+        _context.RemoveRange(await _context.Set<IdentityRefreshTokenEntity>().Where(t => t.UserId == userId).ToListAsync(cancellationToken));
 
         // Attach first, as an update does: a detached user's loaded stamp becomes the original value the concurrency check compares.
         if (_context.Entry(user).State == EntityState.Detached)
@@ -87,19 +87,19 @@ public sealed class EfUserRepository : IUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityUser?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IdentityUserEntity?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default)
         => await Users.FindAsync([userId], cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default)
         => Users.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUserName, cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default)
         => Users.FirstOrDefaultAsync(u => u.NormalizedEmail == normalizedEmail, cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityUser?> FindByConfirmedPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByConfirmedPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default)
         => Users.FirstOrDefaultAsync(u => u.PhoneNumber == phoneNumber && u.IsPhoneNumberConfirmed, cancellationToken);
 
     /// <inheritdoc />
@@ -108,7 +108,7 @@ public sealed class EfUserRepository : IUserRepository
     /// concurrent attempt can still find. Neither touches the concurrency stamp, so a parallel request's save of the same
     /// account is not refused.
     /// </remarks>
-    public async Task<bool> CountFailedAttemptAsync(IdentityUser user, int maxFailedAttempts, DateTimeOffset lockoutEnd, CancellationToken cancellationToken = default)
+    public async Task<bool> CountFailedAttemptAsync(IdentityUserEntity user, int maxFailedAttempts, DateTimeOffset lockoutEnd, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var userId = user.Id;
@@ -128,7 +128,7 @@ public sealed class EfUserRepository : IUserRepository
     }
 
     /// <inheritdoc />
-    public async Task ResetFailedAttemptsAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task ResetFailedAttemptsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var userId = user.Id;
@@ -139,7 +139,7 @@ public sealed class EfUserRepository : IUserRepository
     }
 
     /// <summary>Copy the stored count and lockout end onto <paramref name="user"/> as unchanged values, so no later save writes them back.</summary>
-    private async Task ReloadLockoutAsync(IdentityUser user, CancellationToken cancellationToken)
+    private async Task ReloadLockoutAsync(IdentityUserEntity user, CancellationToken cancellationToken)
     {
         var userId = user.Id;
         var stored = await Users.AsNoTracking()

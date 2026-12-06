@@ -6,18 +6,18 @@ public interface IUserSessionRepository
     /// <summary>Store a new session.</summary>
     /// <param name="session">The row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task AddAsync(IdentitySession session, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentitySessionEntity session, CancellationToken cancellationToken = default);
 
     /// <summary>The session, or null.</summary>
     /// <param name="id">The session id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentitySession?> FindAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IdentitySessionEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>The person's unrevoked sessions that have not expired at <paramref name="at"/>, newest first.</summary>
     /// <param name="userId">The person.</param>
     /// <param name="at">The instant expiry is judged at.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IReadOnlyList<IdentitySession>> ListUnrevokedAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentitySessionEntity>> ListUnrevokedAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken = default);
 
     /// <summary>Record a use of the session, and move a live session's end to <paramref name="expiresAt"/> when that is later.</summary>
     /// <param name="id">The session id.</param>
@@ -37,5 +37,5 @@ public interface IUserSessionRepository
     /// <param name="at">The revocation instant.</param>
     /// <param name="reason">Why, one of <see cref="SessionRevokeReasonConstants"/>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IReadOnlyList<IdentitySession>> RevokeAsync(IReadOnlyCollection<Guid> ids, DateTimeOffset at, string reason, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentitySessionEntity>> RevokeAsync(IReadOnlyCollection<Guid> ids, DateTimeOffset at, string reason, CancellationToken cancellationToken = default);
 }

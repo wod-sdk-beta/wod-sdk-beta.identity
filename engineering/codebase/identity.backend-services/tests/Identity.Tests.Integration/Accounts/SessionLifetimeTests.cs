@@ -154,7 +154,7 @@ public sealed class SessionLifetimeTests
         public async Task<Guid> SignUpAsync(string email)
         {
             await using var scope = web.Services.CreateAsyncScope();
-            var user = new IdentityUser { UserName = email, Email = email };
+            var user = new IdentityUserEntity { UserName = email, Email = email };
             (await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password)).IsSuccess.Should().BeTrue();
             return user.Id;
         }
@@ -167,7 +167,7 @@ public sealed class SessionLifetimeTests
             return response.Headers.GetValues("Set-Cookie").Last();
         }
 
-        public async Task<List<IdentitySession>> SessionsAsync(Guid userId)
+        public async Task<List<IdentitySessionEntity>> SessionsAsync(Guid userId)
         {
             await using var scope = web.Services.CreateAsyncScope();
             return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions.AsNoTracking().Where(s => s.UserId == userId).ToListAsync();

@@ -92,7 +92,7 @@ public sealed partial class TrustedContactService(
     /// <summary>Whether a code can reach <paramref name="contact"/> now: their phone is confirmed and linked to the current bot.</summary>
     /// <param name="contact">The person.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> IsDeliverableAsync(IdentityUser contact, CancellationToken cancellationToken = default)
+    public async Task<bool> IsDeliverableAsync(IdentityUserEntity contact, CancellationToken cancellationToken = default)
         => await ChatOfAsync(contact, cancellationToken) is not null;
 
     /// <summary>Whether <paramref name="userId"/> may have trusted contacts: it holds no instance role.</summary>
@@ -109,7 +109,7 @@ public sealed partial class TrustedContactService(
     /// <param name="inviter">The owner or admin making it.</param>
     /// <param name="contactUserId">The contact named, or null.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> CheckInvitationContactAsync(IdentityOrganization organization, IdentityUser inviter, Guid? contactUserId, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> CheckInvitationContactAsync(IdentityOrganizationEntity organization, IdentityUserEntity inviter, Guid? contactUserId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(inviter);
@@ -150,7 +150,7 @@ public sealed partial class TrustedContactService(
             return Failure(TrustedContactErrorCodeConstants.TooManyTrustedContacts, $"An account has at most {options.CurrentValue.MaxPerPerson} trusted contacts.");
 
         await repository.AddAsync(
-            new IdentityTrustedContact { UserId = userId, ContactUserId = contactUserId, CreatedByUserId = createdByUserId, CreatedAt = time.GetUtcNow() },
+            new IdentityTrustedContactEntity { UserId = userId, ContactUserId = contactUserId, CreatedByUserId = createdByUserId, CreatedAt = time.GetUtcNow() },
             cancellationToken);
         return IdentityResult.Success;
     }
@@ -158,7 +158,7 @@ public sealed partial class TrustedContactService(
     /// <summary>The trusted contacts of <paramref name="user"/>, oldest first.</summary>
     /// <param name="user">The account.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<TrustedContactModel>> ListContactsAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TrustedContactModel>> ListContactsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var listed = new List<TrustedContactModel>();
@@ -183,7 +183,7 @@ public sealed partial class TrustedContactService(
     /// <summary>The accounts trusting <paramref name="contact"/>, oldest first, each saying whether the contact may leave it.</summary>
     /// <param name="contact">The contact.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<TrustingAccountModel>> ListTrustingAsync(IdentityUser contact, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TrustingAccountModel>> ListTrustingAsync(IdentityUserEntity contact, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(contact);
         var listed = new List<TrustingAccountModel>();
@@ -207,11 +207,11 @@ public sealed partial class TrustedContactService(
     /// <summary>The trusted contacts of each of <paramref name="userIds"/>, by account, oldest first.</summary>
     /// <param name="userIds">The accounts, such as an organization's members.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<IdentityUser>>> ContactsOfAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<IdentityUserEntity>>> ContactsOfAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(userIds);
         var rows = await repository.ListContactsOfAsync(userIds, cancellationToken);
-        var people = new Dictionary<Guid, IdentityUser>();
+        var people = new Dictionary<Guid, IdentityUserEntity>();
         foreach (var id in rows.Select(row => row.ContactUserId).Distinct())
         {
             if (await accounts.FindByIdAsync(id, cancellationToken) is { } person)
@@ -221,7 +221,7 @@ public sealed partial class TrustedContactService(
         return rows
             .Where(row => people.ContainsKey(row.ContactUserId))
             .GroupBy(row => row.UserId)
-            .ToDictionary(group => group.Key, group => (IReadOnlyList<IdentityUser>)[.. group.Select(row => people[row.ContactUserId])]);
+            .ToDictionary(group => group.Key, group => (IReadOnlyList<IdentityUserEntity>)[.. group.Select(row => people[row.ContactUserId])]);
     }
 
     /// <summary>Revokes <paramref name="contactUserId"/> as a contact of <paramref name="account"/>, ending the sessions started through them.</summary>
@@ -229,7 +229,7 @@ public sealed partial class TrustedContactService(
     /// <param name="contactUserId">The contact.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Whether the account trusted them.</returns>
-    public async Task<bool> RevokeAsync(IdentityUser account, Guid contactUserId, CancellationToken cancellationToken = default)
+    public async Task<bool> RevokeAsync(IdentityUserEntity account, Guid contactUserId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
         if (!await repository.TryRemoveAsync(account.Id, contactUserId, cancellationToken))
@@ -247,7 +247,7 @@ public sealed partial class TrustedContactService(
     /// <param name="contact">The contact leaving.</param>
     /// <param name="accountId">The account they leave.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<TrustedContactLeaveStatus> LeaveAsync(IdentityUser contact, Guid accountId, CancellationToken cancellationToken = default)
+    public async Task<TrustedContactLeaveStatus> LeaveAsync(IdentityUserEntity contact, Guid accountId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(contact);
         if (await repository.FindAsync(accountId, contact.Id, cancellationToken) is null
@@ -287,7 +287,7 @@ public sealed partial class TrustedContactService(
     /// </summary>
     /// <param name="account">The account.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<IdentityUser>> ListDeliverableContactsAsync(IdentityUser account, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityUserEntity>> ListDeliverableContactsAsync(IdentityUserEntity account, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
         return IsEnabled && await MayHaveContactsAsync(account.Id, cancellationToken)
@@ -316,7 +316,7 @@ public sealed partial class TrustedContactService(
         if (account is null || string.IsNullOrWhiteSpace(targetId))
             return TrustedContactSendStatus.NotFound;
 
-        IdentityUser? contact = null;
+        IdentityUserEntity? contact = null;
         foreach (var row in await repository.ListContactsAsync(account.Id, cancellationToken))
         {
             if (string.Equals(TargetIdOf(account.Id, row.ContactUserId), targetId.Trim(), StringComparison.Ordinal))
@@ -346,7 +346,7 @@ public sealed partial class TrustedContactService(
     /// <param name="accountName">The name the person signing up gave; null when none.</param>
     /// <param name="origin">Where the request came from; null limits by contact only.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<TrustedContactSendStatus> SendSignUpCodeAsync(IdentityUser contact, Guid signUpId, string? accountName, string? origin, CancellationToken cancellationToken = default)
+    public Task<TrustedContactSendStatus> SendSignUpCodeAsync(IdentityUserEntity contact, Guid signUpId, string? accountName, string? origin, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(contact);
         return SendCodeAsync(contact, SignUpBinding(signUpId), TelegramBotMessageKeyConstants.ContactSignUpCode, accountName ?? "—", origin, cancellationToken);
@@ -376,7 +376,7 @@ public sealed partial class TrustedContactService(
     /// <param name="account">The account holding the number signed in with.</param>
     /// <param name="code">The code as typed.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<Guid?> VerifySignInCodeAsync(IdentityUser account, string? code, CancellationToken cancellationToken = default)
+    public async Task<Guid?> VerifySignInCodeAsync(IdentityUserEntity account, string? code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
         if (!IsEnabled || string.IsNullOrWhiteSpace(code) || !await MayHaveContactsAsync(account.Id, cancellationToken))
@@ -398,7 +398,7 @@ public sealed partial class TrustedContactService(
     /// </summary>
     /// <param name="contact">The person who signed in with their own number.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<AccountChoice?> OfferAccountsAsync(IdentityUser contact, CancellationToken cancellationToken = default)
+    public async Task<AccountChoice?> OfferAccountsAsync(IdentityUserEntity contact, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(contact);
         if (!IsEnabled)
@@ -441,7 +441,7 @@ public sealed partial class TrustedContactService(
         if (contact is null)
             return null;
 
-        IdentityUser? chosen = userId == contact.Id
+        IdentityUserEntity? chosen = userId == contact.Id
             ? contact
             : (await TrustingAccountsAsync(contact, cancellationToken)).FirstOrDefault(account => account.Id == userId);
         if (chosen is null)
@@ -461,7 +461,7 @@ public sealed partial class TrustedContactService(
     /// <param name="contactUserId">The contact the sign-in went through.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Whether a notice went out.</returns>
-    public async Task<bool> NotifySignInAsync(IdentityUser account, Guid contactUserId, CancellationToken cancellationToken = default)
+    public async Task<bool> NotifySignInAsync(IdentityUserEntity account, Guid contactUserId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
         if (!OwnPhoneService.HasOwnPhone(account)
@@ -504,12 +504,12 @@ public sealed partial class TrustedContactService(
 
     /// <summary>The name a person shows a contact or an account owner: their display name, else their masked phone or user name.</summary>
     /// <param name="person">The person.</param>
-    internal static string? NameOf(IdentityUser person)
+    internal static string? NameOf(IdentityUserEntity person)
         => string.IsNullOrWhiteSpace(person.DisplayName)
             ? PersonalDataMasks.MaskSubject(person.PhoneNumber) ?? PersonalDataMasks.MaskSubject(person.UserName)
             : person.DisplayName;
 
-    private async Task<TrustedContactSendStatus> SendCodeAsync(IdentityUser contact, string binding, string key, string accountName, string? origin, CancellationToken cancellationToken)
+    private async Task<TrustedContactSendStatus> SendCodeAsync(IdentityUserEntity contact, string binding, string key, string accountName, string? origin, CancellationToken cancellationToken)
     {
         if (!IsEnabled)
             return TrustedContactSendStatus.NotFound;
@@ -551,7 +551,7 @@ public sealed partial class TrustedContactService(
     }
 
     /// <summary>The account holding <paramref name="phoneNumber"/> confirmed, when it may sign in through a contact now.</summary>
-    private async Task<IdentityUser?> AccountOfAsync(string? phoneNumber, CancellationToken cancellationToken)
+    private async Task<IdentityUserEntity?> AccountOfAsync(string? phoneNumber, CancellationToken cancellationToken)
     {
         var phone = PhoneNumberPolicy.Normalize(phoneNumber);
         if (!IsEnabled || phone is null)
@@ -561,9 +561,9 @@ public sealed partial class TrustedContactService(
         return account is not null && await MayHaveContactsAsync(account.Id, cancellationToken) ? account : null;
     }
 
-    private async Task<IReadOnlyList<IdentityUser>> DeliverableContactsAsync(IdentityUser account, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<IdentityUserEntity>> DeliverableContactsAsync(IdentityUserEntity account, CancellationToken cancellationToken)
     {
-        var contacts = new List<IdentityUser>();
+        var contacts = new List<IdentityUserEntity>();
         foreach (var row in await repository.ListContactsAsync(account.Id, cancellationToken))
         {
             if (await accounts.FindByIdAsync(row.ContactUserId, cancellationToken) is { } contact && await IsDeliverableAsync(contact, cancellationToken))
@@ -574,12 +574,12 @@ public sealed partial class TrustedContactService(
     }
 
     /// <summary>The accounts trusting <paramref name="contact"/> that may sign in through them now.</summary>
-    private async Task<IReadOnlyList<IdentityUser>> TrustingAccountsAsync(IdentityUser contact, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<IdentityUserEntity>> TrustingAccountsAsync(IdentityUserEntity contact, CancellationToken cancellationToken)
     {
         if (!await IsDeliverableAsync(contact, cancellationToken))
             return [];
 
-        var trusting = new List<IdentityUser>();
+        var trusting = new List<IdentityUserEntity>();
         foreach (var row in await repository.ListTrustingAsync(contact.Id, cancellationToken))
         {
             if (await accounts.FindByIdAsync(row.UserId, cancellationToken) is { } account && await MayHaveContactsAsync(account.Id, cancellationToken))
@@ -589,15 +589,15 @@ public sealed partial class TrustedContactService(
         return trusting;
     }
 
-    private async Task<bool> CanLeaveAsync(IdentityUser account, CancellationToken cancellationToken)
+    private async Task<bool> CanLeaveAsync(IdentityUserEntity account, CancellationToken cancellationToken)
         => OwnPhoneService.HasOwnPhone(account) || (await repository.ListContactsAsync(account.Id, cancellationToken)).Count > 1;
 
-    private async Task<long?> ChatOfAsync(IdentityUser person, CancellationToken cancellationToken)
+    private async Task<long?> ChatOfAsync(IdentityUserEntity person, CancellationToken cancellationToken)
         => person.IsPhoneNumberConfirmed && PhoneNumberPolicy.Normalize(person.PhoneNumber) is { } phone
             ? await telegram.FindChatAsync(phone, cancellationToken)
             : null;
 
-    private async Task<AccountChoiceOption> OptionOfAsync(IdentityUser person, bool isSelf, CancellationToken cancellationToken)
+    private async Task<AccountChoiceOption> OptionOfAsync(IdentityUserEntity person, bool isSelf, CancellationToken cancellationToken)
     {
         string? pictureUrl = null;
         if (pictures is not null && pictureOptions is not null && await pictures.FindVersionAsync(person.Id, cancellationToken) is { } version)
@@ -608,7 +608,7 @@ public sealed partial class TrustedContactService(
 
     /// <summary>A contact's masked label, as the sign-in page shows it: name and phone, or the phone alone.</summary>
     /// <param name="contact">The contact.</param>
-    internal static string LabelOf(IdentityUser contact)
+    internal static string LabelOf(IdentityUserEntity contact)
     {
         var name = PersonalDataMasks.MaskName(contact.DisplayName);
         var phone = PersonalDataMasks.MaskSubject(contact.PhoneNumber);
@@ -617,7 +617,7 @@ public sealed partial class TrustedContactService(
 
     /// <summary>The name a contact's message gives the account: its display name, else its number or user name.</summary>
     /// <param name="person">The account.</param>
-    internal static string AccountNameOf(IdentityUser person)
+    internal static string AccountNameOf(IdentityUserEntity person)
         => !string.IsNullOrWhiteSpace(person.DisplayName) ? person.DisplayName : person.PhoneNumber ?? person.UserName ?? person.Id.ToString();
 
     /// <summary>The opaque id of a sign-in target: a keyed digest of the account and the contact, the same on every instance.</summary>

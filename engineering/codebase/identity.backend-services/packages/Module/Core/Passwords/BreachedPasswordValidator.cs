@@ -12,7 +12,7 @@ public sealed class BreachedPasswordValidator(
     ILogger<BreachedPasswordValidator> logger) : IUserPasswordValidator
 {
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityError>> ValidateAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityError>> ValidateAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(password);
 

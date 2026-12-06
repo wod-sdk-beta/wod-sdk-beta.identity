@@ -7,12 +7,12 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
 /// <param name="context">The identity context.</param>
 public sealed class EfUserRoleRepository(IdentityDbContext context) : IUserRoleRepository
 {
-    private DbSet<IdentityUserRole> Memberships => context.Set<IdentityUserRole>();
+    private DbSet<IdentityUserRoleEntity> Memberships => context.Set<IdentityUserRoleEntity>();
 
     /// <inheritdoc />
     public async Task AddAsync(Guid userId, Guid roleId, CancellationToken cancellationToken = default)
     {
-        Memberships.Add(new IdentityUserRole { UserId = userId, RoleId = roleId });
+        Memberships.Add(new IdentityUserRoleEntity { UserId = userId, RoleId = roleId });
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -30,7 +30,7 @@ public sealed class EfUserRoleRepository(IdentityDbContext context) : IUserRoleR
     /// <inheritdoc />
     public async Task<IReadOnlyList<string>> GetRoleNamesAsync(Guid userId, CancellationToken cancellationToken = default)
         => await (from membership in Memberships
-                  join role in context.Set<IdentityRole>() on membership.RoleId equals role.Id
+                  join role in context.Set<IdentityRoleEntity>() on membership.RoleId equals role.Id
                   where membership.UserId == userId && role.Name != null
                   orderby role.Name
                   select role.Name!).ToListAsync(cancellationToken);
@@ -38,7 +38,7 @@ public sealed class EfUserRoleRepository(IdentityDbContext context) : IUserRoleR
     /// <inheritdoc />
     public async Task<IReadOnlyList<Claim>> GetRoleClaimsAsync(Guid userId, CancellationToken cancellationToken = default)
         => await (from membership in Memberships
-                  join claim in context.Set<IdentityRoleClaim>() on membership.RoleId equals claim.RoleId
+                  join claim in context.Set<IdentityRoleClaimEntity>() on membership.RoleId equals claim.RoleId
                   where membership.UserId == userId && claim.ClaimType != null
                   select new Claim(claim.ClaimType!, claim.ClaimValue ?? string.Empty)).ToListAsync(cancellationToken);
 

@@ -7,5 +7,5 @@ public sealed record DeviceConfirmationPoll
     public required DeviceConfirmationState State { get; init; }
 
     /// <summary>The account to sign in (<see cref="DeviceConfirmationState.Approved"/>).</summary>
-    public IdentityUser? User { get; init; }
+    public IdentityUserEntity? User { get; init; }
 }

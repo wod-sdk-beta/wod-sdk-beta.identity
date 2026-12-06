@@ -38,7 +38,7 @@ public sealed partial class SignInLogService(
     {
         ArgumentNullException.ThrowIfNull(attempt);
         var (ipMasked, userAgent) = attempt.Origin ?? PersonalDataMasks.Describe(http?.HttpContext);
-        var entry = new IdentitySignInLogEntry
+        var entry = new IdentitySignInLogEntryEntity
         {
             OccurredAt = time.GetUtcNow(),
             UserId = attempt.UserId,
@@ -75,7 +75,7 @@ public sealed partial class SignInLogService(
     /// <param name="userId">The person.</param>
     /// <param name="take">How many at most; default 50.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<IdentitySignInLogEntry>> ListForUserAsync(Guid userId, int take = 50, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentitySignInLogEntryEntity>> ListForUserAsync(Guid userId, int take = 50, CancellationToken cancellationToken = default)
         => repository.ListForUserAsync(userId, take, cancellationToken);
 
     /// <summary>Delete the entries older than <see cref="SignInLogOptions.RetentionDays"/>; safe to run on several replicas at once.</summary>

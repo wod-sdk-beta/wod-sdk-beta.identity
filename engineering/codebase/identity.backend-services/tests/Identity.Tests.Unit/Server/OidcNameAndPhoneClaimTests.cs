@@ -26,7 +26,7 @@ public sealed class OidcNameAndPhoneClaimTests
     [InlineData("bob", null, null, "bob")]
     public void Name_ShouldAlwaysBeIssued_FallingBackToThePhoneWithoutAnEmail(string? userName, string? email, string? phone, string expected)
     {
-        var user = new IdentityUser { Id = Guid.CreateVersion7(), UserName = userName, Email = email, PhoneNumber = phone };
+        var user = new IdentityUserEntity { Id = Guid.CreateVersion7(), UserName = userName, Email = email, PhoneNumber = phone };
         var identity = OidcClaimMapper.CreateIdentity(Client, [Scopes.OpenId, Scopes.Profile], [], authenticatedAt: null);
 
         OidcClaimMapper.SetPersonClaims(identity, user, StampType);
@@ -39,7 +39,7 @@ public sealed class OidcNameAndPhoneClaimTests
     [InlineData(Phone, null, Phone)]
     public void Name_ShouldTakeTheDisplayNameFirst_WhenThePersonHasOne(string userName, string? email, string? phone)
     {
-        var user = new IdentityUser { Id = Guid.CreateVersion7(), UserName = userName, Email = email, PhoneNumber = phone, DisplayName = "  Lola Karimova " };
+        var user = new IdentityUserEntity { Id = Guid.CreateVersion7(), UserName = userName, Email = email, PhoneNumber = phone, DisplayName = "  Lola Karimova " };
 
         OidcClaimMapper.DisplayNameOf(user).Should().Be("Lola Karimova");
     }
@@ -47,7 +47,7 @@ public sealed class OidcNameAndPhoneClaimTests
     [Fact]
     public void Name_ShouldFallBackToTheId_ForAPersonWithNothingElse()
     {
-        var user = new IdentityUser { Id = Guid.CreateVersion7() };
+        var user = new IdentityUserEntity { Id = Guid.CreateVersion7() };
 
         OidcClaimMapper.DisplayNameOf(user).Should().Be(user.Id.ToString("D"));
     }
@@ -55,7 +55,7 @@ public sealed class OidcNameAndPhoneClaimTests
     [Fact]
     public void Phone_ShouldTravelWithItsVerification_UnderThePhoneScopeOnly()
     {
-        var user = new IdentityUser { Id = Guid.CreateVersion7(), UserName = Phone, PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
+        var user = new IdentityUserEntity { Id = Guid.CreateVersion7(), UserName = Phone, PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
         var withPhone = OidcClaimMapper.CreateIdentity(Client, [Scopes.OpenId, Scopes.Phone], [], authenticatedAt: null);
         var without = OidcClaimMapper.CreateIdentity(Client, [Scopes.OpenId, Scopes.Profile], [], authenticatedAt: null);
 
@@ -86,7 +86,7 @@ public sealed class OidcNameAndPhoneClaimTests
     [Fact]
     public void UserInfo_ShouldAnswerThePhoneAndItsVerificationAsABoolean()
     {
-        var user = new IdentityUser { Id = Guid.CreateVersion7(), UserName = Phone, PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
+        var user = new IdentityUserEntity { Id = Guid.CreateVersion7(), UserName = Phone, PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
         var identity = OidcClaimMapper.CreateIdentity(Client, [Scopes.OpenId, Scopes.Profile, Scopes.Phone], [], authenticatedAt: null);
         OidcClaimMapper.SetPersonClaims(identity, user, StampType);
         identity.SetDestinations(OidcClaimMapper.GetDestinations);
@@ -102,9 +102,9 @@ public sealed class OidcNameAndPhoneClaimTests
     public void Refresh_ShouldDropAPhoneThePersonRemoved()
     {
         var identity = OidcClaimMapper.CreateIdentity(Client, [Scopes.OpenId, Scopes.Phone], [], authenticatedAt: null);
-        OidcClaimMapper.SetPersonClaims(identity, new IdentityUser { Id = Guid.CreateVersion7(), UserName = "carol", PhoneNumber = Phone }, StampType);
+        OidcClaimMapper.SetPersonClaims(identity, new IdentityUserEntity { Id = Guid.CreateVersion7(), UserName = "carol", PhoneNumber = Phone }, StampType);
 
-        OidcClaimMapper.SetPersonClaims(identity, new IdentityUser { Id = Guid.CreateVersion7(), UserName = "carol" }, StampType);
+        OidcClaimMapper.SetPersonClaims(identity, new IdentityUserEntity { Id = Guid.CreateVersion7(), UserName = "carol" }, StampType);
 
         identity.HasClaim(claim => claim.Type is Claims.PhoneNumber or Claims.PhoneNumberVerified).Should().BeFalse();
     }

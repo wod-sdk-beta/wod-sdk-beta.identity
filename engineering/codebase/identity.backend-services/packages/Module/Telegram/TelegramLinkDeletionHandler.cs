@@ -8,7 +8,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
 public sealed class TelegramLinkDeletionHandler(ITelegramLinkRepository repository) : IAccountDeletionHandler
 {
     /// <inheritdoc />
-    public async Task HandleAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!string.IsNullOrWhiteSpace(user.PhoneNumber))

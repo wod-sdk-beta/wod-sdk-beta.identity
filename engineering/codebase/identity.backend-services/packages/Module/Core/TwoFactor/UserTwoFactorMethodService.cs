@@ -41,7 +41,7 @@ public sealed class UserTwoFactorMethodService(
     /// <summary>The methods <paramref name="user"/> can use now: the authenticator once set up, then each configured method with a registered channel and a confirmed address.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<string>> GetAvailableMethodsAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<string>> GetAvailableMethodsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
 
@@ -61,7 +61,7 @@ public sealed class UserTwoFactorMethodService(
     /// <summary>The method a sign-in asks for first: the stored choice while it stays available, else the first available; null when none is.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<string?> GetPreferredMethodAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<string?> GetPreferredMethodAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         var available = await GetAvailableMethodsAsync(user, cancellationToken);
         var stored = await tokens.GetAsync(user.Id, UserTwoFactorService.TokenProvider, UserTwoFactorService.PreferredMethodName, cancellationToken);
@@ -73,7 +73,7 @@ public sealed class UserTwoFactorMethodService(
     /// <param name="user">The user.</param>
     /// <param name="method">An available method name.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> SetPreferredMethodAsync(IdentityUser user, string method, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> SetPreferredMethodAsync(IdentityUserEntity user, string method, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
 
@@ -91,7 +91,7 @@ public sealed class UserTwoFactorMethodService(
     /// <param name="method">A configured method name.</param>
     /// <param name="culture">The recipient's culture for the wording; null takes the current UI culture.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<TwoFactorCodeResult> SendCodeAsync(IdentityUser user, string method, CultureInfo? culture = null, CancellationToken cancellationToken = default)
+    public async Task<TwoFactorCodeResult> SendCodeAsync(IdentityUserEntity user, string method, CultureInfo? culture = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
@@ -135,7 +135,7 @@ public sealed class UserTwoFactorMethodService(
     /// <param name="method">The method name, or <see cref="TwoFactorMethodNameConstants.Authenticator"/>.</param>
     /// <param name="code">The code the user entered.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> VerifyCodeAsync(IdentityUser user, string method, string code, CancellationToken cancellationToken = default)
+    public async Task<bool> VerifyCodeAsync(IdentityUserEntity user, string method, string code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
@@ -156,7 +156,7 @@ public sealed class UserTwoFactorMethodService(
     /// <param name="method">An available method name.</param>
     /// <param name="code">The code the method delivered.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> EnableAsync(IdentityUser user, string method, string code, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> EnableAsync(IdentityUserEntity user, string method, string code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
@@ -177,7 +177,7 @@ public sealed class UserTwoFactorMethodService(
         return await SetPreferredMethodAsync(user, method, cancellationToken);
     }
 
-    private async Task<string?> AddressOfAsync(IdentityUser user, TwoFactorMethodOptions method, CancellationToken cancellationToken)
+    private async Task<string?> AddressOfAsync(IdentityUserEntity user, TwoFactorMethodOptions method, CancellationToken cancellationToken)
     {
         switch (method.AddressKind)
         {
@@ -199,7 +199,7 @@ public sealed class UserTwoFactorMethodService(
             $"The two-factor method '{method}' is not available for this account.",
             new Dictionary<string, object>(StringComparer.Ordinal) { ["Method"] = method });
 
-    private static string SubjectOf(IdentityUser user) => user.Id.ToString();
+    private static string SubjectOf(IdentityUserEntity user) => user.Id.ToString();
 
     private static string ScopeOf(string method) => "identity.two-factor." + method.ToLowerInvariant();
 }

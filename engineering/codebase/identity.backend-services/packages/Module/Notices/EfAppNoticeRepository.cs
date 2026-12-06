@@ -7,12 +7,12 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
 /// <param name="context">The identity context.</param>
 public sealed class EfAppNoticeRepository(IdentityDbContext context) : IAppNoticeRepository
 {
-    private DbSet<IdentityAppNotice> Requests => context.Set<IdentityAppNotice>();
+    private DbSet<IdentityAppNoticeEntity> Requests => context.Set<IdentityAppNoticeEntity>();
 
-    private DbSet<IdentityNoticeMute> Mutes => context.Set<IdentityNoticeMute>();
+    private DbSet<IdentityNoticeMuteEntity> Mutes => context.Set<IdentityNoticeMuteEntity>();
 
     /// <inheritdoc />
-    public async Task<AppNoticeClaim> ClaimAsync(IdentityAppNotice request, DateTimeOffset staleBefore, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
+    public async Task<AppNoticeClaim> ClaimAsync(IdentityAppNoticeEntity request, DateTimeOffset staleBefore, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         await Requests.Where(r => r.CreatedAt < expiredBefore).ExecuteDeleteAsync(cancellationToken);
@@ -28,10 +28,10 @@ public sealed class EfAppNoticeRepository(IdentityDbContext context) : IAppNotic
             if (existing is null)
                 continue;
 
-            if (existing.Status == IdentityAppNotice.PendingStatus && existing.CreatedAt < staleBefore && existing.RequestHash == request.RequestHash)
+            if (existing.Status == IdentityAppNoticeEntity.PendingStatus && existing.CreatedAt < staleBefore && existing.RequestHash == request.RequestHash)
             {
                 var taken = await Requests
-                    .Where(r => r.Id == existing.Id && r.Status == IdentityAppNotice.PendingStatus && r.CreatedAt == existing.CreatedAt)
+                    .Where(r => r.Id == existing.Id && r.Status == IdentityAppNoticeEntity.PendingStatus && r.CreatedAt == existing.CreatedAt)
                     .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.CreatedAt, request.CreatedAt), cancellationToken);
                 if (taken == 1)
                     return new AppNoticeClaim(existing.Id, null);
@@ -54,11 +54,11 @@ public sealed class EfAppNoticeRepository(IdentityDbContext context) : IAppNotic
 
     /// <inheritdoc />
     public async Task ReleaseAsync(Guid id, CancellationToken cancellationToken = default)
-        => await Requests.Where(r => r.Id == id && r.Status == IdentityAppNotice.PendingStatus).ExecuteDeleteAsync(cancellationToken);
+        => await Requests.Where(r => r.Id == id && r.Status == IdentityAppNoticeEntity.PendingStatus).ExecuteDeleteAsync(cancellationToken);
 
     /// <inheritdoc />
     public Task<bool> IsMutedAsync(Guid userId, string clientId, CancellationToken cancellationToken = default)
-        => Mutes.AnyAsync(m => m.UserId == userId && (m.ClientId == clientId || m.ClientId == IdentityNoticeMute.AllClients), cancellationToken);
+        => Mutes.AnyAsync(m => m.UserId == userId && (m.ClientId == clientId || m.ClientId == IdentityNoticeMuteEntity.AllClients), cancellationToken);
 
     /// <inheritdoc />
     public async Task MuteAsync(Guid userId, string clientId, DateTimeOffset at, CancellationToken cancellationToken = default)
@@ -67,7 +67,7 @@ public sealed class EfAppNoticeRepository(IdentityDbContext context) : IAppNotic
         if (await Mutes.AnyAsync(m => m.UserId == userId && m.ClientId == clientId, cancellationToken))
             return;
 
-        var mute = new IdentityNoticeMute { UserId = userId, ClientId = clientId, MutedAt = at };
+        var mute = new IdentityNoticeMuteEntity { UserId = userId, ClientId = clientId, MutedAt = at };
         Mutes.Add(mute);
         try
         {
@@ -97,7 +97,7 @@ public sealed class EfAppNoticeRepository(IdentityDbContext context) : IAppNotic
         await Requests.Where(r => r.UserId == userId).ExecuteDeleteAsync(cancellationToken);
     }
 
-    private async Task<bool> TryInsertAsync(IdentityAppNotice request, CancellationToken cancellationToken)
+    private async Task<bool> TryInsertAsync(IdentityAppNoticeEntity request, CancellationToken cancellationToken)
     {
         Requests.Add(request);
         try

@@ -101,7 +101,7 @@ public sealed class ClientMemberBrokerConformanceTests : MemberBrokerConformance
     {
         await using var scope = _host.Services.CreateAsyncScope();
         var owner = await CreatePersonAsync(scope.ServiceProvider, isLinked: true);
-        var organization = new IdentityOrganization { Name = "Conformance", Slug = "conformance-" + Guid.NewGuid().ToString("N")[..12] };
+        var organization = new IdentityOrganizationEntity { Name = "Conformance", Slug = "conformance-" + Guid.NewGuid().ToString("N")[..12] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).ThrowIfFailed();
         return (organization.Id, owner.Id.ToString());
     }
@@ -117,17 +117,17 @@ public sealed class ClientMemberBrokerConformanceTests : MemberBrokerConformance
         return person.Id.ToString();
     }
 
-    private async Task<IdentityUser> CreatePersonAsync(IServiceProvider services, bool isLinked)
+    private async Task<IdentityUserEntity> CreatePersonAsync(IServiceProvider services, bool isLinked)
     {
         // The host's clock stands still; each person joins a second after the last, so "earliest first" has one answer.
         _host.Clock.Advance(TimeSpan.FromSeconds(1));
         var number = ++_nextPhone;
         var phone = "+99892" + number.ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
-        var person = new IdentityUser { UserName = phone, DisplayName = phone, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var person = new IdentityUserEntity { UserName = phone, DisplayName = phone, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         (await services.GetRequiredService<UserAccountService>().CreateAsync(person)).ThrowIfFailed();
         if (isLinked)
         {
-            await services.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+            await services.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(),
                 BotUserName = BotUserName,

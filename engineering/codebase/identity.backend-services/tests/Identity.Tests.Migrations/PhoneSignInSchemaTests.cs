@@ -49,7 +49,7 @@ public sealed class PhoneSignInSchemaTests(MigratorPostgresFixture fixture) : IA
     public async Task PhoneSignInTables_ShouldRoundTripTheirRows_AndHoldOneLinkPerBotAndNumber()
     {
         await using var provider = await CreateProviderAsync();
-        var code = new IdentityOtpCode
+        var code = new IdentityOtpCodeEntity
         {
             Id = Guid.CreateVersion7(At),
             SubjectHash = new string('a', 64),
@@ -60,8 +60,8 @@ public sealed class PhoneSignInSchemaTests(MigratorPostgresFixture fixture) : IA
             CreatedAt = At,
             ExpiresAt = At.AddMinutes(5),
         };
-        var link = new IdentityTelegramLink { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", PhoneNumber = "+998901234567", ChatId = 4242, TelegramUserId = 4242, LinkedAt = At };
-        var request = new IdentityTelegramLinkRequest
+        var link = new IdentityTelegramLinkEntity { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", PhoneNumber = "+998901234567", ChatId = 4242, TelegramUserId = 4242, LinkedAt = At };
+        var request = new IdentityTelegramLinkRequestEntity
         {
             Id = Guid.CreateVersion7(At),
             TokenHash = new string('d', 64),
@@ -90,7 +90,7 @@ public sealed class PhoneSignInSchemaTests(MigratorPostgresFixture fixture) : IA
 
         await using var duplicate = provider.CreateAsyncScope();
         var again = duplicate.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        again.TelegramLinks.Add(new IdentityTelegramLink { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", PhoneNumber = "+998901234567", ChatId = 7, TelegramUserId = 7, LinkedAt = At });
+        again.TelegramLinks.Add(new IdentityTelegramLinkEntity { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", PhoneNumber = "+998901234567", ChatId = 7, TelegramUserId = 7, LinkedAt = At });
         var save = () => again.SaveChangesAsync();
         (await save.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
     }

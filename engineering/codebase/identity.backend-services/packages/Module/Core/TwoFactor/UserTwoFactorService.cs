@@ -37,7 +37,7 @@ public sealed class UserTwoFactorService(
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The base32 key to show or encode as a QR code.</returns>
-    public async Task<string> ResetAuthenticatorKeyAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<string> ResetAuthenticatorKeyAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var key = totp.ToBase32(totp.GenerateSecret());
@@ -49,7 +49,7 @@ public sealed class UserTwoFactorService(
     /// <summary>The stored base32 authenticator key, or null before the first reset.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<string?> GetAuthenticatorKeyAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<string?> GetAuthenticatorKeyAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return tokens.GetAsync(user.Id, TokenProvider, AuthenticatorKeyName, cancellationToken);
@@ -58,7 +58,7 @@ public sealed class UserTwoFactorService(
     /// <summary>The <c>otpauth://</c> URI for the stored key, or null before the first reset.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<Uri?> GetAuthenticatorUriAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<Uri?> GetAuthenticatorUriAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         var key = await GetAuthenticatorKeyAsync(user, cancellationToken);
         return key is null
@@ -70,7 +70,7 @@ public sealed class UserTwoFactorService(
     /// <param name="user">The user.</param>
     /// <param name="code">The code from the authenticator app.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> VerifyAuthenticatorCodeAsync(IdentityUser user, string code, CancellationToken cancellationToken = default)
+    public async Task<bool> VerifyAuthenticatorCodeAsync(IdentityUserEntity user, string code, CancellationToken cancellationToken = default)
     {
         var key = await GetAuthenticatorKeyAsync(user, cancellationToken);
         return key is not null && !string.IsNullOrWhiteSpace(code) && totp.VerifyCode(Base32Encoding.ToBytes(key), code.Replace(" ", string.Empty, StringComparison.Ordinal));
@@ -80,7 +80,7 @@ public sealed class UserTwoFactorService(
     /// <param name="user">The user.</param>
     /// <param name="code">A current authenticator code.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> EnableAsync(IdentityUser user, string code, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> EnableAsync(IdentityUserEntity user, string code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (await GetAuthenticatorKeyAsync(user, cancellationToken) is null)
@@ -96,7 +96,7 @@ public sealed class UserTwoFactorService(
     /// <summary>Disable two-factor and forget the key, the recovery codes and the preferred method; rotates the stamp.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> DisableAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> DisableAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         await tokens.RemoveAsync(user.Id, TokenProvider, AuthenticatorKeyName, cancellationToken);
@@ -110,7 +110,7 @@ public sealed class UserTwoFactorService(
     /// <summary>Replace the recovery codes; the plain codes are returned once and only their digests are stored.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<string>> GenerateRecoveryCodesAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<string>> GenerateRecoveryCodesAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var codes = Enumerable.Range(0, options.RecoveryCodeCount).Select(_ => NewRecoveryCode()).ToList();
@@ -122,7 +122,7 @@ public sealed class UserTwoFactorService(
     /// <param name="user">The user.</param>
     /// <param name="code">The code, with or without its dash, in any case.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RedeemRecoveryCodeAsync(IdentityUser user, string code, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RedeemRecoveryCodeAsync(IdentityUserEntity user, string code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var digests = await ReadDigestsAsync(user, cancellationToken);
@@ -137,13 +137,13 @@ public sealed class UserTwoFactorService(
     /// <summary>How many recovery codes remain unused.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<int> CountRecoveryCodesAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<int> CountRecoveryCodesAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return (await ReadDigestsAsync(user, cancellationToken)).Count;
     }
 
-    private async Task<List<string>> ReadDigestsAsync(IdentityUser user, CancellationToken cancellationToken)
+    private async Task<List<string>> ReadDigestsAsync(IdentityUserEntity user, CancellationToken cancellationToken)
     {
         var stored = await tokens.GetAsync(user.Id, TokenProvider, RecoveryCodesName, cancellationToken);
         return string.IsNullOrEmpty(stored) ? [] : [.. stored.Split(';', StringSplitOptions.RemoveEmptyEntries)];

@@ -6,12 +6,12 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
 /// <param name="context">The identity context.</param>
 public sealed class EfOrganizationRepository(IdentityDbContext context) : IOrganizationRepository
 {
-    private DbSet<IdentityOrganization> Organizations => context.Set<IdentityOrganization>();
+    private DbSet<IdentityOrganizationEntity> Organizations => context.Set<IdentityOrganizationEntity>();
 
-    private DbSet<IdentityMembership> Memberships => context.Set<IdentityMembership>();
+    private DbSet<IdentityMembershipEntity> Memberships => context.Set<IdentityMembershipEntity>();
 
     /// <inheritdoc />
-    public async Task CreateAsync(IdentityOrganization organization, IdentityMembership owner, CancellationToken cancellationToken = default)
+    public async Task CreateAsync(IdentityOrganizationEntity organization, IdentityMembershipEntity owner, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(owner);
@@ -21,7 +21,7 @@ public sealed class EfOrganizationRepository(IdentityDbContext context) : IOrgan
     }
 
     /// <inheritdoc />
-    public async Task UpdateAsync(IdentityOrganization organization, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(IdentityOrganizationEntity organization, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         if (context.Entry(organization).State == EntityState.Detached)
@@ -42,15 +42,15 @@ public sealed class EfOrganizationRepository(IdentityDbContext context) : IOrgan
     }
 
     /// <inheritdoc />
-    public Task<IdentityOrganization?> FindByIdAsync(Guid organizationId, CancellationToken cancellationToken = default)
+    public Task<IdentityOrganizationEntity?> FindByIdAsync(Guid organizationId, CancellationToken cancellationToken = default)
         => Organizations.FirstOrDefaultAsync(o => o.Id == organizationId, cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityOrganization?> FindBySlugAsync(string slug, CancellationToken cancellationToken = default)
+    public Task<IdentityOrganizationEntity?> FindBySlugAsync(string slug, CancellationToken cancellationToken = default)
         => Organizations.FirstOrDefaultAsync(o => o.Slug == slug, cancellationToken);
 
     /// <inheritdoc />
-    public async Task AddMembershipAsync(IdentityMembership membership, CancellationToken cancellationToken = default)
+    public async Task AddMembershipAsync(IdentityMembershipEntity membership, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(membership);
         Memberships.Add(membership);
@@ -58,7 +58,7 @@ public sealed class EfOrganizationRepository(IdentityDbContext context) : IOrgan
     }
 
     /// <inheritdoc />
-    public Task<IdentityMembership?> FindMembershipAsync(Guid organizationId, Guid userId, CancellationToken cancellationToken = default)
+    public Task<IdentityMembershipEntity?> FindMembershipAsync(Guid organizationId, Guid userId, CancellationToken cancellationToken = default)
         => Memberships.AsNoTracking().FirstOrDefaultAsync(m => m.OrganizationId == organizationId && m.UserId == userId, cancellationToken);
 
     /// <inheritdoc />
@@ -71,7 +71,7 @@ public sealed class EfOrganizationRepository(IdentityDbContext context) : IOrgan
         => await Memberships.Where(m => m.OrganizationId == organizationId && m.UserId == userId).ExecuteDeleteAsync(cancellationToken) == 1;
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityMembership>> ListMembersAsync(Guid organizationId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityMembershipEntity>> ListMembersAsync(Guid organizationId, CancellationToken cancellationToken = default)
         => await Memberships.AsNoTracking().Where(m => m.OrganizationId == organizationId).OrderBy(m => m.CreatedAt).ToListAsync(cancellationToken);
 
     /// <inheritdoc />

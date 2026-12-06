@@ -203,7 +203,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
     }
 
     /// <summary>Whether <paramref name="person"/> has a contact who would have to answer for this browser.</summary>
-    private static async Task<bool> IsNewDeviceAsync(IdentityUser person, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<bool> IsNewDeviceAsync(IdentityUserEntity person, HttpContext http, CancellationToken cancellationToken)
         => http.RequestServices.GetService<DeviceConfirmationService>() is { IsEnabled: true } devices
             && await devices.IsConfirmationNeededAsync(person, DeviceCookie.Ensure(http, isCookieClient: true), cancellationToken);
 
@@ -212,7 +212,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
     /// such as with a second factor. A sign-up through a trusted contact logs <c>trusted_contact_code</c> and marks the session.
     /// </summary>
     private static async Task<bool> SignInAsync(
-        IdentityUser person, string? clientId, HttpContext http, CancellationToken cancellationToken, Guid? trustedContactUserId = null, bool isPersistent = false)
+        IdentityUserEntity person, string? clientId, HttpContext http, CancellationToken cancellationToken, Guid? trustedContactUserId = null, bool isPersistent = false)
     {
         var services = http.RequestServices;
         if (services.GetService<SignInLogService>() is { } log)

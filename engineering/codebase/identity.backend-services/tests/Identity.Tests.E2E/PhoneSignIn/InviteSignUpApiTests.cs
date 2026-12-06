@@ -140,7 +140,7 @@ public sealed class InviteSignUpApiTests
             .CreateAsync(new InstanceAdminRequest { DisplayName = "Sultonbek", PhoneNumber = "+998907777777" });
         created.Status.Should().Be(InstanceAdminStatus.Created, created.Error);
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(created.UserId!.Value))!;
-        var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         var invited = await scope.ServiceProvider.GetRequiredService<InvitationService>().CreateAsync(organization, owner, "editor", phoneNumber: null, email: null);
         invited.IsSuccess.Should().BeTrue();

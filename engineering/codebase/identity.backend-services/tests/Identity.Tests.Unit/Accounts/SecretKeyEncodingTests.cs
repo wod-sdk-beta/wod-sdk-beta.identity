@@ -70,7 +70,7 @@ public sealed class SecretKeyEncodingTests
     {
         var reference = Issuer(Standard(Key));
         var issuer = Issuer(spelling);
-        var user = new IdentityUser { Id = Guid.Parse("11111111-2222-3333-4444-555555555555"), SecurityStamp = "stamp" };
+        var user = new IdentityUserEntity { Id = Guid.Parse("11111111-2222-3333-4444-555555555555"), SecurityStamp = "stamp" };
 
         var token = issuer.Issue(user, "Invite");
 

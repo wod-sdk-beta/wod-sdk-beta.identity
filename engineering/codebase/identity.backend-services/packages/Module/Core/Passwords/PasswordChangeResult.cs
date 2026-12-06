@@ -10,7 +10,7 @@ public sealed record PasswordChangeResult
     public IReadOnlyList<IdentityError> Errors { get; init; } = [];
 
     /// <summary>The person whose password changed; set on success.</summary>
-    public IdentityUser? User { get; init; }
+    public IdentityUserEntity? User { get; init; }
 
     /// <summary>Whether the session the change was made in stays signed in with the new password; false when every session ended.</summary>
     public bool IsSessionKept { get; init; }

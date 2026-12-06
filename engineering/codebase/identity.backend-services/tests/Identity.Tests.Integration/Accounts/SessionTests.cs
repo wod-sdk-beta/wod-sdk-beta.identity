@@ -98,7 +98,7 @@ public sealed class SessionTests
         revocations.Revoked.Should().BeEquivalentTo([first.Id, second.Id], "what the sessions issued ends with them");
     }
 
-    private static async Task<IdentitySession> StartAsync(AccountsHost host, IdentityUser user, params string[] methods)
+    private static async Task<IdentitySessionEntity> StartAsync(AccountsHost host, IdentityUserEntity user, params string[] methods)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<UserSessionService>().StartAsync(await host.ReloadAsync(user.Id), methods);
@@ -110,7 +110,7 @@ public sealed class SessionTests
         return await scope.ServiceProvider.GetRequiredService<UserSessionService>().ValidateAsync(sessionId, userId);
     }
 
-    private static async Task<IdentitySession> RowAsync(AccountsHost host, Guid id)
+    private static async Task<IdentitySessionEntity> RowAsync(AccountsHost host, Guid id)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions.AsNoTracking().SingleAsync(s => s.Id == id);
@@ -121,7 +121,7 @@ public sealed class SessionTests
     {
         public List<Guid> Revoked { get; } = [];
 
-        public Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default)
+        public Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
         {
             lock (Revoked)
                 Revoked.AddRange(sessions.OrderBy(session => session.CreatedAt).ThenBy(session => session.Id).Select(session => session.Id));

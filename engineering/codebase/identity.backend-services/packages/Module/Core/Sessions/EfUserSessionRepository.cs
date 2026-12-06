@@ -6,10 +6,10 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
 /// <param name="context">The identity context.</param>
 public sealed class EfUserSessionRepository(IdentityDbContext context) : IUserSessionRepository
 {
-    private DbSet<IdentitySession> Sessions => context.Set<IdentitySession>();
+    private DbSet<IdentitySessionEntity> Sessions => context.Set<IdentitySessionEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentitySession session, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentitySessionEntity session, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(session);
         Sessions.Add(session);
@@ -18,11 +18,11 @@ public sealed class EfUserSessionRepository(IdentityDbContext context) : IUserSe
     }
 
     /// <inheritdoc />
-    public Task<IdentitySession?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<IdentitySessionEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
         => Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentitySession>> ListUnrevokedAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentitySessionEntity>> ListUnrevokedAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken = default)
         => await Sessions.AsNoTracking()
             .Where(s => s.UserId == userId && s.RevokedAt == null && s.ExpiresAt > at)
             .OrderByDescending(s => s.CreatedAt)
@@ -40,7 +40,7 @@ public sealed class EfUserSessionRepository(IdentityDbContext context) : IUserSe
         => Sessions.Where(s => s.Id == id && s.RevokedAt == null).ExecuteUpdateAsync(setters => setters.SetProperty(s => s.SecurityStamp, securityStamp), cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentitySession>> RevokeAsync(IReadOnlyCollection<Guid> ids, DateTimeOffset at, string reason, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentitySessionEntity>> RevokeAsync(IReadOnlyCollection<Guid> ids, DateTimeOffset at, string reason, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(ids);
         if (ids.Count == 0)

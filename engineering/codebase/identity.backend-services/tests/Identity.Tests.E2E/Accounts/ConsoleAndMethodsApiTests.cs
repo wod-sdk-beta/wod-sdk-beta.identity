@@ -65,7 +65,7 @@ public sealed class ConsoleAndMethodsApiTests
         {
             var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
             var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();
-            var organization = new IdentityOrganization { Id = Guid.Parse(DeskId), Name = "Ocharo", Slug = "ocharo" };
+            var organization = new IdentityOrganizationEntity { Id = Guid.Parse(DeskId), Name = "Ocharo", Slug = "ocharo" };
             (await organizations.CreateAsync(organization, (await accounts.FindByIdAsync(ownerId))!)).IsSuccess.Should().BeTrue();
             (await organizations.AddMemberAsync(organization, (await accounts.FindByIdAsync(editorId))!, "editor")).IsSuccess.Should().BeTrue();
         }

@@ -29,7 +29,7 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// </summary>
     /// <param name="user">The user to create.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> CreateAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> CreateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (string.IsNullOrWhiteSpace(user.UserName))
@@ -59,7 +59,7 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// <summary>Re-normalize keys and persist changes to an existing user.</summary>
     /// <param name="user">The user to update.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> UpdateAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ApplyNormalization(user);
@@ -70,7 +70,7 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// <summary>Rotate the security stamp and persist it, voiding every cookie, token and purpose token bound to the old stamp.</summary>
     /// <param name="user">The user to sign out everywhere.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RotateSecurityStampAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RotateSecurityStampAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         await repository.RotateSecurityStampAsync(user, sessions, cancellationToken);
@@ -81,7 +81,7 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// <param name="normalizedEmail">The normalized email to test; null or empty is never taken.</param>
     /// <param name="owner">The account allowed to hold it already, when re-confirming its own address.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> IsEmailTakenAsync(string? normalizedEmail, IdentityUser? owner = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsEmailTakenAsync(string? normalizedEmail, IdentityUserEntity? owner = null, CancellationToken cancellationToken = default)
     {
         if (!options.User.IsUniqueEmailRequired || string.IsNullOrEmpty(normalizedEmail))
             return false;
@@ -97,7 +97,7 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// </remarks>
     /// <param name="user">The user to delete.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> DeleteAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         await repository.DeleteAsync(user, cancellationToken);
@@ -110,19 +110,19 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// <summary>Find a user by id, or null.</summary>
     /// <param name="userId">The user id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityUser?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default)
         => repository.FindByIdAsync(userId, cancellationToken);
 
     /// <summary>Find a user by user name (case-insensitive), or null.</summary>
     /// <param name="userName">The user name.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityUser?> FindByNameAsync(string userName, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByNameAsync(string userName, CancellationToken cancellationToken = default)
         => repository.FindByNormalizedUserNameAsync(userName.ToCanonical() ?? string.Empty, cancellationToken);
 
     /// <summary>Find a user by email (case-insensitive), or null.</summary>
     /// <param name="email">The email.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityUser?> FindByEmailAsync(string email, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> FindByEmailAsync(string email, CancellationToken cancellationToken = default)
         => repository.FindByNormalizedEmailAsync(email.ToCanonical() ?? string.Empty, cancellationToken);
 
     /// <summary>
@@ -137,7 +137,7 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
             && MailAddress.TryCreate(email, out var address)
             && string.Equals(address.Address, email, StringComparison.Ordinal);
 
-    private static void ApplyNormalization(IdentityUser user)
+    private static void ApplyNormalization(IdentityUserEntity user)
     {
         user.NormalizedUserName = user.UserName.ToCanonical();
         user.NormalizedEmail = user.Email.ToCanonical();

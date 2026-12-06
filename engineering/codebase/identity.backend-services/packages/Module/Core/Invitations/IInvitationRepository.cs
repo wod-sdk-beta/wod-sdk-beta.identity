@@ -6,22 +6,22 @@ public interface IInvitationRepository
     /// <summary>Stores a new invitation.</summary>
     /// <param name="invitation">The invitation.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task AddAsync(IdentityInvitation invitation, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentityInvitationEntity invitation, CancellationToken cancellationToken = default);
 
     /// <summary>The invitation whose token has the digest, or null.</summary>
     /// <param name="tokenHash">The hex SHA-256 of the token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityInvitation?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default);
+    Task<IdentityInvitationEntity?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default);
 
     /// <summary>The invitation with the id, or null.</summary>
     /// <param name="id">The invitation.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityInvitation?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IdentityInvitationEntity?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>The organization's invitations, newest first.</summary>
     /// <param name="organizationId">The organization.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IReadOnlyList<IdentityInvitation>> ListAsync(Guid organizationId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentityInvitationEntity>> ListAsync(Guid organizationId, CancellationToken cancellationToken = default);
 
     /// <summary>Mark the invitation redeemed by <paramref name="userId"/>, only while it is unused, standing and before its end.</summary>
     /// <param name="id">The invitation.</param>

@@ -27,7 +27,7 @@ public sealed class UserAccountServiceTests
         using var scope = provider.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<UserAccountService>();
 
-        var user = new IdentityUser { UserName = "alice", Email = "alice@example.test" };
+        var user = new IdentityUserEntity { UserName = "alice", Email = "alice@example.test" };
         (await service.CreateAsync(user)).IsSuccess.Should().BeTrue();
         user.Id.Version.Should().Be(7);                // a uuid v7, assigned at creation
         user.NormalizedUserName.Should().Be("ALICE");
@@ -49,8 +49,8 @@ public sealed class UserAccountServiceTests
         using var scope = provider.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<UserAccountService>();
 
-        (await service.CreateAsync(new IdentityUser { UserName = "bob", Email = "bob@x.test" })).IsSuccess.Should().BeTrue();
-        var duplicate = await service.CreateAsync(new IdentityUser { UserName = "BOB", Email = "bob2@x.test" });
+        (await service.CreateAsync(new IdentityUserEntity { UserName = "bob", Email = "bob@x.test" })).IsSuccess.Should().BeTrue();
+        var duplicate = await service.CreateAsync(new IdentityUserEntity { UserName = "BOB", Email = "bob2@x.test" });
 
         duplicate.IsSuccess.Should().BeFalse();
         duplicate.Errors.Should().Contain(e => e.Code == "DuplicateUserName");
@@ -64,9 +64,9 @@ public sealed class UserAccountServiceTests
         using var scope = provider.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<UserAccountService>();
         var repository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-        var original = new IdentityUser { UserName = "tracked", Email = "tracked@example.test" };
+        var original = new IdentityUserEntity { UserName = "tracked", Email = "tracked@example.test" };
         (await service.CreateAsync(original)).IsSuccess.Should().BeTrue();
-        var replacement = new IdentityUser
+        var replacement = new IdentityUserEntity
         {
             Id = original.Id,
             UserName = original.UserName,

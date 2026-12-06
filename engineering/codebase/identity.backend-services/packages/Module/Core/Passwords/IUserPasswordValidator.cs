@@ -8,5 +8,5 @@ public interface IUserPasswordValidator
     /// <param name="password">The candidate password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The failures; empty when the password passes.</returns>
-    Task<IReadOnlyList<IdentityError>> ValidateAsync(IdentityUser user, string password, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentityError>> ValidateAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default);
 }

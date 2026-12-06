@@ -35,7 +35,7 @@ public sealed class UserPasskeyService(
     /// <summary>Starts adding a passkey for <paramref name="user"/>; the user's existing passkeys are excluded.</summary>
     /// <param name="user">The signed-in user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<PasskeyCeremonyModel> BeginCreationAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<PasskeyCeremonyModel> BeginCreationAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var existing = await passkeys.ListAsync(user.Id, cancellationToken);
@@ -56,7 +56,7 @@ public sealed class UserPasskeyService(
     /// <param name="credentialJson">The <c>PublicKeyCredential</c> JSON from <c>navigator.credentials.create</c>.</param>
     /// <param name="name">A label for the passkey, such as the device; null names it "Passkey".</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> CompleteCreationAsync(IdentityUser user, string state, string credentialJson, string? name = null, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> CompleteCreationAsync(IdentityUserEntity user, string state, string credentialJson, string? name = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (Open(state, Creation) is not { } ceremony || ceremony.Subject != IdOf(user) || Parse<AuthenticatorAttestationRawResponse>(credentialJson) is not { } response)
@@ -73,7 +73,7 @@ public sealed class UserPasskeyService(
             var credential = made.Result ?? throw new Fido2VerificationException(made.ErrorMessage ?? "The attestation did not verify.");
             var now = time.GetUtcNow();
             await passkeys.AddAsync(
-                new IdentityPasskey
+                new IdentityPasskeyEntity
                 {
                     Id = Guid.CreateVersion7(now),
                     UserId = user.Id,
@@ -109,7 +109,7 @@ public sealed class UserPasskeyService(
     /// <param name="state">The state from <see cref="BeginSignIn"/>.</param>
     /// <param name="credentialJson">The <c>PublicKeyCredential</c> JSON from <c>navigator.credentials.get</c>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityUser?> VerifySignInAsync(string state, string credentialJson, CancellationToken cancellationToken = default)
+    public async Task<IdentityUserEntity?> VerifySignInAsync(string state, string credentialJson, CancellationToken cancellationToken = default)
     {
         if (Open(state, SignIn) is not { } ceremony
             || Parse<AuthenticatorAssertionRawResponse>(credentialJson) is not { } response
@@ -140,7 +140,7 @@ public sealed class UserPasskeyService(
     /// <summary>The user's passkeys, without key material.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<PasskeyModel>> ListAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PasskeyModel>> ListAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return [.. (await passkeys.ListAsync(user.Id, cancellationToken)).Select(passkey => new PasskeyModel
@@ -156,7 +156,7 @@ public sealed class UserPasskeyService(
     /// <param name="user">The user.</param>
     /// <param name="id">The passkey.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> RemoveAsync(IdentityUser user, Guid id, CancellationToken cancellationToken = default)
+    public Task<bool> RemoveAsync(IdentityUserEntity user, Guid id, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return passkeys.RemoveAsync(user.Id, id, cancellationToken);
@@ -234,7 +234,7 @@ public sealed class UserPasskeyService(
 
     private static IdentityResult Invalid(string description) => IdentityUserExtensions.Failure(IdentityErrorCodeConstants.InvalidPasskey, description);
 
-    private static byte[] UserHandle(IdentityUser user) => SHA256.HashData(Encoding.UTF8.GetBytes("wow2-passkey:" + IdOf(user)));
+    private static byte[] UserHandle(IdentityUserEntity user) => SHA256.HashData(Encoding.UTF8.GetBytes("wow2-passkey:" + IdOf(user)));
 
-    private static string IdOf(IdentityUser user) => user.Id.ToString();
+    private static string IdOf(IdentityUserEntity user) => user.Id.ToString();
 }

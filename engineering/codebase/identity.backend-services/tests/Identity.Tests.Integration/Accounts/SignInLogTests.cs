@@ -34,7 +34,7 @@ public sealed class SignInLogTests
     {
         await using var host = CreateHost();
         await using var scope = host.Scope();
-        var user = new IdentityUser { UserName = "vera", Email = "vera@example.test" };
+        var user = new IdentityUserEntity { UserName = "vera", Email = "vera@example.test" };
         await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password);
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
 
@@ -65,7 +65,7 @@ public sealed class SignInLogTests
         await using var host = CreateHost();
         await using var scope = host.Scope();
         var services = scope.ServiceProvider;
-        var user = new IdentityUser { UserName = "wade", Email = "wade@example.test" };
+        var user = new IdentityUserEntity { UserName = "wade", Email = "wade@example.test" };
         await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password);
         var twoFactor = services.GetRequiredService<UserTwoFactorService>();
         var totp = services.GetRequiredService<ITotpService>();
@@ -96,7 +96,7 @@ public sealed class SignInLogTests
         await using (var seed = host.Scope())
         {
             var context = seed.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            context.SignInLog.AddRange(Enumerable.Range(0, 40).Select(day => new IdentitySignInLogEntry
+            context.SignInLog.AddRange(Enumerable.Range(0, 40).Select(day => new IdentitySignInLogEntryEntity
             {
                 OccurredAt = now.AddDays(-day).AddMinutes(-1),
                 Method = SignInMethodConstants.Password,
@@ -122,8 +122,8 @@ public sealed class SignInLogTests
         await using (var seed = host.Scope())
         {
             var context = seed.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            context.SignInLog.Add(new IdentitySignInLogEntry { OccurredAt = host.Time.GetUtcNow().AddDays(-181), Method = "password", Result = "failed" });
-            context.SignInLog.Add(new IdentitySignInLogEntry { OccurredAt = host.Time.GetUtcNow().AddDays(-179), Method = "password", Result = "failed" });
+            context.SignInLog.Add(new IdentitySignInLogEntryEntity { OccurredAt = host.Time.GetUtcNow().AddDays(-181), Method = "password", Result = "failed" });
+            context.SignInLog.Add(new IdentitySignInLogEntryEntity { OccurredAt = host.Time.GetUtcNow().AddDays(-179), Method = "password", Result = "failed" });
             await context.SaveChangesAsync();
         }
 
@@ -136,7 +136,7 @@ public sealed class SignInLogTests
         (await RowsAsync(host)).Should().ContainSingle().Which.OccurredAt.Should().Be(host.Time.GetUtcNow().AddDays(-179));
     }
 
-    private static async Task<List<IdentitySignInLogEntry>> RowsAsync(AccountsHost host)
+    private static async Task<List<IdentitySignInLogEntryEntity>> RowsAsync(AccountsHost host)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().SignInLog.AsNoTracking().OrderBy(row => row.Id).ToListAsync();

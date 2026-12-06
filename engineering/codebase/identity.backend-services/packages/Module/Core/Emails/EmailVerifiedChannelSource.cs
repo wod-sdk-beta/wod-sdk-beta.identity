@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
 public sealed class EmailVerifiedChannelSource : IUserVerifiedChannelSource
 {
     /// <inheritdoc />
-    public Task<IReadOnlyList<VerifiedChannel>> ListAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<VerifiedChannel>> ListAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         IReadOnlyList<VerifiedChannel> channels = user.IsEmailConfirmed && !string.IsNullOrWhiteSpace(user.Email)

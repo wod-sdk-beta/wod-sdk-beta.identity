@@ -16,7 +16,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
 public sealed class TelegramVerifiedChannelSource(TelegramLinkService links) : IUserVerifiedChannelSource
 {
     /// <inheritdoc />
-    public async Task<IReadOnlyList<VerifiedChannel>> ListAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<VerifiedChannel>> ListAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!links.IsEnabled || !user.IsPhoneNumberConfirmed || PhoneNumberPolicy.Normalize(user.PhoneNumber) is not { } phone)

@@ -341,7 +341,7 @@ public sealed class TrustedContactApiTests
             .CreateAsync(new InstanceAdminRequest { DisplayName = "Sultonbek", PhoneNumber = OwnerPhone });
         created.Status.Should().Be(InstanceAdminStatus.Created, created.Error);
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(created.UserId!.Value))!;
-        var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         await LinkAsync(scope.ServiceProvider, OwnerPhone, OwnerChat);
         return (organization.Id, owner.Id);
@@ -351,7 +351,7 @@ public sealed class TrustedContactApiTests
     private static async Task<Guid> CreatePersonAsync(WebApiTestHost<Program> host, string name, string phone, long? chatId)
     {
         await using var scope = host.Services.CreateAsyncScope();
-        var person = new IdentityUser { UserName = phone, DisplayName = name, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var person = new IdentityUserEntity { UserName = phone, DisplayName = name, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
         if (chatId is { } chat)
             await LinkAsync(scope.ServiceProvider, phone, chat);
@@ -359,7 +359,7 @@ public sealed class TrustedContactApiTests
     }
 
     private static async Task LinkAsync(IServiceProvider services, string phone, long chatId)
-        => await services.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+        => await services.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
         {
             Id = Guid.CreateVersion7(),
             BotUserName = BotUserName,

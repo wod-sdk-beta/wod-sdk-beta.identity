@@ -8,7 +8,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 public sealed class TrustedContactDeletionHandler(ITrustedContactRepository repository, IDeviceConfirmationRepository devices) : IAccountDeletionHandler
 {
     /// <inheritdoc />
-    public async Task HandleAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         await repository.RemoveAllOfAsync(user.Id, cancellationToken);

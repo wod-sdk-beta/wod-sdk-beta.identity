@@ -12,7 +12,7 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
     /// <param name="user">The user.</param>
     /// <param name="roleName">The role name (case-insensitive).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> AddToRoleAsync(IdentityUser user, string roleName, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> AddToRoleAsync(IdentityUserEntity user, string roleName, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (await roles.FindByNameAsync(roleName, cancellationToken) is not { } role)
@@ -28,7 +28,7 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
     /// <param name="user">The user.</param>
     /// <param name="roleName">The role name (case-insensitive).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RemoveFromRoleAsync(IdentityUser user, string roleName, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RemoveFromRoleAsync(IdentityUserEntity user, string roleName, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (await roles.FindByNameAsync(roleName, cancellationToken) is not { } role)
@@ -44,7 +44,7 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
     /// <param name="user">The user.</param>
     /// <param name="roleName">The role name (case-insensitive).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> IsInRoleAsync(IdentityUser user, string roleName, CancellationToken cancellationToken = default)
+    public async Task<bool> IsInRoleAsync(IdentityUserEntity user, string roleName, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return await roles.FindByNameAsync(roleName, cancellationToken) is { } role
@@ -54,7 +54,7 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
     /// <summary>The names of the user's roles, ordered.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<string>> GetRolesAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<string>> GetRolesAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return memberships.GetRoleNamesAsync(user.Id, cancellationToken);

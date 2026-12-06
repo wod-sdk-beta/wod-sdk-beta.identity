@@ -289,7 +289,7 @@ public sealed class ServiceTokenTests : IAsyncLifetime
     {
         await using var scope = _server.Host.Services.CreateAsyncScope();
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(person))!;
-        var organization = new IdentityOrganization { Name = "Exchange", Slug = $"exchange-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "Exchange", Slug = $"exchange-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         return organization.Id;
     }
@@ -306,6 +306,6 @@ public sealed class ServiceTokenTests : IAsyncLifetime
     {
         await using var scope = _server.Host.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        (await context.Set<IdentityOidcToken>().CountAsync()).Should().Be(expected, "service tokens stay out of the token table");
+        (await context.Set<IdentityOidcTokenEntity>().CountAsync()).Should().Be(expected, "service tokens stay out of the token table");
     }
 }

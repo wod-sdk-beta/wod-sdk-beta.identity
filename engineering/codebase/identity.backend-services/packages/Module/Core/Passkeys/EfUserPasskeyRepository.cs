@@ -6,10 +6,10 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
 /// <param name="context">The identity context.</param>
 public sealed class EfUserPasskeyRepository(IdentityDbContext context) : IUserPasskeyRepository
 {
-    private DbSet<IdentityPasskey> Passkeys => context.Set<IdentityPasskey>();
+    private DbSet<IdentityPasskeyEntity> Passkeys => context.Set<IdentityPasskeyEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentityPasskey passkey, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentityPasskeyEntity passkey, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(passkey);
         Passkeys.Add(passkey);
@@ -17,11 +17,11 @@ public sealed class EfUserPasskeyRepository(IdentityDbContext context) : IUserPa
     }
 
     /// <inheritdoc />
-    public Task<IdentityPasskey?> FindAsync(byte[] credentialId, CancellationToken cancellationToken = default)
+    public Task<IdentityPasskeyEntity?> FindAsync(byte[] credentialId, CancellationToken cancellationToken = default)
         => Passkeys.AsNoTracking().FirstOrDefaultAsync(p => p.CredentialId == credentialId, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityPasskey>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityPasskeyEntity>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
         => await Passkeys.AsNoTracking().Where(p => p.UserId == userId).OrderBy(p => p.CreatedAt).ToListAsync(cancellationToken);
 
     /// <inheritdoc />

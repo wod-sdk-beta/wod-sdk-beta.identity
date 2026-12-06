@@ -292,7 +292,7 @@ public sealed partial class AccountEndpointTests
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var services = scope.ServiceProvider;
-            await services.GetRequiredService<RoleService>().CreateAsync(new IdentityRole { Name = "beta" });
+            await services.GetRequiredService<RoleService>().CreateAsync(new IdentityRoleEntity { Name = "beta" });
             var kim = await services.GetRequiredService<UserAccountService>().FindByEmailAsync("kim@example.test");
             await services.GetRequiredService<UserRoleService>().AddToRoleAsync(kim!, "beta");
         }
@@ -320,10 +320,10 @@ public sealed partial class AccountEndpointTests
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            (await db.Set<IdentityRefreshToken>().CountAsync()).Should().Be(0);
-            (await db.Set<IdentityUserRole>().CountAsync()).Should().Be(0);
-            (await db.Set<IdentityUser>().CountAsync()).Should().Be(0, "an erased account resolves no more");
-            var erased = await db.Set<IdentityUser>().IgnoreQueryFilters().SingleAsync();
+            (await db.Set<IdentityRefreshTokenEntity>().CountAsync()).Should().Be(0);
+            (await db.Set<IdentityUserRoleEntity>().CountAsync()).Should().Be(0);
+            (await db.Set<IdentityUserEntity>().CountAsync()).Should().Be(0, "an erased account resolves no more");
+            var erased = await db.Set<IdentityUserEntity>().IgnoreQueryFilters().SingleAsync();
             erased.Should().BeEquivalentTo(
                 new { UserName = (string?)null, Email = (string?)null, PasswordHash = (string?)null },
                 options => options.ExcludingMissingMembers());
@@ -434,13 +434,13 @@ public sealed partial class AccountEndpointTests
     {
         public string Section => "notes";
 
-        public Task<object?> ExportAsync(IdentityUser user, CancellationToken cancellationToken = default)
+        public Task<object?> ExportAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
             => Task.FromResult<object?>($"notes of {user.Email}");
     }
 
     private sealed class NotesDeletionHandler(DeletionLog log) : IAccountDeletionHandler
     {
-        public Task HandleAsync(IdentityUser user, CancellationToken cancellationToken = default)
+        public Task HandleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
         {
             log.Deleted.Add(user.Email!);
             return Task.CompletedTask;

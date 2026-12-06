@@ -27,7 +27,7 @@ public sealed class UserClaimsPrincipalFactory(
     /// <param name="user">The signed-in user.</param>
     /// <param name="authenticationType">The identity's authentication type; must be non-empty for the identity to count as authenticated.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<ClaimsPrincipal> CreateAsync(IdentityUser user, string authenticationType = DefaultAuthenticationType, CancellationToken cancellationToken = default)
+    public async Task<ClaimsPrincipal> CreateAsync(IdentityUserEntity user, string authenticationType = DefaultAuthenticationType, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(authenticationType);

@@ -6,12 +6,12 @@ public interface ISignUpRequestRepository
     /// <summary>Saves a new sign-up, pruning those a day past their expiry.</summary>
     /// <param name="request">The sign-up.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task AddAsync(IdentitySignUpRequest request, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentitySignUpRequestEntity request, CancellationToken cancellationToken = default);
 
     /// <summary>The sign-up with the id, or null.</summary>
     /// <param name="id">The sign-up.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentitySignUpRequest?> FindAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IdentitySignUpRequestEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Finishes a waiting sign-up as joined by <paramref name="userId"/> or refused with <paramref name="failureCode"/>, dropping its picture.</summary>
     /// <param name="id">The sign-up.</param>

@@ -21,7 +21,7 @@ internal sealed class OidcSignalRelay(IEventBus bus, OidcServerOptions options, 
     private static readonly TimeSpan ExpiryMargin = TimeSpan.FromMinutes(1);
 
     /// <inheritdoc />
-    public async Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(sessions);
         if (!HasTargets())

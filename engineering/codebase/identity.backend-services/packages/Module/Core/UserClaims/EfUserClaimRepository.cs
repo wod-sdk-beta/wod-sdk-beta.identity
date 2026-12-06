@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.UserClaims;
 /// <param name="context">The identity context.</param>
 public sealed class EfUserClaimRepository(IdentityDbContext context) : IUserClaimRepository
 {
-    private DbSet<IdentityUserClaim> Claims => context.Set<IdentityUserClaim>();
+    private DbSet<IdentityUserClaimEntity> Claims => context.Set<IdentityUserClaimEntity>();
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Claim>> GetAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -21,7 +21,7 @@ public sealed class EfUserClaimRepository(IdentityDbContext context) : IUserClai
     public async Task AddAsync(Guid userId, IEnumerable<Claim> claims, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(claims);
-        Claims.AddRange(claims.Select(claim => new IdentityUserClaim { UserId = userId, ClaimType = claim.Type, ClaimValue = claim.Value }));
+        Claims.AddRange(claims.Select(claim => new IdentityUserClaimEntity { UserId = userId, ClaimType = claim.Type, ClaimValue = claim.Value }));
         await context.SaveChangesAsync(cancellationToken);
     }
 
@@ -49,7 +49,7 @@ public sealed class EfUserClaimRepository(IdentityDbContext context) : IUserClai
         return matches.Count;
     }
 
-    private Task<List<IdentityUserClaim>> MatchesAsync(Guid userId, Claim claim, CancellationToken cancellationToken)
+    private Task<List<IdentityUserClaimEntity>> MatchesAsync(Guid userId, Claim claim, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(claim);
         return Claims

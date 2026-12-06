@@ -13,7 +13,7 @@ identity.AddOrganizations(o =>
     o.Roles["owner"] = ["can-edit", "can-approve"];       // optional: permissions for the owner too
 });
 
-var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
 await organizations.CreateAsync(ocharo, founder);          // the creator becomes owner
 await organizations.AddMemberAsync(ocharo, member, "editor");
 await organizations.ChangeRoleAsync(ocharo, member, "viewer");

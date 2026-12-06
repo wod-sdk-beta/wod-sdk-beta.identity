@@ -83,7 +83,7 @@ internal sealed class OidcClaimMapper(
     /// <param name="user">The person.</param>
     /// <param name="client">The client the tokens are for.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<ClaimsPrincipal> ApplyAsync(ClaimsIdentity identity, IdentityUser user, OidcClientProfile client, CancellationToken cancellationToken)
+    public async Task<ClaimsPrincipal> ApplyAsync(ClaimsIdentity identity, IdentityUserEntity user, OidcClientProfile client, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(identity);
         ArgumentNullException.ThrowIfNull(user);
@@ -110,7 +110,7 @@ internal sealed class OidcClaimMapper(
     /// <param name="identity">The identity.</param>
     /// <param name="user">The person.</param>
     /// <param name="securityStampClaimType">The claim type the stamp travels under.</param>
-    internal static void SetPersonClaims(ClaimsIdentity identity, IdentityUser user, string securityStampClaimType)
+    internal static void SetPersonClaims(ClaimsIdentity identity, IdentityUserEntity user, string securityStampClaimType)
     {
         foreach (var type in PersonClaimTypes.Append(securityStampClaimType))
             identity.RemoveClaims(type);
@@ -139,7 +139,7 @@ internal sealed class OidcClaimMapper(
     /// user name; the id last.
     /// </summary>
     /// <param name="user">The person.</param>
-    internal static string DisplayNameOf(IdentityUser user)
+    internal static string DisplayNameOf(IdentityUserEntity user)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!string.IsNullOrWhiteSpace(user.DisplayName))

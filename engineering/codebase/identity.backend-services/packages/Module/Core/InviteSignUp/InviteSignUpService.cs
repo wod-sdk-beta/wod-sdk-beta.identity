@@ -77,7 +77,7 @@ public sealed class InviteSignUpService(
         if (CheckPicture(request.Picture, profile.Picture, out var picture) is { } pictureRefusal)
             return InviteSignUpStartResult.Of(InviteSignUpStartStatus.Invalid, pictureRefusal);
 
-        IdentityUser? contact = null;
+        IdentityUserEntity? contact = null;
         if (request.Verification == InviteSignUpVerification.TrustedContact)
         {
             var (refusal, found) = await ContactOfAsync(lookup.Invitation, cancellationToken);
@@ -95,7 +95,7 @@ public sealed class InviteSignUpService(
 
         var now = time.GetUtcNow();
         var secret = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(SecretBytes));
-        var signUpRequest = new IdentitySignUpRequest
+        var signUpRequest = new IdentitySignUpRequestEntity
         {
             Id = Guid.CreateVersion7(now),
             InvitationId = lookup.Invitation.Id,
@@ -272,7 +272,7 @@ public sealed class InviteSignUpService(
     }
 
     /// <summary>The invitation's trusted contact when a code can reach them now, or why a sign-up cannot go through them.</summary>
-    private async Task<(IdentityResult? Refusal, IdentityUser? Contact)> ContactOfAsync(IdentityInvitation invitation, CancellationToken cancellationToken)
+    private async Task<(IdentityResult? Refusal, IdentityUserEntity? Contact)> ContactOfAsync(IdentityInvitationEntity invitation, CancellationToken cancellationToken)
     {
         if (trustedContacts is not { IsEnabled: true })
             return (IdentityUserExtensions.Failure(TrustedContactErrorCodeConstants.TrustedContactsOff, "Trusted contacts are off on this instance."), null);
@@ -289,7 +289,7 @@ public sealed class InviteSignUpService(
         => IdentityUserExtensions.Failure(TrustedContactErrorCodeConstants.TrustedContactUnavailable, "The trusted contact cannot receive a code now; verify with your own Telegram.");
 
     /// <summary>The person holding <paramref name="phone"/> confirmed, given the sign-up's name and picture where they lack one, or a new person holding it.</summary>
-    private async Task<IdentityUser?> PersonOfAsync(string phone, IdentitySignUpRequest request, CancellationToken cancellationToken)
+    private async Task<IdentityUserEntity?> PersonOfAsync(string phone, IdentitySignUpRequestEntity request, CancellationToken cancellationToken)
     {
         var person = await users.FindByConfirmedPhoneNumberAsync(phone, cancellationToken);
         if (person is not null)
@@ -314,9 +314,9 @@ public sealed class InviteSignUpService(
     }
 
     /// <summary>Creates a person holding <paramref name="phone"/> confirmed (or none) under <paramref name="userName"/>; null when the name is taken.</summary>
-    private async Task<IdentityUser?> CreateAsync(string? phone, string userName, string? displayName, CancellationToken cancellationToken)
+    private async Task<IdentityUserEntity?> CreateAsync(string? phone, string userName, string? displayName, CancellationToken cancellationToken)
     {
-        var user = new IdentityUser { UserName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = phone is not null, DisplayName = displayName };
+        var user = new IdentityUserEntity { UserName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = phone is not null, DisplayName = displayName };
         var result = await accounts.CreateAsync(user, cancellationToken);
         if (result.IsSuccess)
             return user;
@@ -326,7 +326,7 @@ public sealed class InviteSignUpService(
             : throw new InvalidOperationException(result.Errors[0].Description);
     }
 
-    private async Task<string> FailAsync(IdentitySignUpRequest request, string failureCode, string reply, CancellationToken cancellationToken)
+    private async Task<string> FailAsync(IdentitySignUpRequestEntity request, string failureCode, string reply, CancellationToken cancellationToken)
     {
         await requests.TryCompleteAsync(request.Id, userId: null, failureCode, time.GetUtcNow(), cancellationToken);
         return reply;

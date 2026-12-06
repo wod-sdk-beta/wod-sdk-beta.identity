@@ -72,7 +72,7 @@ public sealed class UserPasswordChangeService(
     /// <param name="user">The person.</param>
     /// <param name="typedPassword">The password as typed.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> IsChangeRequiredAsync(IdentityUser user, string typedPassword, CancellationToken cancellationToken = default)
+    public async Task<bool> IsChangeRequiredAsync(IdentityUserEntity user, string typedPassword, CancellationToken cancellationToken = default)
         => !(await passwords.ValidateRulesAsync(user, typedPassword, cancellationToken)).IsSuccess;
 
     /// <summary>
@@ -80,7 +80,7 @@ public sealed class UserPasswordChangeService(
     /// else: a purpose token bound to the person and their security stamp, so the change that follows spends it.
     /// </summary>
     /// <param name="user">The person whose password matched.</param>
-    public string IssueRequiredChangeTicket(IdentityUser user)
+    public string IssueRequiredChangeTicket(IdentityUserEntity user)
     {
         ArgumentNullException.ThrowIfNull(user);
         return PasswordChangeTokens.Compose(user.Id, tokens.Issue(user, UserTokenPurposeConstants.PasswordChangeRequired));
@@ -89,7 +89,7 @@ public sealed class UserPasswordChangeService(
     /// <summary>The person a live forced-change ticket names; null when the ticket is malformed, expired, or spent by a change.</summary>
     /// <param name="ticket">The ticket the sign-in answered with.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityUser?> RedeemRequiredChangeTicketAsync(string? ticket, CancellationToken cancellationToken = default)
+    public async Task<IdentityUserEntity?> RedeemRequiredChangeTicketAsync(string? ticket, CancellationToken cancellationToken = default)
     {
         if (!PasswordChangeTokens.TryParse(ticket, out var userId, out var token))
             return null;
@@ -106,7 +106,7 @@ public sealed class UserPasswordChangeService(
     /// <param name="user">The person changing their password.</param>
     /// <param name="culture">The recipient's culture for the wording; null takes the current UI culture.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<PasswordChangeConfirmationResult> SendConfirmationAsync(IdentityUser user, CultureInfo? culture = null, CancellationToken cancellationToken = default)
+    public async Task<PasswordChangeConfirmationResult> SendConfirmationAsync(IdentityUserEntity user, CultureInfo? culture = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var confirmation = Change.Confirmation;
@@ -168,7 +168,7 @@ public sealed class UserPasswordChangeService(
     /// <param name="currentSessionId">The session the change is made in, which stays signed in unless <see cref="PasswordChangeOptions.IsSignInAgainRequired"/>; null for none.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<PasswordChangeResult> ChangeAsync(
-        IdentityUser user,
+        IdentityUserEntity user,
         string? currentPassword,
         string newPassword,
         string? code,
@@ -225,7 +225,7 @@ public sealed class UserPasswordChangeService(
             : invalid;
     }
 
-    private async Task<PasswordChangeResult> StoreAsync(IdentityUser user, string newPassword, Guid? currentSessionId, CancellationToken cancellationToken)
+    private async Task<PasswordChangeResult> StoreAsync(IdentityUserEntity user, string newPassword, Guid? currentSessionId, CancellationToken cancellationToken)
     {
         var stored = await passwords.ReplaceValidatedAsync(user, newPassword, cancellationToken);
         if (!stored.IsSuccess)
@@ -263,7 +263,7 @@ public sealed class UserPasswordChangeService(
         };
     }
 
-    private OtpDeliveryEnvelopeModel LinkEnvelope(IdentityUser user, VerifiedChannel channel, string code, CultureInfo culture)
+    private OtpDeliveryEnvelopeModel LinkEnvelope(IdentityUserEntity user, VerifiedChannel channel, string code, CultureInfo culture)
     {
         var token = PasswordChangeTokens.Compose(user.Id, code);
         var link = Change.LinkTemplate!.Replace(PasswordChangeOptions.TokenPlaceholder, Uri.EscapeDataString(token), StringComparison.Ordinal);
@@ -280,5 +280,5 @@ public sealed class UserPasswordChangeService(
         };
     }
 
-    private static string SubjectOf(IdentityUser user) => user.Id.ToString();
+    private static string SubjectOf(IdentityUserEntity user) => user.Id.ToString();
 }

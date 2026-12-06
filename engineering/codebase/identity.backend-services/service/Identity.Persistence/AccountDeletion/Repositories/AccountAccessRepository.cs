@@ -9,9 +9,9 @@ public sealed class AccountAccessRepository(IdentityDbContext context) : IAccoun
 {
     /// <inheritdoc />
     public Task<bool> HasOrganizationRoleAsync(Guid personId, CancellationToken cancellationToken) =>
-        context.Set<IdentityMembership>().AsNoTracking().AnyAsync(row => row.UserId == personId, cancellationToken);
+        context.Set<IdentityMembershipEntity>().AsNoTracking().AnyAsync(row => row.UserId == personId, cancellationToken);
 
     /// <inheritdoc />
     public Task<bool> HasInstanceRoleAsync(Guid personId, CancellationToken cancellationToken) =>
-        context.Set<IdentityUserRole>().AsNoTracking().AnyAsync(row => row.UserId == personId, cancellationToken);
+        context.Set<IdentityUserRoleEntity>().AsNoTracking().AnyAsync(row => row.UserId == personId, cancellationToken);
 }

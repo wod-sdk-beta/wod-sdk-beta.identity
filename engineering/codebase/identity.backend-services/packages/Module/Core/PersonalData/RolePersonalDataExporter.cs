@@ -10,6 +10,6 @@ public sealed class RolePersonalDataExporter(UserRoleService roles) : IPersonalD
     public string Section => "roles";
 
     /// <inheritdoc />
-    public async Task<object?> ExportAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<object?> ExportAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
         => await roles.GetRolesAsync(user, cancellationToken);
 }

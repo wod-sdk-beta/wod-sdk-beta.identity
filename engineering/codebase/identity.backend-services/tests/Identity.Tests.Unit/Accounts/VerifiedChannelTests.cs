@@ -11,7 +11,7 @@ public sealed class VerifiedChannelTests
     [Fact]
     public async Task EmailSource_ShouldListAConfirmedEmailAsTheEmailChannel()
     {
-        var channels = await new EmailVerifiedChannelSource().ListAsync(new IdentityUser { Email = "a@example.test", IsEmailConfirmed = true });
+        var channels = await new EmailVerifiedChannelSource().ListAsync(new IdentityUserEntity { Email = "a@example.test", IsEmailConfirmed = true });
 
         channels.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Channel = OtpChannelNameConstants.Email, Address = "a@example.test" });
     }
@@ -22,7 +22,7 @@ public sealed class VerifiedChannelTests
     [InlineData("  ", true)]
     public async Task EmailSource_ShouldListNothing_WhenTheEmailIsUnconfirmedOrMissing(string? email, bool isConfirmed)
     {
-        var channels = await new EmailVerifiedChannelSource().ListAsync(new IdentityUser { Email = email, IsEmailConfirmed = isConfirmed });
+        var channels = await new EmailVerifiedChannelSource().ListAsync(new IdentityUserEntity { Email = email, IsEmailConfirmed = isConfirmed });
 
         channels.Should().BeEmpty();
     }

@@ -105,7 +105,7 @@ public sealed class MemberApiTests
         await using var scope = host.Services.CreateAsyncScope();
         var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();
         var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
-        var organization = new IdentityOrganization { Id = id ?? Guid.Empty, Name = "Ocharo", Slug = "org-" + Guid.NewGuid().ToString("N")[..12] };
+        var organization = new IdentityOrganizationEntity { Id = id ?? Guid.Empty, Name = "Ocharo", Slug = "org-" + Guid.NewGuid().ToString("N")[..12] };
         (await organizations.CreateAsync(organization, (await accounts.FindByIdAsync(owner))!)).IsSuccess.Should().BeTrue();
         foreach (var (user, role) in members)
         {

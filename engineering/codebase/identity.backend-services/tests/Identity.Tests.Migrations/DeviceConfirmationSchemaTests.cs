@@ -95,8 +95,8 @@ public sealed class DeviceConfirmationSchemaTests(MigratorPostgresFixture fixtur
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow();
         var account = Guid.CreateVersion7(At);
         var contact = Guid.CreateVersion7(At.AddSeconds(1));
-        var device = new IdentityKnownDevice { UserId = account, DeviceHash = new string('a', 64), ConfirmedByUserId = contact, CreatedAt = At };
-        var confirmation = new IdentityDeviceConfirmation
+        var device = new IdentityKnownDeviceEntity { UserId = account, DeviceHash = new string('a', 64), ConfirmedByUserId = contact, CreatedAt = At };
+        var confirmation = new IdentityDeviceConfirmationEntity
         {
             Id = Guid.CreateVersion7(At),
             UserId = account,
@@ -129,13 +129,13 @@ public sealed class DeviceConfirmationSchemaTests(MigratorPostgresFixture fixtur
         await using (var again = provider.CreateAsyncScope())
         {
             var context = again.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            context.KnownDevices.Add(new IdentityKnownDevice { UserId = account, DeviceHash = device.DeviceHash, ConfirmedByUserId = contact, CreatedAt = At });
+            context.KnownDevices.Add(new IdentityKnownDeviceEntity { UserId = account, DeviceHash = device.DeviceHash, ConfirmedByUserId = contact, CreatedAt = At });
             await FluentActions.Awaiting(() => context.SaveChangesAsync()).Should().ThrowAsync<DbUpdateException>("one row per account and browser");
         }
 
         await using var twin = provider.CreateAsyncScope();
         var twinContext = twin.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        twinContext.DeviceConfirmations.Add(new IdentityDeviceConfirmation
+        twinContext.DeviceConfirmations.Add(new IdentityDeviceConfirmationEntity
         {
             Id = Guid.CreateVersion7(At.AddSeconds(2)),
             UserId = account,

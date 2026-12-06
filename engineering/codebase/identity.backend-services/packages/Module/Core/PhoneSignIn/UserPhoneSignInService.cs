@@ -185,9 +185,9 @@ public sealed class UserPhoneSignInService(
     }
 
     /// <summary>Creates a person holding <paramref name="phone"/> confirmed under <paramref name="userName"/>; null when the name is taken.</summary>
-    private async Task<IdentityUser?> CreateAsync(string phone, string userName, CancellationToken cancellationToken)
+    private async Task<IdentityUserEntity?> CreateAsync(string phone, string userName, CancellationToken cancellationToken)
     {
-        var user = new IdentityUser { UserName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var user = new IdentityUserEntity { UserName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         var result = await accounts.CreateAsync(user, cancellationToken);
         if (result.IsSuccess)
             return user;

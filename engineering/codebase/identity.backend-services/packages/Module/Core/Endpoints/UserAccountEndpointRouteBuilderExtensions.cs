@@ -138,7 +138,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         if (invitation is null && services.GetService<IOptionsMonitor<SignUpOptions>>()?.CurrentValue.IsOpen != true)
             throw CodedError(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
 
-        var user = new IdentityUser { UserName = string.IsNullOrWhiteSpace(request.UserName) ? request.Email : request.UserName, Email = request.Email };
+        var user = new IdentityUserEntity { UserName = string.IsNullOrWhiteSpace(request.UserName) ? request.Email : request.UserName, Email = request.Email };
         var passwords = services.GetRequiredService<UserPasswordService>();
         IdentityResult created;
         if (invitation is null)
@@ -522,7 +522,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         return Results.NoContent();
     }
 
-    private static async Task<IdentityUser> CurrentUserAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IdentityUserEntity> CurrentUserAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
         var claimType = services.GetRequiredService<IdentityCoreOptions>().Claims.UserIdClaimType;
@@ -643,7 +643,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             : throw AppErrorFactory.NotFound("The account has no such passkey.").ToException();
     }
 
-    private static async Task<(IdentityUser User, UserPasskeyService Passkeys)> PasskeysOfAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<(IdentityUserEntity User, UserPasskeyService Passkeys)> PasskeysOfAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
         var claimType = services.GetRequiredService<IdentityCoreOptions>().Claims.UserIdClaimType;
@@ -705,7 +705,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         _ => AppError.Of(AppErrorType.Validation, $"The two-factor method '{result.Method}' is not available for this account.", MessageKey(IdentityErrorCodeConstants.TwoFactorMethodUnavailable)),
     };
 
-    private static async Task<(IdentityUser User, UserTwoFactorService TwoFactor)> TwoFactorOfAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<(IdentityUserEntity User, UserTwoFactorService TwoFactor)> TwoFactorOfAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
         var claimType = services.GetRequiredService<IdentityCoreOptions>().Claims.UserIdClaimType;
@@ -717,7 +717,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     private static async Task<AccessTokenDto> IssueAsync(
         IServiceProvider services,
         ClaimsPrincipal principal,
-        IdentityUser? user,
+        IdentityUserEntity? user,
         string? refreshToken,
         bool isPersistent,
         CancellationToken cancellationToken)
@@ -736,12 +736,12 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         };
     }
 
-    private static async Task<bool> SendConfirmationAsync(IServiceProvider services, IdentityUser user, string? returnUrl, CancellationToken cancellationToken)
+    private static async Task<bool> SendConfirmationAsync(IServiceProvider services, IdentityUserEntity user, string? returnUrl, CancellationToken cancellationToken)
         => services.GetService<UserEmailService>() is { } emails
             && services.GetService<UserAccountMailService>() is { } mail
             && await mail.SendConfirmationAsync(user, emails.IssueConfirmationToken(user), AccountReturnUrl.LocalOrNull(returnUrl), cancellationToken);
 
-    private static async Task<IdentityUser?> FindAsync(IServiceProvider services, string? id, CancellationToken cancellationToken)
+    private static async Task<IdentityUserEntity?> FindAsync(IServiceProvider services, string? id, CancellationToken cancellationToken)
         => TryParseKey(id, out var key)
             ? await services.GetRequiredService<UserAccountService>().FindByIdAsync(key, cancellationToken)
             : null;
@@ -812,5 +812,5 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
 
     private static bool TryParseKey(string? value, out Guid key) => Guid.TryParse(value, out key);
 
-    private static string IdOf(IdentityUser user) => user.Id.ToString();
+    private static string IdOf(IdentityUserEntity user) => user.Id.ToString();
 }

@@ -27,7 +27,7 @@ public sealed class CreateConsoleOrganizationCommandHandler(UserAccountService a
             return AppResult<ConsoleOrganization>.Fail(conflict);
         }
 
-        var organization = new IdentityOrganization { Id = id, Name = command.Name ?? string.Empty, Slug = command.Slug ?? string.Empty };
+        var organization = new IdentityOrganizationEntity { Id = id, Name = command.Name ?? string.Empty, Slug = command.Slug ?? string.Empty };
         var created = await organizations.CreateAsync(organization, user, cancellationToken);
         if (!created.IsSuccess)
         {

@@ -170,7 +170,7 @@ public sealed class OidcSessionTests(OidcHostFixture fixture)
         return QueryHelpers.ParseQuery(new Uri(new Uri("https://localhost"), location).Query)["returnUrl"].ToString();
     }
 
-    private async Task<IdentitySession> SessionRowAsync(Guid userId)
+    private async Task<IdentitySessionEntity> SessionRowAsync(Guid userId)
     {
         await using var scope = fixture.Server.Host.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions.AsNoTracking().SingleAsync(s => s.UserId == userId);
@@ -184,7 +184,7 @@ public sealed class OidcSessionTests(OidcHostFixture fixture)
         return [.. document.RootElement.GetProperty("data").EnumerateArray().Select(element => element.Clone())];
     }
 
-    private async Task<List<IdentitySignInLogEntry>> LogAsync(Guid userId)
+    private async Task<List<IdentitySignInLogEntryEntity>> LogAsync(Guid userId)
     {
         await using var scope = fixture.Server.Host.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().SignInLog.AsNoTracking().Where(row => row.UserId == userId).ToListAsync();

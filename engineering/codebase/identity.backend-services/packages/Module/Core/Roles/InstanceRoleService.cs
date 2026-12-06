@@ -18,7 +18,7 @@ public sealed class InstanceRoleService(RoleService roles, UserRoleService membe
     /// <param name="user">The person.</param>
     /// <param name="role">One of <see cref="InstanceRoleConstants"/>, any case.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<InstanceRoleGrant> GrantAsync(IdentityUser user, string? role, CancellationToken cancellationToken = default)
+    public async Task<InstanceRoleGrant> GrantAsync(IdentityUserEntity user, string? role, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (InstanceRoleConstants.Find(role) is not { } name)
@@ -45,7 +45,7 @@ public sealed class InstanceRoleService(RoleService roles, UserRoleService membe
     /// <summary>The instance roles <paramref name="user"/> holds, in catalog order.</summary>
     /// <param name="user">The person.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<string>> GetAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<string>> GetAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var held = await memberships.GetRolesAsync(user, cancellationToken);
@@ -64,7 +64,7 @@ public sealed class InstanceRoleService(RoleService roles, UserRoleService membe
         if (await roles.FindByNameAsync(name, cancellationToken) is not null)
             return IdentityResult.Success;
 
-        var created = await roles.CreateAsync(new IdentityRole { Name = name }, cancellationToken);
+        var created = await roles.CreateAsync(new IdentityRoleEntity { Name = name }, cancellationToken);
 
         // A concurrent grant may have seeded it first.
         return created.IsSuccess || await roles.FindByNameAsync(name, cancellationToken) is not null ? IdentityResult.Success : created;

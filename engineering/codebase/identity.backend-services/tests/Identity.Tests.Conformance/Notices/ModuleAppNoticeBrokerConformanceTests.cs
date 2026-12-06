@@ -79,11 +79,11 @@ public sealed class ModuleAppNoticeBrokerConformanceTests : AppNoticeBrokerConfo
         var chat = ++_nextChat;
         var phone = "+99890" + chat.ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
         await using var scope = _provider.CreateAsyncScope();
-        var person = new IdentityUser { UserName = phone, DisplayName = phone, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var person = new IdentityUserEntity { UserName = phone, DisplayName = phone, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).ThrowIfFailed();
         if (isLinked)
         {
-            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(),
                 BotUserName = BotUserName,

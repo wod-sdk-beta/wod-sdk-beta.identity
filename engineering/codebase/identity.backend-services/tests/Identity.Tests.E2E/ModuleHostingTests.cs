@@ -15,7 +15,7 @@ public sealed class ModuleHostingTests(IdentityApiFixture fixture)
         await using (var scope = fixture.Host.Services.CreateAsyncScope())
         {
             var created = await scope.ServiceProvider.GetRequiredService<UserAccountService>()
-                .CreateAsync(new IdentityUser { UserName = userName, Email = $"{userName}@example.test" });
+                .CreateAsync(new IdentityUserEntity { UserName = userName, Email = $"{userName}@example.test" });
 
             created.IsSuccess.Should().BeTrue();
         }

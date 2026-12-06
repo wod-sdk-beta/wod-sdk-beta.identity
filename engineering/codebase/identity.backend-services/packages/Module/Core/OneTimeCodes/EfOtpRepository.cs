@@ -16,7 +16,7 @@ public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time
 {
     private static readonly TimeSpan PruneGrace = TimeSpan.FromHours(1);
 
-    private DbSet<IdentityOtpCode> Codes => context.Set<IdentityOtpCode>();
+    private DbSet<IdentityOtpCodeEntity> Codes => context.Set<IdentityOtpCodeEntity>();
 
     private TimeSpan Retention => options?.SubjectFailureWindow is { } window && window > PruneGrace ? window : PruneGrace;
 
@@ -41,7 +41,7 @@ public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time
         var horizon = time.GetUtcNow() - Retention;
         await Codes.Where(c => c.ExpiresAt < horizon).ExecuteDeleteAsync(cancellationToken);
 
-        var row = new IdentityOtpCode
+        var row = new IdentityOtpCodeEntity
         {
             Id = record.Id,
             SubjectHash = record.SubjectHash,
@@ -115,7 +115,7 @@ public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time
             .ExecuteUpdateAsync(setters => setters.SetProperty(c => c.ConsumedAt, at), cancellationToken) == 1;
     }
 
-    private static OtpRecord RecordOf(IdentityOtpCode row) => new()
+    private static OtpRecord RecordOf(IdentityOtpCodeEntity row) => new()
     {
         Id = row.Id,
         SubjectHash = row.SubjectHash,

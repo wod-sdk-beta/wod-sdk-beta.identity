@@ -6,16 +6,16 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 /// <param name="context">The identity context.</param>
 public sealed class EfDeviceConfirmationRepository(IdentityDbContext context) : IDeviceConfirmationRepository
 {
-    private DbSet<IdentityKnownDevice> Devices => context.Set<IdentityKnownDevice>();
+    private DbSet<IdentityKnownDeviceEntity> Devices => context.Set<IdentityKnownDeviceEntity>();
 
-    private DbSet<IdentityDeviceConfirmation> Confirmations => context.Set<IdentityDeviceConfirmation>();
+    private DbSet<IdentityDeviceConfirmationEntity> Confirmations => context.Set<IdentityDeviceConfirmationEntity>();
 
     /// <inheritdoc />
     public Task<bool> IsKnownAsync(Guid userId, string deviceHash, CancellationToken cancellationToken = default)
         => Devices.AsNoTracking().AnyAsync(d => d.UserId == userId && d.DeviceHash == deviceHash, cancellationToken);
 
     /// <inheritdoc />
-    public async Task RememberAsync(IdentityKnownDevice device, CancellationToken cancellationToken = default)
+    public async Task RememberAsync(IdentityKnownDeviceEntity device, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(device);
         if (await IsKnownAsync(device.UserId, device.DeviceHash, cancellationToken))
@@ -39,7 +39,7 @@ public sealed class EfDeviceConfirmationRepository(IdentityDbContext context) : 
     }
 
     /// <inheritdoc />
-    public async Task ReplaceAsync(IdentityDeviceConfirmation confirmation, CancellationToken cancellationToken = default)
+    public async Task ReplaceAsync(IdentityDeviceConfirmationEntity confirmation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(confirmation);
         await Confirmations
@@ -51,11 +51,11 @@ public sealed class EfDeviceConfirmationRepository(IdentityDbContext context) : 
     }
 
     /// <inheritdoc />
-    public Task<IdentityDeviceConfirmation?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<IdentityDeviceConfirmationEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
         => Confirmations.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityDeviceConfirmation?> FindByTokenAsync(string tokenHash, CancellationToken cancellationToken = default)
+    public Task<IdentityDeviceConfirmationEntity?> FindByTokenAsync(string tokenHash, CancellationToken cancellationToken = default)
         => Confirmations.AsNoTracking().FirstOrDefaultAsync(c => c.TokenHash == tokenHash, cancellationToken);
 
     /// <inheritdoc />

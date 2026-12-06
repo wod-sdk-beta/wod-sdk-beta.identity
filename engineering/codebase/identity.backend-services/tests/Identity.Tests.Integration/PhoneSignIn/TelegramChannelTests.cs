@@ -147,9 +147,9 @@ public sealed class TelegramChannelTests
     }
 
     /// <summary>Creates a person holding <see cref="Phone"/> confirmed, with a password and, if asked, a confirmed email.</summary>
-    private static async Task<IdentityUser> CreatePersonAsync(IServiceProvider services, bool withEmail)
+    private static async Task<IdentityUserEntity> CreatePersonAsync(IServiceProvider services, bool withEmail)
     {
-        var person = new IdentityUser
+        var person = new IdentityUserEntity
         {
             UserName = "lola",
             PhoneNumber = Phone,

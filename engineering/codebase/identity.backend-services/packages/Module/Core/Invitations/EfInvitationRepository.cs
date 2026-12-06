@@ -6,10 +6,10 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
 /// <param name="context">The identity context.</param>
 public sealed class EfInvitationRepository(IdentityDbContext context) : IInvitationRepository
 {
-    private DbSet<IdentityInvitation> Invitations => context.Set<IdentityInvitation>();
+    private DbSet<IdentityInvitationEntity> Invitations => context.Set<IdentityInvitationEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentityInvitation invitation, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentityInvitationEntity invitation, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(invitation);
         Invitations.Add(invitation);
@@ -17,15 +17,15 @@ public sealed class EfInvitationRepository(IdentityDbContext context) : IInvitat
     }
 
     /// <inheritdoc />
-    public Task<IdentityInvitation?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
+    public Task<IdentityInvitationEntity?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
         => Invitations.AsNoTracking().FirstOrDefaultAsync(i => i.TokenHash == tokenHash, cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityInvitation?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<IdentityInvitationEntity?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
         => Invitations.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityInvitation>> ListAsync(Guid organizationId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityInvitationEntity>> ListAsync(Guid organizationId, CancellationToken cancellationToken = default)
         => await Invitations.AsNoTracking().Where(i => i.OrganizationId == organizationId).OrderByDescending(i => i.CreatedAt).ToListAsync(cancellationToken);
 
     /// <inheritdoc />

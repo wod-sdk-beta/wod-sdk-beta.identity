@@ -7,7 +7,7 @@ public sealed record InvitationCreateResult
     public required IdentityResult Result { get; init; }
 
     /// <summary>Gets the stored invitation; null when refused.</summary>
-    public IdentityInvitation? Invitation { get; init; }
+    public IdentityInvitationEntity? Invitation { get; init; }
 
     /// <summary>Gets the link's token, shown this once; null when refused.</summary>
     public string? Token { get; init; }

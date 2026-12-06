@@ -10,7 +10,7 @@ public sealed record InviteSignUpPoll
     public string? FailureCode { get; init; }
 
     /// <summary>Gets the person to sign the browser in as: set on the first poll after the join only.</summary>
-    public IdentityUser? SignInAs { get; init; }
+    public IdentityUserEntity? SignInAs { get; init; }
 
     /// <summary>Gets the app the sign-up serves, for the sign-in log.</summary>
     public string? ClientId { get; init; }

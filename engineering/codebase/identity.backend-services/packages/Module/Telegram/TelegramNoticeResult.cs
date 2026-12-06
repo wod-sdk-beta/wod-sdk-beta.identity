@@ -9,7 +9,7 @@ public sealed record TelegramNoticeResult
     /// <summary>Telegram's id of the sent message; null when not sent.</summary>
     public int? MessageId { get; init; }
 
-    /// <summary>The ledger row of the sent message (<see cref="IdentityTelegramMessage.Id"/>); null when not sent.</summary>
+    /// <summary>The ledger row of the sent message (<see cref="IdentityTelegramMessageEntity.Id"/>); null when not sent.</summary>
     public Guid? RecordId { get; init; }
 
     /// <summary>Telegram's error code for a refusal, such as <c>403</c> for a blocked bot or <c>429</c> for flood control; null when sent, with the bot off, or when Telegram was not reached.</summary>

@@ -5,7 +5,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
 public sealed class PasswordRulesValidator(IdentityCoreOptions options) : IUserPasswordValidator
 {
     /// <inheritdoc />
-    public Task<IReadOnlyList<IdentityError>> ValidateAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentityError>> ValidateAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(password);

@@ -366,7 +366,7 @@ public sealed class NewDeviceConfirmationApiTests
                 var services = scope.ServiceProvider;
                 var organizations = services.GetRequiredService<OrganizationService>();
                 var owner = (await services.GetRequiredService<UserAccountService>().FindByIdAsync(contact))!;
-                var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+                var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
                 (await organizations.CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
                 token = (await services.GetRequiredService<InvitationService>().CreateAsync(organization, owner, "editor", phoneNumber: null, email: null)).Token!;
             }
@@ -602,11 +602,11 @@ public sealed class NewDeviceConfirmationApiTests
     private static async Task<Guid> CreatePersonAsync(WebApiTestHost<Program> host, string name, string phone, long? chatId)
     {
         await using var scope = host.Services.CreateAsyncScope();
-        var person = new IdentityUser { UserName = phone, DisplayName = name, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var person = new IdentityUserEntity { UserName = phone, DisplayName = name, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
         if (chatId is { } chat)
         {
-            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(),
                 BotUserName = BotUserName,
@@ -653,7 +653,7 @@ public sealed class NewDeviceConfirmationApiTests
     private static async Task<string> PhoneLinkAsync(HttpClient client)
         => (await DataAsync(await client.PostAsync("/api/account/manage/phone/telegram-link", null))).GetProperty("telegramLinkUrl").GetString()!;
 
-    private static async Task<List<IdentitySignInLogEntry>> DenialsAsync(WebApiTestHost<Program> host, Guid account)
+    private static async Task<List<IdentitySignInLogEntryEntity>> DenialsAsync(WebApiTestHost<Program> host, Guid account)
     {
         await using var scope = host.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().SignInLog.AsNoTracking().Where(e => e.UserId == account && e.Reason == "device_denied").ToListAsync();
@@ -743,7 +743,7 @@ public sealed class NewDeviceConfirmationApiTests
         public List<Guid> Sessions { get; } = [];
 
         /// <inheritdoc />
-        public Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default)
+        public Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
         {
             Sessions.AddRange(sessions.Select(session => session.Id));
             return Task.CompletedTask;

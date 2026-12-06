@@ -222,7 +222,7 @@ public sealed class ServiceAccountDeletionLimitTests(ServiceAccountDeletionLimit
     {
         await using var scope = Server.Host.Services.CreateAsyncScope();
         var person = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(personId))!;
-        var organization = new IdentityOrganization { Name = "Held", Slug = $"held-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "Held", Slug = $"held-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, person)).IsSuccess.Should().BeTrue();
     }
 
@@ -279,7 +279,7 @@ public sealed class ServiceAccountDeletionLimitTests(ServiceAccountDeletionLimit
         return statuses;
     }
 
-    private async Task<List<IdentitySignInLogEntry>> AuditRowsAsync(Guid person)
+    private async Task<List<IdentitySignInLogEntryEntity>> AuditRowsAsync(Guid person)
     {
         await using var scope = Server.Host.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().SignInLog.AsNoTracking()

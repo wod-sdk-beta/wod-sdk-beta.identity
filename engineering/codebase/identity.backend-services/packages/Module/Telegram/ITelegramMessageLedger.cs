@@ -10,7 +10,7 @@ public interface ITelegramMessageLedger
     /// <param name="message">The message.</param>
     /// <param name="callbacks">Its buttons, each naming <paramref name="message"/>'s id; empty for none.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task AddAsync(IdentityTelegramMessage message, IReadOnlyCollection<IdentityTelegramCallback> callbacks, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentityTelegramMessageEntity message, IReadOnlyCollection<IdentityTelegramCallbackEntity> callbacks, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Makes the account's recorded messages of a kind in a chat due at <paramref name="at"/>, unless they are due already,
@@ -30,10 +30,10 @@ public interface ITelegramMessageLedger
     /// <param name="at">The instant dueness is judged at.</param>
     /// <param name="limit">The most messages to return.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<IReadOnlyList<IdentityTelegramMessage>> FindDueAsync(string botUserName, DateTimeOffset at, int limit, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentityTelegramMessageEntity>> FindDueAsync(string botUserName, DateTimeOffset at, int limit, CancellationToken cancellationToken = default);
 
     /// <summary>Drops cleaned-up messages and their buttons.</summary>
-    /// <param name="ids">The messages' <see cref="IdentityTelegramMessage.Id"/>s.</param>
+    /// <param name="ids">The messages' <see cref="IdentityTelegramMessageEntity.Id"/>s.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     Task RemoveAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 

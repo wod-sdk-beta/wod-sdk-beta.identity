@@ -7,15 +7,15 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
 internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
 {
     private readonly object _gate = new();
-    private readonly List<IdentityTelegramLink> _links = [];
-    private readonly List<IdentityTelegramLinkRequest> _requests = [];
-    private readonly List<IdentityTelegramLinkChange> _changes = [];
+    private readonly List<IdentityTelegramLinkEntity> _links = [];
+    private readonly List<IdentityTelegramLinkRequestEntity> _requests = [];
+    private readonly List<IdentityTelegramLinkChangeEntity> _changes = [];
 
     /// <summary>Whether looking up a pending start link throws, as a database outage would.</summary>
     public bool IsPendingLookupFailing { get; set; }
 
     /// <summary>The links saved so far.</summary>
-    public IReadOnlyList<IdentityTelegramLink> Links
+    public IReadOnlyList<IdentityTelegramLinkEntity> Links
     {
         get
         {
@@ -25,7 +25,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <summary>The pending link changes, as stored.</summary>
-    public IReadOnlyList<IdentityTelegramLinkChange> Changes
+    public IReadOnlyList<IdentityTelegramLinkChangeEntity> Changes
     {
         get
         {
@@ -35,7 +35,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <summary>The start links made so far, as stored.</summary>
-    public IReadOnlyList<IdentityTelegramLinkRequest> Requests
+    public IReadOnlyList<IdentityTelegramLinkRequestEntity> Requests
     {
         get
         {
@@ -45,14 +45,14 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<IdentityTelegramLink>> FindLinksOfUserAsync(string botUserName, long telegramUserId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentityTelegramLinkEntity>> FindLinksOfUserAsync(string botUserName, long telegramUserId, CancellationToken cancellationToken = default)
     {
         lock (_gate)
-            return Task.FromResult<IReadOnlyList<IdentityTelegramLink>>([.. _links.Where(l => l.BotUserName == botUserName && l.TelegramUserId == telegramUserId)]);
+            return Task.FromResult<IReadOnlyList<IdentityTelegramLinkEntity>>([.. _links.Where(l => l.BotUserName == botUserName && l.TelegramUserId == telegramUserId)]);
     }
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLink?> FindLinkAsync(string botUserName, string phoneNumber, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkEntity?> FindLinkAsync(string botUserName, string phoneNumber, CancellationToken cancellationToken = default)
     {
         lock (_gate)
             return Task.FromResult(_links.FirstOrDefault(l => l.BotUserName == botUserName && l.PhoneNumber == phoneNumber));
@@ -72,7 +72,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task SaveLinkAsync(IdentityTelegramLink link, CancellationToken cancellationToken = default)
+    public Task SaveLinkAsync(IdentityTelegramLinkEntity link, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -106,7 +106,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task AddRequestAsync(IdentityTelegramLinkRequest request, CancellationToken cancellationToken = default)
+    public Task AddRequestAsync(IdentityTelegramLinkRequestEntity request, CancellationToken cancellationToken = default)
     {
         lock (_gate)
             _requests.Add(request);
@@ -114,7 +114,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLinkRequest?> FindPendingRequestAsync(string botUserName, string tokenHash, DateTimeOffset at, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkRequestEntity?> FindPendingRequestAsync(string botUserName, string tokenHash, DateTimeOffset at, CancellationToken cancellationToken = default)
     {
         if (IsPendingLookupFailing)
             throw new InvalidOperationException("The database is down.");
@@ -124,7 +124,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLinkRequest?> FindOpenedRequestAsync(string botUserName, long telegramUserId, DateTimeOffset at, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkRequestEntity?> FindOpenedRequestAsync(string botUserName, long telegramUserId, DateTimeOffset at, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -164,7 +164,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task SaveChangeAsync(IdentityTelegramLinkChange change, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
+    public Task SaveChangeAsync(IdentityTelegramLinkChangeEntity change, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -185,7 +185,7 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLinkChange?> FindChangeAsync(string botUserName, string phoneNumber, DateTimeOffset since, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkChangeEntity?> FindChangeAsync(string botUserName, string phoneNumber, DateTimeOffset since, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -210,13 +210,13 @@ internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository
     }
 
     /// <inheritdoc />
-    public Task<bool> TryDeleteChangeAsync(IdentityTelegramLinkChange change, CancellationToken cancellationToken = default)
+    public Task<bool> TryDeleteChangeAsync(IdentityTelegramLinkChangeEntity change, CancellationToken cancellationToken = default)
     {
         lock (_gate)
             return Task.FromResult(_changes.RemoveAll(c => c.Id == change.Id && c.ChatId == change.ChatId && c.TelegramUserId == change.TelegramUserId) == 1);
     }
 
-    private static IdentityTelegramLinkChange Copy(IdentityTelegramLinkChange change) => new()
+    private static IdentityTelegramLinkChangeEntity Copy(IdentityTelegramLinkChangeEntity change) => new()
     {
         Id = change.Id,
         BotUserName = change.BotUserName,

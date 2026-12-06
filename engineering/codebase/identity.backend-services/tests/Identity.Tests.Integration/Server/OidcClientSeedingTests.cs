@@ -131,7 +131,7 @@ public sealed class OidcClientSeedingTests : IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<OidcClientSeeder>().SeedAsync(CancellationToken.None);
     }
 
-    private async Task<IdentityOidcApplication> RowAsync()
+    private async Task<IdentityOidcApplicationEntity> RowAsync()
     {
         await using var scope = _provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().OidcApplications.AsNoTracking().SingleAsync(a => a.ClientId == "app");

@@ -160,7 +160,7 @@ public sealed class OidcCodeFlowTests(OidcHostFixture fixture)
     {
         await using var scope = fixture.Server.Host.Services.CreateAsyncScope();
         var user = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(userId))!;
-        var organization = new IdentityOrganization { Name = "E2E", Slug = $"e2e-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "E2E", Slug = $"e2e-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, user)).IsSuccess.Should().BeTrue();
         return organization.Id;
     }

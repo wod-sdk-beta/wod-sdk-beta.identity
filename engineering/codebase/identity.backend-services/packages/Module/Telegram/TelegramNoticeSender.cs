@@ -67,7 +67,7 @@ public sealed partial class TelegramNoticeSender(
         if (!notice.IsKept)
             await ledger.MakeDueAsync(botUserName, notice.ChatId, notice.Kind, notice.UserId, now, cancellationToken);
 
-        var record = new IdentityTelegramMessage
+        var record = new IdentityTelegramMessageEntity
         {
             Id = Guid.CreateVersion7(now),
             BotUserName = botUserName,
@@ -80,7 +80,7 @@ public sealed partial class TelegramNoticeSender(
             DeleteAt = notice.IsKept ? null : now + current.NoticeLifetime,
         };
         var callbacks = notice.Buttons
-            .Select((button, index) => new IdentityTelegramCallback
+            .Select((button, index) => new IdentityTelegramCallbackEntity
             {
                 Id = Guid.CreateVersion7(now),
                 MessageRecordId = record.Id,

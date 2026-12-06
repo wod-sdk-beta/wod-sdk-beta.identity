@@ -14,7 +14,7 @@ public sealed class ExternalAccountService(IExternalAccountRepository externalAc
     /// <param name="providerKey">The user's stable key at the provider (its subject).</param>
     /// <param name="displayName">Optional provider label for account settings.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> LinkAsync(IdentityUser user, string provider, string providerKey, string? displayName = null, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> LinkAsync(IdentityUserEntity user, string provider, string providerKey, string? displayName = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
@@ -24,7 +24,7 @@ public sealed class ExternalAccountService(IExternalAccountRepository externalAc
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.ExternalAccountAlreadyLinked, $"This {provider} account is already linked.", IdentityUserExtensions.Param("Provider", provider));
 
         await externalAccounts.AddAsync(
-            new IdentityExternalAccount { UserId = user.Id, Provider = provider, ProviderKey = providerKey, ProviderDisplayName = displayName },
+            new IdentityExternalAccountEntity { UserId = user.Id, Provider = provider, ProviderKey = providerKey, ProviderDisplayName = displayName },
             cancellationToken);
         return IdentityResult.Success;
     }
@@ -34,7 +34,7 @@ public sealed class ExternalAccountService(IExternalAccountRepository externalAc
     /// <param name="provider">The provider.</param>
     /// <param name="providerKey">The user's key at the provider.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> UnlinkAsync(IdentityUser user, string provider, string providerKey, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> UnlinkAsync(IdentityUserEntity user, string provider, string providerKey, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return await externalAccounts.RemoveAsync(user.Id, provider, providerKey, cancellationToken)
@@ -46,7 +46,7 @@ public sealed class ExternalAccountService(IExternalAccountRepository externalAc
     /// <param name="provider">The provider.</param>
     /// <param name="providerKey">The user's key at the provider.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityUser?> FindByExternalAccountAsync(string provider, string providerKey, CancellationToken cancellationToken = default)
+    public async Task<IdentityUserEntity?> FindByExternalAccountAsync(string provider, string providerKey, CancellationToken cancellationToken = default)
         => await externalAccounts.FindAsync(provider, providerKey, cancellationToken) is { } account
             ? await accounts.FindByIdAsync(account.UserId, cancellationToken)
             : null;
@@ -54,7 +54,7 @@ public sealed class ExternalAccountService(IExternalAccountRepository externalAc
     /// <summary>The user's linked provider accounts.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<IdentityExternalAccount>> ListAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentityExternalAccountEntity>> ListAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return externalAccounts.GetAsync(user.Id, cancellationToken);

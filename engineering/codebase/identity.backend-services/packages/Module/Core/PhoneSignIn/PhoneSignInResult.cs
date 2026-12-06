@@ -13,7 +13,7 @@ public sealed record PhoneSignInResult
     public string? TelegramLinkUrl { get; init; }
 
     /// <summary>The person the code proved (<see cref="PhoneSignInStatus.Verified"/>); complete with <c>SignInService.SignInAsync</c>.</summary>
-    public IdentityUser? User { get; init; }
+    public IdentityUserEntity? User { get; init; }
 
     /// <summary>Whether this step created <see cref="User"/>.</summary>
     public bool IsUserCreated { get; init; }

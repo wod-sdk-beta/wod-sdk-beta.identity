@@ -6,17 +6,17 @@ public interface IUserPasskeyRepository
     /// <summary>Stores a new passkey.</summary>
     /// <param name="passkey">The passkey.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task AddAsync(IdentityPasskey passkey, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentityPasskeyEntity passkey, CancellationToken cancellationToken = default);
 
     /// <summary>The passkey with <paramref name="credentialId"/>, or null.</summary>
     /// <param name="credentialId">The credential id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityPasskey?> FindAsync(byte[] credentialId, CancellationToken cancellationToken = default);
+    Task<IdentityPasskeyEntity?> FindAsync(byte[] credentialId, CancellationToken cancellationToken = default);
 
     /// <summary>The user's passkeys, oldest first.</summary>
     /// <param name="userId">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IReadOnlyList<IdentityPasskey>> ListAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentityPasskeyEntity>> ListAsync(Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Records a sign-in — the new counter, and <paramref name="usedAt"/> as the last use — only while the last use is

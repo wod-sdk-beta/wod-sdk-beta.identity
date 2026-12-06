@@ -20,7 +20,7 @@ public sealed class UserEmailService(
 {
     /// <summary>Issue a token confirming the user's current email address.</summary>
     /// <param name="user">The user.</param>
-    public string IssueConfirmationToken(IdentityUser user)
+    public string IssueConfirmationToken(IdentityUserEntity user)
     {
         ArgumentNullException.ThrowIfNull(user);
         return tokens.Issue(user, Scope(UserTokenPurposeConstants.EmailConfirmation, user.NormalizedEmail));
@@ -30,7 +30,7 @@ public sealed class UserEmailService(
     /// <param name="user">The user.</param>
     /// <param name="token">The confirmation token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ConfirmEmailAsync(IdentityUser user, string token, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ConfirmEmailAsync(IdentityUserEntity user, string token, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!tokens.Verify(user, Scope(UserTokenPurposeConstants.EmailConfirmation, user.NormalizedEmail), token))
@@ -44,7 +44,7 @@ public sealed class UserEmailService(
     /// <summary>Issue a token authorizing the move to <paramref name="newEmail"/>; send it to that address.</summary>
     /// <param name="user">The user.</param>
     /// <param name="newEmail">The requested address.</param>
-    public string IssueChangeEmailToken(IdentityUser user, string newEmail)
+    public string IssueChangeEmailToken(IdentityUserEntity user, string newEmail)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(newEmail);
@@ -56,7 +56,7 @@ public sealed class UserEmailService(
     /// <param name="newEmail">The requested address the token was issued for.</param>
     /// <param name="token">The change token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ChangeEmailAsync(IdentityUser user, string newEmail, string token, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ChangeEmailAsync(IdentityUserEntity user, string newEmail, string token, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(newEmail);
@@ -78,7 +78,7 @@ public sealed class UserEmailService(
     /// <param name="user">The user.</param>
     /// <param name="email">The new address, or null to clear it.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> SetEmailAsync(IdentityUser user, string? email, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> SetEmailAsync(IdentityUserEntity user, string? email, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
 

@@ -17,14 +17,14 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
 public sealed class UserPasswordService(
     IUserRepository repository,
     UserAccountService accounts,
-    IPasswordHasher<IdentityUser> hasher,
+    IPasswordHasher<IdentityUserEntity> hasher,
     IEnumerable<IUserPasswordValidator> validators,
     UserTokenIssuer? tokens = null,
     UserSessionService? sessions = null)
 {
     /// <summary>Whether <paramref name="user"/> has a password.</summary>
     /// <param name="user">The user to inspect.</param>
-    public bool HasPassword(IdentityUser user)
+    public bool HasPassword(IdentityUserEntity user)
     {
         ArgumentNullException.ThrowIfNull(user);
         return !string.IsNullOrEmpty(user.PasswordHash);
@@ -34,7 +34,7 @@ public sealed class UserPasswordService(
     /// <param name="user">The account the password is for.</param>
     /// <param name="password">The candidate password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ValidateAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ValidateAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(password);
@@ -53,7 +53,7 @@ public sealed class UserPasswordService(
     /// <param name="user">The account the password belongs to.</param>
     /// <param name="password">The password as typed.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ValidateRulesAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ValidateRulesAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(password);
@@ -69,7 +69,7 @@ public sealed class UserPasswordService(
     /// <param name="user">The new user.</param>
     /// <param name="password">The initial password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> CreateWithPasswordAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> CreateWithPasswordAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         var validation = await ValidateAsync(user, password, cancellationToken);
         if (!validation.IsSuccess)
@@ -83,7 +83,7 @@ public sealed class UserPasswordService(
     /// <param name="user">The user.</param>
     /// <param name="password">The new password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityResult> AddPasswordAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public Task<IdentityResult> AddPasswordAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
         => HasPassword(user)
             ? Task.FromResult(IdentityUserExtensions.Failure(IdentityErrorCodeConstants.UserAlreadyHasPassword, "The account already has a password."))
             : StoreAsync(user, password, cancellationToken);
@@ -93,7 +93,7 @@ public sealed class UserPasswordService(
     /// <param name="currentPassword">The password the caller claims is current.</param>
     /// <param name="newPassword">The replacement password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityResult> ChangePasswordAsync(IdentityUser user, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
+    public Task<IdentityResult> ChangePasswordAsync(IdentityUserEntity user, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
         => Verify(user, currentPassword) == PasswordVerificationResult.Failed
             ? Task.FromResult(IdentityUserExtensions.Failure(IdentityErrorCodeConstants.PasswordMismatch, "The current password is incorrect."))
             : StoreAsync(user, newPassword, cancellationToken);
@@ -101,7 +101,7 @@ public sealed class UserPasswordService(
     /// <summary>Remove the password, leaving only the account's other sign-in methods.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RemovePasswordAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RemovePasswordAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         user.PasswordHash = null;
@@ -114,7 +114,7 @@ public sealed class UserPasswordService(
     /// <param name="password">The password to check.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <remarks>Counts no failures and ignores lockout; the sign-in slice owns both.</remarks>
-    public async Task<bool> CheckPasswordAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public async Task<bool> CheckPasswordAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         var result = Verify(user, password);
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
@@ -129,7 +129,7 @@ public sealed class UserPasswordService(
     /// <summary>Issue a password-reset token; the next stored password voids it.</summary>
     /// <param name="user">The user resetting the password.</param>
     /// <exception cref="NotSupportedException">Purpose tokens are not registered.</exception>
-    public string IssuePasswordResetToken(IdentityUser user)
+    public string IssuePasswordResetToken(IdentityUserEntity user)
         => RequireTokens().Issue(user, UserTokenPurposeConstants.PasswordReset);
 
     /// <summary>Replace the password when <paramref name="token"/> is a live reset token for <paramref name="user"/>.</summary>
@@ -138,7 +138,7 @@ public sealed class UserPasswordService(
     /// <param name="newPassword">The replacement password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <exception cref="NotSupportedException">Purpose tokens are not registered.</exception>
-    public Task<IdentityResult> ResetPasswordAsync(IdentityUser user, string token, string newPassword, CancellationToken cancellationToken = default)
+    public Task<IdentityResult> ResetPasswordAsync(IdentityUserEntity user, string token, string newPassword, CancellationToken cancellationToken = default)
         => RequireTokens().Verify(user, UserTokenPurposeConstants.PasswordReset, token)
             ? StoreAsync(user, newPassword, cancellationToken)
             : Task.FromResult(IdentityUserExtensions.Failure(IdentityErrorCodeConstants.InvalidToken, "The reset link is invalid or has expired."));
@@ -151,7 +151,7 @@ public sealed class UserPasswordService(
     /// <param name="user">The user.</param>
     /// <param name="newPassword">The replacement password, already validated.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    internal async Task<IdentityResult> ReplaceValidatedAsync(IdentityUser user, string newPassword, CancellationToken cancellationToken)
+    internal async Task<IdentityResult> ReplaceValidatedAsync(IdentityUserEntity user, string newPassword, CancellationToken cancellationToken)
     {
         user.PasswordHash = hasher.HashPassword(user, newPassword);
         user.RotateSecurityStamp();
@@ -159,7 +159,7 @@ public sealed class UserPasswordService(
         return IdentityResult.Success;
     }
 
-    private PasswordVerificationResult Verify(IdentityUser user, string password)
+    private PasswordVerificationResult Verify(IdentityUserEntity user, string password)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(password);
@@ -169,7 +169,7 @@ public sealed class UserPasswordService(
             : hasher.VerifyHashedPassword(user, user.PasswordHash, password);
     }
 
-    private async Task<IdentityResult> StoreAsync(IdentityUser user, string password, CancellationToken cancellationToken)
+    private async Task<IdentityResult> StoreAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken)
     {
         var validation = await ValidateAsync(user, password, cancellationToken);
         if (!validation.IsSuccess)

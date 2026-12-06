@@ -44,7 +44,7 @@ public sealed class SignInService
     private readonly UserClaimsPrincipalFactory _principals;
     private readonly SignInOptions _options;
     private readonly UserPasswordService? _passwords;
-    private readonly IPasswordHasher<IdentityUser>? _hasher;
+    private readonly IPasswordHasher<IdentityUserEntity>? _hasher;
     private readonly UserLockoutService? _lockout;
     private readonly UserTokenIssuer? _tokens;
     private readonly UserTwoFactorService? _twoFactor;
@@ -72,7 +72,7 @@ public sealed class SignInService
         UserClaimsPrincipalFactory principals,
         IdentityCoreOptions options,
         UserPasswordService? passwords = null,
-        IPasswordHasher<IdentityUser>? hasher = null,
+        IPasswordHasher<IdentityUserEntity>? hasher = null,
         UserLockoutService? lockout = null,
         UserTokenIssuer? tokens = null,
         UserTwoFactorService? twoFactor = null,
@@ -122,13 +122,13 @@ public sealed class SignInService
     /// <param name="password">The password.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <exception cref="NotSupportedException">The password slice is not registered.</exception>
-    public Task<SignInResult> PasswordSignInAsync(IdentityUser user, string password, CancellationToken cancellationToken = default)
+    public Task<SignInResult> PasswordSignInAsync(IdentityUserEntity user, string password, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return PasswordSignInCoreAsync(user, password, user.UserName, cancellationToken);
     }
 
-    private async Task<SignInResult> PasswordSignInCoreAsync(IdentityUser user, string password, string? subject, CancellationToken cancellationToken)
+    private async Task<SignInResult> PasswordSignInCoreAsync(IdentityUserEntity user, string password, string? subject, CancellationToken cancellationToken)
     {
         var passwords = _passwords ?? throw new NotSupportedException("Password sign-in needs the password slice; call .AddArgon2Passwords().");
         const string method = SignInMethodConstants.Password;
@@ -182,7 +182,7 @@ public sealed class SignInService
         return await LogAsync(RequiredChange(user), SignInMethodConstants.Password, user, user.Email ?? user.UserName, SignInReasonConstants.PasswordBreaksRules, cancellationToken);
     }
 
-    private SignInResult RequiredChange(IdentityUser user)
+    private SignInResult RequiredChange(IdentityUserEntity user)
         => new()
         {
             Status = SignInStatus.PasswordChangeRequired,
@@ -193,7 +193,7 @@ public sealed class SignInService
     /// <summary>Sign in a user already authenticated elsewhere (external account, passwordless code); lockout and preconditions still apply.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<SignInResult> SignInAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<SignInResult> SignInAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
         => SignInAsync(user, [], cancellationToken);
 
     /// <summary>
@@ -203,7 +203,7 @@ public sealed class SignInService
     /// <param name="user">The user.</param>
     /// <param name="methods">The methods used, such as <see cref="AuthenticationMethodConstants.OneTimePassword"/> for an emailed code.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<SignInResult> SignInAsync(IdentityUser user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken = default)
+    public Task<SignInResult> SignInAsync(IdentityUserEntity user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken = default)
         => SignInAsync(user, methods, SignInMethodConstants.External, cancellationToken);
 
     /// <summary>
@@ -214,7 +214,7 @@ public sealed class SignInService
     /// <param name="methods">The methods used, such as <see cref="AuthenticationMethodConstants.OneTimePassword"/> for an emailed code.</param>
     /// <param name="logMethod">The step the log names, such as <see cref="SignInMethodConstants.EmailLink"/>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<SignInResult> SignInAsync(IdentityUser user, IReadOnlyCollection<string> methods, string logMethod, CancellationToken cancellationToken = default)
+    public async Task<SignInResult> SignInAsync(IdentityUserEntity user, IReadOnlyCollection<string> methods, string logMethod, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(methods);
@@ -253,7 +253,7 @@ public sealed class SignInService
     /// </summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<SignInResult> RenewAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<SignInResult> RenewAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (UnmetPrecondition(user) is { } unmet)
@@ -344,7 +344,7 @@ public sealed class SignInService
         Guid userId,
         string ticket,
         string method,
-        Func<UserTwoFactorService, IdentityUser, Task<bool>> verify,
+        Func<UserTwoFactorService, IdentityUserEntity, Task<bool>> verify,
         CancellationToken cancellationToken)
     {
         var twoFactor = _twoFactor ?? throw new NotSupportedException("Two-factor sign-in needs the two-factor slice; call .AddTwoFactor().");
@@ -366,7 +366,7 @@ public sealed class SignInService
         return await LogAsync(await SucceedAsync(user, SecondFactorMethods, cancellationToken), method, user, null, null, cancellationToken);
     }
 
-    private async Task<SignInResult> CompleteFirstFactorAsync(IdentityUser user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken)
+    private async Task<SignInResult> CompleteFirstFactorAsync(IdentityUserEntity user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken)
     {
         if (UnmetPrecondition(user) is { } unmet)
             return NotAllowed(user, unmet);
@@ -387,7 +387,7 @@ public sealed class SignInService
         return await SucceedAsync(user, methods, cancellationToken);
     }
 
-    private async Task<SignInResult> SucceedAsync(IdentityUser user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken)
+    private async Task<SignInResult> SucceedAsync(IdentityUserEntity user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken)
     {
         if (_lockout is not null)
             await _lockout.ResetFailedAttemptsAsync(user, cancellationToken);
@@ -407,13 +407,13 @@ public sealed class SignInService
     /// with no email but a confirmed phone meets the confirmed-email precondition through its phone: a phone sign-in's
     /// person has no email to confirm.
     /// </summary>
-    private string? UnmetPrecondition(IdentityUser user)
+    private string? UnmetPrecondition(IdentityUserEntity user)
         => _options.IsConfirmedEmailRequired && !user.IsEmailConfirmed && !(string.IsNullOrEmpty(user.Email) && (user.IsPhoneNumberConfirmed || string.IsNullOrEmpty(user.PhoneNumber)))
             ? SignInReasonConstants.UnconfirmedEmail
             : _options.IsConfirmedPhoneNumberRequired && !user.IsPhoneNumberConfirmed ? SignInReasonConstants.UnconfirmedPhone
             : null;
 
-    private static SignInResult NotAllowed(IdentityUser user, string unmet)
+    private static SignInResult NotAllowed(IdentityUserEntity user, string unmet)
         => new() { Status = SignInStatus.NotAllowed, UserId = IdOf(user), UnmetPrecondition = unmet };
 
     /// <summary>Records the attempt in the sign-in log, when registered, and returns the result carrying the row's id.</summary>
@@ -423,7 +423,7 @@ public sealed class SignInService
     /// <param name="subject">The identifier as typed; stored masked.</param>
     /// <param name="reason">Why it failed; null derives it from the outcome.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    private async Task<SignInResult> LogAsync(SignInResult result, string method, IdentityUser? user, string? subject, string? reason, CancellationToken cancellationToken)
+    private async Task<SignInResult> LogAsync(SignInResult result, string method, IdentityUserEntity? user, string? subject, string? reason, CancellationToken cancellationToken)
     {
         if (_signInLog is null)
             return result;
@@ -455,10 +455,10 @@ public sealed class SignInService
         if (_hasher is null)
             return;
 
-        var decoy = new IdentityUser();
+        var decoy = new IdentityUserEntity();
         s_decoyHash ??= _hasher.HashPassword(decoy, Guid.NewGuid().ToString("N"));
         _hasher.VerifyHashedPassword(decoy, s_decoyHash, password);
     }
 
-    private static string IdOf(IdentityUser user) => user.Id.ToString();
+    private static string IdOf(IdentityUserEntity user) => user.Id.ToString();
 }

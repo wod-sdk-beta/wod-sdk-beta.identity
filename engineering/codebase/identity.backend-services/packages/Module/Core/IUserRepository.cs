@@ -9,38 +9,38 @@ public interface IUserRepository
     /// <summary>Persist a new user.</summary>
     /// <param name="user">The user to create.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task CreateAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task CreateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 
     /// <summary>Persist changes to an existing user.</summary>
     /// <param name="user">The tracked user whose accepted properties changed, or a detached user when no instance with the same key is tracked.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <remarks>A replacement instance is rejected while the original user is tracked.</remarks>
-    Task UpdateAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 
-    /// <summary>Delete a user: stamp its <see cref="IdentityUser.DeletedAt"/> and keep the row, which no lookup finds again.</summary>
+    /// <summary>Delete a user: stamp its <see cref="IdentityUserEntity.DeletedAt"/> and keep the row, which no lookup finds again.</summary>
     /// <param name="user">The user to delete.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task DeleteAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 
     /// <summary>Find a user by primary key, or null.</summary>
     /// <param name="userId">The user id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityUser?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<IdentityUserEntity?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>Find a user by normalized user name, or null.</summary>
     /// <param name="normalizedUserName">The normalized user name.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityUser?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default);
+    Task<IdentityUserEntity?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default);
 
     /// <summary>Find a user by normalized email, or null.</summary>
     /// <param name="normalizedEmail">The normalized email.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityUser?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default);
+    Task<IdentityUserEntity?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default);
 
     /// <summary>Find the user holding a confirmed phone number, or null.</summary>
     /// <param name="phoneNumber">The phone number, compared exactly (store E.164).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityUser?> FindByConfirmedPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default);
+    Task<IdentityUserEntity?> FindByConfirmedPhoneNumberAsync(string phoneNumber, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Count one failed attempt on the stored row in place, and start a lockout window ending at
@@ -54,7 +54,7 @@ public interface IUserRepository
     /// <param name="lockoutEnd">The end of the window this attempt would start.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Whether this attempt started the lockout window.</returns>
-    Task<bool> CountFailedAttemptAsync(IdentityUser user, int maxFailedAttempts, DateTimeOffset lockoutEnd, CancellationToken cancellationToken = default);
+    Task<bool> CountFailedAttemptAsync(IdentityUserEntity user, int maxFailedAttempts, DateTimeOffset lockoutEnd, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Clear the stored failed-attempt count in place; <paramref name="user"/> takes it without being marked changed, and the
@@ -62,5 +62,5 @@ public interface IUserRepository
     /// </summary>
     /// <param name="user">The user who authenticated.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task ResetFailedAttemptsAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task ResetFailedAttemptsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 }

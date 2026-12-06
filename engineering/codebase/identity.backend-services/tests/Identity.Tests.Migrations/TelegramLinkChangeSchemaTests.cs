@@ -51,7 +51,7 @@ public sealed class TelegramLinkChangeSchemaTests(MigratorPostgresFixture fixtur
         services.AddUserAccounts();
         await using var provider = services.BuildServiceProvider();
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow();
-        var change = new IdentityTelegramLinkChange
+        var change = new IdentityTelegramLinkChangeEntity
         {
             Id = Guid.CreateVersion7(At),
             BotUserName = "ocharo_bot",
@@ -72,7 +72,7 @@ public sealed class TelegramLinkChangeSchemaTests(MigratorPostgresFixture fixtur
 
         await using var duplicate = provider.CreateAsyncScope();
         var again = duplicate.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        again.TelegramLinkChanges.Add(new IdentityTelegramLinkChange { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", PhoneNumber = "+998901234567", ChatId = 3003, TelegramUserId = 3003, RequestedAt = At });
+        again.TelegramLinkChanges.Add(new IdentityTelegramLinkChangeEntity { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", PhoneNumber = "+998901234567", ChatId = 3003, TelegramUserId = 3003, RequestedAt = At });
         var save = () => again.SaveChangesAsync();
         (await save.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
     }

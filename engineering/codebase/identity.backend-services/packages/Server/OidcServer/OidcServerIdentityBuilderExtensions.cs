@@ -56,7 +56,7 @@ public static class OidcServerIdentityBuilderExtensions
         services.AddOpenIddict()
             .AddCore(core => core.UseEntityFrameworkCore()
                 .UseDbContext<IdentityDbContext>()
-                .ReplaceDefaultEntities<IdentityOidcApplication, IdentityOidcAuthorization, IdentityOidcScope, IdentityOidcToken, Guid>())
+                .ReplaceDefaultEntities<IdentityOidcApplicationEntity, IdentityOidcAuthorizationEntity, IdentityOidcScopeEntity, IdentityOidcTokenEntity, Guid>())
             .AddServer(server =>
             {
                 server.SetAuthorizationEndpointUris(Relative(OidcServerPathConstants.Authorization))

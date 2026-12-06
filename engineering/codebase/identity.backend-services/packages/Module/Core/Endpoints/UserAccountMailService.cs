@@ -20,7 +20,7 @@ public sealed class UserAccountMailService(
     /// <param name="user">The recipient account.</param>
     /// <param name="token">The confirmation token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> SendConfirmationAsync(IdentityUser user, string token, CancellationToken cancellationToken = default)
+    public Task<bool> SendConfirmationAsync(IdentityUserEntity user, string token, CancellationToken cancellationToken = default)
         => SendConfirmationAsync(user, token, returnUrl: null, cancellationToken);
 
     /// <summary>
@@ -31,7 +31,7 @@ public sealed class UserAccountMailService(
     /// <param name="token">The confirmation token.</param>
     /// <param name="returnUrl">Where the hosted pages continue after the link, such as the authorization request; dropped unless a local path.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> SendConfirmationAsync(IdentityUser user, string token, string? returnUrl, CancellationToken cancellationToken = default)
+    public Task<bool> SendConfirmationAsync(IdentityUserEntity user, string token, string? returnUrl, CancellationToken cancellationToken = default)
     {
         var current = settings.CurrentValue;
         return SendAsync(user, token, current.ConfirmationLink, current.ConfirmationSubject, current.ConfirmationBody, returnUrl, cancellationToken);
@@ -41,7 +41,7 @@ public sealed class UserAccountMailService(
     /// <param name="user">The recipient account.</param>
     /// <param name="token">The reset token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> SendPasswordResetAsync(IdentityUser user, string token, CancellationToken cancellationToken = default)
+    public Task<bool> SendPasswordResetAsync(IdentityUserEntity user, string token, CancellationToken cancellationToken = default)
         => SendPasswordResetAsync(user, token, returnUrl: null, cancellationToken);
 
     /// <summary>
@@ -52,7 +52,7 @@ public sealed class UserAccountMailService(
     /// <param name="token">The reset token.</param>
     /// <param name="returnUrl">Where the hosted pages continue after the reset, such as the authorization request; dropped unless a local path.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> SendPasswordResetAsync(IdentityUser user, string token, string? returnUrl, CancellationToken cancellationToken = default)
+    public Task<bool> SendPasswordResetAsync(IdentityUserEntity user, string token, string? returnUrl, CancellationToken cancellationToken = default)
     {
         var current = settings.CurrentValue;
         return SendAsync(user, token, current.ResetLink, current.ResetSubject, current.ResetBody, returnUrl, cancellationToken);
@@ -62,7 +62,7 @@ public sealed class UserAccountMailService(
     /// <param name="user">The recipient account.</param>
     /// <param name="token">The single-use link token.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> SendMagicLinkAsync(IdentityUser user, string token, CancellationToken cancellationToken = default)
+    public Task<bool> SendMagicLinkAsync(IdentityUserEntity user, string token, CancellationToken cancellationToken = default)
     {
         var current = settings.CurrentValue;
         return SendAsync(user, token, current.MagicLink, current.MagicLinkSubject, current.MagicLinkBody, returnUrl: null, cancellationToken);
@@ -72,7 +72,7 @@ public sealed class UserAccountMailService(
     /// <param name="user">The recipient account.</param>
     /// <param name="code">The single-use code.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> SendSignInCodeAsync(IdentityUser user, string code, CancellationToken cancellationToken = default)
+    public async Task<bool> SendSignInCodeAsync(IdentityUserEntity user, string code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (email is null || string.IsNullOrWhiteSpace(user.Email))
@@ -89,7 +89,7 @@ public sealed class UserAccountMailService(
         return result.Success;
     }
 
-    private async Task<bool> SendAsync(IdentityUser user, string token, string? linkTemplate, string subject, string body, string? returnUrl, CancellationToken cancellationToken)
+    private async Task<bool> SendAsync(IdentityUserEntity user, string token, string? linkTemplate, string subject, string body, string? returnUrl, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (email is null || string.IsNullOrWhiteSpace(linkTemplate) || string.IsNullOrWhiteSpace(user.Email))

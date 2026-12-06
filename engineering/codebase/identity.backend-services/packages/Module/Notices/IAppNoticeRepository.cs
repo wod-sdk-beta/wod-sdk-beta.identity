@@ -15,7 +15,7 @@ public interface IAppNoticeRepository
     /// <param name="staleBefore">A pending row claimed before this instant is taken over.</param>
     /// <param name="expiredBefore">Rows claimed before this instant are gone.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
-    Task<AppNoticeClaim> ClaimAsync(IdentityAppNotice request, DateTimeOffset staleBefore, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default);
+    Task<AppNoticeClaim> ClaimAsync(IdentityAppNoticeEntity request, DateTimeOffset staleBefore, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default);
 
     /// <summary>Records a claimed request's outcome.</summary>
     /// <param name="id">The claimed row's id.</param>
@@ -37,7 +37,7 @@ public interface IAppNoticeRepository
 
     /// <summary>Mutes the app's notices for the person; muting twice changes nothing.</summary>
     /// <param name="userId">The person.</param>
-    /// <param name="clientId">The app, or <see cref="IdentityNoticeMute.AllClients"/>.</param>
+    /// <param name="clientId">The app, or <see cref="IdentityNoticeMuteEntity.AllClients"/>.</param>
     /// <param name="at">The instant.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     Task MuteAsync(Guid userId, string clientId, DateTimeOffset at, CancellationToken cancellationToken = default);

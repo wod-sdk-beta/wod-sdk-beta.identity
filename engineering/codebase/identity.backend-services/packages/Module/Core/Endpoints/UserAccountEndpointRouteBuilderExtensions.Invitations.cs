@@ -43,7 +43,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     }
 
     /// <summary>The invitation's trusted contact, masked, while trusted contacts are on; null otherwise.</summary>
-    private static async Task<string?> TrustedContactHintAsync(IServiceProvider services, IdentityInvitation invitation, CancellationToken cancellationToken)
+    private static async Task<string?> TrustedContactHintAsync(IServiceProvider services, IdentityInvitationEntity invitation, CancellationToken cancellationToken)
     {
         if (invitation.TrustedContactUserId is not { } contactId || services.GetService<TrustedContactService>() is not { IsEnabled: true })
             return null;
@@ -73,7 +73,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     /// The pending invitation <paramref name="token"/> names, checked against the identifier signing up; null without a token.
     /// A token naming none, or an invitation that is not pending or names another identifier, is refused.
     /// </summary>
-    internal static async Task<IdentityInvitation?> InvitationOfAsync(IServiceProvider services, string? token, string? email, string? phoneNumber, CancellationToken cancellationToken)
+    internal static async Task<IdentityInvitationEntity?> InvitationOfAsync(IServiceProvider services, string? token, string? email, string? phoneNumber, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(token))
             return null;

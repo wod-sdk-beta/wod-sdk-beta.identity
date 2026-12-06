@@ -8,7 +8,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 /// <param name="time">The clock a kept picture is stamped with.</param>
 public sealed class EfProfilePictureStore(IdentityDbContext context, TimeProvider time) : IProfilePictureStore
 {
-    private DbSet<IdentityProfilePicture> Pictures => context.Set<IdentityProfilePicture>();
+    private DbSet<IdentityProfilePictureEntity> Pictures => context.Set<IdentityProfilePictureEntity>();
 
     /// <inheritdoc />
     public async Task<string> SaveAsync(Guid userId, byte[] content, CancellationToken cancellationToken = default)
@@ -19,7 +19,7 @@ public sealed class EfProfilePictureStore(IdentityDbContext context, TimeProvide
         var kept = await Pictures.FirstOrDefaultAsync(p => p.UserId == userId, cancellationToken);
         if (kept is null)
         {
-            kept = new IdentityProfilePicture { UserId = userId };
+            kept = new IdentityProfilePictureEntity { UserId = userId };
             Pictures.Add(kept);
         }
 

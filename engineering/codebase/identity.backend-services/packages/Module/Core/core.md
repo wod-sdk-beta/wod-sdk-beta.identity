@@ -18,7 +18,7 @@ await app.Services.MigrateBespokeOnStartupAsync(app.Lifetime.ApplicationStopping
 
 // 3. use the facade
 var service = sp.GetRequiredService<UserAccountService>();
-var result  = await service.CreateAsync(new IdentityUser { UserName = "alice", Email = "alice@x.io" });   // id: uuid v7
+var result  = await service.CreateAsync(new IdentityUserEntity { UserName = "alice", Email = "alice@x.io" });   // id: uuid v7
 var alice   = await service.FindByNameAsync("ALICE");   // case-insensitive via the normalizer
 ```
 
@@ -43,7 +43,7 @@ var alice   = await service.FindByNameAsync("ALICE");   // case-insensitive via 
 - It also maps OpenIddict's four OIDC tables, created by `002-oidc`: `identity_oidc_applications` (clients, hashed
   secrets, URIs, permissions), `identity_oidc_authorizations` (a subject's grant to a client), `identity_oidc_scopes`
   (custom scopes, empty today) and `identity_oidc_tokens` (codes, refresh and other tokens with their status). The
-  entities (`IdentityOidcApplication`, `…Authorization`, `…Scope`, `…Token`) subclass OpenIddict's dependency-free
+  entities (`IdentityOidcApplicationEntity`, `…Authorization`, `…Scope`, `…Token`) subclass OpenIddict's dependency-free
   `OpenIddict.EntityFrameworkCore.Models` with uuid v7 ids made in code; `subject` holds the user id as text. Every
   form carries the tables, so the schema has one shape; only the Server package (the Identity service) reads or writes
   them, through OpenIddict's EF Core stores.
@@ -140,14 +140,14 @@ a repository the host registered first wins.
 - Credential changes (password, email, role or claim removal, 2FA changes, unlinking) rotate the security stamp, which
   ends every session of the person.
 - Deleting a user is a soft delete: the row stays with `deleted_at` set, and no lookup, sign-in or token finds it again
-  (`IdentityUser` is `ISoftDeletable`, so the context filters it); its role, claim, external-account and token rows go in the same
+  (`IdentityUserEntity` is `ISoftDeletable`, so the context filters it); its role, claim, external-account and token rows go in the same
   save, and its user name and email become free. Erasure (`AddPersonalData`) also scrubs the row's personal columns.
 - `IdentityDbContext` registers through the SDK context path, so the host's EF interceptors (audit stamps for
   `CreatedAt` / `UpdatedAt`) attach to it as to the host's own context.
 - `IdentityResult.ToValidationError()` turns failures into field errors (code + values) that error translation matches.
 - Entry point is **`AddUserAccounts`** (not `AddIdentityCore` as the deep-dive drafted) — ASP.NET's own
-  `AddIdentityCore<TUser>` extension is always in scope via the shared framework and would collide. `IdentityUser`,
-  `IdentityRole`, `IdentityBuilder`, `IdentityResult` and `IdentityError` share names with `Microsoft.AspNetCore.Identity`
+  `AddIdentityCore<TUser>` extension is always in scope via the shared framework and would collide. `IdentityUserEntity`,
+  `IdentityRoleEntity`, `IdentityBuilder`, `IdentityResult` and `IdentityError` share names with `Microsoft.AspNetCore.Identity`
   types; a file importing both namespaces qualifies them.
 - User updates preserve the loaded tracked instance. A detached replacement with the same key is rejected while
   the original is tracked; a detached full-state update remains supported in a fresh context.

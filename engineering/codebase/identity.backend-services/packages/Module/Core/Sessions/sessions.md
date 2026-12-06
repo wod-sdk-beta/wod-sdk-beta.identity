@@ -62,7 +62,7 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();  // sign-in?useCookies=t
 
 | Type | Role |
 |---|---|
-| `IdentitySession` | the row: person, `amr` values, stamp, created, last seen, expires, revoked and why, masked network, user agent |
+| `IdentitySessionEntity` | the row: person, `amr` values, stamp, created, last seen, expires, revoked and why, masked network, user agent |
 | `UserSessionService` | start, validate, list, revoke one, revoke all |
 | `IUserSessionRepository` · `EfUserSessionRepository` | the store over `IdentityDbContext`; touches and revocations are conditional updates |
 | `ISessionRevocationHandler` | what else ends with a session; the OIDC server's revokes the session's authorizations and tokens |

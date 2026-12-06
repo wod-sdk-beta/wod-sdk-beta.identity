@@ -6,10 +6,10 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
 /// <param name="context">The identity context.</param>
 public sealed class EfExternalAccountRepository(IdentityDbContext context) : IExternalAccountRepository
 {
-    private DbSet<IdentityExternalAccount> Accounts => context.Set<IdentityExternalAccount>();
+    private DbSet<IdentityExternalAccountEntity> Accounts => context.Set<IdentityExternalAccountEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentityExternalAccount account, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentityExternalAccountEntity account, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
         Accounts.Add(account);
@@ -29,10 +29,10 @@ public sealed class EfExternalAccountRepository(IdentityDbContext context) : IEx
     }
 
     /// <inheritdoc />
-    public async Task<IdentityExternalAccount?> FindAsync(string provider, string providerKey, CancellationToken cancellationToken = default)
+    public async Task<IdentityExternalAccountEntity?> FindAsync(string provider, string providerKey, CancellationToken cancellationToken = default)
         => await Accounts.FindAsync([provider, providerKey], cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityExternalAccount>> GetAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityExternalAccountEntity>> GetAsync(Guid userId, CancellationToken cancellationToken = default)
         => await Accounts.Where(a => a.UserId == userId).OrderBy(a => a.Provider).ToListAsync(cancellationToken);
 }

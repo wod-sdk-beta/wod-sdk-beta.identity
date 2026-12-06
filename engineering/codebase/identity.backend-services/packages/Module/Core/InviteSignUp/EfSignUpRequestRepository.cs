@@ -8,10 +8,10 @@ public sealed class EfSignUpRequestRepository(IdentityDbContext context) : ISign
 {
     private static readonly TimeSpan PruneGrace = TimeSpan.FromDays(1);
 
-    private DbSet<IdentitySignUpRequest> Requests => context.Set<IdentitySignUpRequest>();
+    private DbSet<IdentitySignUpRequestEntity> Requests => context.Set<IdentitySignUpRequestEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentitySignUpRequest request, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentitySignUpRequestEntity request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         var horizon = request.CreatedAt - PruneGrace;
@@ -23,7 +23,7 @@ public sealed class EfSignUpRequestRepository(IdentityDbContext context) : ISign
     }
 
     /// <inheritdoc />
-    public Task<IdentitySignUpRequest?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<IdentitySignUpRequestEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
         => Requests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
     /// <inheritdoc />

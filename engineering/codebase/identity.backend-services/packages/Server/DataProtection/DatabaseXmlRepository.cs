@@ -34,7 +34,7 @@ internal sealed partial class DatabaseXmlRepository(IServiceProvider services, I
         ArgumentNullException.ThrowIfNull(element);
         using var scope = services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        context.DataProtectionKeys.Add(new IdentityDataProtectionKey { FriendlyName = friendlyName, Xml = element.ToString(SaveOptions.DisableFormatting) });
+        context.DataProtectionKeys.Add(new IdentityDataProtectionKeyEntity { FriendlyName = friendlyName, Xml = element.ToString(SaveOptions.DisableFormatting) });
         context.SaveChanges();
         LogStored(logger, friendlyName);
     }

@@ -4,7 +4,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 public sealed record AccountChoiceRedemption
 {
     /// <summary>The account picked.</summary>
-    public required IdentityUser User { get; init; }
+    public required IdentityUserEntity User { get; init; }
 
     /// <summary>The contact whose code proved the choice, when the account is not their own; null for their own.</summary>
     public Guid? TrustedContactUserId { get; init; }

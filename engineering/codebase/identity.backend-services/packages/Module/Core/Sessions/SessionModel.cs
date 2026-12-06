@@ -29,7 +29,7 @@ public sealed record SessionModel
 
     /// <summary>The model of <paramref name="session"/>.</summary>
     /// <param name="session">The row.</param>
-    public static SessionModel From(IdentitySession session)
+    public static SessionModel From(IdentitySessionEntity session)
     {
         ArgumentNullException.ThrowIfNull(session);
         return new SessionModel

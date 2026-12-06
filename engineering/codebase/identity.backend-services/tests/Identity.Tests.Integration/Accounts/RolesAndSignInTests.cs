@@ -43,9 +43,9 @@ public sealed class RolesAndSignInTests
         var memberships = scope.ServiceProvider.GetRequiredService<UserRoleService>();
         var claims = scope.ServiceProvider.GetRequiredService<UserClaimService>();
 
-        var admin = new IdentityRole { Name = "Admin" };
+        var admin = new IdentityRoleEntity { Name = "Admin" };
         (await roles.CreateAsync(admin)).IsSuccess.Should().BeTrue();
-        (await roles.CreateAsync(new IdentityRole { Name = "ADMIN" })).Errors.Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.DuplicateRoleName);
+        (await roles.CreateAsync(new IdentityRoleEntity { Name = "ADMIN" })).Errors.Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.DuplicateRoleName);
         await roles.AddClaimAsync(admin, new Claim("permission", "users.write"));
         (await memberships.AddToRoleAsync(user, "admin")).IsSuccess.Should().BeTrue();
         (await memberships.AddToRoleAsync(user, "Admin")).Errors.Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.UserAlreadyInRole);
@@ -71,7 +71,7 @@ public sealed class RolesAndSignInTests
         var user = await host.CreateUserAsync("owen");
         await using var scope = host.Scope();
         var tracked = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(user.Id))!;
-        await scope.ServiceProvider.GetRequiredService<RoleService>().CreateAsync(new IdentityRole { Name = "Editor" });
+        await scope.ServiceProvider.GetRequiredService<RoleService>().CreateAsync(new IdentityRoleEntity { Name = "Editor" });
         var memberships = scope.ServiceProvider.GetRequiredService<UserRoleService>();
         var claims = scope.ServiceProvider.GetRequiredService<UserClaimService>();
         await memberships.AddToRoleAsync(tracked, "Editor");
@@ -95,7 +95,7 @@ public sealed class RolesAndSignInTests
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
-        (await passwords.CreateWithPasswordAsync(new IdentityUser { UserName = "pete", Email = "pete@example.test" }, Password)).IsSuccess.Should().BeTrue();
+        (await passwords.CreateWithPasswordAsync(new IdentityUserEntity { UserName = "pete", Email = "pete@example.test" }, Password)).IsSuccess.Should().BeTrue();
 
         var byName = await signIn.PasswordSignInAsync("PETE", Password);
         byName.IsSuccess.Should().BeTrue();
@@ -117,7 +117,7 @@ public sealed class RolesAndSignInTests
         await using var host = CreateHost(o => o.SignIn.IsConfirmedEmailRequired = true);
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
-        var user = new IdentityUser { UserName = "quinn", Email = "quinn@example.test" };
+        var user = new IdentityUserEntity { UserName = "quinn", Email = "quinn@example.test" };
         await passwords.CreateWithPasswordAsync(user, Password);
 
         var result = await scope.ServiceProvider.GetRequiredService<SignInService>().PasswordSignInAsync("quinn", Password);
@@ -132,7 +132,7 @@ public sealed class RolesAndSignInTests
         await using var host = CreateHost(o => o.Lockout.MaxFailedAttempts = 2);
         await using var scope = host.Scope();
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
-        var phoneUser = new IdentityUser { UserName = "+998901234567", PhoneNumber = "+998901234567", IsPhoneNumberConfirmed = true };
+        var phoneUser = new IdentityUserEntity { UserName = "+998901234567", PhoneNumber = "+998901234567", IsPhoneNumberConfirmed = true };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(phoneUser)).IsSuccess.Should().BeTrue();
 
         for (var attempt = 0; attempt < 5; attempt++)
@@ -150,7 +150,7 @@ public sealed class RolesAndSignInTests
         await using var host = CreateHost(o => o.Lockout.MaxFailedAttempts = 2);
         await using var scope = host.Scope();
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
-        var user = new IdentityUser { UserName = "rita", Email = "rita@example.test" };
+        var user = new IdentityUserEntity { UserName = "rita", Email = "rita@example.test" };
         await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password);
 
         (await signIn.PasswordSignInAsync("rita", "wrong")).Status.Should().Be(SignInStatus.Failed);
@@ -170,9 +170,9 @@ public sealed class RolesAndSignInTests
         });
         await using var scope = host.Scope();
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
-        var emailUser = new IdentityUser { UserName = "sara", Email = "sara@example.test" };
+        var emailUser = new IdentityUserEntity { UserName = "sara", Email = "sara@example.test" };
         await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(emailUser, Password);
-        var phoneUser = new IdentityUser { UserName = "+998907654321", PhoneNumber = "+998907654321", IsPhoneNumberConfirmed = true };
+        var phoneUser = new IdentityUserEntity { UserName = "+998907654321", PhoneNumber = "+998907654321", IsPhoneNumberConfirmed = true };
         await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(phoneUser);
 
         (await signIn.PasswordSignInAsync("sara", Password)).UnmetPrecondition.Should().Be(SignInReasonConstants.UnconfirmedEmail);
@@ -186,7 +186,7 @@ public sealed class RolesAndSignInTests
     {
         await using var host = CreateHost(o => o.SignIn.IsConfirmedPhoneNumberRequired = true);
         await using var scope = host.Scope();
-        var user = new IdentityUser { UserName = "tom", Email = "tom@example.test", PhoneNumber = "+998901112233" };
+        var user = new IdentityUserEntity { UserName = "tom", Email = "tom@example.test", PhoneNumber = "+998901112233" };
         await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password);
 
         var result = await scope.ServiceProvider.GetRequiredService<SignInService>().PasswordSignInAsync("tom", Password);
@@ -202,13 +202,13 @@ public sealed class RolesAndSignInTests
         await using var scope = host.Scope();
         var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
 
-        (await accounts.CreateAsync(new IdentityUser { UserName = "spaced", Email = "a b@c.com" })).Errors
+        (await accounts.CreateAsync(new IdentityUserEntity { UserName = "spaced", Email = "a b@c.com" })).Errors
             .Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.InvalidEmail);
-        (await accounts.CreateAsync(new IdentityUser { UserName = "named", Email = "Name <named@example.test>" })).Errors
+        (await accounts.CreateAsync(new IdentityUserEntity { UserName = "named", Email = "Name <named@example.test>" })).Errors
             .Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.InvalidEmail);
-        (await accounts.CreateAsync(new IdentityUser { UserName = new string('u', 257), Email = "long@example.test" })).Errors
+        (await accounts.CreateAsync(new IdentityUserEntity { UserName = new string('u', 257), Email = "long@example.test" })).Errors
             .Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.InvalidUserName);
-        (await accounts.CreateAsync(new IdentityUser { UserName = "fine", Email = "fine@example.test" })).IsSuccess.Should().BeTrue();
+        (await accounts.CreateAsync(new IdentityUserEntity { UserName = "fine", Email = "fine@example.test" })).IsSuccess.Should().BeTrue();
         IdentityResultExtensions.FieldOf(IdentityErrorCodeConstants.InvalidEmail).Should().Be("email");
         (await accounts.FindByNameAsync("spaced")).Should().BeNull("nothing persisted");
     }
@@ -223,7 +223,7 @@ public sealed class RolesAndSignInTests
         var twoFactor = services.GetRequiredService<UserTwoFactorService>();
         var signIn = services.GetRequiredService<SignInService>();
         var totp = services.GetRequiredService<ITotpService>();
-        var user = new IdentityUser { UserName = "rita", Email = "rita@example.test" };
+        var user = new IdentityUserEntity { UserName = "rita", Email = "rita@example.test" };
         await passwords.CreateWithPasswordAsync(user, Password);
 
         (await twoFactor.EnableAsync(user, "000000")).Errors.Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.AuthenticatorNotConfigured);
@@ -280,7 +280,7 @@ public sealed class RolesAndSignInTests
         await using var scope = host.Scope();
         var services = scope.ServiceProvider;
         var accounts = services.GetRequiredService<UserAccountService>();
-        await services.GetRequiredService<RoleService>().CreateAsync(new IdentityRole { Name = "Viewer" });
+        await services.GetRequiredService<RoleService>().CreateAsync(new IdentityRoleEntity { Name = "Viewer" });
         var tracked = (await accounts.FindByIdAsync(user.Id))!;
         await services.GetRequiredService<UserRoleService>().AddToRoleAsync(tracked, "Viewer");
         await services.GetRequiredService<UserClaimService>().AddClaimsAsync(tracked, [new Claim("a", "b")]);
@@ -290,9 +290,9 @@ public sealed class RolesAndSignInTests
         (await accounts.DeleteAsync(tracked)).IsSuccess.Should().BeTrue();
 
         var context = services.GetRequiredService<IdentityDbContext>();
-        context.Set<IdentityUserRole>().Should().BeEmpty();
-        context.Set<IdentityUserClaim>().Should().BeEmpty();
-        context.Set<IdentityExternalAccount>().Should().BeEmpty();
-        context.Set<IdentityUserToken>().Should().BeEmpty();
+        context.Set<IdentityUserRoleEntity>().Should().BeEmpty();
+        context.Set<IdentityUserClaimEntity>().Should().BeEmpty();
+        context.Set<IdentityExternalAccountEntity>().Should().BeEmpty();
+        context.Set<IdentityUserTokenEntity>().Should().BeEmpty();
     }
 }

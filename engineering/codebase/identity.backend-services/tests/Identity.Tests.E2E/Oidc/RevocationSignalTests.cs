@@ -295,12 +295,12 @@ public sealed class RevocationSignalTests : IAsyncLifetime
         var ownerId = await owner.SignUpAndSignInAsync($"owner-{Guid.NewGuid():N}@example.test", Password);
         await using var scope = _server.Host.Services.CreateAsyncScope();
         var user = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
-        var organization = new IdentityOrganization { Name = "Signals", Slug = $"signals-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "Signals", Slug = $"signals-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, user)).IsSuccess.Should().BeTrue();
         return organization.Id;
     }
 
-    private async Task MemberAsync(Person person, Func<OrganizationService, IdentityOrganization, IdentityUser, Task<IdentityResult>> change)
+    private async Task MemberAsync(Person person, Func<OrganizationService, IdentityOrganizationEntity, IdentityUserEntity, Task<IdentityResult>> change)
     {
         await using var scope = _server.Host.Services.CreateAsyncScope();
         var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();

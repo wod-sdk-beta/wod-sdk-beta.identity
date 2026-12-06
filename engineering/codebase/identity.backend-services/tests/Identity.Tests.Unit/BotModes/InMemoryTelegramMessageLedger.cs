@@ -6,8 +6,8 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
 internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
 {
     private readonly object _gate = new();
-    private readonly List<IdentityTelegramMessage> _messages = [];
-    private readonly List<IdentityTelegramCallback> _callbacks = [];
+    private readonly List<IdentityTelegramMessageEntity> _messages = [];
+    private readonly List<IdentityTelegramCallbackEntity> _callbacks = [];
 
     /// <summary>Failures the next due lookups throw, one each, as a database outage would.</summary>
     public Queue<Exception> FindDueFailures { get; } = new();
@@ -16,7 +16,7 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
     public int FindDueCount { get; private set; }
 
     /// <summary>The recorded messages, as stored.</summary>
-    public IReadOnlyList<IdentityTelegramMessage> Messages
+    public IReadOnlyList<IdentityTelegramMessageEntity> Messages
     {
         get
         {
@@ -26,7 +26,7 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
     }
 
     /// <summary>The recorded buttons, as stored.</summary>
-    public IReadOnlyList<IdentityTelegramCallback> Callbacks
+    public IReadOnlyList<IdentityTelegramCallbackEntity> Callbacks
     {
         get
         {
@@ -36,9 +36,9 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
     }
 
     /// <summary>Records a message directly, as an earlier send would have.</summary>
-    public IdentityTelegramMessage Seed(long chatId, int messageId, DateTimeOffset sentAt, DateTimeOffset deleteAt, string kind = TelegramMessageKindConstants.Code, Guid? userId = null, string? culture = null, string botUserName = "ocharo_bot")
+    public IdentityTelegramMessageEntity Seed(long chatId, int messageId, DateTimeOffset sentAt, DateTimeOffset deleteAt, string kind = TelegramMessageKindConstants.Code, Guid? userId = null, string? culture = null, string botUserName = "ocharo_bot")
     {
-        var message = new IdentityTelegramMessage
+        var message = new IdentityTelegramMessageEntity
         {
             Id = Guid.CreateVersion7(),
             BotUserName = botUserName,
@@ -56,7 +56,7 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
     }
 
     /// <inheritdoc />
-    public Task AddAsync(IdentityTelegramMessage message, IReadOnlyCollection<IdentityTelegramCallback> callbacks, CancellationToken cancellationToken = default)
+    public Task AddAsync(IdentityTelegramMessageEntity message, IReadOnlyCollection<IdentityTelegramCallbackEntity> callbacks, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -84,7 +84,7 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<IdentityTelegramMessage>> FindDueAsync(string botUserName, DateTimeOffset at, int limit, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentityTelegramMessageEntity>> FindDueAsync(string botUserName, DateTimeOffset at, int limit, CancellationToken cancellationToken = default)
     {
         lock (_gate)
         {
@@ -92,7 +92,7 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
             if (FindDueFailures.TryDequeue(out var failure))
                 throw failure;
 
-            IReadOnlyList<IdentityTelegramMessage> due = [.. _messages.Where(m => m.BotUserName == botUserName && m.DeleteAt <= at).OrderBy(m => m.DeleteAt).Take(limit)];
+            IReadOnlyList<IdentityTelegramMessageEntity> due = [.. _messages.Where(m => m.BotUserName == botUserName && m.DeleteAt <= at).OrderBy(m => m.DeleteAt).Take(limit)];
             return Task.FromResult(due);
         }
     }
@@ -149,7 +149,7 @@ internal sealed class InMemoryTelegramMessageLedger : ITelegramMessageLedger
     }
 
     /// <summary>A detached copy, as a database read returns, so a later spend does not change what a caller read.</summary>
-    private static IdentityTelegramCallback Copy(IdentityTelegramCallback callback) => new()
+    private static IdentityTelegramCallbackEntity Copy(IdentityTelegramCallbackEntity callback) => new()
     {
         Id = callback.Id,
         MessageRecordId = callback.MessageRecordId,

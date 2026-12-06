@@ -31,7 +31,7 @@ public sealed partial class OrganizationService(
     /// <param name="organization">The organization; an empty id is assigned.</param>
     /// <param name="owner">The creator.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> CreateAsync(IdentityOrganization organization, IdentityUser owner, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> CreateAsync(IdentityOrganizationEntity organization, IdentityUserEntity owner, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(owner);
@@ -48,7 +48,7 @@ public sealed partial class OrganizationService(
         organization.Name = organization.Name.Trim();
         organization.Slug = NormalizeSlug(organization.Slug);
         organization.CreatedAt = now;
-        var membership = new IdentityMembership { OrganizationId = organization.Id, UserId = owner.Id, Role = options.CurrentValue.OwnerRole, CreatedAt = now };
+        var membership = new IdentityMembershipEntity { OrganizationId = organization.Id, UserId = owner.Id, Role = options.CurrentValue.OwnerRole, CreatedAt = now };
         await organizations.CreateAsync(organization, membership, cancellationToken);
         return IdentityResult.Success;
     }
@@ -57,7 +57,7 @@ public sealed partial class OrganizationService(
     /// <param name="organization">The organization.</param>
     /// <param name="name">The new display name.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RenameAsync(IdentityOrganization organization, string name, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RenameAsync(IdentityOrganizationEntity organization, string name, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         var check = CheckName(name);
@@ -73,7 +73,7 @@ public sealed partial class OrganizationService(
     /// <param name="organization">The organization.</param>
     /// <param name="slug">The new handle.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ChangeSlugAsync(IdentityOrganization organization, string slug, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ChangeSlugAsync(IdentityOrganizationEntity organization, string slug, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         var check = await CheckSlugAsync(organization, slug, cancellationToken);
@@ -88,7 +88,7 @@ public sealed partial class OrganizationService(
     /// <summary>Delete <paramref name="organization"/> and its memberships; each member's access to it ends.</summary>
     /// <param name="organization">The organization.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> DeleteAsync(IdentityOrganization organization, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> DeleteAsync(IdentityOrganizationEntity organization, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         var members = await organizations.ListMembersAsync(organization.Id, cancellationToken);
@@ -102,13 +102,13 @@ public sealed partial class OrganizationService(
     /// <summary>Find an organization by id, or null.</summary>
     /// <param name="organizationId">The organization id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityOrganization?> FindByIdAsync(Guid organizationId, CancellationToken cancellationToken = default)
+    public Task<IdentityOrganizationEntity?> FindByIdAsync(Guid organizationId, CancellationToken cancellationToken = default)
         => organizations.FindByIdAsync(organizationId, cancellationToken);
 
     /// <summary>Find an organization by handle (case-insensitive), or null.</summary>
     /// <param name="slug">The handle.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityOrganization?> FindBySlugAsync(string slug, CancellationToken cancellationToken = default)
+    public Task<IdentityOrganizationEntity?> FindBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(slug);
         return organizations.FindBySlugAsync(NormalizeSlug(slug), cancellationToken);
@@ -119,7 +119,7 @@ public sealed partial class OrganizationService(
     /// <param name="user">The user.</param>
     /// <param name="role">A configured role name (case-insensitive).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> AddMemberAsync(IdentityOrganization organization, IdentityUser user, string role, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> AddMemberAsync(IdentityOrganizationEntity organization, IdentityUserEntity user, string role, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(user);
@@ -128,7 +128,7 @@ public sealed partial class OrganizationService(
         if (await organizations.FindMembershipAsync(organization.Id, user.Id, cancellationToken) is not null)
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.UserAlreadyMember, $"The user is already a member of '{organization.Name}'.", IdentityUserExtensions.Param("OrganizationName", organization.Name));
 
-        await organizations.AddMembershipAsync(new IdentityMembership { OrganizationId = organization.Id, UserId = user.Id, Role = resolved, CreatedAt = time.GetUtcNow() }, cancellationToken);
+        await organizations.AddMembershipAsync(new IdentityMembershipEntity { OrganizationId = organization.Id, UserId = user.Id, Role = resolved, CreatedAt = time.GetUtcNow() }, cancellationToken);
         return await TellAsync(organization.Id, user.Id, AccessChangeKind.Changed, cancellationToken);
     }
 
@@ -137,7 +137,7 @@ public sealed partial class OrganizationService(
     /// <param name="user">The member.</param>
     /// <param name="role">A configured role name (case-insensitive).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ChangeRoleAsync(IdentityOrganization organization, IdentityUser user, string role, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ChangeRoleAsync(IdentityOrganizationEntity organization, IdentityUserEntity user, string role, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(user);
@@ -156,7 +156,7 @@ public sealed partial class OrganizationService(
     /// <param name="organization">The organization.</param>
     /// <param name="user">The member.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RemoveMemberAsync(IdentityOrganization organization, IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RemoveMemberAsync(IdentityOrganizationEntity organization, IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(user);
@@ -187,7 +187,7 @@ public sealed partial class OrganizationService(
     /// <param name="organization">The organization.</param>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<string?> GetRoleAsync(IdentityOrganization organization, IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<string?> GetRoleAsync(IdentityOrganizationEntity organization, IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         ArgumentNullException.ThrowIfNull(user);
@@ -197,7 +197,7 @@ public sealed partial class OrganizationService(
     /// <summary>The organization's memberships, earliest first.</summary>
     /// <param name="organization">The organization.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<IdentityMembership>> ListMembersAsync(IdentityOrganization organization, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentityMembershipEntity>> ListMembersAsync(IdentityOrganizationEntity organization, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         return organizations.ListMembersAsync(organization.Id, cancellationToken);
@@ -206,7 +206,7 @@ public sealed partial class OrganizationService(
     /// <summary>The user's memberships with each organization's name and handle, earliest first.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<OrganizationMembershipModel>> ListForUserAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<OrganizationMembershipModel>> ListForUserAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return organizations.ListForUserAsync(user.Id, cancellationToken);
@@ -224,7 +224,7 @@ public sealed partial class OrganizationService(
     /// <param name="user">The user.</param>
     /// <param name="claimTypes">The claim types to write.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<Claim>> GetClaimsAsync(IdentityUser user, IdentityClaimOptions claimTypes, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Claim>> GetClaimsAsync(IdentityUserEntity user, IdentityClaimOptions claimTypes, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(claimTypes);
@@ -265,7 +265,7 @@ public sealed partial class OrganizationService(
             ? IdentityUserExtensions.Failure(IdentityErrorCodeConstants.OrganizationNameRequired, $"An organization needs a name of 1–{NameMaxLength} characters.", IdentityUserExtensions.Param("MaxLength", NameMaxLength))
             : IdentityResult.Success;
 
-    private async Task<IdentityResult> CheckSlugAsync(IdentityOrganization organization, string? slug, CancellationToken cancellationToken)
+    private async Task<IdentityResult> CheckSlugAsync(IdentityOrganizationEntity organization, string? slug, CancellationToken cancellationToken)
     {
         var normalized = NormalizeSlug(slug ?? string.Empty);
         if (normalized.Length is 0 or > SlugMaxLength || !SlugPattern().IsMatch(normalized))
@@ -296,7 +296,7 @@ public sealed partial class OrganizationService(
     private static IdentityResult UnknownRole(string? role)
         => IdentityUserExtensions.Failure(IdentityErrorCodeConstants.UnknownOrganizationRole, $"Role '{role}' is not configured for organizations.", IdentityUserExtensions.Param("Role", role));
 
-    private static IdentityResult NotMember(IdentityOrganization organization)
+    private static IdentityResult NotMember(IdentityOrganizationEntity organization)
         => IdentityUserExtensions.Failure(IdentityErrorCodeConstants.UserNotMember, $"The user is not a member of '{organization.Name}'.", IdentityUserExtensions.Param("OrganizationName", organization.Name));
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.CultureInvariant)]

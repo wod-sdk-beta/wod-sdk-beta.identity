@@ -35,8 +35,8 @@ public sealed class UserSessionService(
     /// <param name="signInLogEntryId">The logged attempt that signed them in, which then names the session; null when none.</param>
     /// <param name="isPersistent">Whether the person asked to stay signed in: a fixed session then takes <see cref="SessionOptions.ExtendedLifetime"/>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentitySession> StartAsync(
-        IdentityUser user,
+    public Task<IdentitySessionEntity> StartAsync(
+        IdentityUserEntity user,
         IEnumerable<string> methods,
         long? signInLogEntryId = null,
         bool isPersistent = false,
@@ -50,8 +50,8 @@ public sealed class UserSessionService(
     /// <param name="isPersistent">Whether the person asked to stay signed in.</param>
     /// <param name="trustedContactUserId">The trusted contact whose code signed them in; null for their own means. Revoking it ends the session.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentitySession> StartAsync(
-        IdentityUser user,
+    public async Task<IdentitySessionEntity> StartAsync(
+        IdentityUserEntity user,
         IEnumerable<string> methods,
         long? signInLogEntryId,
         bool isPersistent,
@@ -62,7 +62,7 @@ public sealed class UserSessionService(
         ArgumentNullException.ThrowIfNull(methods);
         var now = time.GetUtcNow();
         var (ipMasked, userAgent) = PersonalDataMasks.Describe(http?.HttpContext);
-        var session = new IdentitySession
+        var session = new IdentitySessionEntity
         {
             Id = Guid.CreateVersion7(now),
             UserId = user.Id,
@@ -93,7 +93,7 @@ public sealed class UserSessionService(
     /// <param name="user">The person, with the rotated stamp.</param>
     /// <param name="sessionId">The session to keep.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task RebindAsync(IdentityUser user, Guid sessionId, CancellationToken cancellationToken = default)
+    public async Task RebindAsync(IdentityUserEntity user, Guid sessionId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var session = await sessions.FindAsync(sessionId, cancellationToken);
@@ -104,7 +104,7 @@ public sealed class UserSessionService(
     /// <summary>End every session the person's current stamp voided, marked <see cref="SessionRevokeReasonConstants.SecurityStamp"/>; returns how many ended.</summary>
     /// <param name="user">The person, with the rotated stamp.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<int> EndStaleAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<int> EndStaleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var stale = (await sessions.ListUnrevokedAsync(user.Id, time.GetUtcNow(), cancellationToken))
@@ -129,7 +129,7 @@ public sealed class UserSessionService(
     /// <param name="sessionId">The <c>sid</c> presented.</param>
     /// <param name="userId">The person the cookie or token names.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentitySession?> FindLiveAsync(Guid sessionId, Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IdentitySessionEntity?> FindLiveAsync(Guid sessionId, Guid userId, CancellationToken cancellationToken = default)
     {
         var now = time.GetUtcNow();
         var session = await sessions.FindAsync(sessionId, cancellationToken);
@@ -160,7 +160,7 @@ public sealed class UserSessionService(
     /// <summary>The person's live sessions, newest first; sessions a stamp rotation ended are marked so on the way.</summary>
     /// <param name="user">The person.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IReadOnlyList<SessionModel>> ListAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<SessionModel>> ListAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var unrevoked = await sessions.ListUnrevokedAsync(user.Id, time.GetUtcNow(), cancellationToken);
@@ -187,7 +187,7 @@ public sealed class UserSessionService(
     /// <param name="user">The person.</param>
     /// <param name="keep">A session to leave live, such as the caller's own; null ends all.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<int> RevokeAllAsync(IdentityUser user, Guid? keep = null, CancellationToken cancellationToken = default)
+    public Task<int> RevokeAllAsync(IdentityUserEntity user, Guid? keep = null, CancellationToken cancellationToken = default)
         => RevokeAllAsync(user, keep, SessionRevokeReasonConstants.RevokedAll, cancellationToken);
 
     /// <summary>Revoke every unrevoked session of the person, but <paramref name="keep"/>, marked <paramref name="reason"/>; returns how many ended.</summary>
@@ -195,7 +195,7 @@ public sealed class UserSessionService(
     /// <param name="keep">A session to leave live, such as the caller's own; null ends all.</param>
     /// <param name="reason">Why, one of <see cref="SessionRevokeReasonConstants"/>.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<int> RevokeAllAsync(IdentityUser user, Guid? keep, string reason, CancellationToken cancellationToken = default)
+    public async Task<int> RevokeAllAsync(IdentityUserEntity user, Guid? keep, string reason, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
@@ -227,7 +227,7 @@ public sealed class UserSessionService(
     /// <param name="sessionId">The <c>sid</c> presented.</param>
     /// <param name="userId">The person the cookie names.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentitySession?> FindAsync(Guid sessionId, Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IdentitySessionEntity?> FindAsync(Guid sessionId, Guid userId, CancellationToken cancellationToken = default)
     {
         var session = await sessions.FindAsync(sessionId, cancellationToken);
         return session is not null && session.UserId == userId && session.RevokedAt is null && session.ExpiresAt > time.GetUtcNow()
@@ -235,10 +235,10 @@ public sealed class UserSessionService(
             : null;
     }
 
-    private static bool IsCurrent(IdentitySession session, IdentityUser user)
+    private static bool IsCurrent(IdentitySessionEntity session, IdentityUserEntity user)
         => string.Equals(session.SecurityStamp, user.SecurityStamp, StringComparison.Ordinal);
 
-    private async Task<IReadOnlyList<IdentitySession>> EndAsync(IReadOnlyCollection<Guid> ids, string reason, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<IdentitySessionEntity>> EndAsync(IReadOnlyCollection<Guid> ids, string reason, CancellationToken cancellationToken)
     {
         var revoked = await sessions.RevokeAsync(ids, time.GetUtcNow(), reason, cancellationToken);
         if (revoked.Count > 0)

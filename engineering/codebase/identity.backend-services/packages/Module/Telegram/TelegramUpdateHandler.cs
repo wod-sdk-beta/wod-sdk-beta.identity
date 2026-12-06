@@ -146,7 +146,7 @@ public sealed partial class TelegramUpdateHandler(
         if (await IsHeldByAnotherAccountAsync(phone, telegramUserId, cancellationToken))
         {
             await repository.SaveChangeAsync(
-                new IdentityTelegramLinkChange
+                new IdentityTelegramLinkChangeEntity
                 {
                     Id = Guid.CreateVersion7(now),
                     BotUserName = BotUserName,
@@ -162,7 +162,7 @@ public sealed partial class TelegramUpdateHandler(
         }
 
         await repository.SaveLinkAsync(
-            new IdentityTelegramLink
+            new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(now),
                 BotUserName = BotUserName,
@@ -197,7 +197,7 @@ public sealed partial class TelegramUpdateHandler(
         var people = await PeopleOfAsync(telegramUserId, cancellationToken);
         var now = time.GetUtcNow();
         foreach (var person in people)
-            await notices.MuteAsync(person, IdentityNoticeMute.AllClients, now, cancellationToken);
+            await notices.MuteAsync(person, IdentityNoticeMuteEntity.AllClients, now, cancellationToken);
         await ReplyAsync(chatId, people.Count > 0 ? TelegramBotMessageKeyConstants.NoticesStopped : TelegramBotMessageKeyConstants.Welcome, culture, null, cancellationToken);
     }
 

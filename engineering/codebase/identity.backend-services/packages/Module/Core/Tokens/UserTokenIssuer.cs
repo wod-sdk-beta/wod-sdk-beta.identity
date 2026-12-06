@@ -37,7 +37,7 @@ public sealed class UserTokenIssuer
     /// <summary>Issue a token binding <paramref name="purpose"/> to <paramref name="user"/> and the current security stamp.</summary>
     /// <param name="user">The user the token acts for.</param>
     /// <param name="purpose">The operation the token authorizes.</param>
-    public string Issue(IdentityUser user, string purpose)
+    public string Issue(IdentityUserEntity user, string purpose)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(purpose);
@@ -54,7 +54,7 @@ public sealed class UserTokenIssuer
     /// <param name="user">The user the token claims to act for.</param>
     /// <param name="purpose">The operation being authorized.</param>
     /// <param name="token">The token the user presented.</param>
-    public bool Verify(IdentityUser user, string purpose, string? token)
+    public bool Verify(IdentityUserEntity user, string purpose, string? token)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(purpose);
@@ -91,7 +91,7 @@ public sealed class UserTokenIssuer
         return _options.Lifetimes.TryGetValue(bare, out var lifetime) ? lifetime : _options.DefaultLifetime;
     }
 
-    private void ComputeMac(IdentityUser user, string purpose, long expires, Span<byte> destination)
+    private void ComputeMac(IdentityUserEntity user, string purpose, long expires, Span<byte> destination)
     {
         var material = string.Join(
             '\n',

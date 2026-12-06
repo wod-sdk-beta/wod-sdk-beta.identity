@@ -135,7 +135,7 @@ public static class TrustedContactEndpointRouteBuilderExtensions
     }
 
     /// <summary>The signed-in person and their cookie's session id (null for a bearer token).</summary>
-    private static async Task<(IdentityUser User, Guid? SessionId)> CallerAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<(IdentityUserEntity User, Guid? SessionId)> CallerAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
         var claims = services.GetRequiredService<IdentityCoreOptions>().Claims;

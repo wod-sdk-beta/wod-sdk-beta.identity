@@ -130,9 +130,9 @@ public sealed class TwoFactorMethodTests
             services.AddKeyedSingleton<IOtpDeliveryHandler>(OtpChannelNameConstants.Email, channels.For("email"));
         });
 
-    private static async Task<IdentityUser> CreateUserAsync(IServiceProvider services, string name, bool isPhoneConfirmed = false, bool isEmailConfirmed = false)
+    private static async Task<IdentityUserEntity> CreateUserAsync(IServiceProvider services, string name, bool isPhoneConfirmed = false, bool isEmailConfirmed = false)
     {
-        var user = new IdentityUser { UserName = name, Email = $"{name}@example.test", PhoneNumber = Phone, IsPhoneNumberConfirmed = isPhoneConfirmed, IsEmailConfirmed = isEmailConfirmed };
+        var user = new IdentityUserEntity { UserName = name, Email = $"{name}@example.test", PhoneNumber = Phone, IsPhoneNumberConfirmed = isPhoneConfirmed, IsEmailConfirmed = isEmailConfirmed };
         (await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password)).IsSuccess.Should().BeTrue();
         return user;
     }

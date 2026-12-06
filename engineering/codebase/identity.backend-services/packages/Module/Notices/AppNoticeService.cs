@@ -79,7 +79,7 @@ public sealed class AppNoticeService(
 
         var now = time.GetUtcNow();
         var settings = options.CurrentValue;
-        var request = new IdentityAppNotice
+        var request = new IdentityAppNoticeEntity
         {
             Id = Guid.CreateVersion7(now),
             ClientId = clientId,
@@ -104,7 +104,7 @@ public sealed class AppNoticeService(
     }
 
     private async Task<Result<AppNoticeDelivery>> DeliverAsync(
-        Guid claimedId, IdentityAppNotice request, AppNotice notice, TelegramBotOptions current, AppNoticeOptions settings, CancellationToken cancellationToken)
+        Guid claimedId, IdentityAppNoticeEntity request, AppNotice notice, TelegramBotOptions current, AppNoticeOptions settings, CancellationToken cancellationToken)
     {
         var person = await users.FindByIdAsync(request.UserId, cancellationToken);
         var phone = person is { IsPhoneNumberConfirmed: true } ? PhoneNumberPolicy.Normalize(person.PhoneNumber) : null;
@@ -162,7 +162,7 @@ public sealed class AppNoticeService(
     }
 
     /// <summary>A repeated key: its first outcome, or a refusal for another body or a send still under way.</summary>
-    private static Result<AppNoticeDelivery> Replay(IdentityAppNotice existing, string requestHash)
+    private static Result<AppNoticeDelivery> Replay(IdentityAppNoticeEntity existing, string requestHash)
     {
         if (!string.Equals(existing.RequestHash, requestHash, StringComparison.Ordinal))
             return Result<AppNoticeDelivery>.Fail(AppNoticeErrors.KeyReused());

@@ -60,7 +60,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
     {
         var manager = await ManagerOfAsync(organizationId, principal, http, cancellationToken);
         var accounts = http.RequestServices.GetRequiredService<UserAccountService>();
-        var found = new List<(IdentityMembership Membership, IdentityUser User)>();
+        var found = new List<(IdentityMembershipEntity Membership, IdentityUserEntity User)>();
         foreach (var membership in await manager.Organizations.ListMembersAsync(manager.Organization, cancellationToken))
         {
             if (await accounts.FindByIdAsync(membership.UserId, cancellationToken) is { } user)
@@ -73,7 +73,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
             : await changes.FindPendingNumbersAsync([.. found.Select(member => ConfirmedPhoneOf(member.User)).OfType<string>().Distinct(StringComparer.Ordinal)], cancellationToken);
         var contacts = http.RequestServices.GetService<TrustedContactService>() is { } trusted
             ? await trusted.ContactsOfAsync([.. found.Select(member => member.User.Id)], cancellationToken)
-            : new Dictionary<Guid, IReadOnlyList<IdentityUser>>();
+            : new Dictionary<Guid, IReadOnlyList<IdentityUserEntity>>();
         var members = found.Select(member => new OrganizationMemberDto
         {
             UserId = member.User.Id,
@@ -133,7 +133,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
     }
 
     /// <summary>The person's phone number in E.164 while it is confirmed; null otherwise.</summary>
-    private static string? ConfirmedPhoneOf(IdentityUser user)
+    private static string? ConfirmedPhoneOf(IdentityUserEntity user)
         => user.IsPhoneNumberConfirmed ? PhoneNumberPolicy.Normalize(user.PhoneNumber) : null;
 
     private static AppError TelegramChangeNotFound()
@@ -204,7 +204,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
     }
 
     /// <summary>The member <paramref name="userId"/>; <c>404</c> when they are not one.</summary>
-    private static async Task<IdentityUser> MemberOfAsync(Manager manager, Guid userId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IdentityUserEntity> MemberOfAsync(Manager manager, Guid userId, HttpContext http, CancellationToken cancellationToken)
     {
         var user = await http.RequestServices.GetRequiredService<UserAccountService>().FindByIdAsync(userId, cancellationToken);
         var role = user is null ? null : await manager.Organizations.GetRoleAsync(manager.Organization, user, cancellationToken);
@@ -213,7 +213,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
             : throw InvitationErrors.Coded(AppErrorType.NotFound, "The person is not a member of the organization.", IdentityErrorCodeConstants.UserNotMember).ToException();
     }
 
-    private static InvitationDto ToDto(IdentityInvitation invitation, InvitationService invitations) => new()
+    private static InvitationDto ToDto(IdentityInvitationEntity invitation, InvitationService invitations) => new()
     {
         Id = invitation.Id,
         Role = invitation.Role,
@@ -238,5 +238,5 @@ public static class OrganizationEndpointRouteBuilderExtensions
     }
 
     /// <summary>The organization an owner or admin acts on, with the services and the caller.</summary>
-    private sealed record Manager(OrganizationService Organizations, IdentityOrganization Organization, IdentityUser Caller);
+    private sealed record Manager(OrganizationService Organizations, IdentityOrganizationEntity Organization, IdentityUserEntity Caller);
 }

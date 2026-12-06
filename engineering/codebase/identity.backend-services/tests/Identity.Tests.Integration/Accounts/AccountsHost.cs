@@ -52,10 +52,10 @@ internal sealed class AccountsHost : IAsyncDisposable
     }
 
     /// <summary>Creates and persists a user through the core service.</summary>
-    public async Task<IdentityUser> CreateUserAsync(string userName, string? email = null)
+    public async Task<IdentityUserEntity> CreateUserAsync(string userName, string? email = null)
     {
         await using var scope = Scope();
-        var user = new IdentityUser { UserName = userName, Email = email ?? $"{userName}@example.test" };
+        var user = new IdentityUserEntity { UserName = userName, Email = email ?? $"{userName}@example.test" };
         var result = await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(user);
         if (!result.IsSuccess)
             throw new InvalidOperationException(result.Errors[0].Description);
@@ -64,7 +64,7 @@ internal sealed class AccountsHost : IAsyncDisposable
     }
 
     /// <summary>Reloads a user in a fresh scope, as the next request would see it.</summary>
-    public async Task<IdentityUser> ReloadAsync(Guid id)
+    public async Task<IdentityUserEntity> ReloadAsync(Guid id)
     {
         await using var scope = Scope();
         return await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(id)

@@ -65,7 +65,7 @@ public sealed partial class TelegramMessageSweeper(
         return done.Count;
     }
 
-    private async Task DeleteAsync(ITelegramBotClient bot, long chatId, IdentityTelegramMessage[] chunk, List<Guid> done, List<IdentityTelegramMessage> stubs, CancellationToken cancellationToken)
+    private async Task DeleteAsync(ITelegramBotClient bot, long chatId, IdentityTelegramMessageEntity[] chunk, List<Guid> done, List<IdentityTelegramMessageEntity> stubs, CancellationToken cancellationToken)
     {
         try
         {
@@ -93,7 +93,7 @@ public sealed partial class TelegramMessageSweeper(
     }
 
     /// <summary>Edits one message to the stub; returns false when Telegram asks to slow down, which ends this sweep's edits.</summary>
-    private async Task<bool> StubAsync(ITelegramBotClient bot, IdentityTelegramMessage message, List<Guid> done, CancellationToken cancellationToken)
+    private async Task<bool> StubAsync(ITelegramBotClient bot, IdentityTelegramMessageEntity message, List<Guid> done, CancellationToken cancellationToken)
     {
         try
         {
@@ -122,7 +122,7 @@ public sealed partial class TelegramMessageSweeper(
         return true;
     }
 
-    private string StubText(IdentityTelegramMessage message)
+    private string StubText(IdentityTelegramMessageEntity message)
     {
         var culture = messages.CultureOf(message.Culture);
         return messages.Text(TelegramBotMessageKeyConstants.MessageExpired, culture);

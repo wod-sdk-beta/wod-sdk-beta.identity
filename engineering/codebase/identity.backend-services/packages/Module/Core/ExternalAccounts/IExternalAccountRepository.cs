@@ -6,7 +6,7 @@ public interface IExternalAccountRepository
     /// <summary>Link a provider account to a user.</summary>
     /// <param name="account">The external account row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task AddAsync(IdentityExternalAccount account, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentityExternalAccountEntity account, CancellationToken cancellationToken = default);
 
     /// <summary>Unlink a provider account; returns whether one was removed.</summary>
     /// <param name="userId">The user id.</param>
@@ -19,10 +19,10 @@ public interface IExternalAccountRepository
     /// <param name="provider">The provider.</param>
     /// <param name="providerKey">The user's key at the provider.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityExternalAccount?> FindAsync(string provider, string providerKey, CancellationToken cancellationToken = default);
+    Task<IdentityExternalAccountEntity?> FindAsync(string provider, string providerKey, CancellationToken cancellationToken = default);
 
     /// <summary>The user's linked provider accounts.</summary>
     /// <param name="userId">The user id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IReadOnlyList<IdentityExternalAccount>> GetAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<IdentityExternalAccountEntity>> GetAsync(Guid userId, CancellationToken cancellationToken = default);
 }

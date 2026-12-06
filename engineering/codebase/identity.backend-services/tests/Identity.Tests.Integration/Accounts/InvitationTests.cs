@@ -81,7 +81,7 @@ public sealed class InvitationTests
         var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();
 
         var byPhone = await invitations.CreateAsync(organization, owner, "editor", "+998901234567", null);
-        var unconfirmed = new IdentityUser { UserName = "lola", PhoneNumber = "+998901234567" };
+        var unconfirmed = new IdentityUserEntity { UserName = "lola", PhoneNumber = "+998901234567" };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(unconfirmed)).IsSuccess.Should().BeTrue();
         (await invitations.RedeemAsync(byPhone.Invitation!, unconfirmed)).Errors[0].Code.Should().Be(IdentityErrorCodeConstants.InvitationIdentifierMismatch, "only a confirmed number counts");
 
@@ -115,7 +115,7 @@ public sealed class InvitationTests
         var stale = (await invitations.FindAsync(created.Token))!.Invitation;
         (await invitations.RedeemAsync(stale, first)).IsSuccess.Should().BeTrue();
 
-        var late = new IdentityUser { UserName = "second", Email = "second@example.test" };
+        var late = new IdentityUserEntity { UserName = "second", Email = "second@example.test" };
         var (step, redemption) = await invitations.RedeemWithAsync(stale, token => accounts.CreateAsync(late, token), result => result.IsSuccess ? late : null);
 
         step.IsSuccess.Should().BeTrue();
@@ -124,11 +124,11 @@ public sealed class InvitationTests
         (await check.ServiceProvider.GetRequiredService<IdentityDbContext>().Users.AnyAsync(u => u.UserName == "second")).Should().BeFalse("the refused redemption undid the sign-up");
     }
 
-    private static async Task<(IdentityUser Owner, IdentityOrganization Organization)> OrganizationAsync(AccountsHost host)
+    private static async Task<(IdentityUserEntity Owner, IdentityOrganizationEntity Organization)> OrganizationAsync(AccountsHost host)
     {
         var owner = await host.CreateUserAsync("owner");
         await using var scope = host.Scope();
-        var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         return (owner, organization);
     }

@@ -38,7 +38,7 @@ public sealed class IdentityCoreMemberBroker(OrganizationService organizations, 
         if (await organizations.FindByIdAsync(organizationId, cancellationToken) is not { } organization)
             return Result<IReadOnlyList<MemberModel>>.Fail(InvitationErrors.Coded(AppErrorType.NotFound, "No such organization.", IdentityErrorCodeConstants.OrganizationNotFound));
 
-        var found = new List<(IdentityMembership Membership, string? Phone)>();
+        var found = new List<(IdentityMembershipEntity Membership, string? Phone)>();
         // Earliest joined first; people who joined at the same instant keep one order across calls.
         foreach (var membership in (await organizations.ListMembersAsync(organization, cancellationToken)).OrderBy(m => m.CreatedAt).ThenBy(m => m.UserId))
         {

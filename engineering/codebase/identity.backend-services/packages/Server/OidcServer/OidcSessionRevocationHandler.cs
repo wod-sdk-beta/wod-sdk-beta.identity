@@ -57,7 +57,7 @@ internal sealed class OidcSessionRevocationHandler(IOpenIddictAuthorizationManag
     }
 
     /// <inheritdoc />
-    public async Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(sessions);
         foreach (var person in sessions.GroupBy(session => session.UserId))

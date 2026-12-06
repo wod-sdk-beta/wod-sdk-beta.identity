@@ -8,27 +8,27 @@ public interface IRoleRepository
     /// <summary>Persist a new role.</summary>
     /// <param name="role">The role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task CreateAsync(IdentityRole role, CancellationToken cancellationToken = default);
+    Task CreateAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default);
 
     /// <summary>Persist changes to a role.</summary>
     /// <param name="role">The role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task UpdateAsync(IdentityRole role, CancellationToken cancellationToken = default);
+    Task UpdateAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default);
 
     /// <summary>Delete a role with its claims and memberships.</summary>
     /// <param name="role">The role.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task DeleteAsync(IdentityRole role, CancellationToken cancellationToken = default);
+    Task DeleteAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default);
 
     /// <summary>Find a role by key, or null.</summary>
     /// <param name="roleId">The role id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityRole?> FindByIdAsync(Guid roleId, CancellationToken cancellationToken = default);
+    Task<IdentityRoleEntity?> FindByIdAsync(Guid roleId, CancellationToken cancellationToken = default);
 
     /// <summary>Find a role by normalized name, or null.</summary>
     /// <param name="normalizedName">The normalized role name.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityRole?> FindByNormalizedNameAsync(string normalizedName, CancellationToken cancellationToken = default);
+    Task<IdentityRoleEntity?> FindByNormalizedNameAsync(string normalizedName, CancellationToken cancellationToken = default);
 
     /// <summary>The claims attached to a role.</summary>
     /// <param name="roleId">The role id.</param>

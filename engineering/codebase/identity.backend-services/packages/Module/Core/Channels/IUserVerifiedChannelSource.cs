@@ -10,5 +10,5 @@ public interface IUserVerifiedChannelSource
     /// <summary>The channels <paramref name="user"/> has verified, most preferred first; empty when this source has none for them.</summary>
     /// <param name="user">The person.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IReadOnlyList<VerifiedChannel>> ListAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<VerifiedChannel>> ListAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 }

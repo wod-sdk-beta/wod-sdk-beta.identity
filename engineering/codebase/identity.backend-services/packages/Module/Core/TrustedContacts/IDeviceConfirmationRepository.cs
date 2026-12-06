@@ -12,22 +12,22 @@ public interface IDeviceConfirmationRepository
     /// <summary>Records the browser for the account; one already known keeps its first row.</summary>
     /// <param name="device">The row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task RememberAsync(IdentityKnownDevice device, CancellationToken cancellationToken = default);
+    Task RememberAsync(IdentityKnownDeviceEntity device, CancellationToken cancellationToken = default);
 
     /// <summary>Adds a request, deleting the account's open ones and every request past its end.</summary>
     /// <param name="confirmation">The row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task ReplaceAsync(IdentityDeviceConfirmation confirmation, CancellationToken cancellationToken = default);
+    Task ReplaceAsync(IdentityDeviceConfirmationEntity confirmation, CancellationToken cancellationToken = default);
 
     /// <summary>The request a contact's button names.</summary>
     /// <param name="id">The request's id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityDeviceConfirmation?> FindAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IdentityDeviceConfirmationEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>The request a poll token names.</summary>
     /// <param name="tokenHash">The token's hash.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityDeviceConfirmation?> FindByTokenAsync(string tokenHash, CancellationToken cancellationToken = default);
+    Task<IdentityDeviceConfirmationEntity?> FindByTokenAsync(string tokenHash, CancellationToken cancellationToken = default);
 
     /// <summary>Records a contact's answer on a request nobody answered; false when another answer came first.</summary>
     /// <param name="id">The request's id.</param>

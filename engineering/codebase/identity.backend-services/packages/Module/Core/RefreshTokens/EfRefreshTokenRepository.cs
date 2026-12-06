@@ -6,10 +6,10 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 /// <param name="context">The identity context.</param>
 public sealed class EfRefreshTokenRepository(IdentityDbContext context) : IRefreshTokenRepository
 {
-    private DbSet<IdentityRefreshToken> Tokens => context.Set<IdentityRefreshToken>();
+    private DbSet<IdentityRefreshTokenEntity> Tokens => context.Set<IdentityRefreshTokenEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentityRefreshToken token, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentityRefreshTokenEntity token, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(token);
         Tokens.Add(token);
@@ -17,7 +17,7 @@ public sealed class EfRefreshTokenRepository(IdentityDbContext context) : IRefre
     }
 
     /// <inheritdoc />
-    public Task<IdentityRefreshToken?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    public Task<IdentityRefreshTokenEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
         => Tokens.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
     /// <inheritdoc />

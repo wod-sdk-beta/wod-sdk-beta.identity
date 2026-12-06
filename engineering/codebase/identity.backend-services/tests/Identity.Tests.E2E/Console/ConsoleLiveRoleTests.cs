@@ -83,7 +83,7 @@ public sealed class ConsoleLiveRoleTests
         await using (var scope = host.Host.Services.CreateAsyncScope())
         {
             var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
-            var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+            var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
             (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         }
 

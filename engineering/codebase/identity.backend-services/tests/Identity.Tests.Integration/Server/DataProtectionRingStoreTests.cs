@@ -77,7 +77,7 @@ public sealed class DataProtectionRingStoreTests : IAsyncLifetime
     private static IDataProtector Protector(IServiceProvider provider)
         => provider.GetRequiredService<IDataProtectionProvider>().CreateProtector("tests");
 
-    private static async Task<List<IdentityDataProtectionKey>> KeysAsync(IServiceProvider provider)
+    private static async Task<List<IdentityDataProtectionKeyEntity>> KeysAsync(IServiceProvider provider)
     {
         await using var scope = provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().DataProtectionKeys.AsNoTracking().ToListAsync();

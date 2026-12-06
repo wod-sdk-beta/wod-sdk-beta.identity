@@ -87,7 +87,7 @@ public sealed class AccountHost : IAsyncDisposable
     public async Task<Guid> CreateUserAsync(string email, string password = StrongPassword, bool isEmailConfirmed = true)
     {
         await using var scope = Host.Services.CreateAsyncScope();
-        var user = new IdentityUser { UserName = email, Email = email, IsEmailConfirmed = isEmailConfirmed };
+        var user = new IdentityUserEntity { UserName = email, Email = email, IsEmailConfirmed = isEmailConfirmed };
         var created = await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, password);
         if (!created.IsSuccess)
             throw new InvalidOperationException(string.Join("; ", created.Errors.Select(error => error.Code)));
@@ -97,7 +97,7 @@ public sealed class AccountHost : IAsyncDisposable
 
     /// <summary>Reload an account as the next request would see it.</summary>
     /// <param name="id">The account.</param>
-    public async Task<IdentityUser> FindAsync(Guid id)
+    public async Task<IdentityUserEntity> FindAsync(Guid id)
     {
         await using var scope = Host.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(id)

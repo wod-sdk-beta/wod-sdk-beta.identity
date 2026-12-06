@@ -36,7 +36,7 @@ public sealed class OidcSessionRevocationTests : IAsyncLifetime
     [Fact]
     public async Task RevokingASession_ShouldRevokeItsAuthorizationsAndTokens_Only()
     {
-        var user = new IdentityUser { UserName = "faye", Email = "faye@example.test" };
+        var user = new IdentityUserEntity { UserName = "faye", Email = "faye@example.test" };
         await using (var scope = _provider.CreateAsyncScope())
             await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(user);
         var ended = await StartAsync(user);
@@ -62,14 +62,14 @@ public sealed class OidcSessionRevocationTests : IAsyncLifetime
         await _database.DisposeAsync();
     }
 
-    private async Task<IdentitySession> StartAsync(IdentityUser user)
+    private async Task<IdentitySessionEntity> StartAsync(IdentityUserEntity user)
     {
         await using var scope = _provider.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<UserSessionService>().StartAsync(user, ["pwd"]);
     }
 
     /// <summary>An authorization made as the authorize endpoint makes it, and a refresh token under it.</summary>
-    private async Task<(string Authorization, string Token)> GrantAsync(IdentityUser user, Guid sessionId)
+    private async Task<(string Authorization, string Token)> GrantAsync(IdentityUserEntity user, Guid sessionId)
     {
         await using var scope = _provider.CreateAsyncScope();
         var services = scope.ServiceProvider;

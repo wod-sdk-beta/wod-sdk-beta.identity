@@ -13,14 +13,14 @@ public sealed class EfTrustedContactRepository(IdentityDbContext context) : ITru
 
     private static readonly string[] OwnPhoneMethods = [SignInMethodConstants.PhoneCode, SignInMethodConstants.PhoneContact];
 
-    private DbSet<IdentityTrustedContact> Contacts => context.Set<IdentityTrustedContact>();
+    private DbSet<IdentityTrustedContactEntity> Contacts => context.Set<IdentityTrustedContactEntity>();
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityTrustedContact>> ListContactsAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityTrustedContactEntity>> ListContactsAsync(Guid userId, CancellationToken cancellationToken = default)
         => await Contacts.AsNoTracking().Where(c => c.UserId == userId).OrderBy(c => c.CreatedAt).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityTrustedContact>> ListContactsOfAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityTrustedContactEntity>> ListContactsOfAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(userIds);
         if (userIds.Count == 0)
@@ -30,15 +30,15 @@ public sealed class EfTrustedContactRepository(IdentityDbContext context) : ITru
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityTrustedContact>> ListTrustingAsync(Guid contactUserId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityTrustedContactEntity>> ListTrustingAsync(Guid contactUserId, CancellationToken cancellationToken = default)
         => await Contacts.AsNoTracking().Where(c => c.ContactUserId == contactUserId).OrderBy(c => c.CreatedAt).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityTrustedContact?> FindAsync(Guid userId, Guid contactUserId, CancellationToken cancellationToken = default)
+    public Task<IdentityTrustedContactEntity?> FindAsync(Guid userId, Guid contactUserId, CancellationToken cancellationToken = default)
         => Contacts.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == userId && c.ContactUserId == contactUserId, cancellationToken);
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentityTrustedContact contact, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentityTrustedContactEntity contact, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(contact);
         Contacts.Add(contact);
@@ -72,6 +72,6 @@ public sealed class EfTrustedContactRepository(IdentityDbContext context) : ITru
             cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentitySession?> FindSessionAsync(Guid sessionId, CancellationToken cancellationToken = default)
+    public Task<IdentitySessionEntity?> FindSessionAsync(Guid sessionId, CancellationToken cancellationToken = default)
         => context.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == sessionId, cancellationToken);
 }

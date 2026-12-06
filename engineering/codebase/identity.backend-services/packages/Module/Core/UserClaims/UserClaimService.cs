@@ -13,7 +13,7 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     /// <summary>The user's claims.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<Claim>> GetClaimsAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<Claim>> GetClaimsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return repository.GetAsync(user.Id, cancellationToken);
@@ -23,7 +23,7 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     /// <param name="user">The user.</param>
     /// <param name="claims">The claims.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> AddClaimsAsync(IdentityUser user, IEnumerable<Claim> claims, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> AddClaimsAsync(IdentityUserEntity user, IEnumerable<Claim> claims, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         await repository.AddAsync(user.Id, claims, cancellationToken);
@@ -34,7 +34,7 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     /// <param name="user">The user.</param>
     /// <param name="claim">The claim.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> RemoveClaimAsync(IdentityUser user, Claim claim, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> RemoveClaimAsync(IdentityUserEntity user, Claim claim, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return await repository.RemoveAsync(user.Id, claim, cancellationToken) > 0
@@ -47,7 +47,7 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     /// <param name="claim">The claim to replace.</param>
     /// <param name="replacement">The claim taking its place.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> ReplaceClaimAsync(IdentityUser user, Claim claim, Claim replacement, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> ReplaceClaimAsync(IdentityUserEntity user, Claim claim, Claim replacement, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return await repository.ReplaceAsync(user.Id, claim, replacement, cancellationToken) > 0

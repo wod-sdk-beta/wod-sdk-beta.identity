@@ -157,7 +157,7 @@ public sealed class InvitationApiTests
     private static async Task<(Guid OrganizationId, HttpClient Owner, Guid OwnerId)> OrganizationAsync(AccountHost host, string email)
     {
         var ownerId = await host.CreateUserAsync(email);
-        var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo-" + Guid.NewGuid().ToString("N")[..8] };
+        var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo-" + Guid.NewGuid().ToString("N")[..8] };
         await using (var scope = host.Host.Services.CreateAsyncScope())
         {
             var user = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;

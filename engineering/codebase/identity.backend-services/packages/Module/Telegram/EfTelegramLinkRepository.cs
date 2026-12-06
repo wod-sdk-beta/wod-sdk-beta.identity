@@ -12,14 +12,14 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
 {
     private static readonly TimeSpan PruneGrace = TimeSpan.FromDays(1);
 
-    private DbSet<IdentityTelegramLink> Links => context.Set<IdentityTelegramLink>();
+    private DbSet<IdentityTelegramLinkEntity> Links => context.Set<IdentityTelegramLinkEntity>();
 
-    private DbSet<IdentityTelegramLinkRequest> Requests => context.Set<IdentityTelegramLinkRequest>();
+    private DbSet<IdentityTelegramLinkRequestEntity> Requests => context.Set<IdentityTelegramLinkRequestEntity>();
 
-    private DbSet<IdentityTelegramLinkChange> Changes => context.Set<IdentityTelegramLinkChange>();
+    private DbSet<IdentityTelegramLinkChangeEntity> Changes => context.Set<IdentityTelegramLinkChangeEntity>();
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLink?> FindLinkAsync(string botUserName, string phoneNumber, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkEntity?> FindLinkAsync(string botUserName, string phoneNumber, CancellationToken cancellationToken = default)
         => Links.AsNoTracking().FirstOrDefaultAsync(l => l.BotUserName == botUserName && l.PhoneNumber == phoneNumber, cancellationToken);
 
     /// <inheritdoc />
@@ -37,17 +37,17 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityTelegramLink>> FindLinksOfUserAsync(string botUserName, long telegramUserId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityTelegramLinkEntity>> FindLinksOfUserAsync(string botUserName, long telegramUserId, CancellationToken cancellationToken = default)
         => await Links.AsNoTracking().Where(l => l.BotUserName == botUserName && l.TelegramUserId == telegramUserId).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public Task SaveLinkAsync(IdentityTelegramLink link, CancellationToken cancellationToken = default)
+    public Task SaveLinkAsync(IdentityTelegramLinkEntity link, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(link);
         return SaveLinkAsync(link, isRetry: false, cancellationToken);
     }
 
-    private async Task SaveLinkAsync(IdentityTelegramLink link, bool isRetry, CancellationToken cancellationToken)
+    private async Task SaveLinkAsync(IdentityTelegramLinkEntity link, bool isRetry, CancellationToken cancellationToken)
     {
         var moved = await Links
             .Where(l => l.BotUserName == link.BotUserName && l.PhoneNumber == link.PhoneNumber)
@@ -97,7 +97,7 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
     }
 
     /// <inheritdoc />
-    public async Task AddRequestAsync(IdentityTelegramLinkRequest request, CancellationToken cancellationToken = default)
+    public async Task AddRequestAsync(IdentityTelegramLinkRequestEntity request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         var horizon = request.CreatedAt - PruneGrace;
@@ -109,13 +109,13 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
     }
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLinkRequest?> FindPendingRequestAsync(string botUserName, string tokenHash, DateTimeOffset at, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkRequestEntity?> FindPendingRequestAsync(string botUserName, string tokenHash, DateTimeOffset at, CancellationToken cancellationToken = default)
         => Requests.AsNoTracking().FirstOrDefaultAsync(
             r => r.BotUserName == botUserName && r.TokenHash == tokenHash && r.ConsumedAt == null && r.ExpiresAt > at,
             cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLinkRequest?> FindOpenedRequestAsync(string botUserName, long telegramUserId, DateTimeOffset at, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkRequestEntity?> FindOpenedRequestAsync(string botUserName, long telegramUserId, DateTimeOffset at, CancellationToken cancellationToken = default)
         => Requests.AsNoTracking()
             .Where(r => r.BotUserName == botUserName && r.TelegramUserId == telegramUserId && r.ConsumedAt == null && r.ExpiresAt > at)
             .OrderByDescending(r => r.CreatedAt)
@@ -134,14 +134,14 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
             .ExecuteUpdateAsync(setters => setters.SetProperty(r => r.ConsumedAt, at), cancellationToken) == 1;
 
     /// <inheritdoc />
-    public async Task SaveChangeAsync(IdentityTelegramLinkChange change, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
+    public async Task SaveChangeAsync(IdentityTelegramLinkChangeEntity change, DateTimeOffset expiredBefore, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
         await Changes.Where(c => c.RequestedAt < expiredBefore).ExecuteDeleteAsync(cancellationToken);
         await SaveChangeAsync(change, isRetry: false, cancellationToken);
     }
 
-    private async Task SaveChangeAsync(IdentityTelegramLinkChange change, bool isRetry, CancellationToken cancellationToken)
+    private async Task SaveChangeAsync(IdentityTelegramLinkChangeEntity change, bool isRetry, CancellationToken cancellationToken)
     {
         var replaced = await Changes
             .Where(c => c.BotUserName == change.BotUserName && c.PhoneNumber == change.PhoneNumber)
@@ -171,7 +171,7 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
     }
 
     /// <inheritdoc />
-    public Task<IdentityTelegramLinkChange?> FindChangeAsync(string botUserName, string phoneNumber, DateTimeOffset since, CancellationToken cancellationToken = default)
+    public Task<IdentityTelegramLinkChangeEntity?> FindChangeAsync(string botUserName, string phoneNumber, DateTimeOffset since, CancellationToken cancellationToken = default)
         => Changes.AsNoTracking().FirstOrDefaultAsync(
             c => c.BotUserName == botUserName && c.PhoneNumber == phoneNumber && c.RequestedAt >= since,
             cancellationToken);
@@ -191,7 +191,7 @@ public sealed class EfTelegramLinkRepository(IdentityDbContext context) : ITeleg
     }
 
     /// <inheritdoc />
-    public async Task<bool> TryDeleteChangeAsync(IdentityTelegramLinkChange change, CancellationToken cancellationToken = default)
+    public async Task<bool> TryDeleteChangeAsync(IdentityTelegramLinkChangeEntity change, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
         return await Changes

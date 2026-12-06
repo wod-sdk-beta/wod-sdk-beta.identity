@@ -7,7 +7,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 public sealed class ProfilePictureDeletionHandler(IProfilePictureStore pictures) : IAccountDeletionHandler
 {
     /// <inheritdoc />
-    public Task HandleAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task HandleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return pictures.DeleteAsync(user.Id, cancellationToken);

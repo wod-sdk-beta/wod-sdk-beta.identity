@@ -155,7 +155,7 @@ public sealed class TelegramRelinkTests
     }
 
     /// <summary>Makes a person holding <see cref="Phone"/> confirmed, linked to <see cref="OldChat"/> through the bot.</summary>
-    private static async Task<IdentityUser> HolderAsync(AccountsHost host, FakeTelegramBotClient bot)
+    private static async Task<IdentityUserEntity> HolderAsync(AccountsHost host, FakeTelegramBotClient bot)
     {
         var person = await host.CreateUserAsync("lola");
         await using var scope = host.Scope();

@@ -82,7 +82,7 @@ public sealed class RoleChangeTokenTests(OidcHostFixture fixture)
     {
         await using var scope = fixture.Server.Host.Services.CreateAsyncScope();
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
-        var organization = new IdentityOrganization { Name = "Roles", Slug = $"roles-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "Roles", Slug = $"roles-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         return organization.Id;
     }

@@ -222,7 +222,7 @@ public sealed class RoleChangeSessionTests
             return Task.CompletedTask;
         }
 
-        public Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default)
+        public Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
         {
             Revoked.AddRange(sessions.Select(session => session.Id));
             return Task.CompletedTask;
@@ -277,7 +277,7 @@ public sealed class RoleChangeSessionTests
         });
 
     /// <summary>Reloads the person in a fresh scope, runs <paramref name="change"/> on them, and returns their stamp from before.</summary>
-    private static async Task<string?> ChangeAsync(AccountsHost host, Guid userId, Func<IServiceProvider, IdentityUser, Task<IdentityResult>> change)
+    private static async Task<string?> ChangeAsync(AccountsHost host, Guid userId, Func<IServiceProvider, IdentityUserEntity, Task<IdentityResult>> change)
     {
         var before = (await host.ReloadAsync(userId)).SecurityStamp;
         await using var scope = host.Scope();
@@ -286,7 +286,7 @@ public sealed class RoleChangeSessionTests
         return before;
     }
 
-    private static async Task ShouldStayAsync(AccountsHost host, Log log, Guid userId, string? stampBefore, params IdentitySession[] sessions)
+    private static async Task ShouldStayAsync(AccountsHost host, Log log, Guid userId, string? stampBefore, params IdentitySessionEntity[] sessions)
     {
         (await host.ReloadAsync(userId)).SecurityStamp.Should().Be(stampBefore, "a role change rotates no stamp");
         foreach (var session in sessions)
@@ -295,13 +295,13 @@ public sealed class RoleChangeSessionTests
         log.Revoked.Should().BeEmpty();
     }
 
-    private static async Task ShouldBeLiveAsync(AccountsHost host, IdentitySession session, string because = "")
+    private static async Task ShouldBeLiveAsync(AccountsHost host, IdentitySessionEntity session, string because = "")
     {
         (await RowAsync(host, session.Id)).RevokedAt.Should().BeNull(because);
         (await ValidateAsync(host, session.Id, session.UserId)).Should().BeTrue(because);
     }
 
-    private static async Task<IdentitySession> StartAsync(AccountsHost host, Guid userId)
+    private static async Task<IdentitySessionEntity> StartAsync(AccountsHost host, Guid userId)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<UserSessionService>().StartAsync(await host.ReloadAsync(userId), [AuthenticationMethodConstants.Password]);
@@ -313,29 +313,29 @@ public sealed class RoleChangeSessionTests
         return await scope.ServiceProvider.GetRequiredService<UserSessionService>().ValidateAsync(sessionId, userId);
     }
 
-    private static async Task<IdentitySession> RowAsync(AccountsHost host, Guid id)
+    private static async Task<IdentitySessionEntity> RowAsync(AccountsHost host, Guid id)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions.AsNoTracking().SingleAsync(s => s.Id == id);
     }
 
-    private static async Task<IdentityOrganization> CreateOrganizationAsync(AccountsHost host, Guid ownerId)
+    private static async Task<IdentityOrganizationEntity> CreateOrganizationAsync(AccountsHost host, Guid ownerId)
     {
         await using var scope = host.Scope();
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
-        var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         return organization;
     }
 
-    private static async Task AddAsync(AccountsHost host, IdentityOrganization organization, Guid userId)
+    private static async Task AddAsync(AccountsHost host, IdentityOrganizationEntity organization, Guid userId)
     {
         await using var scope = host.Scope();
         var person = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(userId))!;
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().AddMemberAsync(organization, person, OrganizationRoleConstants.Editor)).IsSuccess.Should().BeTrue();
     }
 
-    private static async Task<IdentityInvitation> InviteAsync(AccountsHost host, IdentityOrganization organization, Guid ownerId, string? email)
+    private static async Task<IdentityInvitationEntity> InviteAsync(AccountsHost host, IdentityOrganizationEntity organization, Guid ownerId, string? email)
     {
         await using var scope = host.Scope();
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
@@ -344,7 +344,7 @@ public sealed class RoleChangeSessionTests
         return created.Invitation!;
     }
 
-    private static async Task<string> TokenAsync(AccountsHost host, IdentityOrganization organization, Guid ownerId)
+    private static async Task<string> TokenAsync(AccountsHost host, IdentityOrganizationEntity organization, Guid ownerId)
     {
         await using var scope = host.Scope();
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
@@ -360,7 +360,7 @@ public sealed class RoleChangeSessionTests
     }
 
     /// <summary>Polls the finished sign-up as the starting browser and starts the session its sign-in makes, as the poll route does.</summary>
-    private static async Task<IdentitySession> SignInFromPollAsync(AccountsHost host, InviteSignUpStartResult started)
+    private static async Task<IdentitySessionEntity> SignInFromPollAsync(AccountsHost host, InviteSignUpStartResult started)
     {
         await using var scope = host.Scope();
         var poll = await scope.ServiceProvider.GetRequiredService<InviteSignUpService>().PollAsync(started.VerificationId!.Value, started.BrowserSecret);

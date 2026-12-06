@@ -29,7 +29,7 @@ public sealed partial class TelegramCodeMessageRecorder(
         try
         {
             await ledger.AddAsync(
-                new IdentityTelegramMessage
+                new IdentityTelegramMessageEntity
                 {
                     Id = Guid.CreateVersion7(now),
                     BotUserName = options.CurrentValue.NormalizedBotUserName,

@@ -54,7 +54,7 @@ public sealed class LockoutAndStampTests
 
         // Each attempt loads the account in its own request, as parallel sign-ins do, before any of them writes.
         var scopes = Enumerable.Range(0, 6).Select(_ => host.Scope()).ToList();
-        var loaded = new List<(UserLockoutService Lockout, IdentityUser User)>();
+        var loaded = new List<(UserLockoutService Lockout, IdentityUserEntity User)>();
         foreach (var scope in scopes)
             loaded.Add((scope.ServiceProvider.GetRequiredService<UserLockoutService>(), (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(user.Id))!));
 
@@ -72,7 +72,7 @@ public sealed class LockoutAndStampTests
         await using var host = AccountsHost.Create(identity => identity.AddLockout(), o => o.Lockout.MaxFailedAttempts = 3);
         var user = await host.CreateUserAsync("lee");
         var scopes = Enumerable.Range(0, 3).Select(_ => host.Scope()).ToList();
-        var loaded = new List<(UserLockoutService Lockout, IdentityUser User)>();
+        var loaded = new List<(UserLockoutService Lockout, IdentityUserEntity User)>();
         foreach (var scope in scopes)
             loaded.Add((scope.ServiceProvider.GetRequiredService<UserLockoutService>(), (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(user.Id))!));
 
@@ -163,7 +163,7 @@ public sealed class LockoutAndStampTests
         (await client.GetAsync("/me")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    private static ClaimsPrincipal PrincipalOf(IdentityUser user) => new(new ClaimsIdentity(
+    private static ClaimsPrincipal PrincipalOf(IdentityUserEntity user) => new(new ClaimsIdentity(
         [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim("AspNet.Identity.SecurityStamp", user.SecurityStamp!)],
         "Tests"));
 
@@ -193,10 +193,10 @@ public sealed class LockoutAndStampTests
     {
         public TestServer Server => web.GetTestServer();
 
-        public async Task<IdentityUser> CreateUserAsync(string userName)
+        public async Task<IdentityUserEntity> CreateUserAsync(string userName)
         {
             await using var scope = web.Services.CreateAsyncScope();
-            var user = new IdentityUser { UserName = userName, Email = $"{userName}@example.test" };
+            var user = new IdentityUserEntity { UserName = userName, Email = $"{userName}@example.test" };
             await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(user);
             return user;
         }

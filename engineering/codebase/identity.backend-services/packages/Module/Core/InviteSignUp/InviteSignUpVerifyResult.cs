@@ -10,7 +10,7 @@ public sealed record InviteSignUpVerifyResult
     public string? FailureCode { get; init; }
 
     /// <summary>Gets the new person to sign the browser in as (<see cref="InviteSignUpVerifyStatus.Completed"/>).</summary>
-    public IdentityUser? SignInAs { get; init; }
+    public IdentityUserEntity? SignInAs { get; init; }
 
     /// <summary>Gets the trusted contact whose code proved the sign-up.</summary>
     public Guid? TrustedContactUserId { get; init; }

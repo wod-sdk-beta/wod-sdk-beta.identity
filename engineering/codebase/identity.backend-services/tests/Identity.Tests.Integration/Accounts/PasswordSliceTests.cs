@@ -29,7 +29,7 @@ public sealed class PasswordSliceTests
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
 
-        var result = await passwords.ValidateAsync(new IdentityUser { UserName = "aaaa" }, "aaaa");
+        var result = await passwords.ValidateAsync(new IdentityUserEntity { UserName = "aaaa" }, "aaaa");
 
         result.Errors.Select(e => e.Code).Should().BeEquivalentTo(
             IdentityErrorCodeConstants.PasswordTooShort,
@@ -48,7 +48,7 @@ public sealed class PasswordSliceTests
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
         var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
 
-        var result = await passwords.CreateWithPasswordAsync(new IdentityUser { UserName = "carol", Email = "carol@example.test" }, "short");
+        var result = await passwords.CreateWithPasswordAsync(new IdentityUserEntity { UserName = "carol", Email = "carol@example.test" }, "short");
 
         result.IsSuccess.Should().BeFalse();
         (await accounts.FindByNameAsync("carol")).Should().BeNull();
@@ -60,7 +60,7 @@ public sealed class PasswordSliceTests
         await using var host = AccountsHost.Create(identity => identity.AddArgon2Passwords());
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
-        var user = new IdentityUser { UserName = "dave", Email = "dave@example.test" };
+        var user = new IdentityUserEntity { UserName = "dave", Email = "dave@example.test" };
         (await passwords.CreateWithPasswordAsync(user, "correct horse battery")).IsSuccess.Should().BeTrue();
         var stamp = user.SecurityStamp;
 
@@ -107,7 +107,7 @@ public sealed class PasswordSliceTests
             .AddUserTokens(o => o.SigningKey = AccountsHost.SigningKey));
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
-        var user = new IdentityUser { UserName = "frank", Email = "frank@example.test" };
+        var user = new IdentityUserEntity { UserName = "frank", Email = "frank@example.test" };
         (await passwords.CreateWithPasswordAsync(user, "original long phrase")).IsSuccess.Should().BeTrue();
 
         var token = passwords.IssuePasswordResetToken(user);
@@ -127,7 +127,7 @@ public sealed class PasswordSliceTests
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
 
-        var act = () => passwords.IssuePasswordResetToken(new IdentityUser { UserName = "gina" });
+        var act = () => passwords.IssuePasswordResetToken(new IdentityUserEntity { UserName = "gina" });
 
         act.Should().Throw<NotSupportedException>().WithMessage("*AddUserTokens*");
     }
@@ -144,7 +144,7 @@ public sealed class PasswordSliceTests
                 .ConfigurePrimaryHttpMessageHandler(() => handler));
         await using var scope = host.Scope();
         var passwords = scope.ServiceProvider.GetRequiredService<UserPasswordService>();
-        var user = new IdentityUser { UserName = "hank" };
+        var user = new IdentityUserEntity { UserName = "hank" };
 
         (await passwords.ValidateAsync(user, "password1")).Errors
             .Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.PasswordBreached);

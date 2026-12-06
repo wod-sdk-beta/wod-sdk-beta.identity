@@ -12,5 +12,5 @@ public interface IPersonalDataExporter
     /// <summary>Exports the user's data of this section as a JSON-serializable value; null leaves the section empty.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<object?> ExportAsync(IdentityUser user, CancellationToken cancellationToken = default);
+    Task<object?> ExportAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 }

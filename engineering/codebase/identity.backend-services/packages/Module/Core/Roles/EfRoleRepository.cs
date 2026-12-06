@@ -7,12 +7,12 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
 /// <param name="context">The identity context.</param>
 public sealed class EfRoleRepository(IdentityDbContext context) : IRoleRepository
 {
-    private DbSet<IdentityRole> Roles => context.Set<IdentityRole>();
+    private DbSet<IdentityRoleEntity> Roles => context.Set<IdentityRoleEntity>();
 
-    private DbSet<IdentityRoleClaim> RoleClaims => context.Set<IdentityRoleClaim>();
+    private DbSet<IdentityRoleClaimEntity> RoleClaims => context.Set<IdentityRoleClaimEntity>();
 
     /// <inheritdoc />
-    public async Task CreateAsync(IdentityRole role, CancellationToken cancellationToken = default)
+    public async Task CreateAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(role);
         Roles.Add(role);
@@ -20,7 +20,7 @@ public sealed class EfRoleRepository(IdentityDbContext context) : IRoleRepositor
     }
 
     /// <inheritdoc />
-    public async Task UpdateAsync(IdentityRole role, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(role);
         if (context.Entry(role).State == EntityState.Detached)
@@ -31,22 +31,22 @@ public sealed class EfRoleRepository(IdentityDbContext context) : IRoleRepositor
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(IdentityRole role, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(role);
         var roleId = role.Id;
         context.RemoveRange(await RoleClaims.Where(c => c.RoleId == roleId).ToListAsync(cancellationToken));
-        context.RemoveRange(await context.Set<IdentityUserRole>().Where(r => r.RoleId == roleId).ToListAsync(cancellationToken));
+        context.RemoveRange(await context.Set<IdentityUserRoleEntity>().Where(r => r.RoleId == roleId).ToListAsync(cancellationToken));
         Roles.Remove(role);
         await context.SaveChangesAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IdentityRole?> FindByIdAsync(Guid roleId, CancellationToken cancellationToken = default)
+    public async Task<IdentityRoleEntity?> FindByIdAsync(Guid roleId, CancellationToken cancellationToken = default)
         => await Roles.FindAsync([roleId], cancellationToken);
 
     /// <inheritdoc />
-    public Task<IdentityRole?> FindByNormalizedNameAsync(string normalizedName, CancellationToken cancellationToken = default)
+    public Task<IdentityRoleEntity?> FindByNormalizedNameAsync(string normalizedName, CancellationToken cancellationToken = default)
         => Roles.FirstOrDefaultAsync(r => r.NormalizedName == normalizedName, cancellationToken);
 
     /// <inheritdoc />
@@ -60,7 +60,7 @@ public sealed class EfRoleRepository(IdentityDbContext context) : IRoleRepositor
     public async Task AddClaimAsync(Guid roleId, Claim claim, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(claim);
-        RoleClaims.Add(new IdentityRoleClaim { RoleId = roleId, ClaimType = claim.Type, ClaimValue = claim.Value });
+        RoleClaims.Add(new IdentityRoleClaimEntity { RoleId = roleId, ClaimType = claim.Type, ClaimValue = claim.Value });
         await context.SaveChangesAsync(cancellationToken);
     }
 

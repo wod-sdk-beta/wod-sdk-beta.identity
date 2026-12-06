@@ -39,7 +39,7 @@ public sealed class SessionEndSignalTests
         var log = new Log();
         var sms = new SmsChannel();
         await using var host = CreateHost(log, sms);
-        var rotations = new Dictionary<string, (Func<IServiceProvider, IdentityUser, Task> Arrange, Func<IServiceProvider, IdentityUser, Task<IdentityResult>> Rotate)>
+        var rotations = new Dictionary<string, (Func<IServiceProvider, IdentityUserEntity, Task> Arrange, Func<IServiceProvider, IdentityUserEntity, Task<IdentityResult>> Rotate)>
         {
             ["a rotation asked for"] = (Nothing, (services, user) => services.GetRequiredService<UserAccountService>().RotateSecurityStampAsync(user)),
             ["a first password"] = (Nothing, (services, user) => services.GetRequiredService<UserPasswordService>().AddPasswordAsync(user, Password)),
@@ -142,7 +142,7 @@ public sealed class SessionEndSignalTests
         log.Revoked.Clear();
 
         await using var scope = host.Scope();
-        await scope.ServiceProvider.GetRequiredService<UserPersonalDataService>().DeleteAsync(new IdentityUser { Id = person.Id });
+        await scope.ServiceProvider.GetRequiredService<UserPersonalDataService>().DeleteAsync(new IdentityUserEntity { Id = person.Id });
 
         log.Revoked.Should().BeEmpty();
         log.Changes.Should().BeEmpty();
@@ -188,34 +188,34 @@ public sealed class SessionEndSignalTests
             services.AddScoped<IAccessChangeHandler>(_ => log);
         });
 
-    private static Task Nothing(IServiceProvider services, IdentityUser user) => Task.CompletedTask;
+    private static Task Nothing(IServiceProvider services, IdentityUserEntity user) => Task.CompletedTask;
 
-    private static Task WithPassword(IServiceProvider services, IdentityUser user)
+    private static Task WithPassword(IServiceProvider services, IdentityUserEntity user)
         => services.GetRequiredService<UserPasswordService>().AddPasswordAsync(user, Password);
 
-    private static Task WithAuthenticator(IServiceProvider services, IdentityUser user)
+    private static Task WithAuthenticator(IServiceProvider services, IdentityUserEntity user)
         => services.GetRequiredService<UserTwoFactorService>().ResetAuthenticatorKeyAsync(user);
 
-    private static async Task WithTwoFactor(IServiceProvider services, IdentityUser user)
+    private static async Task WithTwoFactor(IServiceProvider services, IdentityUserEntity user)
     {
         await WithAuthenticator(services, user);
         (await EnableAuthenticatorAsync(services, user)).IsSuccess.Should().BeTrue();
     }
 
-    private static Task WithConfirmedPhone(IServiceProvider services, IdentityUser user)
+    private static Task WithConfirmedPhone(IServiceProvider services, IdentityUserEntity user)
     {
         user.PhoneNumber = "+998901234567";
         user.IsPhoneNumberConfirmed = true;
         return services.GetRequiredService<UserAccountService>().UpdateAsync(user);
     }
 
-    private static Task WithProvider(IServiceProvider services, IdentityUser user)
+    private static Task WithProvider(IServiceProvider services, IdentityUserEntity user)
         => services.GetRequiredService<ExternalAccountService>().LinkAsync(user, "github", user.Id.ToString("N"));
 
-    private static Task WithClaim(IServiceProvider services, IdentityUser user)
+    private static Task WithClaim(IServiceProvider services, IdentityUserEntity user)
         => services.GetRequiredService<UserClaimService>().AddClaimsAsync(user, [new Claim("plan", "free")]);
 
-    private static async Task<IdentityResult> EnableAuthenticatorAsync(IServiceProvider services, IdentityUser user)
+    private static async Task<IdentityResult> EnableAuthenticatorAsync(IServiceProvider services, IdentityUserEntity user)
     {
         var twoFactor = services.GetRequiredService<UserTwoFactorService>();
         var key = Base32Encoding.ToBytes((await twoFactor.GetAuthenticatorKeyAsync(user))!);
@@ -223,20 +223,20 @@ public sealed class SessionEndSignalTests
     }
 
     /// <summary>Runs <paramref name="action"/> on the person, read in a fresh scope as a request would.</summary>
-    private static async Task WithPersonAsync(AccountsHost host, Guid userId, Func<IServiceProvider, IdentityUser, Task> action)
+    private static async Task WithPersonAsync(AccountsHost host, Guid userId, Func<IServiceProvider, IdentityUserEntity, Task> action)
     {
         await using var scope = host.Scope();
         var person = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(userId))!;
         await action(scope.ServiceProvider, person);
     }
 
-    private static async Task<IdentitySession> StartAsync(AccountsHost host, Guid userId)
+    private static async Task<IdentitySessionEntity> StartAsync(AccountsHost host, Guid userId)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<UserSessionService>().StartAsync(await host.ReloadAsync(userId), ["pwd"]);
     }
 
-    private static async Task<IdentitySession?> RowAsync(AccountsHost host, Guid id)
+    private static async Task<IdentitySessionEntity?> RowAsync(AccountsHost host, Guid id)
     {
         await using var scope = host.Scope();
         return await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions.AsNoTracking().SingleOrDefaultAsync(session => session.Id == id);
@@ -245,7 +245,7 @@ public sealed class SessionEndSignalTests
     private static async Task<Guid> CreateOrganizationAsync(AccountsHost host, Guid ownerId, string slug)
     {
         await using var scope = host.Scope();
-        var organization = new IdentityOrganization { Name = slug, Slug = slug };
+        var organization = new IdentityOrganizationEntity { Name = slug, Slug = slug };
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         return organization.Id;
@@ -263,7 +263,7 @@ public sealed class SessionEndSignalTests
             return Task.CompletedTask;
         }
 
-        public Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default)
+        public Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
         {
             Revoked.AddRange(sessions.Select(session => session.Id));
             return Task.CompletedTask;

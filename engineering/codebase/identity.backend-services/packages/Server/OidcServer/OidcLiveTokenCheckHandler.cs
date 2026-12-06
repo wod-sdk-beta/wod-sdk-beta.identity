@@ -55,7 +55,7 @@ internal sealed class OidcLiveTokenCheckHandler(IServiceProvider services) : IOp
     }
 
     /// <summary>Whether the token's organization and role still stand; a token naming no organization has nothing to differ.</summary>
-    private async Task<bool> IsRoleCurrentAsync(ClaimsPrincipal token, IdentityUser person, CancellationToken cancellationToken)
+    private async Task<bool> IsRoleCurrentAsync(ClaimsPrincipal token, IdentityUserEntity person, CancellationToken cancellationToken)
     {
         if (token.GetClaim(OrganizationClaimTypeConstants.Id) is not { } organization
             || services.GetService<OrganizationService>() is not { } organizations)

@@ -174,7 +174,7 @@ public sealed class BffSignInTests(BffIdentityFixture fixture)
     {
         await using var scope = fixture.Identity.Host.Services.CreateAsyncScope();
         var user = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(userId))!;
-        var organization = new IdentityOrganization { Name = "BFF", Slug = $"bff-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "BFF", Slug = $"bff-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, user)).IsSuccess.Should().BeTrue();
         return organization.Id;
     }

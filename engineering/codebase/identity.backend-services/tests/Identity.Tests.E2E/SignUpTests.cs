@@ -43,7 +43,7 @@ public sealed class SignUpTests(IdentityApiFixture fixture)
         await using (var scope = fixture.Host.Services.CreateAsyncScope())
         {
             var created = await scope.ServiceProvider.GetRequiredService<UserPasswordService>()
-                .CreateWithPasswordAsync(new IdentityUser { UserName = email, Email = email }, Password);
+                .CreateWithPasswordAsync(new IdentityUserEntity { UserName = email, Email = email }, Password);
             created.IsSuccess.Should().BeTrue();
         }
 

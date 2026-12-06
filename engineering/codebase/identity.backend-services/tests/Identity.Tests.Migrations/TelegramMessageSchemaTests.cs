@@ -53,7 +53,7 @@ public sealed class TelegramMessageSchemaTests(MigratorPostgresFixture fixture) 
         services.AddUserAccounts();
         await using var provider = services.BuildServiceProvider();
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow();
-        var message = new IdentityTelegramMessage
+        var message = new IdentityTelegramMessageEntity
         {
             Id = Guid.CreateVersion7(At),
             BotUserName = "ocharo_bot",
@@ -65,7 +65,7 @@ public sealed class TelegramMessageSchemaTests(MigratorPostgresFixture fixture) 
             SentAt = At,
             DeleteAt = At.AddDays(1),
         };
-        var callback = new IdentityTelegramCallback
+        var callback = new IdentityTelegramCallbackEntity
         {
             Id = Guid.CreateVersion7(At),
             MessageRecordId = message.Id,
@@ -93,14 +93,14 @@ public sealed class TelegramMessageSchemaTests(MigratorPostgresFixture fixture) 
         await using (var duplicate = provider.CreateAsyncScope())
         {
             var again = duplicate.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            again.TelegramMessages.Add(new IdentityTelegramMessage { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", ChatId = 2002, MessageId = 41, Kind = "code", SentAt = At, DeleteAt = At });
+            again.TelegramMessages.Add(new IdentityTelegramMessageEntity { Id = Guid.CreateVersion7(At), BotUserName = "ocharo_bot", ChatId = 2002, MessageId = 41, Kind = "code", SentAt = At, DeleteAt = At });
             var save = () => again.SaveChangesAsync();
             (await save.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
         }
 
         await using var token = provider.CreateAsyncScope();
         var other = token.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        other.TelegramCallbacks.Add(new IdentityTelegramCallback { Id = Guid.CreateVersion7(At), MessageRecordId = message.Id, TokenHash = new string('a', 64), Action = "x", AllowedTelegramUserId = 1 });
+        other.TelegramCallbacks.Add(new IdentityTelegramCallbackEntity { Id = Guid.CreateVersion7(At), MessageRecordId = message.Id, TokenHash = new string('a', 64), Action = "x", AllowedTelegramUserId = 1 });
         var saveToken = () => other.SaveChangesAsync();
         (await saveToken.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
     }

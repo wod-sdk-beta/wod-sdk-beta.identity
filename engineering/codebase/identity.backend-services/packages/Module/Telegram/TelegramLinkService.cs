@@ -85,7 +85,7 @@ public sealed class TelegramLinkService(
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes));
         var now = time.GetUtcNow();
         await repository.AddRequestAsync(
-            new IdentityTelegramLinkRequest
+            new IdentityTelegramLinkRequestEntity
             {
                 Id = Guid.CreateVersion7(now),
                 TokenHash = TokenHashOf(token),

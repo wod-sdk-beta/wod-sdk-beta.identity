@@ -30,13 +30,13 @@ public sealed class UserEmailSignInService(
     /// </summary>
     /// <param name="email">The address.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<(IdentityUser User, OtpCreationResult Token)?> CreateLinkTokenAsync(string email, CancellationToken cancellationToken = default)
+    public Task<(IdentityUserEntity User, OtpCreationResult Token)?> CreateLinkTokenAsync(string email, CancellationToken cancellationToken = default)
         => CreateAsync(email, LinkScope, new OtpCodeSpec { Kind = OtpCodeKind.Alphanumeric, Length = 12, Lifetime = options.CurrentValue.LinkLifetime }, cancellationToken);
 
     /// <summary>Creates a numeric code for the account holding <paramref name="email"/>; null as for links.</summary>
     /// <param name="email">The address.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<(IdentityUser User, OtpCreationResult Code)?> CreateCodeAsync(string email, CancellationToken cancellationToken = default)
+    public Task<(IdentityUserEntity User, OtpCreationResult Code)?> CreateCodeAsync(string email, CancellationToken cancellationToken = default)
     {
         var current = options.CurrentValue;
         return CreateAsync(email, CodeScope, new OtpCodeSpec { Kind = OtpCodeKind.Numeric, Length = current.CodeLength, Lifetime = current.CodeLifetime }, cancellationToken);
@@ -46,17 +46,17 @@ public sealed class UserEmailSignInService(
     /// <param name="email">The address the link was sent to.</param>
     /// <param name="token">The token from the link.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityUser?> VerifyLinkTokenAsync(string email, string token, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> VerifyLinkTokenAsync(string email, string token, CancellationToken cancellationToken = default)
         => VerifyAsync(email, token, LinkScope, cancellationToken);
 
     /// <summary>The user a code belongs to, spending it; null when it is wrong, spent or expired.</summary>
     /// <param name="email">The address the code was sent to.</param>
     /// <param name="code">The code.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityUser?> VerifyCodeAsync(string email, string code, CancellationToken cancellationToken = default)
+    public Task<IdentityUserEntity?> VerifyCodeAsync(string email, string code, CancellationToken cancellationToken = default)
         => VerifyAsync(email, code, CodeScope, cancellationToken);
 
-    private async Task<(IdentityUser, OtpCreationResult)?> CreateAsync(string email, string scope, OtpCodeSpec spec, CancellationToken cancellationToken)
+    private async Task<(IdentityUserEntity, OtpCreationResult)?> CreateAsync(string email, string scope, OtpCodeSpec spec, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         if (await accounts.FindByEmailAsync(email.Trim(), cancellationToken) is not { } user)
@@ -66,7 +66,7 @@ public sealed class UserEmailSignInService(
         return created.IsSuccess ? (user, created) : null;
     }
 
-    private async Task<IdentityUser?> VerifyAsync(string email, string secret, string scope, CancellationToken cancellationToken)
+    private async Task<IdentityUserEntity?> VerifyAsync(string email, string secret, string scope, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(secret)
             || await accounts.FindByEmailAsync(email.Trim(), cancellationToken) is not { } user
@@ -84,5 +84,5 @@ public sealed class UserEmailSignInService(
         return user;
     }
 
-    private static string Subject(IdentityUser user) => "user:" + user.Id.ToString();
+    private static string Subject(IdentityUserEntity user) => "user:" + user.Id.ToString();
 }

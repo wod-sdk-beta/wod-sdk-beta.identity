@@ -184,7 +184,7 @@ public sealed class PasskeyTests
             .AddSignIn(),
         services: services => services.AddDataProtection().UseEphemeralDataProtectionProvider());
 
-    private static async Task AddPasskeyAsync(AccountsHost host, IdentityUser user, SoftwareAuthenticator authenticator)
+    private static async Task AddPasskeyAsync(AccountsHost host, IdentityUserEntity user, SoftwareAuthenticator authenticator)
     {
         await using var scope = host.Scope();
         var passkeys = scope.ServiceProvider.GetRequiredService<UserPasskeyService>();

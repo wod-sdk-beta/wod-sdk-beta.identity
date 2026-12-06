@@ -102,12 +102,12 @@ public sealed class InstanceAdminService(
     }
 
     /// <summary>The one person the id, email and phone name, or why they conflict.</summary>
-    private async Task<(IdentityUser? Person, string? Error)> FindPersonAsync(Guid? userId, string? email, string? phone, CancellationToken cancellationToken)
+    private async Task<(IdentityUserEntity? Person, string? Error)> FindPersonAsync(Guid? userId, string? email, string? phone, CancellationToken cancellationToken)
     {
         var byId = userId is { } id ? await accounts.FindByIdAsync(id, cancellationToken) : null;
         var byEmail = email is null ? null : await accounts.FindByEmailAsync(email, cancellationToken);
         var byPhone = phone is null ? null : await users.FindByConfirmedPhoneNumberAsync(phone, cancellationToken);
-        var people = new[] { byId, byEmail, byPhone }.OfType<IdentityUser>().DistinctBy(person => person.Id).ToList();
+        var people = new[] { byId, byEmail, byPhone }.OfType<IdentityUserEntity>().DistinctBy(person => person.Id).ToList();
         if (people.Count > 1)
             return (null, $"The id, email and phone name different people: {string.Join(", ", people.Select(person => person.Id))}.");
         if (people is not [var person])
@@ -128,12 +128,12 @@ public sealed class InstanceAdminService(
     }
 
     /// <summary>Creates the admin holding the given contacts confirmed, under the email, the phone or a generated user name.</summary>
-    private async Task<(IdentityUser? Person, string? Error)> CreatePersonAsync(InstanceAdminRequest request, string? phone, string? email, CancellationToken cancellationToken)
+    private async Task<(IdentityUserEntity? Person, string? Error)> CreatePersonAsync(InstanceAdminRequest request, string? phone, string? email, CancellationToken cancellationToken)
     {
         var id = request.UserId ?? Guid.Empty;
         foreach (var userName in new[] { email ?? phone!, null })
         {
-            var person = new IdentityUser
+            var person = new IdentityUserEntity
             {
                 Id = id,
                 UserName = userName ?? "admin-" + Guid.NewGuid().ToString("N"),

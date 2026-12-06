@@ -35,7 +35,7 @@ public sealed class RefreshTokenService(
     /// <param name="user">The signed-in user.</param>
     /// <param name="isPersistent">Whether the sign-in asked to stay signed in, for a fixed family's end.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<RefreshTokenModel> IssueAsync(IdentityUser user, bool isPersistent = false, CancellationToken cancellationToken = default)
+    public Task<RefreshTokenModel> IssueAsync(IdentityUserEntity user, bool isPersistent = false, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         var now = timeProvider.GetUtcNow();
@@ -88,7 +88,7 @@ public sealed class RefreshTokenService(
     /// <summary>Revoke every refresh token of <paramref name="user"/>, on every device.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task RevokeAllAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public Task RevokeAllAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return tokens.RevokeUserAsync(user.Id, timeProvider.GetUtcNow(), cancellationToken);
@@ -100,18 +100,18 @@ public sealed class RefreshTokenService(
         => tokens.DeleteExpiredAsync(timeProvider.GetUtcNow(), cancellationToken);
 
     /// <summary>The end of a rotated token: the family's while sessions are fixed, a new window otherwise.</summary>
-    private DateTimeOffset NextEnd(IdentityRefreshToken spent, DateTimeOffset now) => sessions switch
+    private DateTimeOffset NextEnd(IdentityRefreshTokenEntity spent, DateTimeOffset now) => sessions switch
     {
         null => now + options.Lifetime,
         { Expiration: SessionExpiration.Sliding } => now + sessions.SlidingLifetime,
         _ => spent.ExpiresAt,
     };
 
-    private async Task<RefreshTokenModel> IssueInFamilyAsync(IdentityUser user, Guid familyId, DateTimeOffset expiresAt, CancellationToken cancellationToken)
+    private async Task<RefreshTokenModel> IssueInFamilyAsync(IdentityUserEntity user, Guid familyId, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
         var secret = RandomNumberGenerator.GetBytes(SecretLength);
         var now = timeProvider.GetUtcNow();
-        var row = new IdentityRefreshToken
+        var row = new IdentityRefreshTokenEntity
         {
             Id = Guid.CreateVersion7(now),
             UserId = user.Id,
@@ -125,7 +125,7 @@ public sealed class RefreshTokenService(
         return new RefreshTokenModel { Token = $"{row.Id:N}.{Base64Url.EncodeToString(secret)}", ExpiresAt = row.ExpiresAt };
     }
 
-    private async Task<IdentityRefreshToken?> FindVerifiedAsync(string? token, CancellationToken cancellationToken)
+    private async Task<IdentityRefreshTokenEntity?> FindVerifiedAsync(string? token, CancellationToken cancellationToken)
     {
         var separator = token?.IndexOf('.', StringComparison.Ordinal) ?? -1;
         if (separator != 32 || !Guid.TryParseExact(token.AsSpan(0, separator), "N", out var id))
@@ -142,7 +142,7 @@ public sealed class RefreshTokenService(
             : null;
     }
 
-    private async Task<RefreshTokenResult> RevokeAsReusedAsync(IdentityRefreshToken row, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<RefreshTokenResult> RevokeAsReusedAsync(IdentityRefreshTokenEntity row, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await tokens.RevokeFamilyAsync(row.FamilyId, now, cancellationToken);
         logger.RefreshTokenReused(row.FamilyId);

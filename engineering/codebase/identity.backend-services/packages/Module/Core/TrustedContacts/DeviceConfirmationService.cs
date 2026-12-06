@@ -65,7 +65,7 @@ public sealed partial class DeviceConfirmationService(
     /// <param name="user">The account.</param>
     /// <param name="deviceValue">The browser's device value (<see cref="DeviceCookie.Ensure"/>).</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<bool> IsConfirmationNeededAsync(IdentityUser user, string deviceValue, CancellationToken cancellationToken = default)
+    public async Task<bool> IsConfirmationNeededAsync(IdentityUserEntity user, string deviceValue, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         return IsEnabled
@@ -83,7 +83,7 @@ public sealed partial class DeviceConfirmationService(
     /// <param name="ipMasked">The request's masked network, for the notice and a denial's log row.</param>
     /// <param name="userAgent">The request's user agent, for the notice and a denial's log row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<DeviceCheck> CheckAsync(IdentityUser user, string deviceValue, bool isCookieClient, string? ipMasked, string? userAgent, CancellationToken cancellationToken = default)
+    public async Task<DeviceCheck> CheckAsync(IdentityUserEntity user, string deviceValue, bool isCookieClient, string? ipMasked, string? userAgent, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!IsEnabled)
@@ -96,7 +96,7 @@ public sealed partial class DeviceConfirmationService(
 
         var now = time.GetUtcNow();
         var token = DeviceCookie.NewValue();
-        var confirmation = new IdentityDeviceConfirmation
+        var confirmation = new IdentityDeviceConfirmationEntity
         {
             Id = Guid.CreateVersion7(now),
             UserId = user.Id,
@@ -186,7 +186,7 @@ public sealed partial class DeviceConfirmationService(
         if (confirmation.IsCookieClient)
         {
             await repository.RememberAsync(
-                new IdentityKnownDevice { UserId = confirmation.UserId, DeviceHash = confirmation.DeviceHash, ConfirmedByUserId = contactUserId, CreatedAt = now },
+                new IdentityKnownDeviceEntity { UserId = confirmation.UserId, DeviceHash = confirmation.DeviceHash, ConfirmedByUserId = contactUserId, CreatedAt = now },
                 cancellationToken);
         }
 
@@ -200,15 +200,15 @@ public sealed partial class DeviceConfirmationService(
     /// <param name="cancellationToken">Cancellation token.</param>
     public Task RememberThroughContactAsync(Guid userId, Guid contactUserId, string deviceValue, CancellationToken cancellationToken = default)
         => repository.RememberAsync(
-            new IdentityKnownDevice { UserId = userId, DeviceHash = DeviceCookie.HashOf(deviceValue), ConfirmedByUserId = contactUserId, CreatedAt = time.GetUtcNow() },
+            new IdentityKnownDeviceEntity { UserId = userId, DeviceHash = DeviceCookie.HashOf(deviceValue), ConfirmedByUserId = contactUserId, CreatedAt = time.GetUtcNow() },
             cancellationToken);
 
-    private static bool IsAskedBy(IdentityDeviceConfirmation confirmation, string? deviceValue, bool isCookieClient)
+    private static bool IsAskedBy(IdentityDeviceConfirmationEntity confirmation, string? deviceValue, bool isCookieClient)
         => confirmation.IsCookieClient == isCookieClient
             && (!isCookieClient || (deviceValue is not null && DeviceCookie.HashOf(deviceValue) == confirmation.DeviceHash));
 
     /// <summary>Logs a denial with the asking request's network and device: the press reaches the instance through Telegram.</summary>
-    private async Task LogDenialAsync(IdentityDeviceConfirmation confirmation, CancellationToken cancellationToken)
+    private async Task LogDenialAsync(IdentityDeviceConfirmationEntity confirmation, CancellationToken cancellationToken)
     {
         if (services.GetService<SignInLogService>() is not { } log)
             return;
@@ -227,7 +227,7 @@ public sealed partial class DeviceConfirmationService(
             cancellationToken);
     }
 
-    private async Task<bool> NotifyAsync(IdentityUser contact, IdentityUser account, IdentityDeviceConfirmation confirmation, string? ipMasked, string? userAgent, CancellationToken cancellationToken)
+    private async Task<bool> NotifyAsync(IdentityUserEntity contact, IdentityUserEntity account, IdentityDeviceConfirmationEntity confirmation, string? ipMasked, string? userAgent, CancellationToken cancellationToken)
     {
         var phone = PhoneNumberPolicy.Normalize(contact.PhoneNumber);
         if (phone is null || await links.FindLinkAsync(bot.CurrentValue.NormalizedBotUserName, phone, cancellationToken) is not { } link)

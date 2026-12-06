@@ -218,11 +218,11 @@ public sealed class AppNoticeApiTests
     internal static async Task<Guid> CreatePersonAsync(WebApiTestHost<Program> host, string phone, long? chatId)
     {
         await using var scope = host.Services.CreateAsyncScope();
-        var person = new IdentityUser { UserName = phone, DisplayName = phone, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
+        var person = new IdentityUserEntity { UserName = phone, DisplayName = phone, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
         if (chatId is { } chat)
         {
-            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(),
                 BotUserName = BotUserName,

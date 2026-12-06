@@ -38,7 +38,7 @@ public sealed class PasswordChangeSliceTests
         var twoFactor = services.GetRequiredService<UserTwoFactorService>();
         var signIn = services.GetRequiredService<SignInService>();
         var totp = services.GetRequiredService<ITotpService>();
-        var user = new IdentityUser { UserName = "rita", Email = "rita@example.test" };
+        var user = new IdentityUserEntity { UserName = "rita", Email = "rita@example.test" };
         (await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, OldPassword)).IsSuccess.Should().BeTrue();
         var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(user));
         (await twoFactor.EnableAsync(user, totp.ComputeCode(key))).IsSuccess.Should().BeTrue();
@@ -70,7 +70,7 @@ public sealed class PasswordChangeSliceTests
         await using var host = CreateHost();
         await using var scope = host.Scope();
         var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
-        var user = new IdentityUser { UserName = "sol", Email = "sol@example.test" };
+        var user = new IdentityUserEntity { UserName = "sol", Email = "sol@example.test" };
         await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, NewPassword);
 
         var result = await signIn.PasswordSignInAsync("sol", NewPassword);
@@ -87,7 +87,7 @@ public sealed class PasswordChangeSliceTests
         await using var scope = host.Scope();
         var services = scope.ServiceProvider;
         var change = services.GetRequiredService<UserPasswordChangeService>();
-        var user = new IdentityUser { UserName = "tom", Email = "tom@example.test" };
+        var user = new IdentityUserEntity { UserName = "tom", Email = "tom@example.test" };
         await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, OldPassword);
         host.Provider.GetRequiredService<IdentityCoreOptions>().Password.MinLength = 15;
         var ticket = (await services.GetRequiredService<SignInService>().PasswordSignInAsync("tom", OldPassword)).PasswordChangeTicket!;
@@ -106,7 +106,7 @@ public sealed class PasswordChangeSliceTests
         var services = scope.ServiceProvider;
         var change = services.GetRequiredService<UserPasswordChangeService>();
         var sessions = services.GetRequiredService<UserSessionService>();
-        var user = new IdentityUser { UserName = "una", Email = "una@example.test" };
+        var user = new IdentityUserEntity { UserName = "una", Email = "una@example.test" };
         await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, NewPassword);
         var here = await sessions.StartAsync(user, ["pwd"]);
         var elsewhere = await sessions.StartAsync(user, ["pwd"]);
@@ -127,7 +127,7 @@ public sealed class PasswordChangeSliceTests
         var services = scope.ServiceProvider;
         var change = services.GetRequiredService<UserPasswordChangeService>();
         var sessions = services.GetRequiredService<UserSessionService>();
-        var user = new IdentityUser { UserName = "vic", Email = "vic@example.test" };
+        var user = new IdentityUserEntity { UserName = "vic", Email = "vic@example.test" };
         await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, NewPassword);
         var here = await sessions.StartAsync(user, ["pwd"]);
 

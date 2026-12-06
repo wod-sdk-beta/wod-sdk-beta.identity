@@ -6,7 +6,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
 /// <param name="context">The identity context.</param>
 public sealed class EfUserTokenRepository(IdentityDbContext context) : IUserTokenRepository
 {
-    private DbSet<IdentityUserToken> Tokens => context.Set<IdentityUserToken>();
+    private DbSet<IdentityUserTokenEntity> Tokens => context.Set<IdentityUserTokenEntity>();
 
     /// <inheritdoc />
     public async Task<string?> GetAsync(Guid userId, string provider, string name, CancellationToken cancellationToken = default)
@@ -17,7 +17,7 @@ public sealed class EfUserTokenRepository(IdentityDbContext context) : IUserToke
     {
         var token = await FindAsync(userId, provider, name, cancellationToken);
         if (token is null)
-            Tokens.Add(new IdentityUserToken { UserId = userId, Provider = provider, Name = name, Value = value });
+            Tokens.Add(new IdentityUserTokenEntity { UserId = userId, Provider = provider, Name = name, Value = value });
         else
             token.Value = value;
 
@@ -34,6 +34,6 @@ public sealed class EfUserTokenRepository(IdentityDbContext context) : IUserToke
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    private async Task<IdentityUserToken?> FindAsync(Guid userId, string provider, string name, CancellationToken cancellationToken)
+    private async Task<IdentityUserTokenEntity?> FindAsync(Guid userId, string provider, string name, CancellationToken cancellationToken)
         => await Tokens.FindAsync([userId, provider, name], cancellationToken);
 }

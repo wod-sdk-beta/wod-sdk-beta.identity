@@ -150,7 +150,7 @@ public static class OidcServerEndpointRouteBuilderExtensions
     private static AuthenticationProperties EndWithSession(
         ClaimsPrincipal principal,
         ClaimsPrincipal grant,
-        IdentitySession? session,
+        IdentitySessionEntity? session,
         OpenIddictRequest request,
         TimeSpan accessTokenLifetime,
         DateTimeOffset now)
@@ -248,7 +248,7 @@ public static class OidcServerEndpointRouteBuilderExtensions
     /// to end it: it refuses new credential attempts only, so failed guesses by someone else never sign the person out of
     /// their apps; ending sessions takes a stamp rotation or a session revocation.
     /// </summary>
-    internal static async Task<IdentityUser?> FindPersonAsync(IServiceProvider services, ClaimsPrincipal principal, bool sessionClaims, CancellationToken cancellationToken)
+    internal static async Task<IdentityUserEntity?> FindPersonAsync(IServiceProvider services, ClaimsPrincipal principal, bool sessionClaims, CancellationToken cancellationToken)
     {
         var claims = services.GetRequiredService<IdentityCoreOptions>().Claims;
         var id = principal.FindFirst(sessionClaims ? claims.UserIdClaimType : Claims.Subject)?.Value;
@@ -265,7 +265,7 @@ public static class OidcServerEndpointRouteBuilderExtensions
     /// issue time on a host without sessions or for a cookie without <c>sid</c>. Not live when the session ended.
     /// </summary>
     private static async Task<(bool IsLive, DateTimeOffset? AuthenticatedAt)> AuthenticatedAtAsync(
-        IServiceProvider services, IdentityUser user, Guid? sessionId, AuthenticationProperties? cookie, CancellationToken cancellationToken)
+        IServiceProvider services, IdentityUserEntity user, Guid? sessionId, AuthenticationProperties? cookie, CancellationToken cancellationToken)
     {
         if (sessionId is not { } sid || services.GetService<UserSessionService>() is not { } sessions)
             return (true, cookie?.IssuedUtc);
@@ -319,11 +319,11 @@ public static class OidcServerEndpointRouteBuilderExtensions
     /// Whether the sign-in session a grant or token names is still live; a principal without <c>sid</c> (issued before
     /// sessions) and a host without the sessions slice pass.
     /// </summary>
-    private static async Task<bool> IsSessionLiveAsync(IServiceProvider services, ClaimsPrincipal principal, IdentityUser user, CancellationToken cancellationToken)
+    private static async Task<bool> IsSessionLiveAsync(IServiceProvider services, ClaimsPrincipal principal, IdentityUserEntity user, CancellationToken cancellationToken)
         => (await SessionOfAsync(services, principal, user, cancellationToken)).IsLive;
 
     /// <summary>The live sign-in session a grant or token names, its use recorded; live with no session when it names none.</summary>
-    internal static async Task<(bool IsLive, IdentitySession? Session)> SessionOfAsync(IServiceProvider services, ClaimsPrincipal principal, IdentityUser user, CancellationToken cancellationToken)
+    internal static async Task<(bool IsLive, IdentitySessionEntity? Session)> SessionOfAsync(IServiceProvider services, ClaimsPrincipal principal, IdentityUserEntity user, CancellationToken cancellationToken)
     {
         var presented = principal.GetClaim(SessionClaimTypeConstants.SessionId);
         if (presented is null || services.GetService<UserSessionService>() is not { } sessions)

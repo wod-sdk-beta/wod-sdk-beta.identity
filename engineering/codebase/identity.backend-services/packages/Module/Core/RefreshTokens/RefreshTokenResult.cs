@@ -7,7 +7,7 @@ public sealed record RefreshTokenResult
     public required RefreshTokenStatus Status { get; init; }
 
     /// <summary>The token's user; set on success. Complete with <c>SignInService.SignInAsync</c> to apply lockout and preconditions.</summary>
-    public IdentityUser? User { get; init; }
+    public IdentityUserEntity? User { get; init; }
 
     /// <summary>The replacement token; set on success. The redeemed token is spent.</summary>
     public RefreshTokenModel? Token { get; init; }

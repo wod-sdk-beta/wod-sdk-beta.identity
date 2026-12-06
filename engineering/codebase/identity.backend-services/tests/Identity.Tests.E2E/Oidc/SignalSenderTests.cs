@@ -303,12 +303,12 @@ public sealed class SignalSenderTests : IAsyncLifetime
     {
         await using var scope = _server.Host.Services.CreateAsyncScope();
         var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(ownerId))!;
-        var organization = new IdentityOrganization { Name = "Signals", Slug = $"signals-{Guid.NewGuid():N}"[..20] };
+        var organization = new IdentityOrganizationEntity { Name = "Signals", Slug = $"signals-{Guid.NewGuid():N}"[..20] };
         (await scope.ServiceProvider.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
         return organization.Id;
     }
 
-    private async Task MemberAsync(Guid organizationId, Guid userId, Func<OrganizationService, IdentityOrganization, IdentityUser, Task<IdentityResult>> change)
+    private async Task MemberAsync(Guid organizationId, Guid userId, Func<OrganizationService, IdentityOrganizationEntity, IdentityUserEntity, Task<IdentityResult>> change)
     {
         await using var scope = _server.Host.Services.CreateAsyncScope();
         var organizations = scope.ServiceProvider.GetRequiredService<OrganizationService>();

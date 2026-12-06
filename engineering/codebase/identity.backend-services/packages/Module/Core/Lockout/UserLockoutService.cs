@@ -23,7 +23,7 @@ public sealed class UserLockoutService(
 {
     /// <summary>Whether <paramref name="user"/> is inside an active lockout window.</summary>
     /// <param name="user">The user.</param>
-    public bool IsLockedOut(IdentityUser user)
+    public bool IsLockedOut(IdentityUserEntity user)
     {
         ArgumentNullException.ThrowIfNull(user);
         return user.IsLockedOutAt(timeProvider.GetUtcNow());
@@ -37,7 +37,7 @@ public sealed class UserLockoutService(
     /// <param name="user">The user who failed to authenticate.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Whether this attempt locked the account.</returns>
-    public async Task<bool> RecordFailedAttemptAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<bool> RecordFailedAttemptAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!user.IsLockoutEnabled)
@@ -54,7 +54,7 @@ public sealed class UserLockoutService(
     /// <summary>Clear the failed-attempt count after a successful authentication, in place on the stored row.</summary>
     /// <param name="user">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task ResetFailedAttemptsAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task ResetFailedAttemptsAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (user.AccessFailedCount == 0)
@@ -68,7 +68,7 @@ public sealed class UserLockoutService(
     /// <param name="end">The instant the lockout ends; null or past unlocks.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <remarks>Rotate the security stamp as well to end the account's current sessions.</remarks>
-    public async Task<IdentityResult> LockUntilAsync(IdentityUser user, DateTimeOffset? end, CancellationToken cancellationToken = default)
+    public async Task<IdentityResult> LockUntilAsync(IdentityUserEntity user, DateTimeOffset? end, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         if (!user.IsLockoutEnabled)
@@ -86,7 +86,7 @@ public sealed class UserLockoutService(
     /// <param name="user">The user.</param>
     /// <param name="isEnabled">Whether lockout applies.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task SetLockoutEnabledAsync(IdentityUser user, bool isEnabled, CancellationToken cancellationToken = default)
+    public async Task SetLockoutEnabledAsync(IdentityUserEntity user, bool isEnabled, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         user.IsLockoutEnabled = isEnabled;

@@ -67,8 +67,8 @@ public sealed class TrustedContactSchemaTests(MigratorPostgresFixture fixture) :
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow();
         var account = Guid.CreateVersion7(At);
         var contact = Guid.CreateVersion7(At.AddSeconds(1));
-        var trusted = new IdentityTrustedContact { UserId = account, ContactUserId = contact, CreatedByUserId = contact, CreatedAt = At };
-        var session = new IdentitySession
+        var trusted = new IdentityTrustedContactEntity { UserId = account, ContactUserId = contact, CreatedByUserId = contact, CreatedAt = At };
+        var session = new IdentitySessionEntity
         {
             Id = Guid.CreateVersion7(At),
             UserId = account,
@@ -78,8 +78,8 @@ public sealed class TrustedContactSchemaTests(MigratorPostgresFixture fixture) :
             ExpiresAt = At.AddHours(12),
             TrustedContactUserId = contact,
         };
-        var entry = new IdentitySignInLogEntry { OccurredAt = At, UserId = account, Method = "trusted_contact_code", Result = "succeeded", SessionId = session.Id, TrustedContactUserId = contact };
-        var invitation = new IdentityInvitation
+        var entry = new IdentitySignInLogEntryEntity { OccurredAt = At, UserId = account, Method = "trusted_contact_code", Result = "succeeded", SessionId = session.Id, TrustedContactUserId = contact };
+        var invitation = new IdentityInvitationEntity
         {
             Id = Guid.CreateVersion7(At),
             OrganizationId = Guid.CreateVersion7(At),
@@ -111,7 +111,7 @@ public sealed class TrustedContactSchemaTests(MigratorPostgresFixture fixture) :
 
         await using var duplicate = provider.CreateAsyncScope();
         var again = duplicate.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        again.TrustedContacts.Add(new IdentityTrustedContact { UserId = account, ContactUserId = contact, CreatedByUserId = account, CreatedAt = At.AddDays(1) });
+        again.TrustedContacts.Add(new IdentityTrustedContactEntity { UserId = account, ContactUserId = contact, CreatedByUserId = account, CreatedAt = At.AddDays(1) });
         var save = () => again.SaveChangesAsync();
         (await save.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
     }

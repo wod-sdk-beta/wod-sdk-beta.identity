@@ -58,7 +58,7 @@ public sealed class SoftDeleteTests
         var row = await services.GetRequiredService<IdentityDbContext>().Users.IgnoreQueryFilters().AsNoTracking().SingleAsync(u => u.Id == user.Id);
         row.DeletedAt.Should().Be(deletedAt);
         row.UserName.Should().Be("dana", "a soft delete keeps the row as it was; erasure scrubs it");
-        (await services.GetRequiredService<IdentityDbContext>().Set<IdentityExternalAccount>().CountAsync()).Should().Be(0);
+        (await services.GetRequiredService<IdentityDbContext>().Set<IdentityExternalAccountEntity>().CountAsync()).Should().Be(0);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class SoftDeleteTests
             DeletedAt = (DateTimeOffset?)erasedAt,
         }, options => options.ExcludingMissingMembers());
         row.SecurityStamp.Should().NotBe(user.SecurityStamp);
-        (await context.Set<IdentityRefreshToken>().CountAsync()).Should().Be(0);
+        (await context.Set<IdentityRefreshTokenEntity>().CountAsync()).Should().Be(0);
         (await next.ServiceProvider.GetRequiredService<SignInService>().PasswordSignInAsync("gulya", Password)).Status.Should().Be(SignInStatus.Failed);
     }
 
@@ -148,7 +148,7 @@ public sealed class SoftDeleteTests
         await using var host = CreateHost();
         var user = await CreateWithPasswordAsync(host, "hamid");
         var deletedAt = host.Time.GetUtcNow();
-        IdentityUser deleted;
+        IdentityUserEntity deleted;
         await using (var scope = host.Scope())
         {
             var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
@@ -172,10 +172,10 @@ public sealed class SoftDeleteTests
         row.UpdatedAt.Should().Be(host.Time.GetUtcNow());
     }
 
-    private static async Task<IdentityUser> CreateWithPasswordAsync(AccountsHost host, string userName, string? email = null)
+    private static async Task<IdentityUserEntity> CreateWithPasswordAsync(AccountsHost host, string userName, string? email = null)
     {
         await using var scope = host.Scope();
-        var user = new IdentityUser { UserName = userName, Email = email ?? $"{userName}@example.test" };
+        var user = new IdentityUserEntity { UserName = userName, Email = email ?? $"{userName}@example.test" };
         var created = await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password);
         created.IsSuccess.Should().BeTrue();
         return user;

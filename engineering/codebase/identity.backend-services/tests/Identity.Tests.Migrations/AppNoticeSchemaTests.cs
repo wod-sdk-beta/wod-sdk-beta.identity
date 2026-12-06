@@ -78,7 +78,7 @@ public sealed class AppNoticeSchemaTests(MigratorPostgresFixture fixture) : IAsy
         await using var provider = services.BuildServiceProvider();
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow();
         var person = Guid.CreateVersion7(At);
-        var request = new IdentityAppNotice
+        var request = new IdentityAppNoticeEntity
         {
             Id = Guid.CreateVersion7(At),
             ClientId = "ocharo-events",
@@ -89,8 +89,8 @@ public sealed class AppNoticeSchemaTests(MigratorPostgresFixture fixture) : IAsy
             MessageRecordId = Guid.CreateVersion7(At),
             CreatedAt = At,
         };
-        var mute = new IdentityNoticeMute { UserId = person, ClientId = IdentityNoticeMute.AllClients, MutedAt = At };
-        var kept = new IdentityTelegramMessage
+        var mute = new IdentityNoticeMuteEntity { UserId = person, ClientId = IdentityNoticeMuteEntity.AllClients, MutedAt = At };
+        var kept = new IdentityTelegramMessageEntity
         {
             Id = Guid.CreateVersion7(At),
             BotUserName = "ocharo_bot",
@@ -121,14 +121,14 @@ public sealed class AppNoticeSchemaTests(MigratorPostgresFixture fixture) : IAsy
         await using (var duplicate = provider.CreateAsyncScope())
         {
             var again = duplicate.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            again.AppNotices.Add(new IdentityAppNotice { Id = Guid.CreateVersion7(At), ClientId = "ocharo-events", IdempotencyKey = "digest-1:person-1", RequestHash = new string('b', 64), UserId = person, CreatedAt = At });
+            again.AppNotices.Add(new IdentityAppNoticeEntity { Id = Guid.CreateVersion7(At), ClientId = "ocharo-events", IdempotencyKey = "digest-1:person-1", RequestHash = new string('b', 64), UserId = person, CreatedAt = At });
             var save = () => again.SaveChangesAsync();
             (await save.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
         }
 
         await using var twice = provider.CreateAsyncScope();
         var other = twice.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        other.NoticeMutes.Add(new IdentityNoticeMute { UserId = person, ClientId = IdentityNoticeMute.AllClients, MutedAt = At.AddHours(1) });
+        other.NoticeMutes.Add(new IdentityNoticeMuteEntity { UserId = person, ClientId = IdentityNoticeMuteEntity.AllClients, MutedAt = At.AddHours(1) });
         var saveMute = () => other.SaveChangesAsync();
         (await saveMute.Should().ThrowAsync<DbUpdateException>()).WithInnerException<PostgresException>().Which.SqlState.Should().Be(PostgresErrorCodes.UniqueViolation);
     }

@@ -7,12 +7,12 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
 /// <param name="context">The identity context.</param>
 public sealed class EfTelegramMessageLedger(IdentityDbContext context) : ITelegramMessageLedger
 {
-    private DbSet<IdentityTelegramMessage> Messages => context.Set<IdentityTelegramMessage>();
+    private DbSet<IdentityTelegramMessageEntity> Messages => context.Set<IdentityTelegramMessageEntity>();
 
-    private DbSet<IdentityTelegramCallback> Callbacks => context.Set<IdentityTelegramCallback>();
+    private DbSet<IdentityTelegramCallbackEntity> Callbacks => context.Set<IdentityTelegramCallbackEntity>();
 
     /// <inheritdoc />
-    public async Task AddAsync(IdentityTelegramMessage message, IReadOnlyCollection<IdentityTelegramCallback> callbacks, CancellationToken cancellationToken = default)
+    public async Task AddAsync(IdentityTelegramMessageEntity message, IReadOnlyCollection<IdentityTelegramCallbackEntity> callbacks, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(callbacks);
@@ -44,7 +44,7 @@ public sealed class EfTelegramMessageLedger(IdentityDbContext context) : ITelegr
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<IdentityTelegramMessage>> FindDueAsync(string botUserName, DateTimeOffset at, int limit, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<IdentityTelegramMessageEntity>> FindDueAsync(string botUserName, DateTimeOffset at, int limit, CancellationToken cancellationToken = default)
         => await Messages.AsNoTracking()
             .Where(m => m.BotUserName == botUserName && m.DeleteAt <= at)
             .OrderBy(m => m.DeleteAt)

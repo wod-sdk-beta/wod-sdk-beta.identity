@@ -105,7 +105,7 @@ public sealed partial class TelegramCallbackRouter(
     }
 
     /// <summary>Drops the notice's buttons, replacing its text when <paramref name="newText"/> is given; a refusal is logged.</summary>
-    private async Task EditAsync(IdentityTelegramMessage message, string? newText, CancellationToken cancellationToken)
+    private async Task EditAsync(IdentityTelegramMessageEntity message, string? newText, CancellationToken cancellationToken)
     {
         try
         {

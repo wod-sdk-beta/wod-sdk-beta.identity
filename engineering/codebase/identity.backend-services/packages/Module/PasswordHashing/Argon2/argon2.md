@@ -18,8 +18,8 @@ dotnet add package WoW.Two.Sdk.Beta.Be.Identity.PasswordHashing.Argon2
 ## Usage
 
 ```csharp
-builder.Services.AddIdentityCore<IdentityUser>().AddEntityFrameworkStores<AppDb>();
-builder.Services.UseArgon2PasswordHasher<IdentityUser>();   // must run AFTER AddIdentityCore
+builder.Services.AddIdentityCore<IdentityUserEntity>().AddEntityFrameworkStores<AppDb>();
+builder.Services.UseArgon2PasswordHasher<IdentityUserEntity>();   // must run AFTER AddIdentityCore
 ```
 
 ## Hash format

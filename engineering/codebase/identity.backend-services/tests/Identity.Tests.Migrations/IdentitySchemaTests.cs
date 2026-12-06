@@ -144,7 +144,7 @@ public sealed class IdentitySchemaTests(MigratorPostgresFixture fixture) : IAsyn
             options => options.ExcludingMissingMembers());
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow().Single().Applied.Should().Equal(SchemaShape.Migrations);
 
-        var user = new IdentityUser { UserName = "alice", Email = "alice@example.test" };
+        var user = new IdentityUserEntity { UserName = "alice", Email = "alice@example.test" };
         await using (var scope = provider.CreateAsyncScope())
             (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(user)).IsSuccess.Should().BeTrue();
 
@@ -159,9 +159,9 @@ public sealed class IdentitySchemaTests(MigratorPostgresFixture fixture) : IAsyn
         await using (var scope = provider.CreateAsyncScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-            var application = new IdentityOidcApplication { ClientId = "wheelhouse" };
+            var application = new IdentityOidcApplicationEntity { ClientId = "wheelhouse" };
             context.OidcApplications.Add(application);
-            context.OidcTokens.Add(new IdentityOidcToken { Application = application, Subject = user.Id.ToString(), Type = "refresh_token", ExpirationDate = expires });
+            context.OidcTokens.Add(new IdentityOidcTokenEntity { Application = application, Subject = user.Id.ToString(), Type = "refresh_token", ExpirationDate = expires });
             await context.SaveChangesAsync();
         }
 
@@ -183,7 +183,7 @@ public sealed class IdentitySchemaTests(MigratorPostgresFixture fixture) : IAsyn
         (await provider.ApplyMigrationSetsAsync("test")).ValueOrThrow();
 
         var at = new DateTimeOffset(2026, 10, 27, 9, 0, 0, TimeSpan.Zero);
-        var session = new IdentitySession
+        var session = new IdentitySessionEntity
         {
             Id = Guid.CreateVersion7(at),
             UserId = Guid.CreateVersion7(at),
@@ -193,14 +193,14 @@ public sealed class IdentitySchemaTests(MigratorPostgresFixture fixture) : IAsyn
             LastSeenAt = at,
             ExpiresAt = at.AddHours(12),
         };
-        var ringKey = new IdentityDataProtectionKey { FriendlyName = "key-1", Xml = "<key />" };
+        var ringKey = new IdentityDataProtectionKeyEntity { FriendlyName = "key-1", Xml = "<key />" };
         await using (var scope = provider.CreateAsyncScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
             context.Sessions.Add(session);
             context.SignInLog.AddRange(
-                new IdentitySignInLogEntry { OccurredAt = at, Method = "password", Result = "failed", Reason = "unknown_account" },
-                new IdentitySignInLogEntry { OccurredAt = at, UserId = session.UserId, Method = "password", Result = "succeeded", SessionId = session.Id });
+                new IdentitySignInLogEntryEntity { OccurredAt = at, Method = "password", Result = "failed", Reason = "unknown_account" },
+                new IdentitySignInLogEntryEntity { OccurredAt = at, UserId = session.UserId, Method = "password", Result = "succeeded", SessionId = session.Id });
             context.DataProtectionKeys.Add(ringKey);
             await context.SaveChangesAsync();
         }

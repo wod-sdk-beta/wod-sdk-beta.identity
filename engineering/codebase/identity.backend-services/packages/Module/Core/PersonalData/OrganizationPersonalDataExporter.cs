@@ -10,6 +10,6 @@ public sealed class OrganizationPersonalDataExporter(OrganizationService organiz
     public string Section => "organizations";
 
     /// <inheritdoc />
-    public async Task<object?> ExportAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task<object?> ExportAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
         => (await organizations.ListForUserAsync(user, cancellationToken)).Select(m => new { m.Name, m.Slug, m.Role, m.JoinedAt }).ToList();
 }

@@ -21,7 +21,7 @@ public sealed class TelegramVerifiedChannelSourceTests
         using var host = TelegramTestHost.Create();
         await LinkAsync(host, Phone, chatId: 4242);
 
-        var channels = await ListAsync(host, new IdentityUser { PhoneNumber = Phone, IsPhoneNumberConfirmed = true });
+        var channels = await ListAsync(host, new IdentityUserEntity { PhoneNumber = Phone, IsPhoneNumberConfirmed = true });
 
         channels.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Channel = OtpChannelNameConstants.Telegram, Address = "4242" });
     }
@@ -32,7 +32,7 @@ public sealed class TelegramVerifiedChannelSourceTests
         using var host = TelegramTestHost.Create();
         await LinkAsync(host, Phone, chatId: 4242);
 
-        var channels = await ListAsync(host, new IdentityUser { PhoneNumber = "+998 90 123-45-67", IsPhoneNumberConfirmed = true });
+        var channels = await ListAsync(host, new IdentityUserEntity { PhoneNumber = "+998 90 123-45-67", IsPhoneNumberConfirmed = true });
 
         channels.Should().ContainSingle().Which.Address.Should().Be("4242");
     }
@@ -43,19 +43,19 @@ public sealed class TelegramVerifiedChannelSourceTests
         using var host = TelegramTestHost.Create();
         await LinkAsync(host, Phone, chatId: 4242);
 
-        (await ListAsync(host, new IdentityUser { PhoneNumber = Phone, IsPhoneNumberConfirmed = false })).Should().BeEmpty("an unconfirmed number proves nothing");
-        (await ListAsync(host, new IdentityUser { PhoneNumber = null, IsPhoneNumberConfirmed = true })).Should().BeEmpty();
-        (await ListAsync(host, new IdentityUser { PhoneNumber = "not a number", IsPhoneNumberConfirmed = true })).Should().BeEmpty();
-        (await ListAsync(host, new IdentityUser { PhoneNumber = "+998907654321", IsPhoneNumberConfirmed = true })).Should().BeEmpty("that number never linked a chat");
+        (await ListAsync(host, new IdentityUserEntity { PhoneNumber = Phone, IsPhoneNumberConfirmed = false })).Should().BeEmpty("an unconfirmed number proves nothing");
+        (await ListAsync(host, new IdentityUserEntity { PhoneNumber = null, IsPhoneNumberConfirmed = true })).Should().BeEmpty();
+        (await ListAsync(host, new IdentityUserEntity { PhoneNumber = "not a number", IsPhoneNumberConfirmed = true })).Should().BeEmpty();
+        (await ListAsync(host, new IdentityUserEntity { PhoneNumber = "+998907654321", IsPhoneNumberConfirmed = true })).Should().BeEmpty("that number never linked a chat");
     }
 
     [Fact]
     public async Task Source_ShouldListNothing_ForAChatLinkedThroughAnotherBot()
     {
         using var host = TelegramTestHost.Create();
-        await host.Links.SaveLinkAsync(new IdentityTelegramLink { Id = Guid.NewGuid(), BotUserName = "old_bot", PhoneNumber = Phone, ChatId = 1, TelegramUserId = 1, LinkedAt = DateTimeOffset.UtcNow });
+        await host.Links.SaveLinkAsync(new IdentityTelegramLinkEntity { Id = Guid.NewGuid(), BotUserName = "old_bot", PhoneNumber = Phone, ChatId = 1, TelegramUserId = 1, LinkedAt = DateTimeOffset.UtcNow });
 
-        (await ListAsync(host, new IdentityUser { PhoneNumber = Phone, IsPhoneNumberConfirmed = true })).Should().BeEmpty("replacing the bot starts with no links");
+        (await ListAsync(host, new IdentityUserEntity { PhoneNumber = Phone, IsPhoneNumberConfirmed = true })).Should().BeEmpty("replacing the bot starts with no links");
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class TelegramVerifiedChannelSourceTests
         using var host = TelegramTestHost.Create(bot => bot.IsEnabled = false);
         await LinkAsync(host, Phone, chatId: 4242);
 
-        (await ListAsync(host, new IdentityUser { PhoneNumber = Phone, IsPhoneNumberConfirmed = true })).Should().BeEmpty();
+        (await ListAsync(host, new IdentityUserEntity { PhoneNumber = Phone, IsPhoneNumberConfirmed = true })).Should().BeEmpty();
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class TelegramVerifiedChannelSourceTests
     }
 
     private static async Task LinkAsync(TelegramTestHost host, string phone, long chatId)
-        => await host.Links.SaveLinkAsync(new IdentityTelegramLink
+        => await host.Links.SaveLinkAsync(new IdentityTelegramLinkEntity
         {
             Id = Guid.NewGuid(),
             BotUserName = Bot,
@@ -95,7 +95,7 @@ public sealed class TelegramVerifiedChannelSourceTests
             LinkedAt = DateTimeOffset.UtcNow,
         });
 
-    private static async Task<IReadOnlyList<VerifiedChannel>> ListAsync(TelegramTestHost host, IdentityUser user)
+    private static async Task<IReadOnlyList<VerifiedChannel>> ListAsync(TelegramTestHost host, IdentityUserEntity user)
     {
         await using var scope = host.Provider.CreateAsyncScope();
         var source = scope.ServiceProvider.GetServices<IUserVerifiedChannelSource>().OfType<TelegramVerifiedChannelSource>().Single();

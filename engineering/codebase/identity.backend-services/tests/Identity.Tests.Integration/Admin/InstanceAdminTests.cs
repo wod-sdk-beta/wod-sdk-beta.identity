@@ -82,7 +82,7 @@ public sealed class InstanceAdminTests
         await using var host = CreateHost();
         await using (var scope = host.Scope())
         {
-            var person = new IdentityUser { Id = UserId, UserName = Email, Email = Email, PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
+            var person = new IdentityUserEntity { Id = UserId, UserName = Email, Email = Email, PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
             (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
         }
 

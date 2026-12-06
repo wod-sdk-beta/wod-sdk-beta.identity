@@ -154,7 +154,7 @@ public sealed class TelegramChangeApiTests
             var test = new ChangeTest(connectionString, host, bot);
 
             test.OwnerId = await test.CreateUserAsync("owner@example.test");
-            var organization = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+            var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
             await using (var scope = host.Services.CreateAsyncScope())
             {
                 var owner = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(test.OwnerId))!;
@@ -178,7 +178,7 @@ public sealed class TelegramChangeApiTests
             var userId = await CreateUserAsync(email, Phone);
             await JoinAsync(userId, role);
             await using var scope = Host.Services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLink
+            await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(),
                 BotUserName = BotName,
@@ -212,7 +212,7 @@ public sealed class TelegramChangeApiTests
         }
 
         /// <summary>The number's link on the bot.</summary>
-        public async Task<IdentityTelegramLink> LinkAsync()
+        public async Task<IdentityTelegramLinkEntity> LinkAsync()
         {
             await using var scope = Host.Services.CreateAsyncScope();
             return (await scope.ServiceProvider.GetRequiredService<ITelegramLinkRepository>().FindLinkAsync(BotName, Phone))!;
@@ -228,7 +228,7 @@ public sealed class TelegramChangeApiTests
         private async Task<Guid> CreateUserAsync(string email, string? confirmedPhone = null)
         {
             await using var scope = Host.Services.CreateAsyncScope();
-            var user = new IdentityUser
+            var user = new IdentityUserEntity
             {
                 UserName = email,
                 Email = email,

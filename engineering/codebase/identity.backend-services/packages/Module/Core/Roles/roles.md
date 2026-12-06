@@ -8,7 +8,7 @@ Principals built by `UserClaimsPrincipalFactory` carry role names and role claim
 ```csharp
 identity.AddRoles();                                      // the role repositories over IdentityDbContext
 
-await roles.CreateAsync(new IdentityRole { Name = "Admin" });
+await roles.CreateAsync(new IdentityRoleEntity { Name = "Admin" });
 await roles.AddClaimAsync(admin, new Claim("permission", "users.write"));
 await memberships.AddToRoleAsync(user, "admin");          // names are case-insensitive
 ```

@@ -48,8 +48,8 @@ public sealed class InvitationService(
     /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<InvitationCreateResult> CreateAsync(
-        IdentityOrganization organization,
-        IdentityUser creator,
+        IdentityOrganizationEntity organization,
+        IdentityUserEntity creator,
         string? role,
         string? phoneNumber,
         string? email,
@@ -71,7 +71,7 @@ public sealed class InvitationService(
 
         var now = time.GetUtcNow();
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(SecretLength));
-        var invitation = new IdentityInvitation
+        var invitation = new IdentityInvitationEntity
         {
             Id = Guid.CreateVersion7(now),
             OrganizationId = organization.Id,
@@ -97,7 +97,7 @@ public sealed class InvitationService(
     /// <summary>The organization's invitations, newest first.</summary>
     /// <param name="organization">The organization.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IReadOnlyList<IdentityInvitation>> ListAsync(IdentityOrganization organization, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<IdentityInvitationEntity>> ListAsync(IdentityOrganizationEntity organization, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         return invitations.ListAsync(organization.Id, cancellationToken);
@@ -107,7 +107,7 @@ public sealed class InvitationService(
     /// <param name="organization">The organization.</param>
     /// <param name="invitationId">The invitation.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<bool> RevokeAsync(IdentityOrganization organization, Guid invitationId, CancellationToken cancellationToken = default)
+    public Task<bool> RevokeAsync(IdentityOrganizationEntity organization, Guid invitationId, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(organization);
         return invitations.TryRevokeAsync(organization.Id, invitationId, time.GetUtcNow(), cancellationToken);
@@ -142,7 +142,7 @@ public sealed class InvitationService(
 
     /// <summary>Where <paramref name="invitation"/> stands now.</summary>
     /// <param name="invitation">The invitation.</param>
-    public InvitationStatus StatusOf(IdentityInvitation invitation)
+    public InvitationStatus StatusOf(IdentityInvitationEntity invitation)
     {
         ArgumentNullException.ThrowIfNull(invitation);
         if (invitation.RevokedAt is not null)
@@ -159,7 +159,7 @@ public sealed class InvitationService(
     /// <param name="invitation">The invitation.</param>
     /// <param name="email">The email signing up; null for a phone sign-up.</param>
     /// <param name="phoneNumber">The phone number signing up, in E.164; null for an email sign-up.</param>
-    public IdentityResult Check(IdentityInvitation invitation, string? email, string? phoneNumber)
+    public IdentityResult Check(IdentityInvitationEntity invitation, string? email, string? phoneNumber)
     {
         ArgumentNullException.ThrowIfNull(invitation);
         var status = StatusOf(invitation);
@@ -176,10 +176,10 @@ public sealed class InvitationService(
     /// <param name="invitation">The invitation.</param>
     /// <param name="user">The person redeeming it.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<IdentityResult> RedeemAsync(IdentityInvitation invitation, IdentityUser user, CancellationToken cancellationToken = default)
+    public Task<IdentityResult> RedeemAsync(IdentityInvitationEntity invitation, IdentityUserEntity user, CancellationToken cancellationToken = default)
         => RedeemCoreAsync(invitation, user, isIdentifierChecked: true, cancellationToken);
 
-    private async Task<IdentityResult> RedeemCoreAsync(IdentityInvitation invitation, IdentityUser user, bool isIdentifierChecked, CancellationToken cancellationToken)
+    private async Task<IdentityResult> RedeemCoreAsync(IdentityInvitationEntity invitation, IdentityUserEntity user, bool isIdentifierChecked, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(invitation);
         ArgumentNullException.ThrowIfNull(user);
@@ -213,9 +213,9 @@ public sealed class InvitationService(
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The step's outcome, and the redemption; a null redemption means the step signed nobody up.</returns>
     public Task<(T Step, IdentityResult? Redemption)> RedeemWithAsync<T>(
-        IdentityInvitation invitation,
+        IdentityInvitationEntity invitation,
         Func<CancellationToken, Task<T>> step,
-        Func<T, IdentityUser?> personOf,
+        Func<T, IdentityUserEntity?> personOf,
         CancellationToken cancellationToken = default)
         => RedeemWithCoreAsync(invitation, step, personOf, isIdentifierChecked: true, cancellationToken);
 
@@ -231,9 +231,9 @@ public sealed class InvitationService(
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The step's outcome, and the redemption; a null redemption means the step signed nobody up.</returns>
     public Task<(T Step, IdentityResult? Redemption)> RedeemThroughTrustedContactWithAsync<T>(
-        IdentityInvitation invitation,
+        IdentityInvitationEntity invitation,
         Func<CancellationToken, Task<T>> step,
-        Func<T, IdentityUser?> personOf,
+        Func<T, IdentityUserEntity?> personOf,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(invitation);
@@ -243,9 +243,9 @@ public sealed class InvitationService(
     }
 
     private async Task<(T Step, IdentityResult? Redemption)> RedeemWithCoreAsync<T>(
-        IdentityInvitation invitation,
+        IdentityInvitationEntity invitation,
         Func<CancellationToken, Task<T>> step,
-        Func<T, IdentityUser?> personOf,
+        Func<T, IdentityUserEntity?> personOf,
         bool isIdentifierChecked,
         CancellationToken cancellationToken)
     {
@@ -291,7 +291,7 @@ public sealed class InvitationService(
     public static IdentityResult NotFound()
         => IdentityUserExtensions.Failure(IdentityErrorCodeConstants.InvitationNotFound, "The invitation link is not valid.");
 
-    private static bool Names(IdentityInvitation invitation, string? email, string? phoneNumber)
+    private static bool Names(IdentityInvitationEntity invitation, string? email, string? phoneNumber)
         => (invitation.PhoneNumber is null || string.Equals(invitation.PhoneNumber, phoneNumber, StringComparison.Ordinal))
            && (invitation.Email is null || string.Equals(invitation.Email, email?.Trim(), StringComparison.OrdinalIgnoreCase));
 

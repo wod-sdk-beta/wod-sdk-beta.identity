@@ -47,100 +47,100 @@ public sealed class IdentityDbContext : AppDbContextBase
     internal string Schema { get; }
 
     /// <summary>User accounts (<c>identity_users</c>).</summary>
-    public DbSet<IdentityUser> Users => Set<IdentityUser>();
+    public DbSet<IdentityUserEntity> Users => Set<IdentityUserEntity>();
 
     /// <summary>Roles (<c>identity_roles</c>).</summary>
-    public DbSet<IdentityRole> Roles => Set<IdentityRole>();
+    public DbSet<IdentityRoleEntity> Roles => Set<IdentityRoleEntity>();
 
     /// <summary>User-role assignments (<c>identity_user_roles</c>).</summary>
-    public DbSet<IdentityUserRole> UserRoles => Set<IdentityUserRole>();
+    public DbSet<IdentityUserRoleEntity> UserRoles => Set<IdentityUserRoleEntity>();
 
     /// <summary>Claims held by users (<c>identity_user_claims</c>).</summary>
-    public DbSet<IdentityUserClaim> UserClaims => Set<IdentityUserClaim>();
+    public DbSet<IdentityUserClaimEntity> UserClaims => Set<IdentityUserClaimEntity>();
 
     /// <summary>Claims carried by roles (<c>identity_role_claims</c>).</summary>
-    public DbSet<IdentityRoleClaim> RoleClaims => Set<IdentityRoleClaim>();
+    public DbSet<IdentityRoleClaimEntity> RoleClaims => Set<IdentityRoleClaimEntity>();
 
     /// <summary>External accounts linked to people (<c>identity_user_logins</c>).</summary>
-    public DbSet<IdentityExternalAccount> ExternalAccounts => Set<IdentityExternalAccount>();
+    public DbSet<IdentityExternalAccountEntity> ExternalAccounts => Set<IdentityExternalAccountEntity>();
 
     /// <summary>Per-user stored tokens (<c>identity_user_tokens</c>).</summary>
-    public DbSet<IdentityUserToken> UserTokens => Set<IdentityUserToken>();
+    public DbSet<IdentityUserTokenEntity> UserTokens => Set<IdentityUserTokenEntity>();
 
     /// <summary>Refresh tokens by digest (<c>identity_refresh_tokens</c>).</summary>
-    public DbSet<IdentityRefreshToken> RefreshTokens => Set<IdentityRefreshToken>();
+    public DbSet<IdentityRefreshTokenEntity> RefreshTokens => Set<IdentityRefreshTokenEntity>();
 
     /// <summary>WebAuthn credentials (<c>identity_passkeys</c>).</summary>
-    public DbSet<IdentityPasskey> Passkeys => Set<IdentityPasskey>();
+    public DbSet<IdentityPasskeyEntity> Passkeys => Set<IdentityPasskeyEntity>();
 
     /// <summary>Organizations (<c>identity_organizations</c>).</summary>
-    public DbSet<IdentityOrganization> Organizations => Set<IdentityOrganization>();
+    public DbSet<IdentityOrganizationEntity> Organizations => Set<IdentityOrganizationEntity>();
 
     /// <summary>Organization memberships (<c>identity_memberships</c>).</summary>
-    public DbSet<IdentityMembership> Memberships => Set<IdentityMembership>();
+    public DbSet<IdentityMembershipEntity> Memberships => Set<IdentityMembershipEntity>();
 
     /// <summary>OpenID Connect clients (<c>identity_oidc_applications</c>).</summary>
-    public DbSet<IdentityOidcApplication> OidcApplications => Set<IdentityOidcApplication>();
+    public DbSet<IdentityOidcApplicationEntity> OidcApplications => Set<IdentityOidcApplicationEntity>();
 
     /// <summary>OpenID Connect authorizations (<c>identity_oidc_authorizations</c>).</summary>
-    public DbSet<IdentityOidcAuthorization> OidcAuthorizations => Set<IdentityOidcAuthorization>();
+    public DbSet<IdentityOidcAuthorizationEntity> OidcAuthorizations => Set<IdentityOidcAuthorizationEntity>();
 
     /// <summary>OpenID Connect scopes (<c>identity_oidc_scopes</c>).</summary>
-    public DbSet<IdentityOidcScope> OidcScopes => Set<IdentityOidcScope>();
+    public DbSet<IdentityOidcScopeEntity> OidcScopes => Set<IdentityOidcScopeEntity>();
 
     /// <summary>OpenID Connect tokens (<c>identity_oidc_tokens</c>).</summary>
-    public DbSet<IdentityOidcToken> OidcTokens => Set<IdentityOidcToken>();
+    public DbSet<IdentityOidcTokenEntity> OidcTokens => Set<IdentityOidcTokenEntity>();
 
     /// <summary>Signed-in browsers and devices, one per sign-in (<c>identity_sessions</c>).</summary>
-    public DbSet<IdentitySession> Sessions => Set<IdentitySession>();
+    public DbSet<IdentitySessionEntity> Sessions => Set<IdentitySessionEntity>();
 
     /// <summary>Every sign-in attempt (<c>identity_sign_in_log</c>).</summary>
-    public DbSet<IdentitySignInLogEntry> SignInLog => Set<IdentitySignInLogEntry>();
+    public DbSet<IdentitySignInLogEntryEntity> SignInLog => Set<IdentitySignInLogEntryEntity>();
 
     /// <summary>The instance's Data Protection key ring (<c>identity_data_protection_keys</c>).</summary>
-    public DbSet<IdentityDataProtectionKey> DataProtectionKeys => Set<IdentityDataProtectionKey>();
+    public DbSet<IdentityDataProtectionKeyEntity> DataProtectionKeys => Set<IdentityDataProtectionKeyEntity>();
 
     /// <summary>One-time codes as digests, shared by every instance (<c>identity_otp_codes</c>).</summary>
-    public DbSet<IdentityOtpCode> OtpCodes => Set<IdentityOtpCode>();
+    public DbSet<IdentityOtpCodeEntity> OtpCodes => Set<IdentityOtpCodeEntity>();
 
     /// <summary>Phone numbers linked to the bot's Telegram chats (<c>identity_telegram_links</c>).</summary>
-    public DbSet<IdentityTelegramLink> TelegramLinks => Set<IdentityTelegramLink>();
+    public DbSet<IdentityTelegramLinkEntity> TelegramLinks => Set<IdentityTelegramLinkEntity>();
 
     /// <summary>Pending start links of the bot (<c>identity_telegram_link_requests</c>).</summary>
-    public DbSet<IdentityTelegramLinkRequest> TelegramLinkRequests => Set<IdentityTelegramLinkRequest>();
+    public DbSet<IdentityTelegramLinkRequestEntity> TelegramLinkRequests => Set<IdentityTelegramLinkRequestEntity>();
 
     /// <summary>Telegram link changes waiting for an organization's owner or admin (<c>identity_telegram_link_changes</c>).</summary>
-    public DbSet<IdentityTelegramLinkChange> TelegramLinkChanges => Set<IdentityTelegramLinkChange>();
+    public DbSet<IdentityTelegramLinkChangeEntity> TelegramLinkChanges => Set<IdentityTelegramLinkChangeEntity>();
 
     /// <summary>The bot's sent codes and notices waiting for cleanup (<c>identity_telegram_messages</c>).</summary>
-    public DbSet<IdentityTelegramMessage> TelegramMessages => Set<IdentityTelegramMessage>();
+    public DbSet<IdentityTelegramMessageEntity> TelegramMessages => Set<IdentityTelegramMessageEntity>();
 
     /// <summary>The inline buttons on those messages, by token digest (<c>identity_telegram_callbacks</c>).</summary>
-    public DbSet<IdentityTelegramCallback> TelegramCallbacks => Set<IdentityTelegramCallback>();
+    public DbSet<IdentityTelegramCallbackEntity> TelegramCallbacks => Set<IdentityTelegramCallbackEntity>();
 
     /// <summary>Invitations into organizations (<c>identity_invitations</c>).</summary>
-    public DbSet<IdentityInvitation> Invitations => Set<IdentityInvitation>();
+    public DbSet<IdentityInvitationEntity> Invitations => Set<IdentityInvitationEntity>();
 
     /// <summary>Sign-ups browsers started from invitations (<c>identity_sign_up_requests</c>).</summary>
-    public DbSet<IdentitySignUpRequest> SignUpRequests => Set<IdentitySignUpRequest>();
+    public DbSet<IdentitySignUpRequestEntity> SignUpRequests => Set<IdentitySignUpRequestEntity>();
 
     /// <summary>People's profile pictures (<c>identity_profile_pictures</c>).</summary>
-    public DbSet<IdentityProfilePicture> ProfilePictures => Set<IdentityProfilePicture>();
+    public DbSet<IdentityProfilePictureEntity> ProfilePictures => Set<IdentityProfilePictureEntity>();
 
     /// <summary>Accounts' trusted contacts (<c>identity_trusted_contacts</c>).</summary>
-    public DbSet<IdentityTrustedContact> TrustedContacts => Set<IdentityTrustedContact>();
+    public DbSet<IdentityTrustedContactEntity> TrustedContacts => Set<IdentityTrustedContactEntity>();
 
     /// <summary>The browsers accounts may sign in from with no contact's press (<c>identity_known_devices</c>).</summary>
-    public DbSet<IdentityKnownDevice> KnownDevices => Set<IdentityKnownDevice>();
+    public DbSet<IdentityKnownDeviceEntity> KnownDevices => Set<IdentityKnownDeviceEntity>();
 
     /// <summary>The sign-ins waiting for a contact's press (<c>identity_device_confirmations</c>).</summary>
-    public DbSet<IdentityDeviceConfirmation> DeviceConfirmations => Set<IdentityDeviceConfirmation>();
+    public DbSet<IdentityDeviceConfirmationEntity> DeviceConfirmations => Set<IdentityDeviceConfirmationEntity>();
 
     /// <summary>Apps' notices by idempotency key (<c>identity_app_notices</c>).</summary>
-    public DbSet<IdentityAppNotice> AppNotices => Set<IdentityAppNotice>();
+    public DbSet<IdentityAppNoticeEntity> AppNotices => Set<IdentityAppNoticeEntity>();
 
     /// <summary>People's mutes of apps' notices (<c>identity_notice_mutes</c>).</summary>
-    public DbSet<IdentityNoticeMute> NoticeMutes => Set<IdentityNoticeMute>();
+    public DbSet<IdentityNoticeMuteEntity> NoticeMutes => Set<IdentityNoticeMuteEntity>();
 
     /// <inheritdoc />
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -170,12 +170,12 @@ public sealed class IdentityDbContext : AppDbContextBase
 
     /// <summary>Maps users, roles and their relation, claim, external-account and token rows.</summary>
     /// <remarks>
-    /// <see cref="IdentityUser"/> is <c>ISoftDeletable</c>: the base context's conventions hide rows whose
+    /// <see cref="IdentityUserEntity"/> is <c>IDeletedTimeAuditable</c>: the base context's conventions hide rows whose
     /// <c>deleted_at</c> is set from every query, and the user-name and email indexes cover live rows only (<c>001</c>).
     /// </remarks>
     private static void MapAccounts(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<IdentityUser>(user =>
+        modelBuilder.Entity<IdentityUserEntity>(user =>
         {
             user.ToTable("identity_users");
             user.HasKey(u => u.Id);
@@ -192,7 +192,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             user.Property(u => u.ConcurrencyStamp).IsConcurrencyToken();
         });
 
-        modelBuilder.Entity<IdentityRole>(role =>
+        modelBuilder.Entity<IdentityRoleEntity>(role =>
         {
             role.ToTable("identity_roles");
             role.HasKey(r => r.Id);
@@ -203,20 +203,20 @@ public sealed class IdentityDbContext : AppDbContextBase
             role.Property(r => r.ConcurrencyStamp).IsConcurrencyToken();
         });
 
-        modelBuilder.Entity<IdentityUserRole>(userRole =>
+        modelBuilder.Entity<IdentityUserRoleEntity>(userRole =>
         {
             userRole.ToTable("identity_user_roles");
             userRole.HasKey(ur => new { ur.UserId, ur.RoleId });
         });
 
-        modelBuilder.Entity<IdentityUserClaim>(userClaim =>
+        modelBuilder.Entity<IdentityUserClaimEntity>(userClaim =>
         {
             userClaim.ToTable("identity_user_claims");
             userClaim.HasKey(uc => uc.Id);
             userClaim.HasIndex(uc => uc.UserId);
         });
 
-        modelBuilder.Entity<IdentityRoleClaim>(roleClaim =>
+        modelBuilder.Entity<IdentityRoleClaimEntity>(roleClaim =>
         {
             roleClaim.ToTable("identity_role_claims");
             roleClaim.HasKey(rc => rc.Id);
@@ -224,7 +224,7 @@ public sealed class IdentityDbContext : AppDbContextBase
         });
 
         // The table and its provider column keep their 001 names; the members say external account and provider.
-        modelBuilder.Entity<IdentityExternalAccount>(account =>
+        modelBuilder.Entity<IdentityExternalAccountEntity>(account =>
         {
             account.ToTable("identity_user_logins");
             account.HasKey(a => new { a.Provider, a.ProviderKey });
@@ -233,7 +233,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             account.HasIndex(a => a.UserId);
         });
 
-        modelBuilder.Entity<IdentityUserToken>(token =>
+        modelBuilder.Entity<IdentityUserTokenEntity>(token =>
         {
             token.ToTable("identity_user_tokens");
             token.HasKey(t => new { t.UserId, t.Provider, t.Name });
@@ -245,7 +245,7 @@ public sealed class IdentityDbContext : AppDbContextBase
     /// <summary>Maps refresh tokens and passkeys.</summary>
     private static void MapCredentials(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<IdentityRefreshToken>(refresh =>
+        modelBuilder.Entity<IdentityRefreshTokenEntity>(refresh =>
         {
             refresh.ToTable("identity_refresh_tokens");
             refresh.HasKey(r => r.Id);
@@ -256,7 +256,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             refresh.Property(r => r.SecurityStamp).HasMaxLength(64);
         });
 
-        modelBuilder.Entity<IdentityPasskey>(passkey =>
+        modelBuilder.Entity<IdentityPasskeyEntity>(passkey =>
         {
             passkey.ToTable("identity_passkeys");
             passkey.HasKey(p => p.Id);
@@ -271,7 +271,7 @@ public sealed class IdentityDbContext : AppDbContextBase
     /// <summary>Maps organizations, memberships and invitations.</summary>
     private static void MapOrganizations(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<IdentityOrganization>(organization =>
+        modelBuilder.Entity<IdentityOrganizationEntity>(organization =>
         {
             organization.ToTable("identity_organizations");
             organization.HasKey(o => o.Id);
@@ -281,7 +281,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             organization.Property(o => o.Slug).HasMaxLength(64);
         });
 
-        modelBuilder.Entity<IdentityMembership>(membership =>
+        modelBuilder.Entity<IdentityMembershipEntity>(membership =>
         {
             membership.ToTable("identity_memberships");
             membership.HasKey(m => new { m.OrganizationId, m.UserId });
@@ -289,7 +289,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             membership.Property(m => m.Role).HasMaxLength(64);
         });
 
-        modelBuilder.Entity<IdentityInvitation>(invitation =>
+        modelBuilder.Entity<IdentityInvitationEntity>(invitation =>
         {
             invitation.ToTable("identity_invitations");
             invitation.HasKey(i => i.Id);
@@ -303,7 +303,7 @@ public sealed class IdentityDbContext : AppDbContextBase
         });
 
         // 010-trusted-contacts: one row per account and contact.
-        modelBuilder.Entity<IdentityTrustedContact>(contact =>
+        modelBuilder.Entity<IdentityTrustedContactEntity>(contact =>
         {
             contact.ToTable("identity_trusted_contacts");
             contact.HasKey(c => new { c.UserId, c.ContactUserId });
@@ -311,14 +311,14 @@ public sealed class IdentityDbContext : AppDbContextBase
         });
 
         // 011-device-confirmations: known browsers, and sign-ins waiting for a contact's press.
-        modelBuilder.Entity<IdentityKnownDevice>(device =>
+        modelBuilder.Entity<IdentityKnownDeviceEntity>(device =>
         {
             device.ToTable("identity_known_devices");
             device.HasKey(d => new { d.UserId, d.DeviceHash });
             device.Property(d => d.DeviceHash).HasMaxLength(64);
         });
 
-        modelBuilder.Entity<IdentityDeviceConfirmation>(confirmation =>
+        modelBuilder.Entity<IdentityDeviceConfirmationEntity>(confirmation =>
         {
             confirmation.ToTable("identity_device_confirmations");
             confirmation.HasKey(c => c.Id);
@@ -332,7 +332,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             confirmation.Property(c => c.UserAgent).HasMaxLength(256);
         });
 
-        modelBuilder.Entity<IdentitySignUpRequest>(request =>
+        modelBuilder.Entity<IdentitySignUpRequestEntity>(request =>
         {
             request.ToTable("identity_sign_up_requests");
             request.HasKey(r => r.Id);
@@ -344,7 +344,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             request.Property(r => r.FailureCode).HasMaxLength(64);
         });
 
-        modelBuilder.Entity<IdentityProfilePicture>(picture =>
+        modelBuilder.Entity<IdentityProfilePictureEntity>(picture =>
         {
             picture.ToTable("identity_profile_pictures");
             picture.HasKey(p => p.UserId);
@@ -362,7 +362,7 @@ public sealed class IdentityDbContext : AppDbContextBase
     /// <remarks>The links are model relationships only: like every identity table, the SQL declares no foreign keys.</remarks>
     private static void MapOidc(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<IdentityOidcApplication>(application =>
+        modelBuilder.Entity<IdentityOidcApplicationEntity>(application =>
         {
             application.ToTable("identity_oidc_applications");
             application.HasKey(a => a.Id);
@@ -377,7 +377,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             application.HasMany(a => a.Tokens).WithOne(t => t.Application).HasForeignKey("ApplicationId").IsRequired(false);
         });
 
-        modelBuilder.Entity<IdentityOidcAuthorization>(authorization =>
+        modelBuilder.Entity<IdentityOidcAuthorizationEntity>(authorization =>
         {
             authorization.ToTable("identity_oidc_authorizations");
             authorization.HasKey(a => a.Id);
@@ -388,12 +388,12 @@ public sealed class IdentityDbContext : AppDbContextBase
             authorization.Property(a => a.Type).HasMaxLength(50);
 
             // The pinned name would pass PostgreSQL's 63-character identifier limit.
-            authorization.HasIndex("ApplicationId", nameof(IdentityOidcAuthorization.Status), nameof(IdentityOidcAuthorization.Subject), nameof(IdentityOidcAuthorization.Type))
+            authorization.HasIndex("ApplicationId", nameof(IdentityOidcAuthorizationEntity.Status), nameof(IdentityOidcAuthorizationEntity.Subject), nameof(IdentityOidcAuthorizationEntity.Type))
                 .HasDatabaseName("ix_identity_oidc_authorizations_app_status_subject_type");
             authorization.HasMany(a => a.Tokens).WithOne(t => t.Authorization).HasForeignKey("AuthorizationId").IsRequired(false);
         });
 
-        modelBuilder.Entity<IdentityOidcScope>(scope =>
+        modelBuilder.Entity<IdentityOidcScopeEntity>(scope =>
         {
             scope.ToTable("identity_oidc_scopes");
             scope.HasKey(s => s.Id);
@@ -403,13 +403,13 @@ public sealed class IdentityDbContext : AppDbContextBase
             scope.Property(s => s.Name).HasMaxLength(200);
         });
 
-        modelBuilder.Entity<IdentityOidcToken>(token =>
+        modelBuilder.Entity<IdentityOidcTokenEntity>(token =>
         {
             token.ToTable("identity_oidc_tokens");
             token.HasKey(t => t.Id);
             token.Property(t => t.Id).ValueGeneratedNever();
             token.HasIndex(t => t.ReferenceId).IsUnique();
-            token.HasIndex("ApplicationId", nameof(IdentityOidcToken.Status), nameof(IdentityOidcToken.Subject), nameof(IdentityOidcToken.Type));
+            token.HasIndex("ApplicationId", nameof(IdentityOidcTokenEntity.Status), nameof(IdentityOidcTokenEntity.Subject), nameof(IdentityOidcTokenEntity.Type));
             token.Property(t => t.ConcurrencyToken).HasMaxLength(50).IsConcurrencyToken();
             token.Property(t => t.ReferenceId).HasMaxLength(100);
             token.Property(t => t.Status).HasMaxLength(50);
@@ -421,7 +421,7 @@ public sealed class IdentityDbContext : AppDbContextBase
     /// <summary>Maps sessions, the sign-in log and the Data Protection key ring (<c>003-spine</c>).</summary>
     private static void MapSpine(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<IdentitySession>(session =>
+        modelBuilder.Entity<IdentitySessionEntity>(session =>
         {
             session.ToTable("identity_sessions");
             session.HasKey(s => s.Id);
@@ -433,7 +433,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             session.Property(s => s.UserAgent).HasMaxLength(256);
         });
 
-        modelBuilder.Entity<IdentitySignInLogEntry>(entry =>
+        modelBuilder.Entity<IdentitySignInLogEntryEntity>(entry =>
         {
             entry.ToTable("identity_sign_in_log");
             entry.HasKey(e => e.Id);
@@ -449,7 +449,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             entry.Property(e => e.TraceId).HasMaxLength(32);
         });
 
-        modelBuilder.Entity<IdentityDataProtectionKey>(key =>
+        modelBuilder.Entity<IdentityDataProtectionKeyEntity>(key =>
         {
             key.ToTable("identity_data_protection_keys");
             key.HasKey(k => k.Id);
@@ -463,7 +463,7 @@ public sealed class IdentityDbContext : AppDbContextBase
     /// </summary>
     private static void MapPhoneSignIn(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<IdentityOtpCode>(code =>
+        modelBuilder.Entity<IdentityOtpCodeEntity>(code =>
         {
             code.ToTable("identity_otp_codes");
             code.HasKey(c => c.Id);
@@ -477,7 +477,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             code.Property(c => c.OriginHash).HasMaxLength(64);
         });
 
-        modelBuilder.Entity<IdentityTelegramLink>(link =>
+        modelBuilder.Entity<IdentityTelegramLinkEntity>(link =>
         {
             link.ToTable("identity_telegram_links");
             link.HasKey(l => l.Id);
@@ -487,7 +487,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             link.Property(l => l.PhoneNumber).HasMaxLength(32);
         });
 
-        modelBuilder.Entity<IdentityTelegramLinkRequest>(request =>
+        modelBuilder.Entity<IdentityTelegramLinkRequestEntity>(request =>
         {
             request.ToTable("identity_telegram_link_requests");
             request.HasKey(r => r.Id);
@@ -505,7 +505,7 @@ public sealed class IdentityDbContext : AppDbContextBase
         });
 
         // 008-telegram-link-changes: one pending change per bot and number.
-        modelBuilder.Entity<IdentityTelegramLinkChange>(change =>
+        modelBuilder.Entity<IdentityTelegramLinkChangeEntity>(change =>
         {
             change.ToTable("identity_telegram_link_changes");
             change.HasKey(c => c.Id);
@@ -517,7 +517,7 @@ public sealed class IdentityDbContext : AppDbContextBase
         });
 
         // 009-telegram-messages: the sent codes and notices the sweep cleans up, and their buttons.
-        modelBuilder.Entity<IdentityTelegramMessage>(message =>
+        modelBuilder.Entity<IdentityTelegramMessageEntity>(message =>
         {
             message.ToTable("identity_telegram_messages");
             message.HasKey(m => m.Id);
@@ -530,7 +530,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             message.Property(m => m.Culture).HasMaxLength(16);
         });
 
-        modelBuilder.Entity<IdentityTelegramCallback>(callback =>
+        modelBuilder.Entity<IdentityTelegramCallbackEntity>(callback =>
         {
             callback.ToTable("identity_telegram_callbacks");
             callback.HasKey(c => c.Id);
@@ -543,7 +543,7 @@ public sealed class IdentityDbContext : AppDbContextBase
         });
 
         // 013-app-notices: apps' notices by idempotency key, and people's mutes of them.
-        modelBuilder.Entity<IdentityAppNotice>(notice =>
+        modelBuilder.Entity<IdentityAppNoticeEntity>(notice =>
         {
             notice.ToTable("identity_app_notices");
             notice.HasKey(n => n.Id);
@@ -557,7 +557,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             notice.Property(n => n.Status).HasMaxLength(16);
         });
 
-        modelBuilder.Entity<IdentityNoticeMute>(mute =>
+        modelBuilder.Entity<IdentityNoticeMuteEntity>(mute =>
         {
             mute.ToTable("identity_notice_mutes");
             mute.HasKey(m => new { m.UserId, m.ClientId });

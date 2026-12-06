@@ -9,5 +9,5 @@ public interface ISessionRevocationHandler
     /// <summary>End what the revoked sessions issued.</summary>
     /// <param name="sessions">The sessions just revoked, with their person and reason.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task HandleAsync(IReadOnlyList<IdentitySession> sessions, CancellationToken cancellationToken = default);
+    Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default);
 }

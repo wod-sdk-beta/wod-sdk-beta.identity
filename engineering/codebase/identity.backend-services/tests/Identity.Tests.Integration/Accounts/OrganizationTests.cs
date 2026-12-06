@@ -29,7 +29,7 @@ public sealed class OrganizationTests
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
 
-        var ocharo = new IdentityOrganization { Name = "  Ocharo ", Slug = "Ocharo" };
+        var ocharo = new IdentityOrganizationEntity { Name = "  Ocharo ", Slug = "Ocharo" };
         (await organizations.CreateAsync(ocharo, founder)).IsSuccess.Should().BeTrue();
 
         ocharo.Id.Should().NotBeEmpty();
@@ -38,7 +38,7 @@ public sealed class OrganizationTests
         ocharo.CreatedAt.Should().Be(host.Time.GetUtcNow());
         (await organizations.GetRoleAsync(ocharo, founder)).Should().Be("owner");
         (await organizations.FindBySlugAsync("OCHARO"))!.Id.Should().Be(ocharo.Id);
-        (await organizations.CreateAsync(new IdentityOrganization { Name = "Copy", Slug = "ocharo" }, founder))
+        (await organizations.CreateAsync(new IdentityOrganizationEntity { Name = "Copy", Slug = "ocharo" }, founder))
             .Errors.Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.DuplicateOrganizationSlug);
     }
 
@@ -55,7 +55,7 @@ public sealed class OrganizationTests
         var founder = await host.CreateUserAsync("bekzod");
         await using var scope = host.Scope();
 
-        var result = await Organizations(scope).CreateAsync(new IdentityOrganization { Name = name, Slug = slug }, founder);
+        var result = await Organizations(scope).CreateAsync(new IdentityOrganizationEntity { Name = name, Slug = slug }, founder);
 
         result.IsSuccess.Should().BeFalse();
         result.Errors.Should().ContainSingle(e => e.Code == (name.Length == 0
@@ -71,7 +71,7 @@ public sealed class OrganizationTests
         var member = await host.CreateUserAsync("jasur");
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
-        var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         await organizations.CreateAsync(ocharo, founder);
 
         (await organizations.AddMemberAsync(ocharo, member, "Editor")).IsSuccess.Should().BeTrue();
@@ -100,7 +100,7 @@ public sealed class OrganizationTests
         var partner = await host.CreateUserAsync("sardor");
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
-        var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         await organizations.CreateAsync(ocharo, founder);
         await organizations.AddMemberAsync(ocharo, partner, "admin");
 
@@ -121,7 +121,7 @@ public sealed class OrganizationTests
         var member = await host.CreateUserAsync("rustam");
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
-        var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         await organizations.CreateAsync(ocharo, founder);
         await organizations.AddMemberAsync(ocharo, member, "admin");
 
@@ -139,8 +139,8 @@ public sealed class OrganizationTests
         var member = await host.CreateUserAsync("timur");
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
-        var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
-        var atelier = new IdentityOrganization { Name = "Atelier", Slug = "atelier" };
+        var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
+        var atelier = new IdentityOrganizationEntity { Name = "Atelier", Slug = "atelier" };
         await organizations.CreateAsync(ocharo, founder);
         await organizations.CreateAsync(atelier, member);
         await organizations.AddMemberAsync(ocharo, member, "editor");
@@ -164,7 +164,7 @@ public sealed class OrganizationTests
         var member = await host.CreateUserAsync("otabek");
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
-        var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         await organizations.CreateAsync(ocharo, founder);
         await organizations.AddMemberAsync(ocharo, member, "viewer");
         var stamp = (await host.ReloadAsync(member.Id)).SecurityStamp;
@@ -184,7 +184,7 @@ public sealed class OrganizationTests
         var member = await host.CreateUserAsync("ulugbek");
         await using var scope = host.Scope();
         var organizations = Organizations(scope);
-        var ocharo = new IdentityOrganization { Name = "Ocharo", Slug = "ocharo" };
+        var ocharo = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
         await organizations.CreateAsync(ocharo, founder);
         await organizations.AddMemberAsync(ocharo, member, "editor");
         var personalData = scope.ServiceProvider.GetRequiredService<UserPersonalDataService>();

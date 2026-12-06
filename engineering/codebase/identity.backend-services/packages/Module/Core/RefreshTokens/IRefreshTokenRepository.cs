@@ -6,12 +6,12 @@ public interface IRefreshTokenRepository
     /// <summary>Store a newly issued token.</summary>
     /// <param name="token">The token row.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task AddAsync(IdentityRefreshToken token, CancellationToken cancellationToken = default);
+    Task AddAsync(IdentityRefreshTokenEntity token, CancellationToken cancellationToken = default);
 
     /// <summary>The token row, or null.</summary>
     /// <param name="id">The token id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    Task<IdentityRefreshToken?> FindAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<IdentityRefreshTokenEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Mark the token consumed only while it is unconsumed and unrevoked; false when another caller won.</summary>
     /// <param name="id">The token id.</param>

@@ -48,7 +48,7 @@ public sealed class TelegramLinkChangeService(ITelegramLinkRepository repository
             return false;
 
         await repository.SaveLinkAsync(
-            new IdentityTelegramLink
+            new IdentityTelegramLinkEntity
             {
                 Id = Guid.CreateVersion7(now),
                 BotUserName = change.BotUserName,

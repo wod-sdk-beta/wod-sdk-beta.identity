@@ -10,7 +10,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
 public sealed class AppNoticeDeletionHandler(IAppNoticeRepository store, ITelegramMessageLedger ledger) : IAccountDeletionHandler
 {
     /// <inheritdoc />
-    public async Task HandleAsync(IdentityUser user, CancellationToken cancellationToken = default)
+    public async Task HandleAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
         await store.DeleteAccountAsync(user.Id, cancellationToken);

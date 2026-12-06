@@ -236,7 +236,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     /// own code on a new device waits for a contact's press first, unless <paramref name="isDeviceConfirmed"/>.
     /// </summary>
     private static async Task<IResult> SignInPersonAsync(
-        IdentityUser user, Guid? trustedContactUserId, bool? useCookies, bool isPersistent, HttpContext http, CancellationToken cancellationToken, bool isDeviceConfirmed = false)
+        IdentityUserEntity user, Guid? trustedContactUserId, bool? useCookies, bool isPersistent, HttpContext http, CancellationToken cancellationToken, bool isDeviceConfirmed = false)
     {
         var services = http.RequestServices;
         var devices = services.GetService<DeviceConfirmationService>();
@@ -277,7 +277,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     }
 
     /// <summary>The session of a successful sign-in, as <c>sign-in</c> makes it: a cookie carrying a new session's <c>sid</c>, or a bearer token pair.</summary>
-    private static async Task<IResult> SessionAsync(SignInResult result, IdentityUser user, bool? useCookies, bool isPersistent, Guid? trustedContactUserId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> SessionAsync(SignInResult result, IdentityUserEntity user, bool? useCookies, bool isPersistent, Guid? trustedContactUserId, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
         var principal = result.Principal!;
