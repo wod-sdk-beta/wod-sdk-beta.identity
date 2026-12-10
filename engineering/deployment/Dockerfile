@@ -25,7 +25,7 @@ RUN pnpm build
 
 # ---- Stage 2: publish the .NET service with its packages (the pages arrive from stage 1) ----
 # Stays in global.json's 10.0.3xx band; the floating 10.0 tag moved to 10.0.4xx, which the pin refuses.
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 ARG TARGETARCH
 WORKDIR /src
 # packages/ and service/ build together: the service takes the domain's packages by ProjectReference.
