@@ -42,7 +42,7 @@
     "check:package": "node scripts/check-package.mjs"
   },
   "peerDependencies": {
-    "@wow-two-beta/fe": ">=0.0.40 <0.1.0",
+    "@wow-two-beta/fe": ">=0.0.80 <0.1.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
