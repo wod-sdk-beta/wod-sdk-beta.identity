@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using OpenIddict.Server;
+using OpenIddict.Server.AspNetCore;
 using WoW.Two.Sdk.Beta.Be.Foundation.Options;
 using WoW.Two.Sdk.Beta.Be.Identity.Core;
 using WoW.Two.Sdk.Beta.Be.Identity.Core.AccessChanges;
@@ -35,6 +36,7 @@ public static class OidcServerIdentityBuilderExtensions
     ///   - with the sessions slice, every grant hangs off the sign-in session's <c>sid</c>: the tokens carry it, the token
     ///     and userinfo endpoints refuse an ended session, and revoking the session revokes its grants and tokens
     ///   - a boot fails closed on unusable keys, and on ephemeral keys outside a local run
+    ///   - the endpoints answer HTTPS only; a local run with an <c>http</c> issuer (a <c>*.localhost</c> name) lifts that, a deployed boot never does
     /// </remarks>
     /// <param name="builder">The identity builder from <c>AddUserAccounts</c>.</param>
     /// <param name="configure">Optional server options; the host section <c>Identity:Server</c> is applied last.</param>
@@ -114,8 +116,18 @@ public static class OidcServerIdentityBuilderExtensions
             })
             .ValidateOnStart();
         services.AddSingleton<IConfigureOptions<OpenIddictServerOptions>, ServerKeyConfiguration>();
+        AddTransportSecurity(services);
         return builder;
     }
+
+    /// <summary>
+    /// OpenIddict's endpoints refuse plain HTTP (<c>ID2083</c>); a local run whose pinned issuer is <c>http</c> has nothing else to
+    /// answer on, so only that run lifts the requirement. Any other boot, a deployed one whatever its issuer, keeps it.
+    /// </summary>
+    internal static void AddTransportSecurity(IServiceCollection services)
+        => services.AddOptions<OpenIddictServerAspNetCoreOptions>()
+            .Configure<OidcServerOptions, IServiceProvider>(static (aspNet, options, provider) =>
+                aspNet.DisableTransportSecurityRequirement = options.Issuer is { Scheme: "http" } && OidcServerOptionsValidator.IsLocalRun(provider));
 
     /// <summary>
     /// Signals: an ended session and a changed access go on the local bus, off the request, then over <c>Messaging/Webhooks</c>

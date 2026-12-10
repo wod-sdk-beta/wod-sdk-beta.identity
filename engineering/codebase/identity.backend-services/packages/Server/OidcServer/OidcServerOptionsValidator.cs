@@ -10,7 +10,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// Checks <see cref="OidcServerOptions"/> at boot: positive lifetimes, a local sign-in path, clients that are confidential
-/// with unique ids and exact absolute redirect URIs (HTTPS, or HTTP on a loopback host, no fragment), resources with a
+/// with unique ids and exact absolute redirect URIs (HTTPS, or HTTP on a loopback host or, on a local run, a <c>*.localhost</c> name, no fragment), resources with a
 /// canonical URI and <c>{service}.{action}</c> or <c>{service}.{area}.{action}</c> scopes, and service grants that name only registered resources and the
 /// scopes those understand; a deployed boot also needs a pinned issuer.
 /// </summary>
@@ -45,7 +45,7 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
             problems.Add($"{OidcServerOptions.SectionName}:SignInPath must be a local path such as /sign-in.");
 
         if (options.Issuer is { } issuer && (!issuer.IsAbsoluteUri || !IsAllowedScheme(issuer)))
-            problems.Add($"{OidcServerOptions.SectionName}:Issuer must be an absolute HTTPS URI.");
+            problems.Add($"{OidcServerOptions.SectionName}:Issuer must be an absolute HTTPS URI (HTTP only on a loopback host, or on a *.localhost name during a local run).");
 
         // Unpinned, the issuer follows each request's host, and the app and console sites answer on different hosts.
         if (options.Issuer is null && services is not null && !IsLocalRun(services))
@@ -71,7 +71,7 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
     }
 
     /// <summary>A signal URL is absolute with the scheme <c>Signals:RequireHttps</c> allows, and needs a pinned issuer, since the signature names it.</summary>
-    private static IEnumerable<string> CheckSignalUrls(OidcServerOptions options)
+    private IEnumerable<string> CheckSignalUrls(OidcServerOptions options)
     {
         var urls = options.Clients.Select(client => client.SignalUrl).Concat(options.Resources.Select(resource => resource.SignalUrl)).OfType<string>().ToList();
         if (urls.Count > 0 && options.Issuer is null)
@@ -82,17 +82,17 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
             if (!Uri.TryCreate(url, UriKind.Absolute, out var parsed)
                 || (parsed.Scheme != Uri.UriSchemeHttps && parsed.Scheme != Uri.UriSchemeHttp)
                 || (options.Signals.RequireHttps && !IsAllowedScheme(parsed)))
-                yield return $"The SignalUrl '{url}' is not an absolute HTTPS URI (HTTP on a loopback host, or anywhere with Signals:RequireHttps off).";
+                yield return $"The SignalUrl '{url}' is not an absolute HTTPS URI (HTTP on a loopback host or a local-run *.localhost name, or anywhere with Signals:RequireHttps off).";
         }
     }
 
-    private static IEnumerable<string> CheckResource(OidcResourceOptions resource)
+    private IEnumerable<string> CheckResource(OidcResourceOptions resource)
     {
         var label = string.IsNullOrWhiteSpace(resource.Name) ? "A resource" : $"Resource '{resource.Name}'";
         if (string.IsNullOrWhiteSpace(resource.Name))
             yield return "A resource has no Name.";
         if (!Uri.TryCreate(resource.Uri, UriKind.Absolute, out var uri) || !IsAllowedScheme(uri) || !string.IsNullOrEmpty(uri.Fragment))
-            yield return $"{label} has the URI '{resource.Uri}', which is not an absolute HTTPS URI (HTTP only on a loopback host) without a fragment.";
+            yield return $"{label} has the URI '{resource.Uri}', which is not an absolute HTTPS URI (HTTP only on a loopback host or a local-run *.localhost name) without a fragment.";
         else if (!string.Equals(uri.AbsoluteUri, resource.Uri, StringComparison.Ordinal))
             yield return $"{label} must write its URI as '{uri.AbsoluteUri}'; callers send it and tokens carry it exactly so.";
         if (resource.Scopes.Count == 0)
@@ -104,7 +104,7 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
             yield return $"{label} lists the scope '{scope}', which is not {{service}}.{{action}} or {{service}}.{{area}}.{{action}} in lowercase.";
     }
 
-    private static IEnumerable<string> CheckClient(OidcClientOptions client, IReadOnlyList<OidcResourceOptions> resources)
+    private IEnumerable<string> CheckClient(OidcClientOptions client, IReadOnlyList<OidcResourceOptions> resources)
     {
         var label = string.IsNullOrWhiteSpace(client.ClientId) ? "A client" : $"Client '{client.ClientId}'";
         if (string.IsNullOrWhiteSpace(client.ClientId))
@@ -134,7 +134,7 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
                     yield return $"{label} must use an absolute HTTPS URI or a reverse-domain private-use redirect with one slash after the scheme, without a fragment.";
             }
             else if (!Uri.TryCreate(uri, UriKind.Absolute, out var parsed) || !IsAllowedScheme(parsed) || !string.IsNullOrEmpty(parsed.Fragment))
-                yield return $"{label} lists '{uri}', which is not an absolute HTTPS URI (HTTP only on a loopback host) without a fragment.";
+                yield return $"{label} lists '{uri}', which is not an absolute HTTPS URI (HTTP only on a loopback host or a local-run *.localhost name) without a fragment.";
         }
     }
 
@@ -224,13 +224,18 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
             yield return $"{label} lists the scope '{scope}', which none of its resources understands.";
     }
 
-    private static bool IsLocalRun(IServiceProvider services)
+    internal static bool IsLocalRun(IServiceProvider services)
         => services.GetService<IHostEnvironment>() is { } environment
             && services.GetService<IConfiguration>() is { } configuration
             && environment.IsLocalRun(configuration);
 
-    private static bool IsAllowedScheme(Uri uri)
-        => uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback);
+    /// <summary>HTTPS; HTTP on a loopback host; and HTTP on a <c>*.localhost</c> name (RFC 6761) on a local run only, never on a deployed boot.</summary>
+    private bool IsAllowedScheme(Uri uri)
+        => uri.Scheme == Uri.UriSchemeHttps
+            || (uri.Scheme == Uri.UriSchemeHttp && (uri.IsLoopback || (IsLocalhostName(uri) && services is not null && IsLocalRun(services))));
+
+    private static bool IsLocalhostName(Uri uri)
+        => uri.Host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase) && uri.Host.Length > ".localhost".Length;
 
     [GeneratedRegex("^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*){1,2}$", RegexOptions.CultureInvariant)]
     private static partial Regex ScopeName();
