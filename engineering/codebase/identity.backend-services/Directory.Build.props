@@ -24,6 +24,8 @@
     Versions. A package release passes -p:Version (from the newest be-v* tag, engineering/scripts/next-version.sh),
     which wins over everything here. The image build passes APP_VERSION (X.Y.Z from the version track). A local
     build reports 0.0.0-dev. AssemblyVersion stays 11.0.0.0 so a patch never breaks binding.
+    Rerunning an older release run fails once main has changed a workflow file: GitHub refuses the job's tag push on
+    that commit. Release again with a new backend commit.
     See wod-ws/conventions/development/repo/structure/domain-structure.md § Releases.
   -->
   <PropertyGroup>
