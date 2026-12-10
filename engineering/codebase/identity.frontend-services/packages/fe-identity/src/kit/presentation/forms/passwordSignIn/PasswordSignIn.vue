@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { ApiFailure } from '@wow-two-beta/fe/foundation/http';
-import { ResultExtensions } from '@wow-two-beta/fe/foundation/results';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
-import { CheckboxField, Field, PasswordInput, TextInput } from '@wow-two-beta/fe/presentation/forms';
+import type { ApiFailure } from '@wod-beta/fe/foundation/http';
+import { ResultExtensions } from '@wod-beta/fe/foundation/results';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { CheckboxField, Field, PasswordInput, TextInput } from '@wod-beta/fe/presentation/forms';
 import { shallowRef } from 'vue';
 import {
   IdentityErrorCodeConstants,

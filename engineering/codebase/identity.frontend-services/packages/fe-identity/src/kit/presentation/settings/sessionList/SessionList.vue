@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { AppError } from '@wow-two-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wow-two-beta/fe/foundation/i18n';
-import { Badge } from '@wow-two-beta/fe/presentation/display';
+import type { AppError } from '@wod-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-beta/fe/foundation/i18n';
+import { InertPill } from '@wod-beta/fe/presentation/display';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import type { SessionDto } from '../../../../contracts';
 import type { AccountClient } from '../../../account';
@@ -69,7 +69,7 @@ function details(session: SessionDto): string {
           <p class="min-w-0 flex-1 truncate font-medium">
             {{ session.userAgent ?? t('Sessions.unknownDevice', 'Unknown device') }}
           </p>
-          <Badge v-if="session.isCurrent">{{ t('Sessions.current', 'This session') }}</Badge>
+          <InertPill v-if="session.isCurrent">{{ t('Sessions.current', 'This session') }}</InertPill>
         </div>
         <p class="truncate text-sm text-muted-foreground">{{ details(session) }}</p>
         <p v-if="session.trustedContactDisplayName" class="text-sm text-muted-foreground">

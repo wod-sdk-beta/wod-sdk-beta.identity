@@ -1,4 +1,4 @@
-import { email, invalid, string, StringValidator } from '@wow-two-beta/fe/foundation/validators';
+import { email, invalid, string, StringValidator } from '@wod-beta/fe/foundation/validators';
 import { SignInRuleCodeConstants } from '../../../contracts';
 
 /**

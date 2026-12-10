@@ -1,4 +1,4 @@
-import { createAppRouter, lazyPage, RouterHistoryMode, type RouteConfig } from '@wow-two-beta/fe/router';
+import { createAppRouter, lazyPage, RouterHistoryMode, type RouteConfig } from '@wod-beta/fe/router';
 import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
 import {
   hostedHref,

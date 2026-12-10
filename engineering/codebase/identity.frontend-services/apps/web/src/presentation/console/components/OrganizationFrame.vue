@@ -3,8 +3,8 @@
 export type OrganizationSection = 'members' | 'invitations';
 </script>
 <script setup lang="ts">
-import { Badge } from '@wow-two-beta/fe/presentation/display';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
+import { InertPill } from '@wod-beta/fe/presentation/display';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths, useConsoleContext } from '../../../application/console';
@@ -45,7 +45,7 @@ const tabs = computed(() => [
     <header class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="text-2xl font-semibold">{{ organization.name }}</h1>
-        <Badge>{{ organization.role }}</Badge>
+        <InertPill>{{ organization.role }}</InertPill>
         <span class="text-sm text-muted-foreground">{{ organization.slug }}</span>
       </div>
       <nav :aria-label="`${organization.name} pages`" class="flex gap-1 border-b border-border">

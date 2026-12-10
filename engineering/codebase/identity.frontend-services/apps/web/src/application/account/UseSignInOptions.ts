@@ -1,4 +1,4 @@
-import type { ApiFailure } from '@wow-two-beta/fe/foundation/http';
+import type { ApiFailure } from '@wod-beta/fe/foundation/http';
 import { onMounted, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import type { SignInOptions } from '../../domain/account';
 import { signInOptionsApi } from '../../integration/account';

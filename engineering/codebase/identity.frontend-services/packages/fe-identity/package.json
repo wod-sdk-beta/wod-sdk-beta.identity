@@ -42,14 +42,14 @@
     "check:package": "node scripts/check-package.mjs"
   },
   "peerDependencies": {
-    "@wow-two-beta/fe": ">=0.0.80 <0.1.0",
+    "@wod-beta/fe": ">=0.0.88 <0.1.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/test-utils": "^2.4.6",
-    "@wow-two-beta/fe": "0.0.80",
+    "@wod-beta/fe": "0.0.88",
     "eslint": "^9.14.0",
     "eslint-plugin-vue": "^9.32.0",
     "globals": "^16.0.0",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { AppError } from '@wow-two-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wow-two-beta/fe/foundation/i18n';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
+import type { AppError } from '@wod-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-beta/fe/foundation/i18n';
+import { Button } from '@wod-beta/fe/presentation/actions';
 import { computed, shallowRef } from 'vue';
 import type { OrganizationMemberDto } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';

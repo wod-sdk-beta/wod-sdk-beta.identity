@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
-import { Badge, Card } from '@wow-two-beta/fe/presentation/display';
+import { InertPill, Card } from '@wod-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths, useConsoleContext } from '../../../application/console';
@@ -29,10 +29,10 @@ const pages = [
     <header class="flex flex-wrap items-center gap-3">
       <h1 class="text-2xl font-semibold">Overview</h1>
       <div class="contents" aria-label="App version">
-        <Badge>app {{ appVersion }}</Badge>
+        <InertPill>app {{ appVersion }}</InertPill>
       </div>
       <div v-if="status" class="contents" aria-label="API version">
-        <Badge>api {{ status.version }}</Badge>
+        <InertPill>api {{ status.version }}</InertPill>
       </div>
     </header>
 
@@ -55,7 +55,7 @@ const pages = [
             class="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
           >
             <span class="font-medium">{{ organization.name }}</span>
-            <Badge>{{ organization.role }}</Badge>
+            <InertPill>{{ organization.role }}</InertPill>
             <span class="ms-auto flex gap-4 text-sm">
               <RouterLink
                 :to="ConsolePaths.members({ organizationId: organization.id })"

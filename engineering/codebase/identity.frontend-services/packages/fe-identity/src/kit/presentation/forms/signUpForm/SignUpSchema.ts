@@ -1,4 +1,4 @@
-import { object, Validator } from '@wow-two-beta/fe/foundation/validators';
+import { object, Validator } from '@wod-beta/fe/foundation/validators';
 import type { SignInRuleDto } from '../../../../contracts';
 import { emailRule, passwordRule } from '../../../account/validation';
 

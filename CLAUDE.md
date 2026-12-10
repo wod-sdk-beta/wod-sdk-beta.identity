@@ -33,7 +33,7 @@ engineering/             ← the HOW
   only hosting, the HTTP mirror of the contract and the hosted pages.
 - Package versions come from tags (`be-v*` NuGet, `fe-v*` npm) in `publish-packages.yml`; never commit a version,
   never create a GitHub Release for a package tag. The image version comes from the version track (`v*`).
-- Core is pinned (`BackendSdkVersion`, the exact `@wow-two-beta/fe`); a needed core change goes to core first, then the
+- Core is pinned (`BackendSdkVersion`, the exact `@wod-beta/fe`); a needed core change goes to core first, then the
   pin moves here. `core-latest.yml` tests the newest core nightly; a red run is a fix here, not a gate.
 - PostgreSQL 18 only: schema changes are idempotent `packages/Module/Migrations/Postgres/NNN-name/{Apply,Rollback}.sql`
   pairs matching `IdentityDbContext`; never edit one once a database keeps data, and never let EF create or migrate

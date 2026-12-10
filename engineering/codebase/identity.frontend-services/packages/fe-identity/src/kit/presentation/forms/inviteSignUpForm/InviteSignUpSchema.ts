@@ -1,4 +1,4 @@
-import { invalid, object, valid, Validator, type ValidationIssue } from '@wow-two-beta/fe/foundation/validators';
+import { invalid, object, valid, Validator, type ValidationIssue } from '@wod-beta/fe/foundation/validators';
 import { IdentityErrorCodeConstants, ProfileFieldMode, type SignUpProfileDto } from '../../../../contracts';
 import { displayNameMaxLength, pictureFileIssue } from '../../../account/validation';
 

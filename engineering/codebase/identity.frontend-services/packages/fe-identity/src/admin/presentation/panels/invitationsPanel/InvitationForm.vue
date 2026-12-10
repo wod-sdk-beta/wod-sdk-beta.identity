@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { object, oneOf, phone as phoneRule } from '@wow-two-beta/fe/foundation/validators';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
-import { Field, PhoneInput } from '@wow-two-beta/fe/presentation/forms';
+import { object, oneOf, phone as phoneRule } from '@wod-beta/fe/foundation/validators';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { Field, PhoneInput } from '@wod-beta/fe/presentation/forms';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import {
   OrganizationRoleConstants,

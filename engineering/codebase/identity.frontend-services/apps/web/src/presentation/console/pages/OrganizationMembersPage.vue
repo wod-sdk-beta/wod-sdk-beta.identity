@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MembersPanel } from '@wod-beta/fe-identity/admin';
-import { Card } from '@wow-two-beta/fe/presentation/display';
+import { Card } from '@wod-beta/fe/presentation/display';
 import OrganizationFrame from '../components/OrganizationFrame.vue';
 
 /** Manages an organization's members for its owners and admins: roles and removal, through fe-identity's panel. */

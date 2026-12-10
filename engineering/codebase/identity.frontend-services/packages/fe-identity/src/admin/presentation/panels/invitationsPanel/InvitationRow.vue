@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { AppError } from '@wow-two-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wow-two-beta/fe/foundation/i18n';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { Badge, BadgeVariant } from '@wow-two-beta/fe/presentation/display';
+import type { AppError } from '@wod-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-beta/fe/foundation/i18n';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { InertPill, InertPillVariant } from '@wod-beta/fe/presentation/display';
 import { computed, shallowRef } from 'vue';
 import type { InvitationDto, InvitationStatus } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';
@@ -27,11 +27,11 @@ const emit = defineEmits<{
   revoked: [];
 }>();
 
-const statusVariants: Readonly<Record<InvitationStatus, BadgeVariant>> = {
-  pending: BadgeVariant.Info,
-  accepted: BadgeVariant.Success,
-  expired: BadgeVariant.Neutral,
-  revoked: BadgeVariant.Neutral,
+const statusVariants: Readonly<Record<InvitationStatus, InertPillVariant>> = {
+  pending: InertPillVariant.Info,
+  accepted: InertPillVariant.Success,
+  expired: InertPillVariant.Neutral,
+  revoked: InertPillVariant.Neutral,
 };
 
 const t = useAccountText();
@@ -77,7 +77,7 @@ async function revoke() {
           {{ roleLabel(t, invitation.role) }}<template v-if="when"> · {{ when }}</template>
         </p>
       </div>
-      <Badge :variant="statusVariants[invitation.status]">{{ invitationStatusLabel(t, invitation.status) }}</Badge>
+      <InertPill :variant="statusVariants[invitation.status]">{{ invitationStatusLabel(t, invitation.status) }}</InertPill>
       <Button
         v-if="invitation.status === 'pending'"
         type="button"

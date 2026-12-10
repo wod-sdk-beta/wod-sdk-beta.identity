@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
-import { EmailInput, Field, PasswordInput } from '@wow-two-beta/fe/presentation/forms';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { EmailInput, Field, PasswordInput } from '@wod-beta/fe/presentation/forms';
 import { computed, shallowRef } from 'vue';
 import type { SignInRuleDto, SignedUpAccountDto } from '../../../../contracts';
 import type { AccountClient } from '../../../account';

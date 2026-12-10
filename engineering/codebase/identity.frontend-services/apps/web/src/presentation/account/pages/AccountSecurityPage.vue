@@ -6,8 +6,8 @@ import {
   TrustedByList,
   TrustedContactsList,
 } from '@wod-beta/fe-identity/kit';
-import { ApiFailureExtensions } from '@wow-two-beta/fe/foundation/http';
-import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';
+import { ApiFailureExtensions } from '@wod-beta/fe/foundation/http';
+import { AlertSimple, Spinner } from '@wod-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 import { useAccountInfo, useHostedOptions } from '../../../application/account';
 import { SignInMethodId } from '../../../domain/account';

@@ -1,4 +1,4 @@
-import { definePath } from '@wow-two-beta/fe/router';
+import { definePath } from '@wod-beta/fe/router';
 
 /**
  * Holds the console's own pages: the overview at the root, an instance admin's organization creation, and each managed

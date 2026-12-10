@@ -85,7 +85,7 @@ through Ocharo's own instance with the `Client` BFF. Track: [v0.5](../engineerin
   Providers, Server, Testing; a Form 1 → 3 move swaps the Module package for the Client.
 - 2026-10-26 — package versions come from tags with no release commit; a nightly job tests against the newest core.
 - 2026-10-26 — `@wod-beta/fe-identity` ships embeddable components and widgets and can forward a flow to the
-  hosted pages; `auth` stays in `@wow-two-beta/fe`.
+  hosted pages; `auth` stays in `@wod-beta/fe`.
 - 2026-10-26 — the whole identity schema is always created and configuration switches only reads and writes; one SQL
   migration set in the Module; schema `identity` plus the `identity_` prefix; never two instances on one schema.
 - 2026-10-26 — D2 widens to one instance per isolation boundary (owner, product or residency); production migrations

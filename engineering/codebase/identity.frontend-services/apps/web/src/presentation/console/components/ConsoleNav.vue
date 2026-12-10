@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SidebarMenu, SidebarMenuGroup, SidebarMenuItem, SidebarMenuSection } from '@wow-two-beta/fe/presentation/nav';
+import { SidebarMenu, SidebarMenuGroup, SidebarMenuItem, SidebarMenuSection } from '@wod-beta/fe/presentation/nav';
 import { computed, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths } from '../../../application/console';

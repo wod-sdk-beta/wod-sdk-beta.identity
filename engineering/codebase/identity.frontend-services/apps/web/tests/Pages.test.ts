@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { ResultExtensions } from '@wow-two-beta/fe/foundation/results';
-import { RouterHistoryMode } from '@wow-two-beta/fe/router';
+import { ResultExtensions } from '@wod-beta/fe/foundation/results';
+import { RouterHistoryMode } from '@wod-beta/fe/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hostedNavigation } from '../src/application/account';
 import AppRoot from '../src/bootstrap/AppRoot.vue';

@@ -5,7 +5,7 @@ pages render. Each calls the consumer's own backend (Form 1, the default same-or
 service (Forms 2 and 3, `baseUrl`), and signs in by cookie session.
 
 ```bash
-pnpm add @wod-beta/fe-identity @wow-two-beta/fe vue
+pnpm add @wod-beta/fe-identity @wod-beta/fe vue
 ```
 
 ```vue

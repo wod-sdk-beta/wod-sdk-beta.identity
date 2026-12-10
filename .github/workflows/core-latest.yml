@@ -88,8 +88,8 @@ jobs:
         id: core
         run: |
           set -euo pipefail
-          echo "pinned=$(node -p "require('./apps/web/package.json').dependencies['@wow-two-beta/fe']")" >> "$GITHUB_OUTPUT"
-          echo "newest=$(npm view @wow-two-beta/fe version)" >> "$GITHUB_OUTPUT"
+          echo "pinned=$(node -p "require('./apps/web/package.json').dependencies['@wod-beta/fe']")" >> "$GITHUB_OUTPUT"
+          echo "newest=$(npm view @wod-beta/fe version)" >> "$GITHUB_OUTPUT"
 
       # The checkout only: the lockfile moves to the newest fe sdk for this run and is never committed.
       - name: Move to the newest fe sdk
@@ -97,7 +97,7 @@ jobs:
           NEWEST: ${{ steps.core.outputs.newest }}
         run: |
           pnpm install --frozen-lockfile
-          pnpm -r update "@wow-two-beta/fe@$NEWEST"
+          pnpm -r update "@wod-beta/fe@$NEWEST"
 
       - run: pnpm lint
       - run: pnpm test
@@ -114,5 +114,5 @@ jobs:
           {
             echo "| fe sdk | pinned | tested | result |"
             echo "|---|---|---|---|"
-            echo "| \`@wow-two-beta/fe\` | $PINNED | $NEWEST | $OUTCOME |"
+            echo "| \`@wod-beta/fe\` | $PINNED | $NEWEST | $OUTCOME |"
           } >> "$GITHUB_STEP_SUMMARY"

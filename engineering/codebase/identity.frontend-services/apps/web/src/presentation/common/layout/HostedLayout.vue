@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { SwapTransition } from '@wow-two-beta/fe/foundation/primitives';
-import { Card } from '@wow-two-beta/fe/presentation/display';
+import { SwapTransition } from '@wod-beta/fe/foundation/primitives';
+import { Card } from '@wod-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { RouterView } from 'vue-router';
 import { provideHostedOptions, readHostedPageLink, useSignInOptions } from '../../../application/account';

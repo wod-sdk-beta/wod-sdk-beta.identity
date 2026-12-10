@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { HostedPageRouteConstants, type ConfirmEmailApiRequest } from '@wod-beta/fe-identity/contracts';
-import { ApiFailureExtensions } from '@wow-two-beta/fe/foundation/http';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';
+import { ApiFailureExtensions } from '@wod-beta/fe/foundation/http';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { AlertSimple, Spinner } from '@wod-beta/fe/presentation/feedback';
 import { hostedHref, useEmailConfirmation } from '../../../application/account';
 import HostedPage from '../../common/layout/HostedPage.vue';
 

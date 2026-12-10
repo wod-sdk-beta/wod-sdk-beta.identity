@@ -4,17 +4,17 @@ const SidebarWidth = '248px';
 </script>
 <script setup lang="ts">
 import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { Badge } from '@wow-two-beta/fe/presentation/display';
-import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { InertPill } from '@wod-beta/fe/presentation/display';
+import { AlertSimple, Spinner } from '@wod-beta/fe/presentation/feedback';
 import {
   AppShell,
   AppShellContent,
   AppShellHeader,
   AppShellMain,
   AppShellSidebar,
-} from '@wow-two-beta/fe/presentation/layout';
-import { AccountMenu, MenuItem, type AccountMenuVersion } from '@wow-two-beta/fe/presentation/nav';
+} from '@wod-beta/fe/presentation/layout';
+import { AccountMenu, MenuItem, type AccountMenuVersion } from '@wod-beta/fe/presentation/nav';
 import { computed, shallowRef, watch } from 'vue';
 import { RouterLink, RouterView } from 'vue-router';
 import { useSignInOptions } from '../../../application/account';
@@ -142,7 +142,7 @@ const versions = computed<ReadonlyArray<AccountMenuVersion>>(() => {
             <div class="hidden min-w-0 flex-col items-end gap-0.5 sm:flex" aria-label="Signed in">
               <span class="max-w-56 truncate text-sm font-medium text-foreground">{{ session.name }}</span>
               <span v-if="session.roles.length" class="flex gap-1" aria-label="Instance roles">
-                <Badge v-for="role in session.roles" :key="role" size="sm">{{ role }}</Badge>
+                <InertPill v-for="role in session.roles" :key="role" size="sm">{{ role }}</InertPill>
               </span>
             </div>
             <AccountMenu

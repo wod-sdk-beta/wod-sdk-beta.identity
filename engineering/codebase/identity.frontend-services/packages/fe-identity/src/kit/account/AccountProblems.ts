@@ -1,5 +1,5 @@
-import { ProblemDetailsExtensions } from '@wow-two-beta/fe/foundation/http';
-import type { AppError } from '@wow-two-beta/fe/foundation/results';
+import { ProblemDetailsExtensions } from '@wod-beta/fe/foundation/http';
+import type { AppError } from '@wod-beta/fe/foundation/results';
 import { IdentityErrorCodeConstants, type TwoFactorChallengeDto } from '../../contracts';
 
 function filledText(value: unknown): string | null {

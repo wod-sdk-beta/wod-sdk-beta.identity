@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { InvitationsPanel } from '@wod-beta/fe-identity/admin';
-import { Card } from '@wow-two-beta/fe/presentation/display';
+import { Card } from '@wod-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { useConsoleContext } from '../../../application/console';
 import { SignInMethodId } from '../../../domain/account';

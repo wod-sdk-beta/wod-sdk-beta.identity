@@ -78,7 +78,7 @@ flowchart BT
 | extension | `Providers` · `Server` | forms or core |
 | test kit | `Testing` | contract, edge, `WoD.Sdk.Beta.Be.Testing` |
 | service | `service/Identity.Api` | any package above, by `ProjectReference` |
-| fe | `@wod-beta/fe-identity` | peers `@wow-two-beta/fe` and `vue`; exports `./contracts`, `./kit`, `./admin` |
+| fe | `@wod-beta/fe-identity` | peers `@wod-beta/fe` and `vue`; exports `./contracts`, `./kit`, `./admin` |
 
 - core and the kernel never reference an Identity package; another domain references `Identity.Abstractions` only.
 - a Form 3 product pulls none of OpenIddict, Fido2, Otp.NET, Argon2, Telegram.Bot or the OAuth set; a Form 1 product

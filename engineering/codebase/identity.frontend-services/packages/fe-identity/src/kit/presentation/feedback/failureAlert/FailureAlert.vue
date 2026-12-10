@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ApiFailureExtensions } from '@wow-two-beta/fe/foundation/http';
-import { AppErrorType, type AppError } from '@wow-two-beta/fe/foundation/results';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
+import { ApiFailureExtensions } from '@wod-beta/fe/foundation/http';
+import { AppErrorType, type AppError } from '@wod-beta/fe/foundation/results';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 
 /** Says why a request failed: the problem's own text, else the failure's display-safe message. */

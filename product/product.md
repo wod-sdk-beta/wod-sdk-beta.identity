@@ -55,7 +55,7 @@
 
 - the contract references only the kernel `WoD.Sdk.Beta.Be.Abstractions` (`Result`, `AppError`, `IEvent`,
   `ICurrentUserService`); the be sdk never references an Identity package.
-- session and transport strategies (`auth`) stay in `@wow-two-beta/fe`.
+- session and transport strategies (`auth`) stay in `@wod-beta/fe`.
 - the package graph and the service's role: [architecture](../engineering/architecture/architecture.md).
 
 ---

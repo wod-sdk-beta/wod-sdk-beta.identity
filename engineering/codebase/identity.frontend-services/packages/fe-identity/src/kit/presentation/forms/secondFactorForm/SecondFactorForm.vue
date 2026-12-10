@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { AppError, Result } from '@wow-two-beta/fe/foundation/results';
-import { object } from '@wow-two-beta/fe/foundation/validators';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { Field, TextInput } from '@wow-two-beta/fe/presentation/forms';
+import type { AppError, Result } from '@wod-beta/fe/foundation/results';
+import { object } from '@wod-beta/fe/foundation/validators';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { Field, TextInput } from '@wod-beta/fe/presentation/forms';
 import { computed, shallowRef } from 'vue';
 import type { TwoFactorChallengeDto } from '../../../../contracts';
 import { useAccountForm, useAccountText } from '../../../account/hooks';

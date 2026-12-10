@@ -34,7 +34,7 @@ ChatGPT builds these in the pull order of wod-ws `system/sessions/events-integra
 | trusted devices and contacts | feature | slice 1 in v0.5 iteration 10 ([spec](../../product/features/trusted-contacts.md)); left: a person listing and forgetting known devices; revoking a contact ending bearer sign-ins made through them; the contact mark surviving a second factor; the contact's bot message in the account's language |
 | open sign-up | feature | C13: the person joins as a guest (no organization role) through an email-first form that turns into sign-in or sign-up |
 | hosted pages layout | product | C14: what the developer names; with the console layout review below |
-| code input as boxes | product | every code form takes the fe sdk's `PinInput`, one box per digit, instead of one text field: `PhoneCodeSignIn`, `InviteSignUpForm`, `SecondFactorForm` (TOTP; recovery codes stay text) and `ChangePasswordForm`; the pinned `@wow-two-beta/fe` 0.0.40 ships it (developer, 2026-11-03) |
+| code input as boxes | product | every code form takes the fe sdk's `PinInput`, one box per digit, instead of one text field: `PhoneCodeSignIn`, `InviteSignUpForm`, `SecondFactorForm` (TOTP; recovery codes stay text) and `ChangePasswordForm`; the pinned `@wod-beta/fe` 0.0.40 ships it (developer, 2026-11-03) |
 | invitation use limits | feature | a link for a number of people or none, beside today's single use; accept after signing in from the invitation page |
 | app access check | feature | refuse sign-in and tokens for an app missing from the member's `app_access` (Q61) |
 | `amr` after a second factor | fix | keep `pwd` beside `otp` and `mfa` once a password sign-in passes TOTP (RFC 8176) |

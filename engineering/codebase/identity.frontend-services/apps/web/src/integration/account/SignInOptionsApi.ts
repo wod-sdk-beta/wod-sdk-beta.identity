@@ -1,5 +1,5 @@
-import type { ApiFailure } from '@wow-two-beta/fe/foundation/http';
-import { ResultExtensions, type Result } from '@wow-two-beta/fe/foundation/results';
+import type { ApiFailure } from '@wod-beta/fe/foundation/http';
+import { ResultExtensions, type Result } from '@wod-beta/fe/foundation/results';
 import {
   SignInMethodIdConstants,
   type SignInMethodDto,

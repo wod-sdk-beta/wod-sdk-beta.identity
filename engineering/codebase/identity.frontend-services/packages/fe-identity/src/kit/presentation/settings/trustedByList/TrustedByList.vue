@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { AppError } from '@wow-two-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wow-two-beta/fe/foundation/i18n';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
+import type { AppError } from '@wod-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-beta/fe/foundation/i18n';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import { IdentityErrorCodeConstants, type TrustedByDto } from '../../../../contracts';
 import type { AccountClient } from '../../../account';

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { readIdentityCode } from '@wod-beta/fe-identity/kit';
-import { useAppForm } from '@wow-two-beta/fe/forms-engine/house';
-import { ApiFailureExtensions, type ApiFailure } from '@wow-two-beta/fe/foundation/http';
-import { AppErrorType, type AppError, type Result } from '@wow-two-beta/fe/foundation/results';
-import { object, string } from '@wow-two-beta/fe/foundation/validators';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
-import { Field, TextInput } from '@wow-two-beta/fe/presentation/forms';
+import { useAppForm } from '@wod-beta/fe/forms-engine/house';
+import { ApiFailureExtensions, type ApiFailure } from '@wod-beta/fe/foundation/http';
+import { AppErrorType, type AppError, type Result } from '@wod-beta/fe/foundation/results';
+import { object, string } from '@wod-beta/fe/foundation/validators';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { Field, TextInput } from '@wod-beta/fe/presentation/forms';
 import { computed } from 'vue';
 import {
   ConsoleErrorCode,

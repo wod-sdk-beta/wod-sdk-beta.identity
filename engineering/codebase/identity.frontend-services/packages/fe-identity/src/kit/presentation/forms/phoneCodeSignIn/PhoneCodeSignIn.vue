@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { AppErrorFactory, ResultExtensions, type AppError } from '@wow-two-beta/fe/foundation/results';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { Avatar, Badge } from '@wow-two-beta/fe/presentation/display';
-import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
-import { boolean, object, phone as phoneRule } from '@wow-two-beta/fe/foundation/validators';
+import { AppErrorFactory, ResultExtensions, type AppError } from '@wod-beta/fe/foundation/results';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { Avatar, InertPill } from '@wod-beta/fe/presentation/display';
+import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { boolean, object, phone as phoneRule } from '@wod-beta/fe/foundation/validators';
 import {
   CheckboxField,
   Field,
@@ -11,9 +11,9 @@ import {
   RadioField,
   RadioGroup,
   TextInput,
-} from '@wow-two-beta/fe/presentation/forms';
+} from '@wod-beta/fe/presentation/forms';
 import { computed, onBeforeUnmount, shallowRef } from 'vue';
-import { ApiFailureCode, type ApiFailure } from '@wow-two-beta/fe/foundation/http';
+import { ApiFailureCode, type ApiFailure } from '@wod-beta/fe/foundation/http';
 import type {
   DeviceConfirmationDto,
   PhoneSignInAccountChoiceDto,
@@ -514,7 +514,7 @@ function useAnotherPhone() {
           <span class="min-w-0 flex-1 truncate text-left font-medium">
             {{ account.displayName || t('PhoneCodeSignIn.unnamedAccount', 'Unnamed account') }}
           </span>
-          <Badge v-if="account.isSelf">{{ t('PhoneCodeSignIn.you', 'You') }}</Badge>
+          <InertPill v-if="account.isSelf">{{ t('PhoneCodeSignIn.you', 'You') }}</InertPill>
         </Button>
       </li>
     </ul>

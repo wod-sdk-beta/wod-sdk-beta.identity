@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { fieldIssues, type ApiFailure } from '@wow-two-beta/fe/foundation/http';
-import { ResultExtensions, type AppError } from '@wow-two-beta/fe/foundation/results';
-import { boolean, object, type FieldIssue } from '@wow-two-beta/fe/foundation/validators';
-import { Button } from '@wow-two-beta/fe/presentation/actions';
-import { Avatar } from '@wow-two-beta/fe/presentation/display';
-import { AlertSimple, InlineSpinner } from '@wow-two-beta/fe/presentation/feedback';
+import { fieldIssues, type ApiFailure } from '@wod-beta/fe/foundation/http';
+import { ResultExtensions, type AppError } from '@wod-beta/fe/foundation/results';
+import { boolean, object, type FieldIssue } from '@wod-beta/fe/foundation/validators';
+import { Button } from '@wod-beta/fe/presentation/actions';
+import { Avatar } from '@wod-beta/fe/presentation/display';
+import { AlertSimple, InlineSpinner } from '@wod-beta/fe/presentation/feedback';
 import {
   CheckboxField,
   Field,
@@ -12,7 +12,7 @@ import {
   RadioField,
   RadioGroup,
   TextInput,
-} from '@wow-two-beta/fe/presentation/forms';
+} from '@wod-beta/fe/presentation/forms';
 import { computed, onScopeDispose, shallowRef, watch } from 'vue';
 import {
   IdentityErrorCodeConstants,

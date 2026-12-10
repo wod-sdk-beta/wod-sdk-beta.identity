@@ -10,7 +10,7 @@ Defer to `wod-ws/conventions/development/frontend/`.
   `OrganizationRouteConstants`), `./kit` (`createAccountClient` and the components `PasswordSignIn`, `PhoneCodeSignIn`,
   `SignUpForm`, `InviteSignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `ChangePasswordForm`, and for account
   security `PhoneSettings`, `TrustedContactsList`, `TrustedByList`, `SessionList`) and `./admin` (`createOrganizationClient`
-  and the embeddable `MembersPanel` and `InvitationsPanel` for an organization's owners and admins). It peers `@wow-two-beta/fe` at `>=0.0.n <0.1.0`, `n` the pinned version; `check:package` enforces it.
+  and the embeddable `MembersPanel` and `InvitationsPanel` for an organization's owners and admins). It peers `@wod-beta/fe` at `>=0.0.n <0.1.0`, `n` the pinned version; `check:package` enforces it.
 - `apps/web` is `@identity/web`, private: the hosted pages (`/sign-in`, `/sign-up`, `/confirm-email`, `/forgot-password`,
   `/reset-password`, `/change-password`, `/account/security`) in one card, and the console in its own shell (`/`,
   `/organizations/new`, `/organizations/:id/members`, `/organizations/:id/invitations`). It takes `fe-identity` by
@@ -22,7 +22,7 @@ Defer to `wod-ws/conventions/development/frontend/`.
 - `HostedLayout` is the hosted pages' parent route: it renders the background, brand and one card once, and swaps
   the child pages inside the card through the fe sdk's `SwapTransition`; each page renders `HostedPage` with its own
   heading. The layout takes the fe sdk theme by registry id (`theme-{id}` from
-  `@wow-two-beta/fe/themes.css`) and a background image (same-origin or https) from `SignInOptions`; `signInOptionsApi`
+  `@wod-beta/fe/themes.css`) and a background image (same-origin or https) from `SignInOptions`; `signInOptionsApi`
   reads the instance's methods and its one look (brand, theme, background) from `GET /api/account/sign-in-options?clientId=`,
   the clientId taken from the authorize `returnUrl`; it feeds the sign-in log and will narrow the methods, never the look.
 - The kit's UI is form-agnostic: it calls the consumer's origin (Form 1) or the service's (`baseUrl`), never both.
