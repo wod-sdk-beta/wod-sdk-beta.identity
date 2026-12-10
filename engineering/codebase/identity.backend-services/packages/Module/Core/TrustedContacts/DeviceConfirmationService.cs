@@ -2,12 +2,12 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>
 /// Holds a sign-in by an account's own code on a browser it hasn't used until a trusted contact presses Approve (developer,

@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Foundation.Results;
+using WoD.Sdk.Beta.Be.Foundation.Results;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Members;
+namespace WoD.Sdk.Beta.Be.Identity.Members;
 
 /// <summary>
 /// Integrates Identity's organization members for services: who belongs to an organization, in which role, and whether the

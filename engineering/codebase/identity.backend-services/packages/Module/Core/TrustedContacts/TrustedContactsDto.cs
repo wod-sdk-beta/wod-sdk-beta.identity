@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Answers <c>GET manage/trusted-contacts</c>: the account's contacts, and whether this session may revoke them.</summary>
 public sealed record TrustedContactsDto

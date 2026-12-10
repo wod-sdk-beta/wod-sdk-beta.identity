@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.CurrentPrincipal;
+namespace WoD.Sdk.Beta.Be.Identity.CurrentPrincipal;
 
 /// <summary>Holds who is calling at one moment, the same shape whichever scheme authenticated them.</summary>
 public sealed record NormalizedPrincipal : ICurrentPrincipal

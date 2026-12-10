@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
 /// <summary>Stands in for a product's issuer table: it can gain an issuer while the host runs.</summary>
 internal sealed class TrustedIssuerStore

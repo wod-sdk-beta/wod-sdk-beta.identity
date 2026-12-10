@@ -8,7 +8,7 @@ using Telegram.Bot.Requests.Abstractions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
 
 /// <summary>
 /// A bot client that keeps every message, deletion, edit and button answer instead of calling Telegram; chats in

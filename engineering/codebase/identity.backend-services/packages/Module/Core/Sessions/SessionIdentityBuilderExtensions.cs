@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Foundation.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>Opts sign-in sessions into an identity registration.</summary>
 public static class SessionIdentityBuilderExtensions

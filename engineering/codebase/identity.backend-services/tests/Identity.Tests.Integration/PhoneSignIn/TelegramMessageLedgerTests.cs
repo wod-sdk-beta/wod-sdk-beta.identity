@@ -6,15 +6,15 @@ using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
+using WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
 
 /// <summary>
 /// The bot's message ledger over PostgreSQL with a fake bot: a sign-in code is recorded due at its code's expiry and the

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
 
 /// <summary>Represents the session's active organization (<c>org_id</c>, <c>org_name</c>, <c>org_slug</c>) and the person's role in it (<c>org_role</c>).</summary>
 public sealed record BffOrganizationDto

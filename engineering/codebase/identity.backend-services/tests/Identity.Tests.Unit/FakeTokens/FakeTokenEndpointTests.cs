@@ -4,9 +4,9 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Testing;
+using WoD.Sdk.Beta.Be.Identity.Testing;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.FakeTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.FakeTokens;
 
 /// <summary>Posts to the fake's token endpoint as the be sdk's token handlers do, with a plain <see cref="HttpClient"/>.</summary>
 public sealed class FakeTokenEndpointTests : IDisposable

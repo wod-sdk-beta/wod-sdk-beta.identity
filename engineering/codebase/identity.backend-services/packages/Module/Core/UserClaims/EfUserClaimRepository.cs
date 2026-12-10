@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.UserClaims;
+namespace WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
 
 /// <summary>Accesses per-user claims through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

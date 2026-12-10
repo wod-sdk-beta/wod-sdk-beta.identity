@@ -1,12 +1,12 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// An organization people belong to through memberships — a brand, a team or a customer account. Consumed by the
 /// organizations slice; one person holds at most one membership in it.
 /// </summary>
-public sealed class IdentityOrganizationEntity : IKeyedEntity<Guid>
+public sealed class IdentityOrganizationEntity : IEntityWithId<Guid>
 {
     /// <summary>Primary key.</summary>
     public Guid Id { get; set; }

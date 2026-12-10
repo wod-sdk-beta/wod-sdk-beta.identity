@@ -7,13 +7,13 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
-using WoW.Two.Sdk.Beta.Be.Web.Contracts;
+using WoD.Sdk.Beta.Be.Identity.Bff.Antiforgery;
+using WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Web.Contracts;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Maps the BFF's session routes under <see cref="IdentityBffOptions.RoutePrefix"/>.</summary>
 public static class IdentityBffEndpointRouteBuilderExtensions

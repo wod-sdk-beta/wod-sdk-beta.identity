@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Holds the <c>code</c> values of the problems the BFF answers.</summary>
 public static class BffErrorCodeConstants

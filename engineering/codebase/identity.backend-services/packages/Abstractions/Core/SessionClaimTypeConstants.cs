@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// Holds the session claim: the id of the sign-in session a cookie, an ID token or an access token was issued under, so a

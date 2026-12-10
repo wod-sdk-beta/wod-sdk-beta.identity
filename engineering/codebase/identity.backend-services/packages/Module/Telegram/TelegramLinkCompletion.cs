@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Represents a start link a matching shared contact just completed: the number is now linked to the chat.</summary>
 public sealed record TelegramLinkCompletion

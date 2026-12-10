@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// One inline button on a recorded message (<c>identity_telegram_callbacks</c>). Its <c>callback_data</c> is an opaque random

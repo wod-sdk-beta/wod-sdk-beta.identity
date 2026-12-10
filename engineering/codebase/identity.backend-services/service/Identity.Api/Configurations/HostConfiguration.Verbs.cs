@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
-using WoW.Two.Sdk.Beta.Be.Meta;
+using WoD.Sdk.Beta.Be.Identity.Core.Admin;
+using WoD.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Meta;
 
 namespace Identity.Api.Configurations;
 

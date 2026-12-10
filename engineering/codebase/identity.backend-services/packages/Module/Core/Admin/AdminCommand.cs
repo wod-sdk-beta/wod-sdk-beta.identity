@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Admin;
 
 /// <summary>
 /// Answers <c>app admin create</c> from a host's own services: creates the instance's first admin, the person holding the

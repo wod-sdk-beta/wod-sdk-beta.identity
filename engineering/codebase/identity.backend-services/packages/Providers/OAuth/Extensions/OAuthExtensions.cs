@@ -1,13 +1,13 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.OAuth;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OAuth.Extensions;
+namespace WoD.Sdk.Beta.Be.Identity.OAuth.Extensions;
 
-/// <summary>Uniform OAuth baseline: persist tokens, merge scopes, stamp the originating scheme as the <c>wt:provider</c> claim.</summary>
+/// <summary>Uniform OAuth baseline: persist tokens, merge scopes, stamp the originating scheme as the <c>wod:provider</c> claim.</summary>
 internal static class OAuthExtensions
 {
     /// <summary>Holds claim type carrying the originating scheme name; read by <c>Identity/Claims</c> via <c>NormalizedClaimTypeConstants.Provider</c>.</summary>
-    public const string ProviderClaimType = "wt:provider";
+    public const string ProviderClaimType = "wod:provider";
 
     /// <summary>Pre-<c>configure</c> half: enable <c>SaveTokens</c> and merge scopes. Call before the host's <c>configure</c>.</summary>
     /// <param name="options">Provider options being configured.</param>
@@ -30,7 +30,7 @@ internal static class OAuthExtensions
         }
     }
 
-    /// <summary>Post-<c>configure</c> half: wrap <see cref="OAuthEvents.OnCreatingTicket"/> so the <c>wt:provider</c> stamp runs last and cannot be dropped. Call after the host's <c>configure</c>.</summary>
+    /// <summary>Post-<c>configure</c> half: wrap <see cref="OAuthEvents.OnCreatingTicket"/> so the <c>wod:provider</c> stamp runs last and cannot be dropped. Call after the host's <c>configure</c>.</summary>
     /// <param name="options">Provider options being configured.</param>
     public static void StampProvider(this OAuthOptions options)
     {

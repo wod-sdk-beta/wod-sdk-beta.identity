@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
-using WoW.Two.Sdk.Beta.Be.Web.Contracts;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
+using WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+using WoD.Sdk.Beta.Be.Web.Contracts;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Maps a person's trusted contacts and own phone onto the account API.</summary>
 public static class TrustedContactEndpointRouteBuilderExtensions

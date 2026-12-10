@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>
 /// Provides an account's own phone beside its trusted contacts: whether a session was signed in with it, and the bot's

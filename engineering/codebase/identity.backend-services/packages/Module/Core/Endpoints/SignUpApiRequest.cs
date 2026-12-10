@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Signs an account up with an email and password.</summary>
 public sealed record SignUpApiRequest

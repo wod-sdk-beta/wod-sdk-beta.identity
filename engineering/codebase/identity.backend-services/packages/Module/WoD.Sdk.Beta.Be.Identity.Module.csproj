@@ -10,13 +10,13 @@
     Migrations/Postgres/NNN-name/{Apply,Rollback}.sql create it as the be sdk migration set "identity".
   -->
   <PropertyGroup>
-    <RootNamespace>WoW.Two.Sdk.Beta.Be.Identity</RootNamespace>
+    <RootNamespace>WoD.Sdk.Beta.Be.Identity</RootNamespace>
     <Description>Identity Form 1: user accounts and their slices, OTP over email, SMS, Telegram and WhatsApp, TOTP, passkeys and Argon2, in the consumer's process over its own database.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
     <PackageReference Include="Fido2.AspNet" />
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore.Models" />
@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Auth\WoW.Two.Sdk.Beta.Be.Identity.Auth.csproj" />
+    <ProjectReference Include="..\Auth\WoD.Sdk.Beta.Be.Identity.Auth.csproj" />
   </ItemGroup>
 
   <!-- SQL migrations ship embedded (logical name "Migrations/Postgres/NNN-name/Apply.sql"); PostgreSQL is the only engine. -->

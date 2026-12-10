@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Refers to how a phone sign-in step ended.</summary>
 public enum PhoneSignInStatus

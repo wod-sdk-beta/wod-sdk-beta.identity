@@ -1,10 +1,10 @@
 using Identity.Application.Status.Queries;
-using WoW.Two.Sdk.Beta.Be.Mediator;
-using WoW.Two.Sdk.Beta.Be.Web.ExceptionHandling.Extensions;
+using WoD.Sdk.Beta.Be.Mediator;
+using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Identity.Api.Status.Models;
-using WoW.Two.Sdk.Beta.Be.Web.Contracts;
+using WoD.Sdk.Beta.Be.Web.Contracts;
 
 namespace Identity.Api.Status.Controllers;
 

@@ -1,13 +1,13 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One browser an account may sign in from with no trusted contact's press (<c>identity_known_devices</c>,
 /// <c>011-device-confirmations</c>): a contact approved it, or a sign-in went through a contact on it. One row per account
 /// and browser (composite key user + device).
 /// </summary>
-public sealed class IdentityKnownDeviceEntity : ICompositeKeyEntity
+public sealed class IdentityKnownDeviceEntity : IEntityWithCompositeKey
 {
     /// <summary>The account.</summary>
     public Guid UserId { get; set; }

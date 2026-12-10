@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>Holds the default claim types the organizations slice writes; <c>IdentityClaimOptions</c> (Module) may override them.</summary>
 public static class OrganizationClaimTypeConstants

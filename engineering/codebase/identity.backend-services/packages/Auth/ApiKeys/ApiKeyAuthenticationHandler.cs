@@ -5,10 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.ApiKeys;
+namespace WoD.Sdk.Beta.Be.Identity.ApiKeys;
 
 /// <summary>Authenticates a request by the API key it presents — a marked Bearer token or the key header.</summary>
 /// <remarks>

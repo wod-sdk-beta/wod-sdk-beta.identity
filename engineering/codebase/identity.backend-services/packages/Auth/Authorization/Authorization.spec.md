@@ -7,14 +7,14 @@
 ## NuGet
 
 ```
-WoW.Two.Sdk.Beta.Be.Identity.Authorization
+WoD.Sdk.Beta.Be.Identity.Authorization
 ```
 
 ## Quick start
 
 ```csharp
 using Microsoft.AspNetCore.Authentication.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.Authorization;
+using WoD.Sdk.Beta.Be.Identity.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,7 +51,7 @@ app.Run();
 
 | Property | Type | Default | Notes |
 |---|---|---|---|
-| `ClaimType` | `string` | `"wt:username"` | Seam: `Identity/Claims` `NormalizedClaimTypeConstants.Username` |
+| `ClaimType` | `string` | `"wod:username"` | Seam: `Identity/Claims` `NormalizedClaimTypeConstants.Username` |
 | `Allowed` | `ISet<string>` | empty (`OrdinalIgnoreCase`) | **Empty ⇒ OPEN** (any authenticated principal) |
 | `IsCaseInsensitive` | `bool` | `true` | Claim-value comparison casing |
 

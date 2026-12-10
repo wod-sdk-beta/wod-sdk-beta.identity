@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>
 /// Deletes sign-in log rows past the retention at startup and then every <see cref="SignInLogOptions.CleanupInterval"/>.

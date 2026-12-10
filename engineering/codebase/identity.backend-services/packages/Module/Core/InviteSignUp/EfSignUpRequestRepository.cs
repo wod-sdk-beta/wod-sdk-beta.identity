@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Accesses <c>identity_sign_up_requests</c> through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

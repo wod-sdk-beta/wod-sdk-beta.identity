@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>What a contact's press on a new device notice led to.</summary>
 public enum DeviceDecision

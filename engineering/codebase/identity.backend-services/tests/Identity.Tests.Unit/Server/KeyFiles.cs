@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.Keys;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>A temp folder of throwaway PEM key files, deleted with the test.</summary>
 internal sealed class KeyFiles : IDisposable

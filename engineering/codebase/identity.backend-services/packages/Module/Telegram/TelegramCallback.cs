@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>A checked press of a notice's button, as <see cref="ITelegramCallbackHandler"/> receives it.</summary>
 public sealed record TelegramCallback

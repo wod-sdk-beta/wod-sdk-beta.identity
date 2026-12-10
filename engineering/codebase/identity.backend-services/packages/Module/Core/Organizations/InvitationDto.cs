@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>One invitation into an organization, as its owners and admins see it; never its token.</summary>
 public sealed record InvitationDto

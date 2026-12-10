@@ -5,21 +5,21 @@ using SkiaSharp;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
+using WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
+using WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
 
 /// <summary>
 /// <see cref="InviteSignUpService"/> over PostgreSQL with a fake bot: a known person joins keeping their name and gaining

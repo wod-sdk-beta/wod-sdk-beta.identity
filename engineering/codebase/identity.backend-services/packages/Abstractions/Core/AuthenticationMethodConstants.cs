@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// Holds the authentication-method claim (<c>amr</c>, RFC 8176) and the values a sign-in records in it, so an app can

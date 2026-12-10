@@ -7,7 +7,7 @@ using Fido2NetLib.Objects;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passkeys;
 
 /// <summary>
 /// Provides the passkey slice over Fido2: register a WebAuthn credential for a user, sign in with one — usernameless, as
@@ -30,7 +30,7 @@ public sealed class UserPasskeyService(
 {
     private const string Creation = "creation";
     private const string SignIn = "sign-in";
-    private readonly IDataProtector _protector = protection.CreateProtector("WoW2.Identity.Passkeys.v1");
+    private readonly IDataProtector _protector = protection.CreateProtector("WoD.Identity.Passkeys.v1");
 
     /// <summary>Starts adding a passkey for <paramref name="user"/>; the user's existing passkeys are excluded.</summary>
     /// <param name="user">The signed-in user.</param>
@@ -234,7 +234,7 @@ public sealed class UserPasskeyService(
 
     private static IdentityResult Invalid(string description) => IdentityUserExtensions.Failure(IdentityErrorCodeConstants.InvalidPasskey, description);
 
-    private static byte[] UserHandle(IdentityUserEntity user) => SHA256.HashData(Encoding.UTF8.GetBytes("wow2-passkey:" + IdOf(user)));
+    private static byte[] UserHandle(IdentityUserEntity user) => SHA256.HashData(Encoding.UTF8.GetBytes("wod-passkey:" + IdOf(user)));
 
     private static string IdOf(IdentityUserEntity user) => user.Id.ToString();
 }

@@ -6,17 +6,17 @@
     store it serves), Server (the OIDC provider role, not built yet), Providers (upstream sign-in) and Client.
   -->
   <ItemGroup>
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Identity.Persistence/Identity.Persistence.csproj" />
     <ProjectReference Include="../Identity.Infrastructure/Identity.Infrastructure.csproj" />
     <ProjectReference Include="../Identity.Application/Identity.Application.csproj" />
-    <ProjectReference Include="..\..\packages\Module\WoW.Two.Sdk.Beta.Be.Identity.Module.csproj" />
-    <ProjectReference Include="..\..\packages\Server\WoW.Two.Sdk.Beta.Be.Identity.Server.csproj" />
-    <ProjectReference Include="..\..\packages\Providers\WoW.Two.Sdk.Beta.Be.Identity.Providers.csproj" />
-    <ProjectReference Include="..\..\packages\Client\WoW.Two.Sdk.Beta.Be.Identity.Client.csproj" />
+    <ProjectReference Include="..\..\packages\Module\WoD.Sdk.Beta.Be.Identity.Module.csproj" />
+    <ProjectReference Include="..\..\packages\Server\WoD.Sdk.Beta.Be.Identity.Server.csproj" />
+    <ProjectReference Include="..\..\packages\Providers\WoD.Sdk.Beta.Be.Identity.Providers.csproj" />
+    <ProjectReference Include="..\..\packages\Client\WoD.Sdk.Beta.Be.Identity.Client.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

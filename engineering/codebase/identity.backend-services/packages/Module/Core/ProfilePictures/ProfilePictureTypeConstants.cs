@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>Names the media types a profile picture upload may be, and the one the instance keeps.</summary>
 public static class ProfilePictureTypeConstants

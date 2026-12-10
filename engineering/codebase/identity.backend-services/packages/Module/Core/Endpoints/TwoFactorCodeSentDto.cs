@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>A delivered two-factor code went out.</summary>
 public sealed record TwoFactorCodeSentDto

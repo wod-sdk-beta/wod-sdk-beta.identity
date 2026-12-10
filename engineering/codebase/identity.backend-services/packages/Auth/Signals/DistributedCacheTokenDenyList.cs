@@ -5,7 +5,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>
 /// Provides the default <see cref="ITokenDenyList"/> over <see cref="IDistributedCache"/>: one entry per session and one per

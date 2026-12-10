@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Holds the error codes only the account HTTP API raises, beside <c>IdentityErrorCodeConstants</c>.</summary>
 public static class AccountApiErrorCodeConstants

@@ -1,9 +1,9 @@
-# wow-two-sdk-beta.identity — Backlog
+# wod-sdk-beta.identity — Backlog
 
 *Last updated: 2026-11-21*
 
 Every unbuilt item, grouped; top of each group = next. Shipped work lives in [`version-track/`](version-track/).
-Shape: wow-two-ws/conventions/planning/version-track/version-track.md
+Shape: wod-ws/conventions/planning/version-track/version-track.md
 
 ## Features
 
@@ -21,7 +21,7 @@ Shape: wow-two-ws/conventions/planning/version-track/version-track.md
 
 ## Specced next
 
-ChatGPT builds these in the pull order of wow-two-ws `system/sessions/events-integration/tasks/tasks.md`; each row's spec is its id in the named file there. Delete a row when it ships, with any older row it covers.
+ChatGPT builds these in the pull order of wod-ws `system/sessions/events-integration/tasks/tasks.md`; each row's spec is its id in the named file there. Delete a row when it ships, with any older row it covers.
 
 | Item | Type | Notes |
 |---|---|---|
@@ -43,7 +43,7 @@ ChatGPT builds these in the pull order of wow-two-ws `system/sessions/events-int
 | hosted pages and console | feature | `apps/web` over `fe-identity` (`./kit`, `./admin`); sign-in passes `?clientId=` for the sign-in log; sign-up shows only in `Identity:SignUp:Mode=Open` or from an invitation link, read at runtime; the console signs in by its own cookie through Wheelhouse's one-time links (C4, open) |
 | console layout review | product | with the developer once Ocharo's capabilities are verified; the console starts on Wheelhouse's layout |
 | Ocharo's instance as Ocharo's service | product | the image pinned by tag in Ocharo's `deploy.yml`, its first `migrate:` item when `access.*` moves (Q66); Wheelhouse v0.11 generates its keys and links the client secret (`deployment.md` § Pinning the instance) |
-| generated keys in its own `deploy.yml` | feature | `generate` on the three certificates and `from` on the issuer once pipelines `v0.14.0` ships, for wow2's shared instance |
+| generated keys in its own `deploy.yml` | feature | `generate` on the three certificates and `from` on the issuer once pipelines `v0.14.0` ships, for wod's shared instance |
 | revocation signals | feature | v0.5 iteration 12 ([spec](../../product/features/revocation-signals.md)); left: services adopt the receiver and the deny list; a broker for jobs on other replicas |
 | service tokens | feature | v0.5 iteration 11 ([spec](../../product/features/service-tokens.md)); left: Desk, Editorial and Files adopt it (G8, G10); Wheelhouse generating client key pairs |
 | agent tokens | feature | a person issues a revocable token to an agent, bound to their membership: OAuth for MCP or personal access tokens; Ocharo P1 |
@@ -56,7 +56,7 @@ ChatGPT builds these in the pull order of wow-two-ws `system/sessions/events-int
 |---|---|---|
 | Files: API key administration | feature | `files-integration #16` and `files-integration #9`: a port to create (the secret shown once, the record naming the app, organization and partition its claims carry), list, revoke and rotate a key with an overlap window, a mappable endpoint group over it, and a fake key in `Testing`; Files implements the store over its tenants |
 | Files: signing keys, the whole vector | feature | `files-integration #14`: ES256 beside RS256; a validator's JWKS cache and refresh as settings on `JwtOptions` and `TrustedIssuer` (12 hours and 5 minutes today, fixed); rotation run by Wheelhouse on the 90-day cadence, the wheelhouse lane's side |
-| Files: per-tenant console sign-in | feature | `files-integration #17`: `IOidcSchemeResolver` in `Client` picks the authority, client and secret per tenant at runtime, with BFF sessions keyed by issuer. P1's operator sign-in needs no Identity change under either answer to `#29`: the BFF as built against WoW2's instance, or Wheelhouse one-time links with no instance |
+| Files: per-tenant console sign-in | feature | `files-integration #17`: `IOidcSchemeResolver` in `Client` picks the authority, client and secret per tenant at runtime, with BFF sessions keyed by issuer. P1's operator sign-in needs no Identity change under either answer to `#29`: the BFF as built against WoD's instance, or Wheelhouse one-time links with no instance |
 | Files: guest email proof | feature | `files-integration #18`: a person proven by an email code with no organization (`email_verified`, no `org_id`), only for clients with `AllowGuests`, upgradable to a member; lands with open sign-up's email-first form; the share sign-in gate rides the per-tenant schemes above |
 | Files: lifecycle events | feature | `files-integration #19`: Files' P2 asks are `OrganizationDeleted` and an erasure event apart from `Removed`, with completion acks beside `IAccountDeletionHandler`; `person.disabled` dropped from Files' needs. The vector adds an account suspension that ends sessions and signals (only lockout exists, which does neither). Not revocation, so it waits for Events, after Files |
 | I21 admin API | feature | members, sessions, sign-in log, registered apps; `files-integration #21`: clients (create, rotate a secret, grants), resources and signal URLs over a store-backed registry seeded from configuration, which Wheelhouse drives for tenant onboarding on B; P1 onboarding stays configuration |

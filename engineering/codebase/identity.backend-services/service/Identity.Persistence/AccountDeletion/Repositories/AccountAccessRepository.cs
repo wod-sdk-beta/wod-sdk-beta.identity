@@ -1,6 +1,6 @@
 using Identity.Application.AccountDeletion.Repositories;
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
 namespace Identity.Persistence.AccountDeletion.Repositories;
 

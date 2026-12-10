@@ -12,13 +12,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using SkiaSharp;
 using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
-using WoW.Two.Sdk.Beta.Be.Testing;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Admin;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E.PhoneSignIn;
 

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Admin;
 
 /// <summary>Represents one <c>admin create</c> run as its last stdout line: <c>admin-result {json}</c>.</summary>
 /// <remarks>Exit <c>0</c> created or present · <c>1</c> refused · <c>2</c> failed (a usage error, an invalid request or an unreachable database).</remarks>

@@ -2,11 +2,11 @@ using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Testing;
+namespace WoD.Sdk.Beta.Be.Identity.Testing;
 
 /// <summary>
 /// Signs the access tokens Identity issues, in their exact shape, so a consumer tests against them with no Identity

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>Provides the rules the look settings of <c>Identity:Pages</c> must meet.</summary>
 public static class HostedPageLookRules

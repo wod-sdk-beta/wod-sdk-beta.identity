@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Data.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Data.Migrations.Bespoke;
-using WoW.Two.Sdk.Beta.Be.Foundation.Results;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Data.Migrations.Bespoke;
+using WoD.Sdk.Beta.Be.Foundation.Results;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests;
+namespace WoD.Sdk.Beta.Be.Identity.Tests;
 
 /// <summary>
 /// One test host's private PostgreSQL database on the tier's shared container (<see cref="PostgresTestServer"/>), its

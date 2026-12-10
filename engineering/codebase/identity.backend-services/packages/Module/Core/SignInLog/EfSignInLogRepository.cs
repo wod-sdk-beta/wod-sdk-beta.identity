@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>Accesses the sign-in log through <see cref="IdentityDbContext"/>; the deletion is one statement, idempotent across replicas.</summary>
 /// <param name="context">The identity context.</param>

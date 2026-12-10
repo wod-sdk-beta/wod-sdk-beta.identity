@@ -13,20 +13,20 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Server;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
-using WoW.Two.Sdk.Beta.Be.Messaging;
-using WoW.Two.Sdk.Beta.Be.Messaging.Buses;
-using WoW.Two.Sdk.Beta.Be.Messaging.Models;
-using WoW.Two.Sdk.Beta.Be.Messaging.Transport;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Issuers;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
+using WoD.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Messaging.Buses;
+using WoD.Sdk.Beta.Be.Messaging.Models;
+using WoD.Sdk.Beta.Be.Messaging.Transport;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Issuers;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Signals;
 
 /// <summary>The signal route on a real pipeline: what passes the signature, what reaches the bus, and how often.</summary>
 public sealed class IdentitySignalReceiverTests

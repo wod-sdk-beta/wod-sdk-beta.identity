@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>
 /// Validates <see cref="IdentitySignalReceiverOptions"/> at boot. Nothing configured passes, since a BFF with no signal URL

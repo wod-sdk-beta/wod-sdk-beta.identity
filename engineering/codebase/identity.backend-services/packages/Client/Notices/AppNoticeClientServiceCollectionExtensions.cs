@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>Registers the app notice broker over a running Identity instance.</summary>
 public static class AppNoticeClientServiceCollectionExtensions

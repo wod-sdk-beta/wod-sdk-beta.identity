@@ -6,9 +6,9 @@ using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
-using WoW.Two.Sdk.Beta.Be.Foundation.Configuration;
+using WoD.Sdk.Beta.Be.Foundation.Configuration;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// Registers the bot's webhook with Telegram when a deployed instance starts: it reads <c>getWebhookInfo</c> and calls

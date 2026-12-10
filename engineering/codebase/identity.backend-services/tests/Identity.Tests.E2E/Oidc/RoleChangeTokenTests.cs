@@ -3,10 +3,10 @@ using System.Net.Http.Json;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 namespace Identity.Tests.E2E.Oidc;
 

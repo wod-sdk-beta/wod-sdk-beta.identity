@@ -1,5 +1,5 @@
 import type { ApiFailure } from '@wow-two-beta/fe/foundation/http';
-import type { AccountInfoDto } from '@wow-two-beta/fe-identity/contracts';
+import type { AccountInfoDto } from '@wod-beta/fe-identity/contracts';
 import { onMounted, onScopeDispose, shallowRef } from 'vue';
 import { accountApi } from '../../integration/account';
 

@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Holds who a service hears revocation signals from, and the URL a signal must name.</summary>
 public sealed record IdentitySignalReceiverOptions

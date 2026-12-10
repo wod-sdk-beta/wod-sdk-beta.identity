@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>Names how a logged sign-in attempt ended, in <c>result</c>.</summary>
 public static class SignInResultConstants

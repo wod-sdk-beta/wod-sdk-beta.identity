@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using Microsoft.AspNetCore.Http;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// Shortens the personal data the sessions and the sign-in log keep about a request: the address to its network, the

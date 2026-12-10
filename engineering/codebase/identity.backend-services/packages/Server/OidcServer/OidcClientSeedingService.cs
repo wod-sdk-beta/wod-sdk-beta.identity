@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>Runs <see cref="OidcClientSeeder"/> once as the host starts, after the schema is in place and the keys passed their check.</summary>
 /// <param name="services">The root provider.</param>

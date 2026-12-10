@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Where an invitation stands.</summary>
 public enum InvitationStatus

@@ -1,8 +1,8 @@
 using System.Net.Mail;
-using WoW.Two.Sdk.Beta.Be.Foundation.Naming;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Foundation.Naming;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// Provides the app-facing account operations over the identity slices. Core composes only <see cref="IUserRepository"/>

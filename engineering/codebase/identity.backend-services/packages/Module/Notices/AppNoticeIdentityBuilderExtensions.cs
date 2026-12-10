@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>Opts app notices into an identity registration.</summary>
 public static class AppNoticeIdentityBuilderExtensions

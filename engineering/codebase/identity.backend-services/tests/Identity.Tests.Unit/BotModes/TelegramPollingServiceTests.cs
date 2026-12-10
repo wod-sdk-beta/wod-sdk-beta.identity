@@ -4,9 +4,9 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>
 /// The local run's polling: updates from <c>getUpdates</c> reach the same handler the webhook uses and are confirmed by

@@ -1,5 +1,5 @@
 # Verifies, builds and publishes the Identity service image like every product, through the shared delivery workflow in
-# wow-two-platform.pipelines (current → plan → ci → publish):
+# wod-platform.pipelines (current → plan → ci → publish):
 #   main          → release vX.Y.Z (X.Y from the newest version-track folder), bundle on the GitHub release
 #   other branches → candidate sha-<commit>; trunk only, no dev or test branch
 #   workflow_dispatch → a candidate for one commit that has no build yet
@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   delivery:
-    uses: wow-two-platform/wow-two-platform.pipelines/.github/workflows/delivery.yml@v0.15.0
+    uses: wod-platform/wod-platform.pipelines/.github/workflows/delivery.yml@v0.15.0
     with:
       commit: ${{ inputs.commit }}
       # Backend: every tier (unit, integration, E2E, migrations, conformance in process); the database tiers run on

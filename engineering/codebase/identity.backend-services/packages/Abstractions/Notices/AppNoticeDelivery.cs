@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>What became of an app notice that Identity took (<see cref="IAppNoticeBroker"/>), and the body of the route's answer.</summary>
 public sealed record AppNoticeDelivery

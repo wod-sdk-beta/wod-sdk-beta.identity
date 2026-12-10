@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>
 /// Represents the session reference, the only thing the cookie carries: the <c>sid</c> and the sign-in's random

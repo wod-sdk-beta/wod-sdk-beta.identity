@@ -4,9 +4,9 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Testing;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E;
 
@@ -30,7 +30,7 @@ public sealed class SignUpTests(IdentityApiFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        problem.RootElement.GetProperty("type").GetString().Should().Be("urn:wow-two:error:Forbidden");
+        problem.RootElement.GetProperty("type").GetString().Should().Be("urn:wod:error:Forbidden");
         problem.RootElement.GetProperty("detail").GetString().Should().StartWith("Sign-up is by invitation only");
         await using var scope = fixture.Host.Services.CreateAsyncScope();
         (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByEmailAsync(email)).Should().BeNull();

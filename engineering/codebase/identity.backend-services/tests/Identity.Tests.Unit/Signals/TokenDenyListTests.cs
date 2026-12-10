@@ -8,13 +8,13 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Testing;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Identity.Testing;
+using WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Signals;
 
 /// <summary>A resource server hearing signals: which bearer tokens stop counting, for how long, and which go on.</summary>
 public sealed class TokenDenyListTests : IDisposable

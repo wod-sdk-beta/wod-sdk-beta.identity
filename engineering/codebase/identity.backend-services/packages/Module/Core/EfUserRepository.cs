@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Accesses user entities through the Module's <see cref="IdentityDbContext"/>.</summary>
 /// <remarks>Every lookup sees live accounts only: the context hides rows whose <see cref="IdentityUserEntity.DeletedAt"/> is set.</remarks>

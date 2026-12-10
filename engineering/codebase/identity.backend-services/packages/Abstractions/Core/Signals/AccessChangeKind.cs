@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
 /// <summary>Refers to what changed in a person's access to an organization.</summary>
 public enum AccessChangeKind

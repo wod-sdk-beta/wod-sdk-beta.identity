@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>Represents a processed profile picture upload: the kept square WebP, or why the upload was refused.</summary>
 public sealed record ProfilePictureResult

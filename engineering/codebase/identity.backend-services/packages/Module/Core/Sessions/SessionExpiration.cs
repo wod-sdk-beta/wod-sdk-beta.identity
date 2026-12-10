@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>How a sign-in session's end is set.</summary>
 public enum SessionExpiration

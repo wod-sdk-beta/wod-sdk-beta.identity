@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>Represents one claim of the person a session signed in, as the instance's ID token carried it.</summary>
 internal sealed record BffSessionClaim

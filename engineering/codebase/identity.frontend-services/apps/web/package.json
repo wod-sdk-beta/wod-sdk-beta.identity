@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@wow-two-beta/fe": "0.0.80",
-    "@wow-two-beta/fe-identity": "workspace:*",
+    "@wod-beta/fe-identity": "workspace:*",
     "vue": "^3.5.13",
     "vue-router": "^4.6.4"
   },

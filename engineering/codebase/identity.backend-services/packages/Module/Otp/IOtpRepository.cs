@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>
 /// Defines persistence seam for OTP records; defaults to the in-memory store, multi-instance deployments register the

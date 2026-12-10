@@ -1,8 +1,8 @@
 using System.Globalization;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>
 /// Makes app notice failures: the code in <c>identityCode</c> (metadata and problem extension), the whole seconds to wait in

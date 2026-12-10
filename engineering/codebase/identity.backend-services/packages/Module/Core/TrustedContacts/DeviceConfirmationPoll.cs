@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>The answer to a poll of <see cref="DeviceConfirmationService.PollAsync"/>.</summary>
 public sealed record DeviceConfirmationPoll

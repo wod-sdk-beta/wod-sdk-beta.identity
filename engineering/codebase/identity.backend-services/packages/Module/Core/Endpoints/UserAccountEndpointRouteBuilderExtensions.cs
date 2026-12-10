@@ -7,24 +7,24 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.EmailSignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.TwoFactor;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt.Issuance;
-using WoW.Two.Sdk.Beta.Be.Web.Contracts;
-using WoW.Two.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Identity.Core.Emails;
+using WoD.Sdk.Beta.Be.Identity.Core.EmailSignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
+using WoD.Sdk.Beta.Be.Identity.Core.Passkeys;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
+using WoD.Sdk.Beta.Be.Identity.Jwt.Issuance;
+using WoD.Sdk.Beta.Be.Web.Contracts;
+using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Maps the account HTTP API over the registered identity slices.</summary>
 public static partial class UserAccountEndpointRouteBuilderExtensions

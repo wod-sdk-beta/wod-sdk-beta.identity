@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Members;
-using WoW.Two.Sdk.Beta.Be.Mediator.Cqrs;
-using WoW.Two.Sdk.Beta.Be.Mediator.Result;
+using WoD.Sdk.Beta.Be.Identity.Members;
+using WoD.Sdk.Beta.Be.Mediator.Cqrs;
+using WoD.Sdk.Beta.Be.Mediator.Result;
 
 namespace Identity.Application.Members.Queries;
 

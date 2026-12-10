@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
 /// <summary>What a person may do in an organization changed: tokens issued before <see cref="At"/> carry the old answer.</summary>
 public sealed record AccessChangedEvent : IEvent

@@ -8,13 +8,13 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Inbound.Validators;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Inbound.Validators;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>
 /// Validates a revocation signal under <see cref="WebhookSchemeNameConstants.KeySigned"/>: the signature JWT against the keys of

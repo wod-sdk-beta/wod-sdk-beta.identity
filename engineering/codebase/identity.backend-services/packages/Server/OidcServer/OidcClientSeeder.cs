@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// Seeds the client registry from <see cref="OidcServerOptions.Clients"/>, idempotently: a new client is created, a

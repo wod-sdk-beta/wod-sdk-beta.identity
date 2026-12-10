@@ -6,13 +6,13 @@
     or Module without either pulling the provider set.
   -->
   <PropertyGroup>
-    <RootNamespace>WoW.Two.Sdk.Beta.Be.Identity</RootNamespace>
+    <RootNamespace>WoD.Sdk.Beta.Be.Identity</RootNamespace>
     <Description>Identity providers: OAuth sign-in with 17 upstream providers, the Google ID-token authenticator and the normalized claim set.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
     <PackageReference Include="AspNet.Security.OAuth.Amazon" />
     <PackageReference Include="AspNet.Security.OAuth.Apple" />
     <PackageReference Include="AspNet.Security.OAuth.Discord" />

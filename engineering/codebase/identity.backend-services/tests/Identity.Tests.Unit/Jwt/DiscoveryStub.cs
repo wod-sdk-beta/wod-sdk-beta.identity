@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
 /// <summary>Answers discovery as an OpenID Connect issuer does, from keys a test can rotate, and counts what was asked.</summary>
 /// <param name="host">The authority the documents point at, such as <c>https://issuer.test</c>.</param>

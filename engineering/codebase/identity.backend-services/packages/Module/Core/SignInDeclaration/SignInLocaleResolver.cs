@@ -1,6 +1,6 @@
 using Microsoft.Net.Http.Headers;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>Picks the locale of a declaration's messages: the one the request names, else the browser's best, else <c>en</c>.</summary>
 internal static class SignInLocaleResolver

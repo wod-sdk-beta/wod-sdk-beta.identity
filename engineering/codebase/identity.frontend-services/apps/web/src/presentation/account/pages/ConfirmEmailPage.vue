@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants, type ConfirmEmailApiRequest } from '@wow-two-beta/fe-identity/contracts';
+import { HostedPageRouteConstants, type ConfirmEmailApiRequest } from '@wod-beta/fe-identity/contracts';
 import { ApiFailureExtensions } from '@wow-two-beta/fe/foundation/http';
 import { Button } from '@wow-two-beta/fe/presentation/actions';
 import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';

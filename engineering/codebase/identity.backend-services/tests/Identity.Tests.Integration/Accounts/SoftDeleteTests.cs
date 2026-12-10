@@ -1,14 +1,14 @@
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>
 /// Deleting an account keeps its row with <c>deleted_at</c> set, and erasing it scrubs the row in place: neither is ever

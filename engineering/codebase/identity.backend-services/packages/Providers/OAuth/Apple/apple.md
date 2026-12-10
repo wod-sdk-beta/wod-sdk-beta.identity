@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.Apple
+# WoD.Sdk.Beta.Be.Identity.OAuth.Apple
 
 > Sign in with Apple OAuth provider via `AspNet.Security.OAuth.Apple`. Scheme `Apple`.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.OAuth.Apple
+dotnet add package WoD.Sdk.Beta.Be.Identity.OAuth.Apple
 ```
 
 ## Usage
@@ -22,7 +22,7 @@ builder.Services
 
 ## Baseline
 
-`SaveTokens=true` + scope merge + `wt:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
+`SaveTokens=true` + scope merge + `wod:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
 
 ## Quirk
 

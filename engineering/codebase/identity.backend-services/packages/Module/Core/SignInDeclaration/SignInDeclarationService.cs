@@ -1,14 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>
 /// Provides the sign-in declaration from the live settings, as the routes it describes read them: the password method

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Names how the instance receives the bot's updates.</summary>
 public enum TelegramUpdateMode

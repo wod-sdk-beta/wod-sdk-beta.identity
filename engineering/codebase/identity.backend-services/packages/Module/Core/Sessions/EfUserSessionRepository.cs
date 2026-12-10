@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>Accesses sessions through <see cref="IdentityDbContext"/>; touches and revocations are conditional updates.</summary>
 /// <param name="context">The identity context.</param>

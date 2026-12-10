@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Foundation.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Registers the token deny list.</summary>
 public static class TokenDenyListServiceCollectionExtensions

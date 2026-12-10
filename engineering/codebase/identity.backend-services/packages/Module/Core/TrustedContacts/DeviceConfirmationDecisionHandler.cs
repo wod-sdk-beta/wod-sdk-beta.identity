@@ -1,7 +1,7 @@
 using System.Globalization;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>
 /// Handles the Approve and Deny buttons of a new device notice: the router has checked the presser is the contact's own

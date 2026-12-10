@@ -1,4 +1,4 @@
-# CodeQL through the shared workflow in wow-two-platform.pipelines: weekly and on main pushes that change more than
+# CodeQL through the shared workflow in wod-platform.pipelines: weekly and on main pushes that change more than
 # markdown, beside delivery, never inside it. Findings land in the Security tab.
 name: codeql
 
@@ -16,6 +16,6 @@ permissions:
 
 jobs:
   codeql:
-    uses: wow-two-platform/wow-two-platform.pipelines/.github/workflows/codeql.yml@v0.15.0
+    uses: wod-platform/wod-platform.pipelines/.github/workflows/codeql.yml@v0.15.0
     with:
       languages: '["csharp", "javascript-typescript", "actions"]'

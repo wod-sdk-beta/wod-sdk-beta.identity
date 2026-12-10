@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>A trusted contact a sign-in by an account's own number may send its code to instead.</summary>
 public sealed record TrustedContactTarget

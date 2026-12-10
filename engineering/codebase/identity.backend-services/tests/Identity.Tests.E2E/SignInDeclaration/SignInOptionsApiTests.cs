@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Telegram.Bot;
-using WoW.Two.Sdk.Beta.Be.Testing;
+using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E.SignInDeclaration;
 

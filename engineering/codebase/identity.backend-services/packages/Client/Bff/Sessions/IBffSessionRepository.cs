@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>
 /// Defines the persistence seam for BFF sessions, keyed on the session's <c>sid</c>; defaults to the distributed cache

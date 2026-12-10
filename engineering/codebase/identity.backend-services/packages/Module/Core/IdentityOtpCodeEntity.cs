@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One one-time code as the database OTP store keeps it (<c>identity_otp_codes</c>), shared by every instance on the

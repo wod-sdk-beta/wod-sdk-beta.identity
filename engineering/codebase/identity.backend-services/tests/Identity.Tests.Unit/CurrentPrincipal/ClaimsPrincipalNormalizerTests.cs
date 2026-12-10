@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using AwesomeAssertions;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.ApiKeys;
-using WoW.Two.Sdk.Beta.Be.Identity.CurrentPrincipal;
+using WoD.Sdk.Beta.Be.Identity.ApiKeys;
+using WoD.Sdk.Beta.Be.Identity.CurrentPrincipal;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.CurrentPrincipal;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.CurrentPrincipal;
 
 /// <summary>One reader over every scheme: the same caller shape from a JWT, a cookie session and an API key.</summary>
 public sealed class ClaimsPrincipalNormalizerTests

@@ -8,19 +8,19 @@
     and exchange grants (I19) come later.
   -->
   <PropertyGroup>
-    <RootNamespace>WoW.Two.Sdk.Beta.Be.Identity</RootNamespace>
+    <RootNamespace>WoD.Sdk.Beta.Be.Identity</RootNamespace>
     <Description>Identity server: the OpenID Connect provider the Identity service runs over the Form 1 module — code flow with PKCE, rotating refresh tokens, discovery, JWKS, userinfo and end-session on OpenIddict, certificates from settings, grants tied to sign-in sessions, and a certificate-wrapped Data Protection ring in the identity database.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
     <PackageReference Include="OpenIddict.AspNetCore" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Module\WoW.Two.Sdk.Beta.Be.Identity.Module.csproj" />
+    <ProjectReference Include="..\Module\WoD.Sdk.Beta.Be.Identity.Module.csproj" />
   </ItemGroup>
 
   <ItemGroup>

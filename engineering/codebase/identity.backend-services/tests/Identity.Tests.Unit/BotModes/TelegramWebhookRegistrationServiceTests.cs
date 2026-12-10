@@ -3,9 +3,9 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>
 /// A deployed instance's webhook registration: <c>setWebhook</c> runs only when the address or the allowed updates differ (or

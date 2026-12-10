@@ -4,7 +4,7 @@ using OpenIddict.Server;
 using static OpenIddict.Server.OpenIddictServerEvents;
 using static OpenIddict.Server.OpenIddictServerHandlers.Exchange;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// Answers a service token request for an ungranted target or scope with the code the RFCs name, <c>invalid_target</c> (RFC 8707)

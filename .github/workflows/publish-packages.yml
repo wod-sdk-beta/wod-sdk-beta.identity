@@ -1,6 +1,6 @@
 # Publishes the domain's packages from main, with versions derived from tags — CI never commits a version:
-#   job be  the NuGet family WoW2.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, nuget.org
-#   job fe  @wow-two-beta/fe-identity, line 0.0.z, tag fe-v{version}, npm
+#   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, nuget.org
+#   job fe  @wod-beta/fe-identity, line 0.0.z, tag fe-v{version}, npm
 #   job unlist  a manual dispatch with `unlist` hides versions on nuget.org instead (engineering/scripts/unlist-packages.sh)
 # Each job runs only when its sources changed since its newest tag. The tag is pushed before the publish, so a failed
 # publish burns its number and never reuses it. No GitHub Release is created for a be-v or fe-v tag: the shared
@@ -39,7 +39,7 @@ concurrency:
 env:
   BACKEND: engineering/codebase/identity.backend-services
   FRONTEND: engineering/codebase/identity.frontend-services
-  FE_PACKAGE: '@wow-two-beta/fe-identity'
+  FE_PACKAGE: '@wod-beta/fe-identity'
 
 jobs:
   plan:

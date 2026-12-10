@@ -2,10 +2,10 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Foundation.Results;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Foundation.Results;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>
 /// Integrates app notices over a running Identity instance (Forms 2 and 3): <c>POST /api/identity/v1/notices</c> with the

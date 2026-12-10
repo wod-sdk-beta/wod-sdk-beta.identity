@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>Accesses roles and role claims through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>Defines role persistence: the role rows and the claims attached to each role.</summary>
 public interface IRoleRepository

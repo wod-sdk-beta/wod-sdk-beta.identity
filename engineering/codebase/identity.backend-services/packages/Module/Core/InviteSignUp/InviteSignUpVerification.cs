@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Refers to how an invitation sign-up proves the person: the form's <c>verification</c> field.</summary>
 public enum InviteSignUpVerification

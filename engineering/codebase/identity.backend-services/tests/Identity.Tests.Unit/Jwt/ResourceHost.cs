@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
 /// <summary>A resource server on a real <see cref="TestServer"/>: the pipeline, the policies and the registration under test.</summary>
 internal sealed class ResourceHost(WebApplication app) : IAsyncDisposable

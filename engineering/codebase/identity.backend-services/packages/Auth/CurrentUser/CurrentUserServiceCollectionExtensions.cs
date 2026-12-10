@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Identity.CurrentPrincipal;
+using WoD.Sdk.Beta.Be.Identity.CurrentPrincipal;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.CurrentUser;
+namespace WoD.Sdk.Beta.Be.Identity.CurrentUser;
 
 /// <summary>Current-user resolver registration.</summary>
 public static class CurrentUserServiceCollectionExtensions

@@ -5,7 +5,7 @@ using System.Xml.Linq;
 using Microsoft.AspNetCore.DataProtection.XmlEncryption;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.DataProtection;
+namespace WoD.Sdk.Beta.Be.Identity.DataProtection;
 
 /// <summary>
 /// Unwraps a ring key that <c>CertificateRingXmlEncryptor</c> wrapped: it matches the certificate the encrypted key names

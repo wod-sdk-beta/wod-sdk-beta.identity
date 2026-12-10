@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 
 /// <summary>Holds the refresh-token lifetime.</summary>
 public sealed record RefreshTokenOptions

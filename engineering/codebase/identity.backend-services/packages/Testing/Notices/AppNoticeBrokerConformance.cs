@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Foundation.Results;
+using WoD.Sdk.Beta.Be.Foundation.Results;
 using Xunit;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>
 /// The app notice broker's conformance cases, run against every implementation: the in-process Module, the Client over the

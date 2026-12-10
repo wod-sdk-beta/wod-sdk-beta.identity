@@ -1,10 +1,10 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>Refresh tokens: rotation, reuse detection, expiry, stamp rotation and revocation.</summary>
 public sealed class RefreshTokenTests

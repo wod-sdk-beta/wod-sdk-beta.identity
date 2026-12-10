@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using AwesomeAssertions;
 using OpenIddict.Abstractions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 // The Providers package's Identity.Claims namespace would shadow OpenIddict's claim names here.
 using Claims = OpenIddict.Abstractions.OpenIddictConstants.Claims;

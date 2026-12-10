@@ -1,9 +1,9 @@
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 
 /// <summary>
 /// Provides rotating refresh tokens (OAuth 2.0 security BCP): each redemption consumes the token and issues its

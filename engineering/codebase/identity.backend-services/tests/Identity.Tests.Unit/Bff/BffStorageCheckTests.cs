@@ -4,10 +4,10 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Bff;
 
 /// <summary>A deployed boot warns, without refusing, while the BFF keeps its sessions or its key ring where a restart loses them.</summary>
 public sealed class BffStorageCheckTests

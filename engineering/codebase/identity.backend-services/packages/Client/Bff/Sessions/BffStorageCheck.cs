@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Foundation.Configuration;
+using WoD.Sdk.Beta.Be.Foundation.Configuration;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>
 /// Warns at boot on a deployed host (<c>DEPLOY_ENVIRONMENT</c> set) when the BFF's sessions would not outlive the process:

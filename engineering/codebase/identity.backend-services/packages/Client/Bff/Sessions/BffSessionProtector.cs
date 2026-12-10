@@ -2,14 +2,14 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>Protects a session's state with Data Protection before it reaches the store, and reads it back.</summary>
 /// <param name="protection">The application's Data Protection provider; several instances share its key ring.</param>
 internal sealed class BffSessionProtector(IDataProtectionProvider protection)
 {
     /// <summary>Holds the protector of session payloads.</summary>
-    private readonly IDataProtector _protector = protection.CreateProtector("WoW.Two.Sdk.Beta.Be.Identity.Bff.Session", "v1");
+    private readonly IDataProtector _protector = protection.CreateProtector("WoD.Sdk.Beta.Be.Identity.Bff.Session", "v1");
 
     /// <summary>The encrypted form of <paramref name="state"/>.</summary>
     /// <param name="state">The session state.</param>

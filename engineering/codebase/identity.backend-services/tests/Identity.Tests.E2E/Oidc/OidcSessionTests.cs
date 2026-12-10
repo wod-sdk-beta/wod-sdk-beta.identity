@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 namespace Identity.Tests.E2E.Oidc;
 

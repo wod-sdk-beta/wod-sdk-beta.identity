@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Represents the outcome of asking for a password change's confirmation.</summary>
 public sealed record PasswordChangeConfirmationResult

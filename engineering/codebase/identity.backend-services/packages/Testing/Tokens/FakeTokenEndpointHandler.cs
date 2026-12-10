@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Testing;
+namespace WoD.Sdk.Beta.Be.Identity.Testing;
 
 /// <summary>
 /// Answers token requests as Identity's <c>/connect/token</c> does, from a <see cref="FakeTokenIssuer"/>; see

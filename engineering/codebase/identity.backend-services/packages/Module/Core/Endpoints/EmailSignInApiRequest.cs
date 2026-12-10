@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Signs in with the token of an emailed link or an emailed code.</summary>
 public sealed record EmailSignInApiRequest

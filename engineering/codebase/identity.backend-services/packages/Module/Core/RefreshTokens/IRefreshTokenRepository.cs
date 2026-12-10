@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 
 /// <summary>Defines refresh-token persistence with atomic consumption and family revocation.</summary>
 public interface IRefreshTokenRepository

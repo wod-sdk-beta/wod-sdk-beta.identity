@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passkeys;
 
 /// <summary>Accesses passkeys through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

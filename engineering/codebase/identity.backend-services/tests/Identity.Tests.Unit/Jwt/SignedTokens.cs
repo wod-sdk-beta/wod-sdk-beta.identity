@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
 /// <summary>Mints tokens by hand, for what no honest issuer signs: another issuer's name, forged claims, the wrong algorithm.</summary>
 internal static class SignedTokens

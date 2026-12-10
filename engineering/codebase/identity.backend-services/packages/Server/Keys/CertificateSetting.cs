@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Keys;
+namespace WoD.Sdk.Beta.Be.Identity.Keys;
 
 /// <summary>
 /// Reads one certificate setting: an inline PEM bundle (the certificate, then its unencrypted PKCS#8 private key, as

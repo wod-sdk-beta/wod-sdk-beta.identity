@@ -3,7 +3,7 @@ using OpenIddict.Server;
 using static OpenIddict.Server.OpenIddictServerEvents;
 using static OpenIddict.Server.OpenIddictServerHandlers.Protection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Keys;
+namespace WoD.Sdk.Beta.Be.Identity.Keys;
 
 /// <summary>
 /// Picks the signing and encryption certificate per token by date, right after OpenIddict's own choice: of the

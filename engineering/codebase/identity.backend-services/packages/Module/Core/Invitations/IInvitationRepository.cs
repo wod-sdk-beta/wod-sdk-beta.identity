@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Defines the seam reaching stored invitations.</summary>
 public interface IInvitationRepository

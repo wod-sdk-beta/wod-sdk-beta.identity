@@ -1,11 +1,11 @@
-# WoW2.Sdk.Beta.Be.Identity.Testing
+# WoD.Sdk.Beta.Be.Identity.Testing
 
 The Identity test kit: the fake token issuer, and for app notices and organization members a fake broker and the broker's conformance suite each;
-personas, the OTP code sink and the other brokers' fakes and suites land with those brokers. It references the contract, `WoW2.Sdk.Beta.Be.Identity.Auth`
-and `WoW2.Sdk.Beta.Be.Testing`.
+personas, the OTP code sink and the other brokers' fakes and suites land with those brokers. It references the contract, `WoD.Sdk.Beta.Be.Identity.Auth`
+and `WoD.Sdk.Beta.Be.Testing`.
 
 ```bash
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Testing --prerelease
+dotnet add package WoD.Sdk.Beta.Be.Identity.Testing --prerelease
 ```
 
 ## Fake token issuer

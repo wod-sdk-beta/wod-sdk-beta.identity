@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Defines the Pwned Passwords range query: how often a password appears in known breaches.</summary>
 public interface IPwnedPasswordsClient

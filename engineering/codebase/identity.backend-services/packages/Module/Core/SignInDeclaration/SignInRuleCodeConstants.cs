@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>
 /// Holds the rule codes the declaration uses: the fe sdk's <c>ValidationCodes</c> names, so the browser's check and the

@@ -1,4 +1,4 @@
-import type { ProfileFieldMode, ProfilePictureRulesDto } from '@wow-two-beta/fe-identity/contracts';
+import type { ProfileFieldMode, ProfilePictureRulesDto } from '@wod-beta/fe-identity/contracts';
 
 /** Represents what an invitation sign-up asks for beside the phone the Telegram bot verifies. */
 export interface SignUpProfile {

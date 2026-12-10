@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Admin;
 
 /// <summary>Refers to how <see cref="InstanceAdminService.CreateAsync"/> ended.</summary>
 public enum InstanceAdminStatus

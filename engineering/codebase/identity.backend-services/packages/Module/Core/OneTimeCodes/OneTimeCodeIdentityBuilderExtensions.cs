@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
+namespace WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
 
 /// <summary>Opts the database one-time-code store into an identity registration.</summary>
 public static class OneTimeCodeIdentityBuilderExtensions

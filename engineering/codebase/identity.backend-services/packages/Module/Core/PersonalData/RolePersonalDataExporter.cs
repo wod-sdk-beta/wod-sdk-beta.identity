@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 
 /// <summary>Exports the names of the user's roles as the <c>roles</c> section; registered by <c>AddRoles</c>.</summary>
 /// <param name="roles">Reads the user's roles.</param>

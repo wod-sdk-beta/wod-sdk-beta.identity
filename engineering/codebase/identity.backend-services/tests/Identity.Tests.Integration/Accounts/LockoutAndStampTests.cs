@@ -10,14 +10,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Lockout;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SecurityStamps;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt.Issuance;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
+using WoD.Sdk.Beta.Be.Identity.Core.SecurityStamps;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt.Issuance;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>Lockout windows, and security-stamp revocation of cookie and bearer principals through a real pipeline.</summary>
 public sealed class LockoutAndStampTests

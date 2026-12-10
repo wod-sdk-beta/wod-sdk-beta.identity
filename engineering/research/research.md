@@ -14,4 +14,4 @@
 | `identity/` | the slice log I1–I22 and the architecture notes, moved from the be sdk |
 
 - T5 (SDK split), T8 (domain repo template) and T9 (release automation) stay in the hub:
-  `wow-two-ws/ideas/identity-analysis-2026-10/`.
+  `wod-ws/ideas/identity-analysis-2026-10/`.

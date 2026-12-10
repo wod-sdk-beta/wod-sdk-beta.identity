@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds the preconditions the sign-in slice enforces.</summary>
 /// <remarks>Set in code with <c>AddUserAccounts(o =&gt; o.SignIn…)</c> or in the host section <c>Identity:SignIn</c>, which is applied last.</remarks>

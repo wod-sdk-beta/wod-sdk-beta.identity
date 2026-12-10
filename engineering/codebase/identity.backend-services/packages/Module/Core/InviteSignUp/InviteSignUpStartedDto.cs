@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Represents a started invitation sign-up: the bot link the person opens to verify their phone.</summary>
 public sealed record InviteSignUpStartedDto

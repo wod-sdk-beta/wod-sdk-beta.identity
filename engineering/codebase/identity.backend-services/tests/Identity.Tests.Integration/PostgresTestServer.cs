@@ -1,7 +1,7 @@
 using Npgsql;
 using Testcontainers.PostgreSql;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests;
+namespace WoD.Sdk.Beta.Be.Identity.Tests;
 
 /// <summary>
 /// One PostgreSQL container for the whole tier, started on first use and removed when the test process ends; each test

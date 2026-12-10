@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Refers to how starting an invitation sign-up ended.</summary>
 public enum InviteSignUpStartStatus

@@ -8,7 +8,7 @@
   self sign-up stays off (P1). Exists 2026-11-02 instance-wide as `Identity:SignUp:Mode=Invite`, the default.
 - invite links (P1, decided 2026-10-27): each link carries a role and app access; its expiry (a date or none) and its
   use limit (one, a number, or none) are set per link. A single-use link with no date closes once someone joins
-  through it; an open link with neither takes everyone until revoked. Admins list and revoke links; the wow2 instance
+  through it; an open link with neither takes everyone until revoked. Admins list and revoke links; the wod instance
   uses expiring single-use links. Exists 2026-11-02: single-use, 7-day links with a fixed role and an optional bound
   phone or email, listed and revoked through `/api/organizations/{id}/invitations`; use limits beyond one and app
   access wait.

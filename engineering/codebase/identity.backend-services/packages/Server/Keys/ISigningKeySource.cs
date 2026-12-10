@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Keys;
+namespace WoD.Sdk.Beta.Be.Identity.Keys;
 
 /// <summary>
 /// Supplies the OIDC server's signing and encryption certificates. The default reads the settings, inline PEM bundles or

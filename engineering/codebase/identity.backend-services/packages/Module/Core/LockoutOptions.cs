@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds lockout rules (consumed by the lockout slice).</summary>
 /// <remarks>Set in code with <c>AddUserAccounts(o =&gt; o.Lockout…)</c> or in the host section <c>Identity:Lockout</c>, which is applied last.</remarks>

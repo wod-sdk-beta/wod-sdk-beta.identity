@@ -1,4 +1,4 @@
-# WoW2.Sdk.Beta.Be.Identity.Providers
+# WoD.Sdk.Beta.Be.Identity.Providers
 
 Upstream social sign-in, kept out of Auth and Module for its 18 provider packages:
 
@@ -9,7 +9,7 @@ Upstream social sign-in, kept out of Auth and Module for its 18 provider package
 - the claim normalizer and `NormalizedClaimTypeConstants`
 
 ```bash
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Providers --prerelease
+dotnet add package WoD.Sdk.Beta.Be.Identity.Providers --prerelease
 ```
 
-Namespaces are unchanged from the be sdk: `WoW.Two.Sdk.Beta.Be.Identity.{OAuth,Claims}`.
+Namespaces are unchanged from the be sdk: `WoD.Sdk.Beta.Be.Identity.{OAuth,Claims}`.

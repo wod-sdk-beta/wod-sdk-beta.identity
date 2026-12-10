@@ -13,10 +13,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Notices;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
-using WoW.Two.Sdk.Beta.Be.Testing;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Notices;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E.Notices;
 

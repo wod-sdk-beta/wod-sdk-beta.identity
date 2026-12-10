@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>Holds the instance's look on the hosted pages: the owner's brand name, the fe sdk theme and an optional background.</summary>
 /// <remarks>

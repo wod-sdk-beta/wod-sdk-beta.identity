@@ -1,9 +1,9 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>A role, with ASP.NET-Identity-shaped columns. Consumed by the roles slice; the identity schema always holds its table, so turning the slice on needs no migration.</summary>
-public sealed class IdentityRoleEntity : IKeyedEntity<Guid>, ICreatedTimeAuditable, IUpdatedTimeAuditable
+public sealed class IdentityRoleEntity : IEntityWithId<Guid>, ICreatedTimeAuditable, IUpdatedTimeAuditable
 {
     /// <summary>Primary key: a uuid v7 the role service assigns from <see cref="TimeProvider"/> at creation.</summary>
     public Guid Id { get; set; }

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Refers to how asking for an <c>add-phone</c> start link ended.</summary>
 public enum OwnPhoneLinkStatus

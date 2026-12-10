@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
 /// <summary>A person's sign-in session ended: what it issued stops counting, at every service that hears this.</summary>
 public sealed record SessionEndedEvent : IEvent

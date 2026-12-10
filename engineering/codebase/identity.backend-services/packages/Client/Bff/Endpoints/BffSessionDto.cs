@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
 
 /// <summary>Represents a live session as <c>GET {prefix}/session</c> answers it.</summary>
 public sealed record BffSessionDto

@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 
 /// <summary>Exports the user's memberships as the <c>organizations</c> section; registered by <c>AddOrganizations</c>.</summary>
 /// <param name="organizations">Reads the user's memberships.</param>

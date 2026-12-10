@@ -9,18 +9,18 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Lockout;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SecurityStamps;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
-using WoW.Two.Sdk.Beta.Be.Meta;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.SecurityStamps;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Meta;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>
 /// Sessions through the account API's cookie: each cookie sign-in starts a session whose <c>sid</c> the cookie carries,

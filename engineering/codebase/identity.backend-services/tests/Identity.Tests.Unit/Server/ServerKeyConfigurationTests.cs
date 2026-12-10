@@ -5,10 +5,10 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Server;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>The boot-time hand-over of keys to OpenIddict: fail closed on a deployed boot, ephemeral keys only on a local run.</summary>
 public sealed class ServerKeyConfigurationTests : IDisposable

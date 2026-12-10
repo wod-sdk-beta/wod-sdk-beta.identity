@@ -1,8 +1,8 @@
-# wow-two-sdk-beta.identity — Contract
+# wod-sdk-beta.identity — Contract
 
 *Last updated: 2026-11-20*
 
-> One broker per capability, the same in every form. Rules: wow-two-ws/conventions/development/capability-forms.md
+> One broker per capability, the same in every form. Rules: wod-ws/conventions/development/capability-forms.md
 > § Contract. Target shape: [integration modes](../research/identity-analysis-2026-10/t4-integration-modes.md) (T4)
 > § Contract; package cut: [library architecture](../research/identity-analysis-2026-10/t7-library-architecture.md) (T7).
 
@@ -93,7 +93,7 @@ Namespaces are unchanged from the be sdk. Entities are not generic: one `Identit
 | 1 | Module | OTP: `AddOtpService`, `Add{Email,Sms,Telegram,TelegramGateway,WhatsApp}OtpDelivery`; `AddTotp`; `AddFido2WebAuthn` | `IOtpService`, `IOtpRepository`, `IOtpCodeGenerator`, `IOtpMessageFormatter`, `IOtpDeliveryHandler` (keyed by `OtpChannelNameConstants`), `IOtpDeliveryHandlerFactory`, `ITotpService` |
 | 2/3 | Client | `AddIdentityBff(IdentityBffOptions)` | none: a BFF's OIDC sign-in with server-side tokens and session routes; brokers over the management API land here |
 | service | Server | `AddOidcServer(configure)` and `AddDataProtectionRing(configure)` on the Module's builder; `MapOidcServerEndpoints()`; `Identity:Server` (issuer, sign-in path, lifetimes, keys, clients); `Identity:DataProtection` (ring certificates) | `ISigningKeySource` (the settings by default: inline PEM or file paths); `SigningCertificateGenerator` and the service's `keys generate` |
-| providers | Providers | `Add{Provider}Authentication` × 17, `AddGoogleIdTokenAuthenticator`, `AddClaimNormalization` | `IGoogleIdTokenAuthenticator`; the normalized `wt:*` claim set (`NormalizedClaimTypeConstants`) |
+| providers | Providers | `Add{Provider}Authentication` × 17, `AddGoogleIdTokenAuthenticator`, `AddClaimNormalization` | `IGoogleIdTokenAuthenticator`; the normalized `wod:*` claim set (`NormalizedClaimTypeConstants`) |
 
 ### Form 1 services
 
@@ -225,7 +225,7 @@ Authorization: Bearer <client-credentials token: aud = Identity:Notices:Audience
 ### Organization members
 
 A service's read of who belongs to an organization, in which role, and whether the instance's Telegram bot reaches them,
-so it can address people by role at run time (WoW2 Events' digests, `role:member`). Built as the first operation of the
+so it can address people by role at run time (WoD Events' digests, `role:member`). Built as the first operation of the
 T4 `IMemberBroker`; the others wait.
 
 | Form | Entry | Reads as |

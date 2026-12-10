@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Reads who hears signals from the registry: every client and resource that names a signal URL, once per URL.</summary>
 /// <param name="options">The registry.</param>

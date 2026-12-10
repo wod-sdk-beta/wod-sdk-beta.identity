@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>Defines sign-in log persistence: append, attach a session, delete past the retention.</summary>
 public interface ISignInLogRepository

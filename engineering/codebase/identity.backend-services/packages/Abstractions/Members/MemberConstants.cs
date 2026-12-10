@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Members;
+namespace WoD.Sdk.Beta.Be.Identity.Members;
 
 /// <summary>Holds the member contract's route, scope and codes.</summary>
 public static class MemberConstants

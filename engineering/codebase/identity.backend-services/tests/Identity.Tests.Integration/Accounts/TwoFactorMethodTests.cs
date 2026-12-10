@@ -1,15 +1,15 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Lockout;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.TwoFactor;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>Delivered-code second factors: availability by confirmed address, send, verify, enable, preference and ticketed sign-in.</summary>
 public sealed class TwoFactorMethodTests

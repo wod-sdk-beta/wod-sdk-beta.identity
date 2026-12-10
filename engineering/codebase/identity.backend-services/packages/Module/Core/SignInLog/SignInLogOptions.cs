@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>Holds how long the sign-in log keeps its rows and how often its cleanup runs.</summary>
 /// <remarks>Set in code with <c>.AddSignInLog(o => …)</c> or in the host section <c>Identity:SignInLog</c>, which is applied last.</remarks>

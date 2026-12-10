@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>
 /// Provides role membership: add, remove and query a user's roles by name. A change signs nobody out: these roles reach no

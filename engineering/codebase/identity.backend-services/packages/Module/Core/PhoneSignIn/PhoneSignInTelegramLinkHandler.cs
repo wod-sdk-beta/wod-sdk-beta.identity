@@ -1,7 +1,7 @@
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Sends the pending sign-in code once a phone sign-in's start link completes, taking the share button away with it.</summary>
 /// <param name="signIn">Creates and sends the code.</param>

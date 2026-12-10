@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Foundation.Naming;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Foundation.Naming;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Accesses <c>identity_trusted_contacts</c>, and reads roles, sessions and the sign-in log, through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

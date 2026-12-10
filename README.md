@@ -39,15 +39,15 @@ All of them are **not published yet**.
 
 | Artifact | What it holds | Install |
 |---|---|---|
-| `WoW2.Sdk.Beta.Be.Identity.Abstractions` | the contract: brokers, models, events, claim constants, errors | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Abstractions --prerelease` |
-| `WoW2.Sdk.Beta.Be.Identity.Auth` | store-less auth: cookies, API keys, allowlists, guest, JWT validation | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Auth --prerelease` |
-| `WoW2.Sdk.Beta.Be.Identity.Module` | Form 1: the store, SQL migrations, OTP channels, passkeys, TOTP | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Module --prerelease` |
-| `WoW2.Sdk.Beta.Be.Identity.Client` | Forms 2 and 3: the OIDC client and the HTTP brokers | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Client --prerelease` |
-| `WoW2.Sdk.Beta.Be.Identity.Providers` | social sign-in: 17 OAuth providers and a Google ID-token check | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Providers --prerelease` |
-| `WoW2.Sdk.Beta.Be.Identity.Server` | the OIDC server: OpenIddict, signing keys, JWKS | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Server --prerelease` |
-| `WoW2.Sdk.Beta.Be.Identity.Testing` | fakes, personas, a code sink and the conformance base | `dotnet add package WoW2.Sdk.Beta.Be.Identity.Testing --prerelease` |
-| `@wow-two-beta/fe-identity` | contract mirror, embeddable components and widgets, admin screens | `pnpm add @wow-two-beta/fe-identity` |
-| `identity` image | the service: hosted pages, console, management API | `docker pull ghcr.io/wow-two-sdk-beta/wow-two-sdk-beta.identity/identity` |
+| `WoD.Sdk.Beta.Be.Identity.Abstractions` | the contract: brokers, models, events, claim constants, errors | `dotnet add package WoD.Sdk.Beta.Be.Identity.Abstractions --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Auth` | store-less auth: cookies, API keys, allowlists, guest, JWT validation | `dotnet add package WoD.Sdk.Beta.Be.Identity.Auth --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Module` | Form 1: the store, SQL migrations, OTP channels, passkeys, TOTP | `dotnet add package WoD.Sdk.Beta.Be.Identity.Module --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Client` | Forms 2 and 3: the OIDC client and the HTTP brokers | `dotnet add package WoD.Sdk.Beta.Be.Identity.Client --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Providers` | social sign-in: 17 OAuth providers and a Google ID-token check | `dotnet add package WoD.Sdk.Beta.Be.Identity.Providers --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Server` | the OIDC server: OpenIddict, signing keys, JWKS | `dotnet add package WoD.Sdk.Beta.Be.Identity.Server --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Testing` | fakes, personas, a code sink and the conformance base | `dotnet add package WoD.Sdk.Beta.Be.Identity.Testing --prerelease` |
+| `@wod-beta/fe-identity` | contract mirror, embeddable components and widgets, admin screens | `pnpm add @wod-beta/fe-identity` |
+| `identity` image | the service: hosted pages, console, management API | `docker pull ghcr.io/wod-sdk-beta/wod-sdk-beta.identity/identity` |
 
 - NuGet line `10.y.z-beta` from `be-v*` tags · npm line `0.0.z` from `fe-v*` tags · image `X.Y.Z` from `v*` tags.
 - A product pins the family with one `IdentitySdkVersion` property beside `BackendSdkVersion`.
@@ -61,7 +61,7 @@ The registration below is the **proposed** shape (working names); it lands with 
 ### Form 1 — in your process
 
 ```bash
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Module --prerelease
+dotnet add package WoD.Sdk.Beta.Be.Identity.Module --prerelease
 ```
 
 ```csharp
@@ -78,8 +78,8 @@ The Module ships its SQL migrations; your deploy runs them before the new versio
 ### Form 2 — your own instance
 
 ```bash
-docker run ghcr.io/wow-two-sdk-beta/wow-two-sdk-beta.identity/identity:<version>   # not published yet
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Client --prerelease
+docker run ghcr.io/wod-sdk-beta/wod-sdk-beta.identity/identity:<version>   # not published yet
+dotnet add package WoD.Sdk.Beta.Be.Identity.Client --prerelease
 ```
 
 ```json
@@ -102,7 +102,7 @@ The same as Form 2, pointed at the central instance's authority; you run no cont
 ### Frontend
 
 ```bash
-pnpm add @wow-two-beta/fe-identity
+pnpm add @wod-beta/fe-identity
 ```
 
 Embed the sign-in components on your own pages, or forward the flow to the instance's hosted pages and come back.
@@ -159,7 +159,7 @@ cd engineering/codebase/identity.frontend-services && pnpm lint && pnpm test && 
 - **v0.1 — Identity on its own:** the split from the be sdk. In progress.
 - **Next — the Ocharo slice:** invitations, durable codes, sessions and the sign-in log, signing keys, the OIDC
   server and client, the Telegram link.
-- Issues and discussions are off; this repo is developed in the open as part of the wow-two SDK.
+- Issues and discussions are off; this repo is developed in the open as part of the wod SDK.
 
 ## License
 

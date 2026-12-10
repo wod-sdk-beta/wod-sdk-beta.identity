@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Foundation.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>Opts the public sign-in declaration into an identity registration.</summary>
 public static class SignInDeclarationIdentityBuilderExtensions

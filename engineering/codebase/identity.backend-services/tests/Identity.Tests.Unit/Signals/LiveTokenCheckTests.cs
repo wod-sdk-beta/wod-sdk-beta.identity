@@ -8,13 +8,13 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Testing;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Authorization;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Identity.Testing;
+using WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Signals;
 
 /// <summary><c>RequireLiveToken</c> on a real pipeline, over a fake introspection endpoint: what passes, what fails closed, and what calls out.</summary>
 public sealed class LiveTokenCheckTests : IDisposable

@@ -6,11 +6,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Testing;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Testing;
+using WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.FakeTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.FakeTokens;
 
 /// <summary>Verifies the fake's token shape against the service tokens spec, and that a consumer's real host accepts it with no network.</summary>
 public sealed class FakeTokenIssuerTests : IDisposable

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 
 /// <summary>Carries a redemption's status, and on success the user and the replacement token.</summary>
 public sealed record RefreshTokenResult

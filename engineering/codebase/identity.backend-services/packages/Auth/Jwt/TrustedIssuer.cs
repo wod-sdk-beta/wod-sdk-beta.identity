@@ -1,6 +1,6 @@
 using Microsoft.IdentityModel.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Jwt;
 
 /// <summary>Holds one issuer a resource accepts tokens from, and what those tokens are checked against.</summary>
 public sealed record TrustedIssuer

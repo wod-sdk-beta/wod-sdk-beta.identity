@@ -6,13 +6,13 @@
     validation, HMAC token issuance and the receiving side of revocation signals. Module and Client build on it; M0 products and API resources take it alone.
   -->
   <PropertyGroup>
-    <RootNamespace>WoW.Two.Sdk.Beta.Be.Identity</RootNamespace>
+    <RootNamespace>WoD.Sdk.Beta.Be.Identity</RootNamespace>
     <Description>Identity edge: cookie and API-key authentication, allowlist authorization, guest sessions, the cookie current-user service, JWT bearer validation, token issuance and revocation signals — no Identity store needed.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Abstractions\WoW.Two.Sdk.Beta.Be.Identity.Abstractions.csproj" />
+    <ProjectReference Include="..\Abstractions\WoD.Sdk.Beta.Be.Identity.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

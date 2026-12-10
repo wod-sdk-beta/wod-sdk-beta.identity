@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>Represents outcome of a delivery attempt.</summary>
 public sealed record OtpDeliveryResult

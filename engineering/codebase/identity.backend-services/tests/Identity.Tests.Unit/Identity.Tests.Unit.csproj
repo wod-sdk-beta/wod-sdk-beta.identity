@@ -10,7 +10,7 @@
     keys (settings source with inline PEM bundles, check, selection, generator, command), the Data Protection ring's
     wrapping and boot check, claim mapping and client registration. In-memory TestServer pipelines count as unit
     here; certificates are throwaway, made in memory or in temp files. Tests moved from the be sdk keep their namespaces
-    (WoW.Two.Sdk.Beta.Be.Identity.Tests.*).
+    (WoD.Sdk.Beta.Be.Identity.Tests.*).
   -->
   <!-- The shared framework, as the service has it: framework packages OpenIddict asks for (Data Protection) are pruned, not restored. -->
   <ItemGroup>
@@ -27,12 +27,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\packages\Auth\WoW.Two.Sdk.Beta.Be.Identity.Auth.csproj" />
-    <ProjectReference Include="..\..\packages\Module\WoW.Two.Sdk.Beta.Be.Identity.Module.csproj" />
-    <ProjectReference Include="..\..\packages\Client\WoW.Two.Sdk.Beta.Be.Identity.Client.csproj" />
-    <ProjectReference Include="..\..\packages\Providers\WoW.Two.Sdk.Beta.Be.Identity.Providers.csproj" />
-    <ProjectReference Include="..\..\packages\Server\WoW.Two.Sdk.Beta.Be.Identity.Server.csproj" />
-    <ProjectReference Include="..\..\packages\Testing\WoW.Two.Sdk.Beta.Be.Identity.Testing.csproj" />
+    <ProjectReference Include="..\..\packages\Auth\WoD.Sdk.Beta.Be.Identity.Auth.csproj" />
+    <ProjectReference Include="..\..\packages\Module\WoD.Sdk.Beta.Be.Identity.Module.csproj" />
+    <ProjectReference Include="..\..\packages\Client\WoD.Sdk.Beta.Be.Identity.Client.csproj" />
+    <ProjectReference Include="..\..\packages\Providers\WoD.Sdk.Beta.Be.Identity.Providers.csproj" />
+    <ProjectReference Include="..\..\packages\Server\WoD.Sdk.Beta.Be.Identity.Server.csproj" />
+    <ProjectReference Include="..\..\packages\Testing\WoD.Sdk.Beta.Be.Identity.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

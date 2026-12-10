@@ -3,9 +3,9 @@ using Konscious.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
+namespace WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
 
 /// <summary>Argon2id password hasher (OWASP-recommended); implements <see cref="IPasswordHasher{TUser}"/> so it slots into ASP.NET Core Identity.</summary>
 /// <typeparam name="TUser">User type (any class).</typeparam>

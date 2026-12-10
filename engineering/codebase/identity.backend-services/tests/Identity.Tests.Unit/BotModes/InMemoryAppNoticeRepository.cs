@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Notices;
+using WoD.Sdk.Beta.Be.Identity.Notices;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>Keeps app notice keys and mutes in memory, for tests that need no database.</summary>
 internal sealed class InMemoryAppNoticeRepository : IAppNoticeRepository

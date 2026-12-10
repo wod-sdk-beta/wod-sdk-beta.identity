@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Accesses <c>identity_telegram_messages</c> and <c>identity_telegram_callbacks</c> through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

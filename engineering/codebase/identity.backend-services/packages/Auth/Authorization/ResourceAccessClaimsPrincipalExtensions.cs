@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Authorization;
 
 /// <summary>Reads what a caller may reach on a resource: the scopes it holds and the audiences it names.</summary>
 public static class ResourceAccessClaimsPrincipalExtensions

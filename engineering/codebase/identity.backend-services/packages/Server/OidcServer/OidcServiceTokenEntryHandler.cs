@@ -3,7 +3,7 @@ using OpenIddict.Server;
 using static OpenIddict.Server.OpenIddictServerEvents;
 using static OpenIddict.Server.OpenIddictServerHandlers.Protection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// Keeps service tokens out of the token table: callers ask for one every few minutes and resources verify it offline,

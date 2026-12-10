@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
 
 /// <summary>Opts external accounts into an identity registration.</summary>
 public static class ExternalAccountIdentityBuilderExtensions

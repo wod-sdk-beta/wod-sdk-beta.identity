@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>One enabled sign-in method: its id, the channels its codes travel over, and the fields its form renders.</summary>
 public sealed record SignInMethodDto

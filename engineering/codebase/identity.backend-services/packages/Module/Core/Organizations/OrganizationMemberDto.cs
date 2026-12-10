@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>One member of an organization, as its owners and admins see them.</summary>
 public sealed record OrganizationMemberDto

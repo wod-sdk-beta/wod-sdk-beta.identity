@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Lockout;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Lockout;
 
 /// <summary>
 /// Provides the lockout slice: count failed attempts, lock for <see cref="LockoutOptions.DefaultLockout"/> once

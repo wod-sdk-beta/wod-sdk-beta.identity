@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>OTP service registration.</summary>
 public static class OtpServiceCollectionExtensions

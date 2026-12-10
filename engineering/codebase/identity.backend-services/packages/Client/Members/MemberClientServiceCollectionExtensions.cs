@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Members;
+namespace WoD.Sdk.Beta.Be.Identity.Members;
 
 /// <summary>Registers the member broker over a running Identity instance.</summary>
 public static class MemberClientServiceCollectionExtensions

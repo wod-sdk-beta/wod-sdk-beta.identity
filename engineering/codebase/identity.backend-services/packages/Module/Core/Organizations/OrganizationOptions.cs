@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>Holds the permissions each role of the fixed catalog (<see cref="OrganizationRoleConstants"/>) grants.</summary>
 /// <remarks>Set in code with <c>.AddOrganizations(o => …)</c> or in the host section <c>Identity:Organizations</c>, which is applied last.</remarks>

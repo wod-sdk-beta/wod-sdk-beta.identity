@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds the ru and uz texts for <see cref="IdentityErrorCodeConstants"/>, by neutral culture: code → message template
 /// whose <c>{Name}</c> placeholders fill from the error's values.</summary>

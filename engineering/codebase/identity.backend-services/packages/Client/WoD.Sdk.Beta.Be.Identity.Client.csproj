@@ -7,19 +7,19 @@
     webhook receivers and the projection land here.
   -->
   <PropertyGroup>
-    <RootNamespace>WoW.Two.Sdk.Beta.Be.Identity</RootNamespace>
+    <RootNamespace>WoD.Sdk.Beta.Be.Identity</RootNamespace>
     <Description>Identity Forms 2 and 3: the BFF sign-in against a running Identity instance — the OpenID Connect code flow with PKCE, server-side tokens, session routes and organization policies; and app notices through the instance's Telegram bot.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Auth\WoW.Two.Sdk.Beta.Be.Identity.Auth.csproj" />
+    <ProjectReference Include="..\Auth\WoD.Sdk.Beta.Be.Identity.Auth.csproj" />
   </ItemGroup>
 
   <ItemGroup>

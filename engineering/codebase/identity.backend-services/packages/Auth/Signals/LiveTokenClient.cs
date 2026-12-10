@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Asks Identity about one token over RFC 7662, on each call: nothing is cached, and only a plain <c>active: true</c> counts.</summary>
 /// <param name="clients">Creates the HTTP client.</param>

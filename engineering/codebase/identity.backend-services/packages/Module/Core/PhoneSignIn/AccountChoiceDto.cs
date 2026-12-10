@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>The accounts a trusted contact's verified number may sign in as, and the single-use token that picks one.</summary>
 public sealed record AccountChoiceDto

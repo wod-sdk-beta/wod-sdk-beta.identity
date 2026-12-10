@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>Defines the seam reaching stored organizations and their memberships.</summary>
 public interface IOrganizationRepository

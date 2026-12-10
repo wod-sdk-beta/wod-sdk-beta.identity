@@ -15,7 +15,7 @@ export const serviceUrl = 'https://identity.example.test';
 /** A problem-details answer, as the account API writes one. */
 export function problem(status: number, detail: string, extra: Record<string, unknown> = {}) {
   return Response.json(
-    { type: 'urn:wow-two:error', title: 'Failed', status, detail, code: 'Failed', ...extra },
+    { type: 'urn:wod:error', title: 'Failed', status, detail, code: 'Failed', ...extra },
     { status, headers: { 'Content-Type': 'application/problem+json' } },
   );
 }

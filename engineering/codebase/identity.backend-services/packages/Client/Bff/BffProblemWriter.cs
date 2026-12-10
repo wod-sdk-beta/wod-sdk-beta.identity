@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Builds the RFC 7807 problems the BFF answers, with a stable <c>code</c>; the host's problem details service enriches them when registered.</summary>
 internal static class BffProblemWriter

@@ -1,6 +1,6 @@
 using System.Reflection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Testing.Architecture;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Testing.Architecture;
 
 namespace Identity.Tests.Architecture.Naming;
 

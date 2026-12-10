@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Stores the browsers an account knows and the sign-ins waiting for a contact's press.</summary>
 public interface IDeviceConfirmationRepository

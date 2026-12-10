@@ -1,7 +1,7 @@
 using AwesomeAssertions;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Notices;
 
 /// <summary>The app notice text check: Telegram's HTML subset passes, anything Telegram would refuse is named before sending.</summary>
 public sealed class TelegramHtmlTests

@@ -1,4 +1,4 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.Endpoints
+# WoD.Sdk.Beta.Be.Identity.OAuth.Endpoints
 
 > The browser sign-in surface over one OAuth provider: begin sign-in, read the signed-in user, sign out. A SPA in API
 > cookie mode (`AuthChallengeMode.Api`) needs nothing else.
@@ -21,10 +21,10 @@ app.MapGroup("/api/identity").MapOAuthSignInEndpoints("GitHub", o =>
 | `GET me` | anonymous | 200 `{ handle, name, avatar }` from the normalized claims; 401 problem when anonymous |
 | `POST sign-out` | default policy | signs out of `SignOutScheme` (the cookie scheme), 204 |
 
-- `handle`: `wt:username`, else the name claim; `name`: `wt:display_name`, else the handle; `avatar`: `wt:avatar` or `null`.
+- `handle`: `wod:username`, else the name claim; `name`: `wod:display_name`, else the handle; `avatar`: `wod:avatar` or `null`.
 - `sign-out` takes the default policy, not the fallback: a signed-in user outside an allowlist can still sign out.
 - The provider's callback (`CallbackPath`) stays its handler's own route; point it inside the same group.
-- Needs `AddClaimNormalization()` for `me` to read the `wt:*` claims.
+- Needs `AddClaimNormalization()` for `me` to read the `wod:*` claims.
 
 ## Options
 

@@ -1,7 +1,7 @@
 using AwesomeAssertions;
-using WoW.Two.Sdk.Beta.Be.Identity.Notices;
+using WoD.Sdk.Beta.Be.Identity.Notices;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Notices;
 
 /// <summary>The rules an app notice's body keeps before anything is claimed or sent.</summary>
 public sealed class AppNoticeRuleTests

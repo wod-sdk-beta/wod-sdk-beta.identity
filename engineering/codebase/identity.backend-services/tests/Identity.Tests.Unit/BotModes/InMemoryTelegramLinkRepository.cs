@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>Keeps the bot's links, start links and pending link changes in memory, for tests that need no database.</summary>
 internal sealed class InMemoryTelegramLinkRepository : ITelegramLinkRepository

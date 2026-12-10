@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
-using WoW.Two.Sdk.Beta.Be.Web.Contracts;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Web.Contracts;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>Maps the organization management API: members and, with invitations registered, invitation links.</summary>
 public static class OrganizationEndpointRouteBuilderExtensions

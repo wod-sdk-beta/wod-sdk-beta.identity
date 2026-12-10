@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Data.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>The PostgreSQL database the context and the migration set both reach.</summary>
 /// <param name="ConnectionString">The connection string.</param>

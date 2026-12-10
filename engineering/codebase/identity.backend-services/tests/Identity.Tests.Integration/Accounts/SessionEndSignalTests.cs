@@ -3,26 +3,26 @@ using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OtpNet;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.AccessChanges;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Lockout;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.TwoFactor;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.UserClaims;
-using WoW.Two.Sdk.Beta.Be.Identity.Mfa.Totp;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
+using WoD.Sdk.Beta.Be.Identity.Core.Emails;
+using WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
+using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
+using WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
+using WoD.Sdk.Beta.Be.Identity.Mfa.Totp;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>
 /// What ends a session says so at once, so a service holding its token hears: every stamp rotation and an account's deletion

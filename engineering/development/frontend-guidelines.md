@@ -1,11 +1,11 @@
-# wow-two-sdk-beta.identity — Frontend Development Guidelines
+# wod-sdk-beta.identity — Frontend Development Guidelines
 
-Defer to `wow-two-ws/conventions/development/frontend/`.
+Defer to `wod-ws/conventions/development/frontend/`.
 
 ## Workspace
 
 - Frontend root: `engineering/codebase/identity.frontend-services/`; Node `24.11.0` from `.nvmrc`, `pnpm@10.33.2`.
-- `packages/fe-identity` is `@wow-two-beta/fe-identity`, published to npm: `./contracts` (the TypeScript mirror of the
+- `packages/fe-identity` is `@wod-beta/fe-identity`, published to npm: `./contracts` (the TypeScript mirror of the
   account and organization APIs: shapes, `AccountRouteConstants`, `HostedPageRouteConstants`,
   `OrganizationRouteConstants`), `./kit` (`createAccountClient` and the components `PasswordSignIn`, `PhoneCodeSignIn`,
   `SignUpForm`, `InviteSignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `ChangePasswordForm`, and for account

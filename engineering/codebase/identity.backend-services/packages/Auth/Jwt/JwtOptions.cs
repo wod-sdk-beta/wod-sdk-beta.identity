@@ -1,6 +1,6 @@
 using Microsoft.IdentityModel.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Jwt;
 
 /// <summary>Holds jWT bearer registration options.</summary>
 public sealed record JwtOptions

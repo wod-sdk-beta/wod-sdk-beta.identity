@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>
 /// Reacts to the signals of this BFF's own instance: an ended session ends here, and a changed access makes the person's next

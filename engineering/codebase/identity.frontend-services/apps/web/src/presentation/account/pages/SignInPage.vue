@@ -3,8 +3,8 @@ import {
   HostedPageRouteConstants,
   SignUpMode,
   type PasswordChangeRequiredDto,
-} from '@wow-two-beta/fe-identity/contracts';
-import { ChangePasswordForm, PasswordSignIn, PhoneCodeSignIn } from '@wow-two-beta/fe-identity/kit';
+} from '@wod-beta/fe-identity/contracts';
+import { ChangePasswordForm, PasswordSignIn, PhoneCodeSignIn } from '@wod-beta/fe-identity/kit';
 import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';
 import { DividerLayout } from '@wow-two-beta/fe/presentation/layout';
 import { shallowRef } from 'vue';

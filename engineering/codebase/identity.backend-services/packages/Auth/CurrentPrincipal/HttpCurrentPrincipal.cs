@@ -1,11 +1,11 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
-using WoW.Two.Sdk.Beta.Be.Identity.CurrentUser;
-using WoW.Two.Sdk.Beta.Be.Identity.Guest;
-using WoW.Two.Sdk.Beta.Be.Identity.Guest.Serializers;
+using WoD.Sdk.Beta.Be.Identity.CurrentUser;
+using WoD.Sdk.Beta.Be.Identity.Guest;
+using WoD.Sdk.Beta.Be.Identity.Guest.Serializers;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.CurrentPrincipal;
+namespace WoD.Sdk.Beta.Be.Identity.CurrentPrincipal;
 
 /// <summary>Answers <see cref="ICurrentPrincipal"/> from the ambient request, reading its user once per request.</summary>
 /// <remarks>Singleton and request-safe: it keeps nothing between requests. Outside a request it reports anonymous.</remarks>

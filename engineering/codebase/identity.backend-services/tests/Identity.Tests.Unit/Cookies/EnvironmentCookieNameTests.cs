@@ -2,9 +2,9 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Cookies;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Cookies;
 
 /// <summary>Tests for <see cref="EnvironmentCookieName"/>: dev and prod on one host name keep distinct sessions.</summary>
 public sealed class EnvironmentCookieNameTests

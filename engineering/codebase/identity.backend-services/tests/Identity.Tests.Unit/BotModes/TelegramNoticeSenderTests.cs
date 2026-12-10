@@ -5,9 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>
 /// The bot's notices: each is recorded due after <see cref="TelegramBotOptions.NoticeLifetime"/>, its buttons carry opaque

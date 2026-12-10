@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passkeys;
 
 /// <summary>Defines the seam reaching stored passkeys.</summary>
 public interface IUserPasskeyRepository

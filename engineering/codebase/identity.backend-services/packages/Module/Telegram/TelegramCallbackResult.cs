@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>What a handled press leads to: the notice loses its buttons either way.</summary>
 public sealed record TelegramCallbackResult

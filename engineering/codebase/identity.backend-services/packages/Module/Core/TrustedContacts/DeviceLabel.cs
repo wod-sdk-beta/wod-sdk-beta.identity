@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>
 /// Words a user agent for the person answering for a device, such as <c>Chrome on macOS</c>. Only these fixed names reach them:

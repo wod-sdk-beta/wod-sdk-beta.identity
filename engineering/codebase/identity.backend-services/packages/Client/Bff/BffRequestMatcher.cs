@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Matches API requests: a path under one of <see cref="IdentityBffOptions.EffectiveApiPathPrefixes"/>.</summary>
 internal static class BffRequestMatcher

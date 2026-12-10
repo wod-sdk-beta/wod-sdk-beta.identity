@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Names the rate-limit policy the account API's credential routes take.</summary>
 public static class AccountRateLimitPolicyConstants

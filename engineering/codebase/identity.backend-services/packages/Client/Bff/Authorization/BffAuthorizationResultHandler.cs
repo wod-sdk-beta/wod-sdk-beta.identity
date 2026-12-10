@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Http;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Authorization;
 
 /// <summary>
 /// Maps a failed route-organization check to a 404 problem, so a session never learns whether another organization's

@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Foundation.Validation;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Web.ErrorMapping;
-using WoW.Two.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Foundation.Validation;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Web.ErrorMapping;
+using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 using Xunit;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.ErrorTranslation;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.ErrorTranslation;
 
 /// <summary>Identity's field errors translate through the ru/uz texts the module contributes to core's error translation.
 /// Moved from the be sdk's <c>Web.Tests/ErrorTranslation/ErrorTranslationTests.cs</c>, where core held the texts.</summary>

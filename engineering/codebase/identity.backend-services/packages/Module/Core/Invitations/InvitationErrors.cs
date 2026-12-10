@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Turns refusals of invitations and memberships into coded API errors.</summary>
 internal static class InvitationErrors

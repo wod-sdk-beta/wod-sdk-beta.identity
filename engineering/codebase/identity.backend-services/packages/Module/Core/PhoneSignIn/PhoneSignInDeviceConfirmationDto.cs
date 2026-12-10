@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Answers <c>phone-sign-in</c> with no session on a new device of an account with a deliverable contact.</summary>
 public sealed record PhoneSignInDeviceConfirmationDto

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>Refers to how processing an uploaded profile picture ended.</summary>
 public enum ProfilePictureStatus

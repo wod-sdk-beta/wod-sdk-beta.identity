@@ -2,12 +2,12 @@ using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Exceptions;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Telegram;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Otp.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>
 /// Code messages of the <c>telegram</c> channel: each one the instance's bot sends is recorded due when its code expires,

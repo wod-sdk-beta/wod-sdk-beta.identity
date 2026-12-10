@@ -4,10 +4,10 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>
 /// Provides invitations into an organization: an owner or admin makes a single-use link carrying a role, which signs a new

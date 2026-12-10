@@ -4,8 +4,8 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2TokenExchange;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2TokenExchange;
 using Identity.Tests.E2E.Oidc;
 
 namespace Identity.Tests.E2E.Bff;

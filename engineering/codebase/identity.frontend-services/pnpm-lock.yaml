@@ -10,12 +10,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@wod-beta/fe-identity':
+        specifier: workspace:*
+        version: link:../../packages/fe-identity
       '@wow-two-beta/fe':
         specifier: 0.0.80
         version: 0.0.80(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
-      '@wow-two-beta/fe-identity':
-        specifier: workspace:*
-        version: link:../../packages/fe-identity
       vue:
         specifier: ^3.5.13
         version: 3.5.44(typescript@5.9.3)

@@ -1,9 +1,9 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
-using WoW.Two.Sdk.Beta.Be.Identity.Notices;
+using WoD.Sdk.Beta.Be.Identity.Notices;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Notices;
 
 /// <summary>
 /// The pace of app notices: each app inside its own rate limit, one notice a second per chat, and the bot inside

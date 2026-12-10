@@ -3,7 +3,7 @@
 *Last updated: 2026-11-26*
 
 > Identity's confirmed architecture decisions, newest last; a decision that needs its own record becomes
-> `NNNN-{slug}.md` beside this doc. Decisions spanning capabilities: `wow-two-ws/docs/platform-decisions.md`.
+> `NNNN-{slug}.md` beside this doc. Decisions spanning capabilities: `wod-ws/docs/platform-decisions.md`.
 > Q-numbers point at the [identity analysis](../../research/identity-analysis-2026-10/identity-analysis-2026-10.md).
 
 | Date | Decision | Source |
@@ -12,14 +12,14 @@
 | 2026-10-21 | one person per instance; roles per organization, app permissions as claims | D3 |
 | 2026-10-25 | every code channel is configuration — own bot, Telegram Gateway, SMS, email — worded by `IOtpMessageFormatter` in `uz`, `ru`, `en` | D4, Q12 |
 | 2026-10-25 | Identity leaves the be sdk for its own domain repo (be + fe library, service, image) | Q1 |
-| 2026-10-25 | shared seams live in the kernel `WoW2.Sdk.Beta.Be.Abstractions` in the core repo; core never references Identity | Q1b |
+| 2026-10-25 | shared seams live in the kernel `WoD.Sdk.Beta.Be.Abstractions` in the core repo; core never references Identity | Q1b |
 | 2026-10-25 | P1 adds test mode with fake channels, an operator passkey or TOTP, a claims-contributor hook, OpenTelemetry and health | Q18 |
 | 2026-10-25 | every password policy is configurable, all off by default; minimum length 15 | Q20 |
 | 2026-10-25 | the spec, state and analysis live in this repo; the hub keeps the catalog entry, the platform-apps row and cross-capability decisions | Q36 |
-| 2026-10-26 | the repo is `wow-two-sdk-beta.identity` | Q1a |
+| 2026-10-26 | the repo is `wod-sdk-beta.identity` | Q1a |
 | 2026-10-26 | three forms under one broker contract; seven packages: Abstractions, Auth, Module, Client, Providers, Server, Testing | Q1c |
 | 2026-10-26 | package versions come from tags with no release commit; a nightly job tests against the newest core | Q1d, Q37, Q38 |
-| 2026-10-26 | `@wow-two-beta/fe-identity` ships embeddable components and widgets and can forward a flow to the hosted pages; `auth` stays in `@wow-two-beta/fe` | Q1e |
+| 2026-10-26 | `@wod-beta/fe-identity` ships embeddable components and widgets and can forward a flow to the hosted pages; `auth` stays in `@wow-two-beta/fe` | Q1e |
 | 2026-10-26 | a Form 1 → 3 move swaps the Module package for the Client, whose brokers delegate to the running server | Q3 |
 | 2026-10-26 | the whole identity schema is always created; configuration switches only reads, writes, jobs and seeds | Q46 |
 | 2026-10-26 | one SQL migration set in the Module, run by the be sdk migrator; EF only maps | Q47, Q48 |
@@ -32,11 +32,11 @@
 | 2026-10-26 | several phones per person in one table, one primary | Q56 |
 | 2026-10-26 | production migrations run as an explicit `migrate` deploy step; apply-on-boot in development only | Q57 |
 | 2026-10-26 | breaking changes are allowed in the SDKs and products while the products have no users | developer |
-| 2026-10-26 | management screens ship in `@wow-two-beta/fe-identity`'s `./admin` export; `apps/web` composes them into the console, and a central services console or a product's admin page imports the same export | developer |
+| 2026-10-26 | management screens ship in `@wod-beta/fe-identity`'s `./admin` export; `apps/web` composes them into the console, and a central services console or a product's admin page imports the same export | developer |
 | 2026-10-27 | PostgreSQL only: the Module's SQLite dialect retires, as SQLite is banned for products (replaces Q58) | developer |
 | 2026-10-27 | the default image (`service/Identity.Api`) is the general instance any owner pulls and configures; an owner who needs more composes the packages in a host of its own | developer |
-| 2026-10-27 | wow2's own instance gets its own host image on the published packages, in a platform repository, later; the default image keeps serving Ocharo meanwhile | developer |
-| 2026-10-31 | the service and its image stay in this repo beside the libraries; an instance runs as one container; no move to `wow-two-platform` | developer |
+| 2026-10-27 | wod's own instance gets its own host image on the published packages, in a platform repository, later; the default image keeps serving Ocharo meanwhile | developer |
+| 2026-10-31 | the service and its image stay in this repo beside the libraries; an instance runs as one container; no move to `wod-platform` | developer |
 | 2026-10-27 | key and ring certificates are vault secrets as inline PEM (a file path still works); no key file sits on a volume | Q25, Q26 |
 | 2026-10-27 | the Data Protection ring lives in `identity_data_protection_keys`, each key wrapped by the active ring certificate; a deployed boot refuses none | Q26 |
 | 2026-10-27 | `sid` rides in the ID and access tokens, not userinfo; each grant hangs off an authorization naming the session | spine build |
@@ -50,7 +50,7 @@
 | 2026-10-28 | PostgreSQL 18 everywhere: compose, CI and test containers | owner, migrations M65 |
 | 2026-10-28 | EF migrations, `EnsureCreated` and `Database.Migrate()` are banned; test databases take the schema from the set's SQL | owner |
 | 2026-10-28 | the set is rewritten in place while no database keeps data: soft delete folds into `001-accounts`, every file is idempotent; once one keeps data, applied files are never edited | owner, migrations M5 |
-| 2026-10-28 | a per-product instance (Ocharo's) is a service of the product, its set in the product's database, schema `identity`; a shared instance (wow2's) is a Wheelhouse product with its own database (Q5, Q63; replaces Q55's own database) | migrations M6, M77 |
+| 2026-10-28 | a per-product instance (Ocharo's) is a service of the product, its set in the product's database, schema `identity`; a shared instance (wod's) is a Wheelhouse product with its own database (Q5, Q63; replaces Q55's own database) | migrations M6, M77 |
 | 2026-10-31 | console users are personal accounts gated by an instance role; no shared account | developer |
 | 2026-10-31 | every method, verification and policy is set from `Identity:*` settings (Q51); password rules stay structured fields, never a regex | developer |
 | 2026-10-31 | a public declaration names the enabled methods, their fields and their rules; `fe-identity` renders forms and pages from it | developer |
@@ -60,7 +60,7 @@
 | 2026-11-01 | every boolean takes an `Is` or `Has` name: members, settings keys, JSON fields and columns; `001-accounts` is rewritten in place and Ocharo dev's identity data is reset | developer, C8 |
 | 2026-11-01 | a stricter password rule is checked at the next sign-in once the password matches its hash; a failing one leads to the change form and stays until changed; only invalid settings and stranding are refused (replaces the C1 row's refusal for stored rows) | developer, C1b |
 | 2026-11-01 | settings stay the only source; the instance keeps no settings history, and Wheelhouse audits each change | developer, C2 |
-| 2026-11-01 | `config check` stays as the boot's own validation run without serving, stateless; it is the pattern for every wow2 service | developer, C9 |
+| 2026-11-01 | `config check` stays as the boot's own validation run without serving, stateless; it is the pattern for every wod service | developer, C9 |
 | 2026-11-01 | a password change takes `Identity:Password:Change:Confirmation` = `None` (default), `Code` or `Link`, sent over any verified channel and enforced by the API; `IsSignInAgainRequired` (off by default) ends the current session too | developer, C10 |
 | 2026-11-01 | the declaration lists each method's fields and rules as fe sdk rule codes with messages in the request's locale, at a public `GET /api/account/sign-in-options`; `?clientId=` returns that app's methods, theme and background; `fe-identity` builds one component per method | developer, C5–C7 |
 | 2026-11-01 | from 0.3.7 on the migration set is forward-only: Ocharo resets dev and prod once for the in-place `001-accounts`, then no applied file changes | Ocharo |
@@ -71,7 +71,7 @@
 | 2026-11-01 | every route and member says sign in, sign up and sign out: `/api/account/{sign-in,sign-up,sign-out}`, a BFF's `/api/identity/{session,sign-in,sign-out,callback}` | developer |
 | 2026-11-01 | the host CLI creates the first admin only (`admin create`); members are managed elsewhere (a 2026-11-02 widening by `admin invite` was reversed the same day) | developer |
 | 2026-11-01 | the flows other apps need ship and deploy first, then Ocharo goes live on them; the console comes after | developer |
-| 2026-11-01 | a fixed role catalog: instance `admin`, `support`, `auditor`; organization `owner`, `admin`, `editor`, `viewer`, `billing`; apps add namespaced permissions, never roles; wow2's `operator` becomes `editor` | developer, C3 |
+| 2026-11-01 | a fixed role catalog: instance `admin`, `support`, `auditor`; organization `owner`, `admin`, `editor`, `viewer`, `billing`; apps add namespaced permissions, never roles; wod's `operator` becomes `editor` | developer, C3 |
 | 2026-11-01 | external logins are external accounts in every member (`IdentityExternalAccount`, `ExternalAccountService`); the forward-only set keeps `identity_user_logins` and `login_provider` as named, mapped explicitly | naming build |
 | 2026-11-01 | a person's display name lives in `identity_users.display_name` (`005-display-name`, an expand step, not readable by products); the `name` claim takes it first and erasure scrubs it; `admin create` sets it | admin create |
 | 2026-11-02 | a session ends by `Identity:Sessions:Expiration`: `Fixed` takes `Lifetime`, or `ExtendedLifetime` when the sign-in asks to stay signed in (`isPersistent`); `Sliding` takes `SlidingLifetime` after each use and offers no such choice; the cookie, every OIDC refresh chain (named by `refresh_token_expires_in`), each BFF session and a bearer refresh family end with it | developer |

@@ -4,7 +4,7 @@ using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types.ReplyMarkups;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Sends the bot's own texts in the person's culture; a refused reply is logged, never thrown, so Telegram never retries an update.</summary>
 /// <param name="bot">The bot client.</param>

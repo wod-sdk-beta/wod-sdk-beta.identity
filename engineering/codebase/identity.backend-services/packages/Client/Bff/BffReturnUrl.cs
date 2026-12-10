@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Validates where the BFF sends a browser back to: local paths only, so a sign-in never becomes an open redirect.</summary>
 internal static class BffReturnUrl

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>One rule a field meets: a fe sdk <c>ValidationCodes</c> code, its operands and its message in the request's locale.</summary>
 public sealed record SignInRuleDto

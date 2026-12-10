@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Configuration;
-using WoW.Two.Sdk.Beta.Be.Testing;
+using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E;
 

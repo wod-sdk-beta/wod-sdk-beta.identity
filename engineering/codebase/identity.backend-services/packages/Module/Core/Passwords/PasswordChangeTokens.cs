@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Packs a person's id beside a secret into one opaque value, so a caller holding only the value can be found.</summary>
 /// <remarks>The shape is <c>{userId as 32 hex digits}.{secret}</c>; the secret decides, the id only names whose secret to check.</remarks>

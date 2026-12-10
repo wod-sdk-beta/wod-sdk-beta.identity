@@ -13,11 +13,11 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Primitives;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>Maps the OpenID Connect server's pass-through endpoints: authorize, token, userinfo and end-session.</summary>
 public static class OidcServerEndpointRouteBuilderExtensions
@@ -36,7 +36,7 @@ public static class OidcServerEndpointRouteBuilderExtensions
     public const string FreshSignInParameter = "fresh_sign_in";
 
     /// <summary>The Data Protection purpose that seals <see cref="FreshSignInParameter"/>.</summary>
-    private const string FreshSignInPurpose = "WoW.Two.Sdk.Beta.Be.Identity.OidcServer.FreshSignIn.v1";
+    private const string FreshSignInPurpose = "WoD.Sdk.Beta.Be.Identity.OidcServer.FreshSignIn.v1";
 
     /// <summary>The parameters dropped from the return URL, so the sign-in it leads back to is not asked for again; the sealed marker stands in for them.</summary>
     private static readonly HashSet<string> FreshSignInParameters = new(StringComparer.Ordinal) { Parameters.Prompt, Parameters.MaxAge, FreshSignInParameter };

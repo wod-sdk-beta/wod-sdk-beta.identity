@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One key of the instance's ASP.NET Core Data Protection ring, as the key manager writes it: an XML element, wrapped by

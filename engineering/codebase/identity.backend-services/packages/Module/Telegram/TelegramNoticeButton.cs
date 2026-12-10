@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>An inline button on a notice: one press by one Telegram user runs the action registered under <see cref="Action"/>.</summary>
 public sealed record TelegramNoticeButton

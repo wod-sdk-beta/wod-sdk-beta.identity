@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>Defines the seam that turns an uploaded profile picture into the one square WebP the instance keeps.</summary>
 public interface IProfilePictureProcessor

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>How a client's application runs and secures its token requests.</summary>
 public enum OidcClientType

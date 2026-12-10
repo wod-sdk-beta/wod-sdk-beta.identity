@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Holds how a password change is confirmed and what it does to the person's sessions.</summary>
 /// <remarks>

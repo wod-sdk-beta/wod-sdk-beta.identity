@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>A link button under an app notice: a press opens <see cref="Url"/>. Notices take no callback buttons of an app's own.</summary>
 public sealed record AppNoticeButton

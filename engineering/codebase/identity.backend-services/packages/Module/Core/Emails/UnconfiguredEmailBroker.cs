@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Comms.Email;
+using WoD.Sdk.Beta.Be.Comms.Email;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
 /// <summary>Stands in for the email broker while no SMTP relay is configured: every send fails with a logged reason, so nothing else breaks.</summary>
 /// <param name="logger">Receives a warning per skipped send.</param>

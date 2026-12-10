@@ -4,9 +4,9 @@ using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Otp.Telegram;
 
 /// <summary>
 /// Handles <see cref="OtpDeliveryEnvelopeModel"/> deliveries as Telegram bot messages; the delivery address is the chat id.

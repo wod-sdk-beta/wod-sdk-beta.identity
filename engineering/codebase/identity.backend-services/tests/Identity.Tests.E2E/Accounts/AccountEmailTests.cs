@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Web;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Comms.Email;
+using WoD.Sdk.Beta.Be.Comms.Email;
 
 namespace Identity.Tests.E2E.Accounts;
 

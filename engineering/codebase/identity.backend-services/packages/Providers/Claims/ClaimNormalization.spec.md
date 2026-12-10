@@ -4,12 +4,12 @@
 
 > **Concrete API + usage.** Updated when public surface changes.
 
-NuGet: `WoW2.Sdk.Beta.Be.Identity.Providers` · namespace `WoW.Two.Sdk.Beta.Be.Identity.Claims`.
+NuGet: `WoD.Sdk.Beta.Be.Identity.Providers` · namespace `WoD.Sdk.Beta.Be.Identity.Claims`.
 
 ## Quick start
 
 ```csharp
-using WoW.Two.Sdk.Beta.Be.Identity.Claims;
+using WoD.Sdk.Beta.Be.Identity.Claims;
 
 builder.Services.AddClaimNormalization();                              // opt-in, after OAuth + cookie registration
 builder.Services.AddClaimNormalization(o => o.AddProvider("Acme", acmeProfile));   // or configure
@@ -32,7 +32,7 @@ public IActionResult Me() => Ok(new
 
 ### `NormalizedClaimTypeConstants` (static consts)
 
-`Provider` = `wt:provider` · `UserId` = `wt:user_id` · `Email` = `wt:email` · `DisplayName` = `wt:display_name` · `Username` = `wt:username` · `Avatar` = `wt:avatar`.
+`Provider` = `wod:provider` · `UserId` = `wod:user_id` · `Email` = `wod:email` · `DisplayName` = `wod:display_name` · `Username` = `wod:username` · `Avatar` = `wod:avatar`.
 
 ### `ClaimsPrincipalExtensions`
 
@@ -63,7 +63,7 @@ Positional: `Principal` (`ClaimsPrincipal`), `UserId` (`string?`), `Username` (`
 
 ### `ClaimMapper` (sealed, `IClaimsTransformation`)
 
-`Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal)` — adds `wt:*` claims; early-returns when already normalized, no `wt:provider`, or no matching spec.
+`Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal)` — adds `wod:*` claims; early-returns when already normalized, no `wod:provider`, or no matching spec.
 
 ## Custom provider (synthesized avatar)
 

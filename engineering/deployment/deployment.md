@@ -1,6 +1,6 @@
 # deployment/
 
-How wow-two-sdk-beta.identity's service ships. Descriptor format: wow-two-ws/conventions/deployment/descriptor/deploy-descriptor.md.
+How wod-sdk-beta.identity's service ships. Descriptor format: wod-ws/conventions/deployment/descriptor/deploy-descriptor.md.
 The packages ship separately, from `publish-packages.yml` (`engineering/scripts/scripts.md`).
 
 | File | Role |
@@ -12,7 +12,7 @@ The packages ship separately, from `publish-packages.yml` (`engineering/scripts/
 ## Contract with Wheelhouse
 
 - Image: `ghcr.io/<owner>/<repo>/identity`, published by `.github/workflows/publish-docker-image.yml` through the shared
-  `delivery.yml` of `wow-two-platform.pipelines` (pinned `v0.15.0`, as is `codeql.yml`; `generate` keys and `configCheck:` need it); CI never deploys. Every push
+  `delivery.yml` of `wod-platform.pipelines` (pinned `v0.15.0`, as is `codeql.yml`; `generate` keys and `configCheck:` need it); CI never deploys. Every push
   and pull request runs the checks, `renovate/**` branches included, which publish nothing; the concurrency group queues
   (`queue: max`) and sets no `cancel-in-progress`, which GitHub refuses beside it. The bundle carries the typed setting
   keys (`settings.keys`); the runner needs Wheelhouse v0.5 or later.
@@ -64,7 +64,7 @@ The packages ship separately, from `publish-packages.yml` (`engineering/scripts/
   create`, creates the organizations in the console, and every other person joins through an invitation from the
   console (or an app embedding `fe-identity/admin`).
 - Placement: Ocharo's instance is a service of Ocharo's own `deploy.yml`, the image pinned by tag, its set in Ocharo's
-  database; wow2's shared instance is a Wheelhouse product of its own. A product pinning it declares its keys as in
+  database; wod's shared instance is a Wheelhouse product of its own. A product pinning it declares its keys as in
   [Pinning the instance](#pinning-the-instance).
 - Dev check: after a dev rollout, `verify` curls `$VERIFY_SERVICE_IDENTITY/health` and `/api/system/status` with
   `Host: localhost`; `HostFilteringTests` replays the descriptor's requests.
@@ -153,7 +153,7 @@ file or a message.
 - One bot has one reader: each environment needs its own bot, and a local run polls a bot of its own.
 - `Identity:Telegram:UpdateMode` is a choice of `Webhook` (the descriptor's default) and `Polling`; `Polling` is for a local run, and a deployed boot refuses it.
 - The runtime has no test mode, fake bot or message sink: a local run uses a dev bot of its own and Mailpit (until
-  wow2's dev mailboxes exist); `Identity:TestMode:*` is a retired key that `config check` refuses.
+  wod's dev mailboxes exist); `Identity:TestMode:*` is a retired key that `config check` refuses.
 - The emails' links (`/confirm-email`, `/reset-password`, `/change-password`) point at the hosted pages on the origin of
   `Identity:Server:Issuer`; `UserAccounts:Emails:{ConfirmationLink,ResetLink}` and `Identity:Password:Change:LinkTemplate`
   override them.
@@ -173,12 +173,12 @@ file or a message.
 
 A product running its own instance declares the keys below on the pinned service; Wheelhouse makes every secret on the
 first deploy of each environment, so dev and prod never share one (descriptor:
-wow-two-ws/conventions/deployment/descriptor/deploy-descriptor.md § Generated and linked keys).
+wod-ws/conventions/deployment/descriptor/deploy-descriptor.md § Generated and linked keys).
 
 ```yaml
 services:
   identity:
-    image: ghcr.io/wow-two-sdk-beta/wow-two-sdk-beta.identity/identity:0.3.6
+    image: ghcr.io/wod-sdk-beta/wod-sdk-beta.identity/identity:0.3.6
     health: /health
     needs: [postgres]
     settings:
@@ -248,8 +248,8 @@ docker build --build-arg APP_VERSION=0.1.99 --build-arg VCS_REF=$(git rev-parse 
 - `docker compose -f engineering/deployment/docker-compose.yml up` starts the stack; a local sign-up sends its
   confirmation email to Mailpit (`http://127.0.0.1:8025`), and nothing leaves the machine.
 - The compose file runs as a local run with the bot off. A phone sign-in needs `identity.local.env` beside the compose
-  file (gitignored) with wow2's dev bot, which polls; the compose file's header says what to put in it.
-- `identity.local.env` is read after `identity.mailpit.env`, so the same file sends the emails through wow2's dev
+  file (gitignored) with wod's dev bot, which polls; the compose file's header says what to put in it.
+- `identity.local.env` is read after `identity.mailpit.env`, so the same file sends the emails through wod's dev
   sender instead of Mailpit: its `Identity__Email__*` keys win, and the password is typed in an editor, never a chat.
 - `docker compose -p identity-local -f engineering/deployment/docker-compose.yml run --rm identity admin create
   --display-name "Lola Karimova" --phone +998901234567` makes the instance admin, who signs in to the console and creates

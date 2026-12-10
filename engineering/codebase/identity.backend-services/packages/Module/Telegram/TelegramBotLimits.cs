@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Holds the Bot API limits the message ledger, the sweep and the buttons keep to.</summary>
 internal static class TelegramBotLimits

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>How the instance confirms a password change, and whether a code or link went out.</summary>
 public sealed record PasswordChangeConfirmationDto

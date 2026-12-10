@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Signs in with an identifier (user name or email) and password, and a second factor when the account requires one.</summary>
 public sealed record SignInApiRequest

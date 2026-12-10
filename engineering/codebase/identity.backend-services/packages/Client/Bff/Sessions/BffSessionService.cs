@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>
 /// Provides the BFF session's life: it starts one from the code flow's principal and tokens, resolves it from the
@@ -50,7 +50,7 @@ internal sealed partial class BffSessionService(
     BffAccessChangeRepository? accessChanges = null)
 {
     /// <summary>Holds the request item that marks the session ended in this request, so signing out never ends it twice.</summary>
-    private const string EndedItem = "WoW.Two.Sdk.Beta.Be.Identity.Bff.SessionEnded";
+    private const string EndedItem = "WoD.Sdk.Beta.Be.Identity.Bff.SessionEnded";
 
     /// <summary>The sign-in property holding the instance session's end, from the code exchange's token response.</summary>
     private const string InstanceEndItem = ".bff.instance_session_end";

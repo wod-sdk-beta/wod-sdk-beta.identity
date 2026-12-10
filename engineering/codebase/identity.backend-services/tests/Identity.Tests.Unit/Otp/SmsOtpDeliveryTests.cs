@@ -3,16 +3,16 @@ using System.Text;
 using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Comms.Sms;
-using WoW.Two.Sdk.Beta.Be.Comms.Sms.Eskiz;
-using WoW.Two.Sdk.Beta.Be.Comms.Sms.Twilio;
-using WoW.Two.Sdk.Beta.Be.Comms.Sms.Vonage;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Sms;
+using WoD.Sdk.Beta.Be.Comms.Sms;
+using WoD.Sdk.Beta.Be.Comms.Sms.Eskiz;
+using WoD.Sdk.Beta.Be.Comms.Sms.Twilio;
+using WoD.Sdk.Beta.Be.Comms.Sms.Vonage;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Otp.Sms;
 using Xunit;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Otp;
 
 /// <summary>OTP delivery over the core SMS brokers, against scripted provider responses: template formatting and the
 /// named broker a host configures. Moved from the be sdk's <c>Foundation.Tests/Comms/SmsBrokerTests.cs</c> with Identity.</summary>

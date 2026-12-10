@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Builder;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
+using WoD.Sdk.Beta.Be.Identity.Bff.Antiforgery;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Adds the BFF's request pipeline.</summary>
 public static class IdentityBffApplicationBuilderExtensions

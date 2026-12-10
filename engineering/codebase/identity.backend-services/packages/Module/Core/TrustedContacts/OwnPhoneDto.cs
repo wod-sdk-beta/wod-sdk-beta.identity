@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Answers <c>GET manage/phone</c>: the account's own phone and whether this session may set it.</summary>
 public sealed record OwnPhoneDto

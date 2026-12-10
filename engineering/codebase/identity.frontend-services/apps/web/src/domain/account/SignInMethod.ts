@@ -1,4 +1,4 @@
-import type { SignInRuleDto } from '@wow-two-beta/fe-identity/contracts';
+import type { SignInRuleDto } from '@wod-beta/fe-identity/contracts';
 
 /** Names a sign-in method the hosted pages can lay out. */
 export const SignInMethodId = {

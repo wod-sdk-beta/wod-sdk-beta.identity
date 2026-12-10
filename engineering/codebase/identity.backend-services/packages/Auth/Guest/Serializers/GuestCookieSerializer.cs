@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Guest.Serializers;
+namespace WoD.Sdk.Beta.Be.Identity.Guest.Serializers;
 
 /// <summary>Serializes guest identity into an authenticated, expiring cookie capability.</summary>
 internal sealed class GuestCookieSerializer(IDataProtectionProvider protection, TimeProvider clock)
@@ -30,5 +30,5 @@ internal sealed class GuestCookieSerializer(IDataProtectionProvider protection, 
     }
 
     private static IDataProtector Protector(IDataProtectionProvider provider, string cookieName) =>
-        provider.CreateProtector("WoW2.Sdk.Identity.Guest.Cookie.v1", cookieName);
+        provider.CreateProtector("WoD.Sdk.Identity.Guest.Cookie.v1", cookieName);
 }

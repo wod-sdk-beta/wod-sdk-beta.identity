@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Hosting;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Keys;
+namespace WoD.Sdk.Beta.Be.Identity.Keys;
 
 /// <summary>
 /// Reads the OIDC server's certificates from its settings, <c>Identity:Server:Keys:Signing:N</c> and

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// One registered client: a confidential web client or a public native app. Seeded into the registry at startup;

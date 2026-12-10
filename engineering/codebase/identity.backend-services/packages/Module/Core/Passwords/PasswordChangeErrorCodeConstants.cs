@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Holds the error codes of a password change, beside <c>IdentityErrorCodeConstants</c>.</summary>
 public static class PasswordChangeErrorCodeConstants

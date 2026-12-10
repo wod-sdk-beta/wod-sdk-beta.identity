@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Authorization;
 
 /// <summary>Builds authorization policies over a caller's scopes and audiences, whichever scheme authenticated it.</summary>
 public static class ResourceAccessAuthorizationPolicyBuilderExtensions

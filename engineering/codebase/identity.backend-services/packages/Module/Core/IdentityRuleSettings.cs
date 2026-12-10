@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds the rule sections a host sets for <see cref="IdentityCoreOptions"/>: <c>Identity:Password</c>, <c>Identity:SignIn</c> and <c>Identity:Lockout</c>.</summary>
 /// <remarks>

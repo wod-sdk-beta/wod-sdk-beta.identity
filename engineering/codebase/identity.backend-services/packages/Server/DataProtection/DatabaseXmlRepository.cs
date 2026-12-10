@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.DataProtection;
+namespace WoD.Sdk.Beta.Be.Identity.DataProtection;
 
 /// <summary>
 /// Keeps the Data Protection ring in <c>identity_data_protection_keys</c> through <see cref="IdentityDbContext"/>, so every

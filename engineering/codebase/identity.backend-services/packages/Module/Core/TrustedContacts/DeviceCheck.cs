@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>The outcome of <see cref="DeviceConfirmationService.CheckAsync"/>.</summary>
 public sealed record DeviceCheck

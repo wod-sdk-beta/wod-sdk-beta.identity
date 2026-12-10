@@ -1,12 +1,12 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One WebAuthn credential (passkey) a user registered: its id, public key and signature counter. Consumed by the
 /// passkey slice; the private key never leaves the user's authenticator.
 /// </summary>
-public sealed class IdentityPasskeyEntity : IKeyedEntity<Guid>
+public sealed class IdentityPasskeyEntity : IEntityWithId<Guid>
 {
     /// <summary>Primary key.</summary>
     public Guid Id { get; set; }

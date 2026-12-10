@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Names the trusted contact failures the account and organization APIs report in <c>identityCode</c> and <c>messageKey</c>.</summary>
 public static class TrustedContactErrorCodeConstants

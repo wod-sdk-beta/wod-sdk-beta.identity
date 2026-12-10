@@ -1,9 +1,9 @@
 using System.Net;
 using AwesomeAssertions;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
 /// <summary>One issuer keeps working as it did, except that a token never names its own tenant.</summary>
 public sealed class SingleIssuerPartitionTests

@@ -4,10 +4,10 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Signals;
 
 /// <summary>What one signal's signature says; every field defaults to what the sender writes for the signal's own body and target.</summary>
 internal sealed record SignalShape

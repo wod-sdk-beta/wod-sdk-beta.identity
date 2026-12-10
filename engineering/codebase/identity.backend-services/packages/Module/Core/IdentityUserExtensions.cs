@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Applies the stamp and lockout column rules shared by the identity slices.</summary>
 internal static class IdentityUserExtensions

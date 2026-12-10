@@ -1,7 +1,7 @@
 using System.Text.Json;
 using OpenIddict.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>What the token claims need to know of a client: its audience and permission namespace, read from the registry.</summary>
 /// <param name="ClientId">The client id.</param>

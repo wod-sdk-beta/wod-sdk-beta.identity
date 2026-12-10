@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>What a trusted contact's verified code offers: a single-use token and the accounts it may sign in as.</summary>
 public sealed record AccountChoice

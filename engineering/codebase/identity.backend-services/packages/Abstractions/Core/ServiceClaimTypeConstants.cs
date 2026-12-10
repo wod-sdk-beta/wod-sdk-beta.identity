@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds the claims of a token between services, beside the person's own (RFC 9068, RFC 8693).</summary>
 public static class ServiceClaimTypeConstants

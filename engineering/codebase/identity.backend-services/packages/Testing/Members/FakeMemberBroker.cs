@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Foundation.Results;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Foundation.Results;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Members;
+namespace WoD.Sdk.Beta.Be.Identity.Members;
 
 /// <summary>
 /// Stands in for Identity's organization members with no instance: the test adds organizations and members, each with a

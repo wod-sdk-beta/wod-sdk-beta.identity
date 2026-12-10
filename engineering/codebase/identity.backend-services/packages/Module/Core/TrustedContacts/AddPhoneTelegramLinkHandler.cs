@@ -1,7 +1,7 @@
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Sets the account's own phone once an <c>add-phone</c> start link's contact proves a number, and tells the person how it went.</summary>
 /// <param name="phones">Sets the phone.</param>

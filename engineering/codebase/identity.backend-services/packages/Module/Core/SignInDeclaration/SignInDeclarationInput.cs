@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>Holds the settings a declaration is built from, read once per request by <see cref="SignInDeclarationService"/>.</summary>
 internal sealed record SignInDeclarationInput

@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>
 /// Keys every stored OTP value with HMAC-SHA256, so a database copy reveals no code, subject or origin and a six-digit

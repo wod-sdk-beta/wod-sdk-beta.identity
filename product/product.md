@@ -5,7 +5,7 @@
 > Our own user store, OIDC provider, hosted sign-in and admin console, shipped in three capability forms under one
 > broker contract. Every product signs in through it instead of wiring Google, Telegram or passwords itself.
 > State and decisions: [context.md](context.md); features: [features/](features/features.md); rules:
-> `wow-two-ws/conventions/development/capability-forms.md`.
+> `wod-ws/conventions/development/capability-forms.md`.
 
 ## Problem
 
@@ -23,7 +23,7 @@
 
 | Form | Ships | Named consumer | State |
 |---|---|---|---|
-| 1 · library | `WoW2.Sdk.Beta.Be.Identity.Module` | the first-ten pilots (email + password, in-process) | code moving out of the be sdk |
+| 1 · library | `WoD.Sdk.Beta.Be.Identity.Module` | the first-ten pilots (email + password, in-process) | code moving out of the be sdk |
 | 2 · self-hosted service | `…Identity.Client` + the `identity` image | Ocharo: its own instance, bot, brand, members and database | planned, P1 |
 | 3 · provided service | `…Identity.Client` | the portfolio: ForeverPin first, then the pilots at launch | planned, after P1 |
 
@@ -32,9 +32,9 @@
   Abstractions, options bound from configuration and overridable in code (Q2, confirmation pending).
 - a Form 1 → 3 move swaps the `Module` package for the `Client`; the Client's brokers delegate to the running server.
 - the service hosts the Form 1 module; no identity logic lives only in the service.
-- Form 3 runs on a WoW2 products host, never the platform's control host; none exists yet (Q4).
+- Form 3 runs on a WoD products host, never the platform's control host; none exists yet (Q4).
 - one instance per isolation boundary — owner, product or residency (D2); one person per instance (D3).
-- the image follows the deployment descriptor (`wow-two-ws/conventions/deployment/descriptor/deploy-descriptor.md`).
+- the image follows the deployment descriptor (`wod-ws/conventions/deployment/descriptor/deploy-descriptor.md`).
 - apps integrate through the one `Client` whatever the form; it replaces Ocharo's SSO client, Desk's integration
   tickets and every per-app session client.
 
@@ -44,16 +44,16 @@
 
 | Package | Holds | Used by |
 |---|---|---|
-| `WoW2.Sdk.Beta.Be.Identity.Abstractions` | the contract: brokers, models, events, claim constants, errors | every form; product Domain and Application layers |
+| `WoD.Sdk.Beta.Be.Identity.Abstractions` | the contract: brokers, models, events, claim constants, errors | every form; product Domain and Application layers |
 | `…Identity.Auth` | store-less auth: cookies, API keys, allowlist, guest, JWT validation, the session facade | Module, Client; API resources |
 | `…Identity.Module` | Form 1: the store, slices, SQL migrations, OTP channels, passkeys, TOTP | Form 1 products; the service |
 | `…Identity.Client` | Forms 2/3: OIDC client, HTTP brokers, sign-out and webhook receivers | Form 2 and 3 products |
 | `…Identity.Providers` | upstream social sign-in: 17 OAuth providers, Google ID token | products that need them; the service |
 | `…Identity.Server` | the OIDC server: OpenIddict, keys and JWKS, client registry, back-channel sender | the service |
 | `…Identity.Testing` | fakes, personas, code sink, the conformance base | test projects |
-| `@wow-two-beta/fe-identity` | contract mirror, embeddable components and widgets, forward to the hosted pages | product frontends; `apps/web` |
+| `@wod-beta/fe-identity` | contract mirror, embeddable components and widgets, forward to the hosted pages | product frontends; `apps/web` |
 
-- the contract references only the kernel `WoW2.Sdk.Beta.Be.Abstractions` (`Result`, `AppError`, `IEvent`,
+- the contract references only the kernel `WoD.Sdk.Beta.Be.Abstractions` (`Result`, `AppError`, `IEvent`,
   `ICurrentUserService`); the be sdk never references an Identity package.
 - session and transport strategies (`auth`) stay in `@wow-two-beta/fe`.
 - the package graph and the service's role: [architecture](../engineering/architecture/architecture.md).
@@ -136,7 +136,7 @@ group in [features/](features/features.md); state per group in `engineering/plan
 5. P2 across the vector; then Form 3 for the portfolio, starting with ForeverPin and the pilots.
 
 - each phase lands as version-track entries in `engineering/planning/`; the cross-capability order stays in
-  `wow-two-ws/docs/platform-apps.md`.
+  `wod-ws/docs/platform-apps.md`.
 
 ---
 

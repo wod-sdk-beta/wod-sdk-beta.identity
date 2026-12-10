@@ -34,4 +34,4 @@ switch (_currentUser.Kind)
 - Singleton and request-safe: it retains no principal between requests.
 - Outside an HTTP request it reports anonymous with a null id, so background saves remain unstamped.
 - Audit and soft-delete interceptors read this same service on every save.
-- `ICurrentUserService` and `UserKind` ship in the BCL-only kernel `WoW2.Sdk.Beta.Be.Abstractions` (`wow-two-sdk-beta.be/engineering/codebase/wow-two-sdk-beta-be/src/Abstractions/abstractions.md`), same namespace; core's Audit, SoftDelete and Idempotency code reads them there.
+- `ICurrentUserService` and `UserKind` ship in the BCL-only kernel `WoD.Sdk.Beta.Be.Abstractions` (`wod-sdk-beta.be/engineering/codebase/wod-sdk-beta-be/src/Abstractions/abstractions.md`), same namespace; core's Audit, SoftDelete and Idempotency code reads them there.

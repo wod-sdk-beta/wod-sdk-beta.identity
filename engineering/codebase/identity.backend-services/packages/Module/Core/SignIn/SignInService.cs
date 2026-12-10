@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Lockout;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.TwoFactor;
+using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
+using WoD.Sdk.Beta.Be.Identity.Core.Passkeys;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
 /// <summary>
 /// Provides sign-in orchestration: lockout → password → preconditions → second factor → principal. The result carries a

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>Accesses <c>identity_app_notices</c> and <c>identity_notice_mutes</c> through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

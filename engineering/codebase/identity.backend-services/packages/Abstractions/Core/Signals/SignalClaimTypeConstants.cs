@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
 /// <summary>Holds what a revocation signal's signature carries: a short JWT signed with the issuer's token key.</summary>
 public static class SignalClaimTypeConstants

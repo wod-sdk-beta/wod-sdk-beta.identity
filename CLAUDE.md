@@ -1,4 +1,4 @@
-# wow-two-sdk-beta.identity
+# wod-sdk-beta.identity
 
 Our own identity: user store, OIDC provider, hosted sign-in and admin console, shipped as an SDK library, a self-hosted image or a provided service.
 
@@ -14,7 +14,7 @@ Our own identity: user store, OIDC provider, hosted sign-in and admin console, s
 product/                 ← the capability (no code): product · context · features · flows · brand
 engineering/             ← the HOW
 ├── architecture/        ← architecture · contract · package-registry · decisions/ · flows/
-├── development/         ← this repo's dev guidelines (defer to wow-two-ws/conventions/)
+├── development/         ← this repo's dev guidelines (defer to wod-ws/conventions/)
 ├── planning/            ← backlog.md + version-track/v{X.Y}/ (newest = active; drives the image version only)
 ├── deployment/          ← deploy.yml · Dockerfile · docker-compose.yml · deployment.md
 ├── research/ · scripts/ ← analyses · release helpers publish-packages.yml calls
@@ -25,7 +25,7 @@ engineering/             ← the HOW
 
 ## Rules
 
-- Shape: wow-two-ws/conventions/development/repo/structure/domain-structure.md; repo-specific deltas only in `engineering/development/`.
+- Shape: wod-ws/conventions/development/repo/structure/domain-structure.md; repo-specific deltas only in `engineering/development/`.
 - The contract lives in `packages/Abstractions`; Module (Form 1) and Client (Forms 2/3) implement it, and
   `Identity.Tests.Conformance` runs each broker suite (in `packages/Testing`) against both. No broker exists yet: the
   moved code exposes services and store ports (`engineering/architecture/contract.md` § Status).

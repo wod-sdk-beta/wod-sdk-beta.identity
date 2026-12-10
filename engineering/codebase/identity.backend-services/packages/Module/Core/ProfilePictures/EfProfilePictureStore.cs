@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>Keeps profile pictures in <c>identity_profile_pictures</c> through <see cref="IdentityDbContext"/>; the version is the content's SHA-256, first 16 hex digits.</summary>
 /// <param name="context">The identity context.</param>

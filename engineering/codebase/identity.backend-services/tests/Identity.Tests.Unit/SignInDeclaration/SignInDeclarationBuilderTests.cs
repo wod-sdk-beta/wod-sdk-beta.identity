@@ -1,11 +1,11 @@
 using AwesomeAssertions;
 using Microsoft.Net.Http.Headers;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.SignInDeclaration;
 
 /// <summary>
 /// The declaration built from its settings: each method only while it is on, in order, its fields named as the requests

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>Names the outcomes a caller records per notice; the first three come back as <see cref="AppNoticeDelivery.Status"/>.</summary>
 public static class AppNoticeStatusConstants

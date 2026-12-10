@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>Defines delivery-channel seam — one implementation per channel; <see cref="IOtpService.CreateAsync(string, string, CancellationToken)"/> does not deliver, the caller picks the handler and forwards the envelope.</summary>
 public interface IOtpDeliveryHandler

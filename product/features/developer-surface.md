@@ -6,7 +6,7 @@
 
 - the host CLI: `keys generate` and `admin create` (the instance admin, once per instance, idempotent for that person).
 - the `Client` package: one registration, cookie session, claims, CSRF, back-channel sign-out (P1).
-- `@wow-two-beta/fe-identity`: embeddable components and widgets — phone + code, Telegram link step, password with
+- `@wod-beta/fe-identity`: embeddable components and widgets — phone + code, Telegram link step, password with
   meter, provider buttons, passkey, MFA, account parts — or a forward of the flow to the hosted pages
   (P1 phone, code and link; the rest P2).
 - the fe sdk's `accountMenu` reads the session and links to the hosted account page.

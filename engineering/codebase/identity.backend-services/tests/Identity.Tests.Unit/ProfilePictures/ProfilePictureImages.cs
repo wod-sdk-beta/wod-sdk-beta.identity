@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 using SkiaSharp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.ProfilePictures;
 
 /// <summary>Builds the test uploads in code — encoded images, metadata segments, forged headers — and reads the WebP back.</summary>
 internal static class ProfilePictureImages

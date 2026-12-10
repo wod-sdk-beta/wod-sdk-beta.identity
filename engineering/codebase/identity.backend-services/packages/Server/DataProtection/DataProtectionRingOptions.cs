@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.DataProtection;
+namespace WoD.Sdk.Beta.Be.Identity.DataProtection;
 
 /// <summary>Holds the instance's Data Protection ring settings: its application name and the certificates that wrap it.</summary>
 /// <remarks>Set in code with <c>.AddDataProtectionRing(o => …)</c> or in the host section <c>Identity:DataProtection</c>, which is applied last.</remarks>

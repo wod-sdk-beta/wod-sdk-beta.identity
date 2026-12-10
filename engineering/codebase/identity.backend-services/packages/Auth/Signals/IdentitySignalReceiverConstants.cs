@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Holds the names the signal receiver registers under.</summary>
 public static class IdentitySignalReceiverConstants
@@ -7,5 +7,5 @@ public static class IdentitySignalReceiverConstants
     public const string ReceiverName = "identity-signals";
 
     /// <summary>Holds the request item marking a signal whose signature couldn't be checked yet, such as with the issuer's discovery down.</summary>
-    internal const string UncheckableItem = "WoW.Two.Sdk.Beta.Be.Identity.Signals.Uncheckable";
+    internal const string UncheckableItem = "WoD.Sdk.Beta.Be.Identity.Signals.Uncheckable";
 }

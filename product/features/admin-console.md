@@ -17,6 +17,6 @@
 - impersonation with a visible banner and an audit row (P3).
 - operations: OpenTelemetry meters and `/health` from P1 (decided 2026-10-25).
 - layout: the Wheelhouse shell for now, sections in the sidebar menu and page actions in the top bar; reviewed and
-  refined once the wow2 console runs (decided 2026-10-27).
-- the management screens ship in `@wow-two-beta/fe-identity`'s `./admin` export; `apps/web` composes them into the
+  refined once the wod console runs (decided 2026-10-27).
+- the management screens ship in `@wod-beta/fe-identity`'s `./admin` export; `apps/web` composes them into the
   console, and a central services console or a product's admin page imports the same export (decided 2026-10-26).

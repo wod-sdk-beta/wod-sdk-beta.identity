@@ -1,8 +1,8 @@
-using WoW.Two.Sdk.Beta.Be.Foundation.Naming;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Foundation.Naming;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
 /// <summary>
 /// Provides the email slice: confirmation of the current address and a token-verified move to a new one. Confirmation

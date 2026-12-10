@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Comms.Email;
+using WoD.Sdk.Beta.Be.Comms.Email;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>
 /// Provides the account emails — confirmation and password reset — composed from <see cref="UserAccountEmailSettings"/>

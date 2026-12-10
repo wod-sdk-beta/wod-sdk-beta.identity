@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../../../conventions/deployment/descriptor/deploy.schema.json
 # What the Identity domain deploys: one service hosting the Form 1 module, its HTTP API, the hosted pages and the admin
-# console. Format and rules: wow-two-ws/conventions/deployment/descriptor/deploy-descriptor.md. Hostnames, secrets
+# console. Format and rules: wod-ws/conventions/deployment/descriptor/deploy-descriptor.md. Hostnames, secrets
 # and environments live in Wheelhouse targets, never here. Paths are relative to engineering/.
 descriptor: 2
 product: identity

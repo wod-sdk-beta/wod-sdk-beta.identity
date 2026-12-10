@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>
 /// Provides one-time-code creation and verification. The store receives digests only (<see cref="OtpCodeHasher"/>);

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Authorization;
+using WoD.Sdk.Beta.Be.Identity.Bff.Authorization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Adds the BFF's organization checks to an authorization policy; <c>AddIdentityBff</c> registers their handlers.</summary>
 public static class BffAuthorizationPolicyBuilderExtensions

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Judges the return URLs the account API carries through its emails: local paths only, so a link never becomes an open redirect.</summary>
 public static class AccountReturnUrl

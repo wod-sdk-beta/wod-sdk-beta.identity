@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>An <c>add-phone</c> start link, or why none was made.</summary>
 public sealed record OwnPhoneLinkResult

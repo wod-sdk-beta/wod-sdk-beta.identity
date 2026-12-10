@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Holds the bot's built-in wording for <c>en</c>, <c>ru</c> and <c>uz</c>; configured texts override it.</summary>
 internal static class TelegramBotMessageConstants

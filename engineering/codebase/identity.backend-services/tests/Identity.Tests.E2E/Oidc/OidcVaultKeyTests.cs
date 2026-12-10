@@ -2,9 +2,9 @@ using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.DataProtection;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.DataProtection;
+using WoD.Sdk.Beta.Be.Identity.Keys;
 
 namespace Identity.Tests.E2E.Oidc;
 

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>A notice the bot sends to a chat about an account (<see cref="ITelegramNoticeSender"/>).</summary>
 public sealed record TelegramNotice

@@ -12,7 +12,7 @@ root=$(git rev-parse --show-toplevel)
 pending=()
 for project in "$root"/engineering/codebase/*.backend-services/packages/*/*.csproj; do
   assembly=$(basename "$project" .csproj)
-  pending+=("$(tr '[:upper:]' '[:lower:]' <<< "${assembly/WoW.Two.Sdk./WoW2.Sdk.}")")
+  pending+=("$(tr '[:upper:]' '[:lower:]' <<< "$assembly")")
 done
 deadline=$((SECONDS + timeout))
 

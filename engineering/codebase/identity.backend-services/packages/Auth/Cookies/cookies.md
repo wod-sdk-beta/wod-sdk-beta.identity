@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.Cookies
+# WoD.Sdk.Beta.Be.Identity.Cookies
 
 > Cookie auth with secure defaults: `HttpOnly`, `SameSite=Lax`, `SecurePolicy=Always`.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.Cookies
+dotnet add package WoD.Sdk.Beta.Be.Identity.Cookies
 ```
 
 ## Set up

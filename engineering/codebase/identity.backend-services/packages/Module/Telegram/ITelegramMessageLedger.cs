@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// Defines persistence of the bot's message ledger: the codes and notices it sent, when each is cleaned up, and the inline

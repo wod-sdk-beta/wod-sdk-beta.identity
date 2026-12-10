@@ -1,6 +1,6 @@
 using System.Security.Cryptography.X509Certificates;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Keys;
+namespace WoD.Sdk.Beta.Be.Identity.Keys;
 
 /// <summary>Holds the OIDC server's certificates by role, several per role during a rotation, and picks the active one by date.</summary>
 /// <param name="Signing">The signing certificates.</param>

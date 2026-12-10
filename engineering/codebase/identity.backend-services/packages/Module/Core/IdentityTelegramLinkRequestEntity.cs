@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One pending start link of the instance's bot (<c>identity_telegram_link_requests</c>): <c>t.me/{bot}?start={token}</c>

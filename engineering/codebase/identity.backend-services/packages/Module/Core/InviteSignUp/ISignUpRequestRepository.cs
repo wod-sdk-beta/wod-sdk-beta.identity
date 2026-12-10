@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Defines persistence of invitation sign-ups waiting for the bot; finishing one and signing its browser in are conditional, so each happens once.</summary>
 public interface ISignUpRequestRepository

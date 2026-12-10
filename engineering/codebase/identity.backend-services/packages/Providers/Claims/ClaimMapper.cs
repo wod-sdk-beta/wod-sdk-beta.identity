@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Claims;
+namespace WoD.Sdk.Beta.Be.Identity.Claims;
 
 /// <summary>Maps provider claims to the SDK's canonical claims.</summary>
 public sealed class ClaimMapper : IClaimsTransformation
@@ -16,7 +16,7 @@ public sealed class ClaimMapper : IClaimsTransformation
         _options = options;
     }
 
-    /// <summary>Adds the <c>wt:*</c> claims for the principal's provider; returns it unchanged when already normalized, no provider claim exists, or no spec matches.</summary>
+    /// <summary>Adds the <c>wod:*</c> claims for the principal's provider; returns it unchanged when already normalized, no provider claim exists, or no spec matches.</summary>
     /// <param name="principal">Authenticated principal to normalize.</param>
     public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {

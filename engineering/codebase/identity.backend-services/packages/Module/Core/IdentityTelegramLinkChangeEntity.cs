@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One pending change of a phone number's Telegram link (<c>identity_telegram_link_changes</c>): another Telegram account

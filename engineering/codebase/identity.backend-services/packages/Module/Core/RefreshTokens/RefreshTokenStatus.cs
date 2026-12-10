@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 
 /// <summary>The outcomes of a refresh-token redemption.</summary>
 public enum RefreshTokenStatus

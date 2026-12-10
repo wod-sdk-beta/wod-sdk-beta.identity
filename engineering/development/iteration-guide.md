@@ -1,9 +1,9 @@
-# wow-two-sdk-beta.identity — Iteration Guide
+# wod-sdk-beta.identity — Iteration Guide
 
 *Last updated: 2026-10-26*
 
 > How a slice moves here: plan → implement → verify → consolidate → close. Repo-specific deltas only; the shared
-> shape: wow-two-ws/conventions/planning/version-track/version-track.md.
+> shape: wod-ws/conventions/planning/version-track/version-track.md.
 
 - plan: take the next items from `planning/backlog.md` into the newest `planning/version-track/v{X.Y}/`.
 - implement: contract first in `Abstractions`, then the Module and the Client behind it, then `fe-identity`.

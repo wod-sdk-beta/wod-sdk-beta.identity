@@ -1,6 +1,6 @@
 using SkiaSharp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>
 /// Turns an uploaded profile picture into the one square WebP the instance keeps, with SkiaSharp: the type by leading bytes,

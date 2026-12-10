@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passkeys;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passkeys;
 
 /// <summary>Represents a started WebAuthn ceremony: options for the browser and the sealed state to send back.</summary>
 public sealed record PasskeyCeremonyModel

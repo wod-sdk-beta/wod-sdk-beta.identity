@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Represents an invitation found by its link's token, with its organization and where it stands.</summary>
 public sealed record InvitationLookup

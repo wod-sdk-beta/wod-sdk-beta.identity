@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Identity.Signals;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Authorization;
 
 /// <summary>
 /// Requires Identity to confirm the request's bearer token right now. It handles itself, so a host registers no handler for a

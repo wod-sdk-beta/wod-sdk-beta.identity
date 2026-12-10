@@ -1,7 +1,7 @@
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>A host environment for key tests: <c>Development</c> unless set otherwise.</summary>
 internal sealed class TestHostEnvironment : IHostEnvironment

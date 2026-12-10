@@ -4,7 +4,7 @@ import {
   SignInMethodIdConstants,
   type SignInMethodDto,
   type SignInOptionsDto,
-} from '@wow-two-beta/fe-identity/contracts';
+} from '@wod-beta/fe-identity/contracts';
 import { SignInMethodId, type SignInMethod, type SignInOptions } from '../../domain/account';
 import { accountApi } from './AccountApi';
 

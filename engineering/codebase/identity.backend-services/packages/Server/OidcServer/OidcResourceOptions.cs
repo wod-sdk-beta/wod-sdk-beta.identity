@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// One API a service token may be issued for: a service, or one instance of it, with its audience and the scopes it

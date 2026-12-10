@@ -1,4 +1,4 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Notices;
+using WoD.Sdk.Beta.Be.Identity.Notices;
 
 namespace Identity.Tests.Conformance.Notices;
 

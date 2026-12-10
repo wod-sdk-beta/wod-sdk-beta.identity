@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>Holds the values of <see cref="OidcClientOptions.Grants"/>.</summary>
 public static class OidcClientGrantConstants

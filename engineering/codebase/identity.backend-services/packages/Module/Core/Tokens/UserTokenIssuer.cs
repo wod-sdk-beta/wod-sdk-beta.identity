@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 
 /// <summary>
 /// Issues stateless purpose tokens (email confirmation, password reset, email change) and verifies them. A purpose may be
@@ -95,7 +95,7 @@ public sealed class UserTokenIssuer
     {
         var material = string.Join(
             '\n',
-            "wow2.identity.token.v1",
+            "wod.identity.token.v1",
             purpose,
             user.Id.ToString(),
             user.SecurityStamp ?? string.Empty,

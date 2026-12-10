@@ -9,13 +9,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2ClientCredentials;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2TokenExchange;
-using WoW.Two.Sdk.Beta.Be.Identity.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.CurrentPrincipal;
-using WoW.Two.Sdk.Beta.Be.Identity.CurrentUser;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2ClientCredentials;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2TokenExchange;
+using WoD.Sdk.Beta.Be.Identity.Authorization;
+using WoD.Sdk.Beta.Be.Identity.CurrentPrincipal;
+using WoD.Sdk.Beta.Be.Identity.CurrentUser;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
 namespace Identity.Tests.E2E.Oidc;
 

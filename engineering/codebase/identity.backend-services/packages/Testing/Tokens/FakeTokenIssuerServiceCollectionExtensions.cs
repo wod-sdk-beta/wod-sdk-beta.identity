@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Testing;
+namespace WoD.Sdk.Beta.Be.Identity.Testing;
 
 /// <summary>Registers a <see cref="FakeTokenIssuer"/> on a host under test.</summary>
 public static class FakeTokenIssuerServiceCollectionExtensions

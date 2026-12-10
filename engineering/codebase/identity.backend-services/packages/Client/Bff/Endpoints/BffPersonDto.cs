@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
 
 /// <summary>Represents the signed-in person, from the instance's ID token.</summary>
 public sealed record BffPersonDto

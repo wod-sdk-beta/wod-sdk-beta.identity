@@ -2,7 +2,7 @@ using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using OpenIddict.Server;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.Keys;
 
 namespace Identity.Tests.E2E.Oidc;
 

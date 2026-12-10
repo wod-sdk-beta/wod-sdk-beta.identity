@@ -2,9 +2,9 @@ using System.Net;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
 /// <summary>Drives discovery through <see cref="JwtOptions.BackchannelHttpHandler"/>: when an issuer's documents are fetched, and when again.</summary>
 public sealed class TrustedIssuerDiscoveryTests

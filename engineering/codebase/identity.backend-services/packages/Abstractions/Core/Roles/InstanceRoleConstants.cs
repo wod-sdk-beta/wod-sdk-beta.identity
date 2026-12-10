@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>
 /// Holds the fixed instance role catalog: roles over the instance itself, held beside any organization role. They open the

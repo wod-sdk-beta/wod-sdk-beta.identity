@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Channels;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Core.Channels;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
 /// <summary>Offers a person's confirmed email address as an <see cref="OtpChannelNameConstants.Email"/> channel.</summary>
 public sealed class EmailVerifiedChannelSource : IUserVerifiedChannelSource

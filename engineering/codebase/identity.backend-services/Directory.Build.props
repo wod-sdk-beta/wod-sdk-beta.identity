@@ -2,7 +2,7 @@
 
   <!--
     Solution-wide build defaults for the Identity domain (.NET 11). The folder decides the role:
-      packages/  the NuGet family WoW2.Sdk.Beta.Be.Identity.* — packable, XML docs, warnings as errors
+      packages/  the NuGet family WoD.Sdk.Beta.Be.Identity.* — packable, XML docs, warnings as errors
       service/   the deployable host — not packable
       tests/     the test tiers — not packable
     Per-project .csproj files stay minimal: they declare only references and a package description.
@@ -24,7 +24,7 @@
     Versions. A package release passes -p:Version (from the newest be-v* tag, engineering/scripts/next-version.sh),
     which wins over everything here. The image build passes APP_VERSION (X.Y.Z from the version track). A local
     build reports 0.0.0-dev. AssemblyVersion stays 11.0.0.0 so a patch never breaks binding.
-    See wow-two-ws/conventions/development/repo/structure/domain-structure.md § Releases.
+    See wod-ws/conventions/development/repo/structure/domain-structure.md § Releases.
   -->
   <PropertyGroup>
     <Version Condition="'$(Version)' == '' and '$(APP_VERSION)' != ''">$(APP_VERSION)</Version>
@@ -35,16 +35,16 @@
   <!-- The NuGet family: one version line, MIT, symbols, Source Link, a README beside each csproj. -->
   <PropertyGroup Condition="'$(IsDomainPackage)' == 'true'">
     <IsPackable>true</IsPackable>
-    <PackageId>$(MSBuildProjectName.Replace('WoW.Two.Sdk.', 'WoW2.Sdk.'))</PackageId>
-    <Authors>WoW 2.0</Authors>
-    <Company>WoW 2.0</Company>
+    <PackageId>$(MSBuildProjectName)</PackageId>
+    <Authors>WoD</Authors>
+    <Company>WoD</Company>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wow-two-sdk-beta/wow-two-sdk-beta.identity</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/wow-two-sdk-beta/wow-two-sdk-beta.identity</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/wod-sdk-beta/wod-sdk-beta.identity</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/wod-sdk-beta/wod-sdk-beta.identity</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>wow2;sdk;identity</PackageTags>
+    <PackageTags>wod;sdk;identity</PackageTags>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

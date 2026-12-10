@@ -1,10 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.Admin;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Fluent builder returned by <c>AddUserAccounts</c>; each <c>.AddX()</c> opts a slice into the registration.</summary>
 public sealed class IdentityBuilder

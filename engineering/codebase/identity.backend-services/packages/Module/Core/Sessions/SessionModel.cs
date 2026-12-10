@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>Carries one live session of a person, as their session list shows it.</summary>
 public sealed record SessionModel

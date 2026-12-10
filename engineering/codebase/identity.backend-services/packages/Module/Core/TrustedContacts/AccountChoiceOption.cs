@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>One account a trusted contact's verified number may sign in as: their own, or one trusting them.</summary>
 public sealed record AccountChoiceOption

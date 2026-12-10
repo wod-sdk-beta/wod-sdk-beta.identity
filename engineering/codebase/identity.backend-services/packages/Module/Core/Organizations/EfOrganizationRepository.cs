@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>Accesses organizations and memberships through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

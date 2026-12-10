@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One sign-up a browser started from an invitation (<c>identity_sign_up_requests</c>): the name and processed picture it

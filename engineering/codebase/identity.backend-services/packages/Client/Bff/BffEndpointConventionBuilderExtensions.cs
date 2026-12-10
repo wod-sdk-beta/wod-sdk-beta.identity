@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Adds the BFF's organization checks to an endpoint or a route group.</summary>
 public static class BffEndpointConventionBuilderExtensions

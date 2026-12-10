@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Data.Migrations.Bespoke;
+using WoD.Sdk.Beta.Be.Data.Migrations.Bespoke;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds where the Module's identity schema lives: the connection, the PostgreSQL schema and its owner kind.</summary>
 /// <remarks>

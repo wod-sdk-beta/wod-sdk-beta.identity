@@ -127,7 +127,7 @@ services.AddHttpClient("files").AddOAuth2TokenExchange(o => { o.TokenEndpoint = 
 
 ## Tests
 
-- `FakeTokenIssuer` in `WoW2.Sdk.Beta.Be.Identity.Testing` signs person, service and exchanged tokens, so a consumer tests with no Identity.
+- `FakeTokenIssuer` in `WoD.Sdk.Beta.Be.Identity.Testing` signs person, service and exchanged tokens, so a consumer tests with no Identity.
 
 ## Differences from T8
 

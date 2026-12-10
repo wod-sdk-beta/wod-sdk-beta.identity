@@ -1,4 +1,4 @@
-# WoW.Two.Sdk.Beta.Be.Identity.PasswordHashing.Argon2
+# WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2
 
 > Argon2id password hasher — drops into ASP.NET Core Identity as `IPasswordHasher<TUser>`. Replaces PBKDF2.
 
@@ -12,7 +12,7 @@ sets another bound; size the container for that many hashes beside the runtime.
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.PasswordHashing.Argon2
+dotnet add package WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2
 ```
 
 ## Usage

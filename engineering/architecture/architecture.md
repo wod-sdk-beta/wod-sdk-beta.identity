@@ -1,4 +1,4 @@
-# wow-two-sdk-beta.identity — Architecture
+# wod-sdk-beta.identity — Architecture
 
 *Last updated: 2026-10-28*
 
@@ -36,12 +36,12 @@ Arrows read "references"; every product also references core.
 
 ```mermaid
 flowchart BT
-  subgraph CORE["core repo · wow-two-sdk-beta.be"]
+  subgraph CORE["core repo · wod-sdk-beta.be"]
     K["Be.Abstractions · kernel<br/>Result · AppError · IEvent · ICurrentUserService"]
     C["Be · core"]
     BTS["Be.Testing"]
   end
-  subgraph ID["this repo · wow-two-sdk-beta.identity"]
+  subgraph ID["this repo · wod-sdk-beta.identity"]
     IA["Identity.Abstractions<br/>brokers · models · events · claims · errors"]
     AU["Identity.Auth<br/>cookies · API keys · JWT · guest · current user · session facade"]
     MO["Identity.Module<br/>store · slices · SQL migrations · OIDC tables · OTP · passkeys"]
@@ -76,9 +76,9 @@ flowchart BT
 | edge | `Auth` | contract, core |
 | forms | `Module` · `Client` | edge, contract, core |
 | extension | `Providers` · `Server` | forms or core |
-| test kit | `Testing` | contract, edge, `WoW2.Sdk.Beta.Be.Testing` |
+| test kit | `Testing` | contract, edge, `WoD.Sdk.Beta.Be.Testing` |
 | service | `service/Identity.Api` | any package above, by `ProjectReference` |
-| fe | `@wow-two-beta/fe-identity` | peers `@wow-two-beta/fe` and `vue`; exports `./contracts`, `./kit`, `./admin` |
+| fe | `@wod-beta/fe-identity` | peers `@wow-two-beta/fe` and `vue`; exports `./contracts`, `./kit`, `./admin` |
 
 - core and the kernel never reference an Identity package; another domain references `Identity.Abstractions` only.
 - a Form 3 product pulls none of OpenIddict, Fido2, Otp.NET, Argon2, Telegram.Bot or the OAuth set; a Form 1 product
@@ -126,13 +126,13 @@ flowchart BT
 ## Own hosts
 
 An owner runs Identity one of two ways (decided 2026-10-27): it pulls the default image and configures it, or it
-composes the packages in a host of its own. Ocharo runs the default image; wow2's own instance gets its own host image
+composes the packages in a host of its own. Ocharo runs the default image; wod's own instance gets its own host image
 later, in a platform repository.
 
 | Path | For | Takes | Builds |
 |---|---|---|---|
 | default image | an owner whose needs fit configuration | the `identity` image and its settings | nothing |
-| own host | an owner needing code the default lacks | the NuGet family and `@wow-two-beta/fe-identity` | a thin host: the registration, its pages, its extras |
+| own host | an owner needing code the default lacks | the NuGet family and `@wod-beta/fe-identity` | a thin host: the registration, its pages, its extras |
 
 - fits today: every capability is a package (Module, Server, Providers, Auth), feature switches are configuration in
   every form (Q51), and `keys generate` already lives in the Server package.
@@ -172,6 +172,6 @@ later, in a platform repository.
 - OIDC clients and the first admin come from configuration, never from migrations; reference rows the code needs in
   every environment are idempotent upserts in the set.
 - a per-product instance (Ocharo's) is a service of the product: the image pinned by tag, its set in the product's
-  database, schema `identity`. A shared instance (wow2's) is a Wheelhouse product of its own, with its own database.
+  database, schema `identity`. A shared instance (wod's) is a Wheelhouse product of its own, with its own database.
 - never two instances on one identity schema: a database per instance by default, a schema per instance allowed.
 - evidence and the table inventory: [T10](../research/identity-analysis-2026-10/t10-schema-migrations.md).

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>
 /// A person's mute of an app's notices (<c>identity_notice_mutes</c>), from the notice's mute button, or of every app's

@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using AwesomeAssertions;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>A client's service grants: what its registration permits, and what the boot refuses in the registry.</summary>
 public sealed class OidcServiceAccessRegistrationTests

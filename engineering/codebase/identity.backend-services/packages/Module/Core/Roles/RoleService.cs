@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using WoW.Two.Sdk.Beta.Be.Foundation.Naming;
+using WoD.Sdk.Beta.Be.Foundation.Naming;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>Provides role administration: create, rename, delete and find roles, and manage the claims a role grants.</summary>
 /// <param name="repository">The role repository.</param>

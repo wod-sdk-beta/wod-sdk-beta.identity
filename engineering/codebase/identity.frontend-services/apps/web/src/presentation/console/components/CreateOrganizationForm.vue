@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { readIdentityCode } from '@wow-two-beta/fe-identity/kit';
+import { readIdentityCode } from '@wod-beta/fe-identity/kit';
 import { useAppForm } from '@wow-two-beta/fe/forms-engine/house';
 import { ApiFailureExtensions, type ApiFailure } from '@wow-two-beta/fe/foundation/http';
 import { AppErrorType, type AppError, type Result } from '@wow-two-beta/fe/foundation/results';

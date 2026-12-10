@@ -1,4 +1,4 @@
-# WoW2.Sdk.Beta.Be.Identity.Server
+# WoD.Sdk.Beta.Be.Identity.Server
 
 The OpenID Connect provider the Identity service runs over the Form 1 module: OpenIddict 7.7.2 with its EF Core stores
 on the Module's `IdentityDbContext`, the pass-through endpoints on the Module's sign-in session, the client registry

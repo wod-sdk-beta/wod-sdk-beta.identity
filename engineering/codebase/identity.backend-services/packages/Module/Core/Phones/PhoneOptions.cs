@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 /// <summary>Holds which phone numbers the instance accepts.</summary>
 /// <remarks>

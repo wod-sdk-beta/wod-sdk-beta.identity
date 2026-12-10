@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.Twitter
+# WoD.Sdk.Beta.Be.Identity.OAuth.Twitter
 
 > X (Twitter) OAuth 2.0 provider with PKCE via `AspNet.Security.OAuth.Twitter`. Scheme `Twitter`.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.OAuth.Twitter
+dotnet add package WoD.Sdk.Beta.Be.Identity.OAuth.Twitter
 ```
 
 ## Usage
@@ -26,7 +26,7 @@ Defaults to `tweet.read users.read` when no scopes are passed; supply scopes to 
 
 ## Baseline
 
-`SaveTokens=true` + scope merge + `wt:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
+`SaveTokens=true` + scope merge + `wod:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
 
 ## Quirk
 

@@ -1,10 +1,10 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.AccessChanges;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 
 /// <summary>
 /// Provides the personal-data rights of an account: export everything the SDK and the product hold for the user, and

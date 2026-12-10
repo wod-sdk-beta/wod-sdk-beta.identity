@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Bff.Antiforgery;
+using WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Bff;
 
 /// <summary>The session's parts: the encrypted payload, the cache store, the reference-only cookie, the return URL, the antiforgery token and the session answer.</summary>
 public sealed class BffSessionPartsTests

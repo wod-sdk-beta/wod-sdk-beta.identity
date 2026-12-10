@@ -1,9 +1,9 @@
 using System.Security.Cryptography.X509Certificates;
 using AwesomeAssertions;
 using Microsoft.Extensions.Time.Testing;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.Keys;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>The service's <c>keys generate</c> command: one PEM bundle on standard output, a summary or the usage on standard error.</summary>
 public sealed class SigningKeyCommandTests

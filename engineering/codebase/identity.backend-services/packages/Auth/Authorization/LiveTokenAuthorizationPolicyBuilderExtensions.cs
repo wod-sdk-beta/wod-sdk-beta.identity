@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Authorization;
 
 /// <summary>Builds the authorization policy that asks Identity about a token on the request.</summary>
 public static class LiveTokenAuthorizationPolicyBuilderExtensions

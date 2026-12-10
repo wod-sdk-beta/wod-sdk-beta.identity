@@ -2,9 +2,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp.TelegramGateway;
+namespace WoD.Sdk.Beta.Be.Identity.Otp.TelegramGateway;
 
 /// <summary>
 /// Handles <see cref="OtpDeliveryEnvelopeModel"/> deliveries through the Telegram Gateway API, which sends the code to
@@ -19,7 +19,7 @@ public sealed class TelegramGatewayOtpDeliveryHandler(
     OtpOptions otpOptions) : IOtpDeliveryHandler
 {
     /// <summary>The named <see cref="HttpClient"/> this handler uses.</summary>
-    public const string HttpClientName = "wow2.otp.telegram-gateway";
+    public const string HttpClientName = "wod.otp.telegram-gateway";
 
     /// <inheritdoc />
     public async Task<OtpDeliveryResult> SendAsync(OtpDeliveryEnvelopeModel envelope, CancellationToken cancellationToken = default)

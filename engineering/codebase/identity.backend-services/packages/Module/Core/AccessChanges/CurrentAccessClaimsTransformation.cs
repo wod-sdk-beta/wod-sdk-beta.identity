@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.AccessChanges;
+namespace WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 
 /// <summary>
 /// Keeps a cookie's roles and permissions current: a role change signs nobody out, so each request's principal is rebuilt from

@@ -1,8 +1,8 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests;
+namespace WoD.Sdk.Beta.Be.Identity.Tests;
 
 /// <summary>Identity core vertical — create → find → delete a user, and case-insensitive duplicate rejection, over PostgreSQL.</summary>
 public sealed class UserAccountServiceTests

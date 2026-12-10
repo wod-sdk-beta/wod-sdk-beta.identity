@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// Checks text against Telegram's HTML subset (<c>parse_mode</c> <c>HTML</c>) before it is sent, so a caller hears of a broken

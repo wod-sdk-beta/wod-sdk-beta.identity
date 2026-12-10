@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Jwt;
 
 /// <summary>Finds an issuer <see cref="JwtOptions.TrustedIssuers"/> doesn't list, so a new issuer needs no restart.</summary>
 /// <remarks>

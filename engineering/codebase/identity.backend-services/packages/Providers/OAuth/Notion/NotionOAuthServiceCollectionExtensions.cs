@@ -1,9 +1,9 @@
 using AspNet.Security.OAuth.Notion;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.OAuth.Extensions;
+using WoD.Sdk.Beta.Be.Identity.OAuth.Extensions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OAuth.Notion;
+namespace WoD.Sdk.Beta.Be.Identity.OAuth.Notion;
 
 /// <summary>Notion OAuth provider.</summary>
 public static class NotionOAuthServiceCollectionExtensions

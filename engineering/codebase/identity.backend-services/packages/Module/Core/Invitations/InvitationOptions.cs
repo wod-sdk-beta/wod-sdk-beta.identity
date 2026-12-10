@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Holds how long an invitation stays redeemable and where its link leads.</summary>
 /// <remarks>Set in code with <c>.AddInvitations(o => …)</c> or in the host section <c>Identity:Invitations</c>, which is applied last.</remarks>

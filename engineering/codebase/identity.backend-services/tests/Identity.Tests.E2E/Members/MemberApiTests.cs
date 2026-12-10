@@ -5,10 +5,10 @@ using AwesomeAssertions;
 using Identity.Tests.E2E.Notices;
 using Identity.Tests.E2E.PhoneSignIn;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
-using WoW.Two.Sdk.Beta.Be.Identity.Members;
-using WoW.Two.Sdk.Beta.Be.Testing;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Members;
+using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E.Members;
 

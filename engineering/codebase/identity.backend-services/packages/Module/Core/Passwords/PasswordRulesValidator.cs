@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Validates a candidate password against the configured <see cref="PasswordOptions"/>.</summary>
 /// <param name="options">Identity options carrying the password rules.</param>

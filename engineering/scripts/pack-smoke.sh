@@ -33,20 +33,20 @@ cat > "$consumer/Consumer.csproj" <<XML
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="WoW2.Sdk.Beta.Be.Identity.Module" Version="$version" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be.Identity.Client" Version="$version" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be.Identity.Providers" Version="$version" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be.Identity.Testing" Version="$version" />
+    <PackageReference Include="WoD.Sdk.Beta.Be.Identity.Module" Version="$version" />
+    <PackageReference Include="WoD.Sdk.Beta.Be.Identity.Client" Version="$version" />
+    <PackageReference Include="WoD.Sdk.Beta.Be.Identity.Providers" Version="$version" />
+    <PackageReference Include="WoD.Sdk.Beta.Be.Identity.Testing" Version="$version" />
   </ItemGroup>
 </Project>
 XML
 
 cat > "$consumer/Program.cs" <<CS
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
-using WoW.Two.Sdk.Beta.Be.Identity.Claims;
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Claims;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
 var formOne = new ServiceCollection();
 formOne.AddUserAccounts();

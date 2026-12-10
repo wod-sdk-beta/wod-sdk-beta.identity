@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>Removes a deleted account's profile picture.</summary>
 /// <param name="pictures">The picture store.</param>

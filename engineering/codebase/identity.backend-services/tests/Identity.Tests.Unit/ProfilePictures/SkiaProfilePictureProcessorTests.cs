@@ -1,10 +1,10 @@
 using System.Text;
 using AwesomeAssertions;
 using SkiaSharp;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
-using static WoW.Two.Sdk.Beta.Be.Identity.Tests.ProfilePictures.ProfilePictureImages;
+using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+using static WoD.Sdk.Beta.Be.Identity.Tests.ProfilePictures.ProfilePictureImages;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.ProfilePictures;
 
 /// <summary>The SkiaSharp processor: the type by leading bytes, the size and side checks, the square WebP it keeps, and no metadata.</summary>
 public sealed class SkiaProfilePictureProcessorTests

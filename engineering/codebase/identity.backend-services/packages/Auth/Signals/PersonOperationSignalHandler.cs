@@ -1,8 +1,8 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Jobs.Core.PersonOperations;
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Jobs.Core.PersonOperations;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>
 /// Bridges signals to the person operations running here. The kinds carry the meaning: a role change continues, so

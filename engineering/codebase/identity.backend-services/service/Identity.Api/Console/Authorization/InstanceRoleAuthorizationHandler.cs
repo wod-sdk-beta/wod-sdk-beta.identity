@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 namespace Identity.Api.Console.Authorization;
 

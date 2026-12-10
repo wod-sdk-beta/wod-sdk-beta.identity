@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Holds the pacing of the bot's long polling: how long Telegram holds a poll open, how many updates one poll takes, and the wait after a failed poll.</summary>
 internal sealed record TelegramPollingSchedule

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Jwt;
 /// <summary>JWT bearer registration helpers.</summary>
 public static class JwtServiceCollectionExtensions
 {

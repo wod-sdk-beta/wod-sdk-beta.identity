@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Represents one poll of an invitation sign-up by the browser that started it.</summary>
 public sealed record InviteSignUpPoll

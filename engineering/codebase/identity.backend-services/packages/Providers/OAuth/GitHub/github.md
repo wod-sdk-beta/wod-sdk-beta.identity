@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.GitHub
+# WoD.Sdk.Beta.Be.Identity.OAuth.GitHub
 
 > GitHub OAuth provider via `AspNet.Security.OAuth.GitHub`. Scheme `GitHub`.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.OAuth.GitHub
+dotnet add package WoD.Sdk.Beta.Be.Identity.OAuth.GitHub
 ```
 
 ## Usage
@@ -19,7 +19,7 @@ builder.Services
         scopes: ["user:email", "read:org"]);
 ```
 
-Optional `configure` delegate runs before the `wt:provider` stamp:
+Optional `configure` delegate runs before the `wod:provider` stamp:
 
 ```csharp
 .AddGitHubAuthentication(id, secret, o => o.Scope.Add("repo"), "user:email");
@@ -27,7 +27,7 @@ Optional `configure` delegate runs before the `wt:provider` stamp:
 
 ## Baseline
 
-`SaveTokens=true` + scope merge + `wt:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
+`SaveTokens=true` + scope merge + `wod:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
 
 ## Quirk
 

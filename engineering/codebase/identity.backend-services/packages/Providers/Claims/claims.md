@@ -1,6 +1,6 @@
 # Identity.Claims
 
-Provider-agnostic **claim normalizer**: downstream code reads ONE canonical `wt:*` set regardless of OAuth provider. A per-request `IClaimsTransformation` reads `wt:provider` (sign-in scheme, stamped by the OAuth wrappers), looks up that provider's profile, and copies/derives `wt:*` from the raw claims already on the principal. Idempotent (early-returns if `wt:user_id` present); never fabricates.
+Provider-agnostic **claim normalizer**: downstream code reads ONE canonical `wod:*` set regardless of OAuth provider. A per-request `IClaimsTransformation` reads `wod:provider` (sign-in scheme, stamped by the OAuth wrappers), looks up that provider's profile, and copies/derives `wod:*` from the raw claims already on the principal. Idempotent (early-returns if `wod:user_id` present); never fabricates.
 
 ```csharp
 builder.Services.AddClaimNormalization();   // opt-in, after OAuth + cookie registration
@@ -15,16 +15,16 @@ var who  = User.GetUsername();   // handle; authorization leaf reads this
 
 | Canonical const | Claim type | Meaning |
 |---|---|---|
-| `NormalizedClaimTypeConstants.Provider` | `wt:provider` | Sign-in scheme name (read; stamped upstream) |
-| `NormalizedClaimTypeConstants.UserId` | `wt:user_id` | Provider-stable user id |
-| `NormalizedClaimTypeConstants.Email` | `wt:email` | Email, when supplied |
-| `NormalizedClaimTypeConstants.DisplayName` | `wt:display_name` | Human display name, when supplied |
-| `NormalizedClaimTypeConstants.Username` | `wt:username` | Provider handle (the provider's own login name), when supplied |
-| `NormalizedClaimTypeConstants.Avatar` | `wt:avatar` | Avatar URL — copied or synthesized |
+| `NormalizedClaimTypeConstants.Provider` | `wod:provider` | Sign-in scheme name (read; stamped upstream) |
+| `NormalizedClaimTypeConstants.UserId` | `wod:user_id` | Provider-stable user id |
+| `NormalizedClaimTypeConstants.Email` | `wod:email` | Email, when supplied |
+| `NormalizedClaimTypeConstants.DisplayName` | `wod:display_name` | Human display name, when supplied |
+| `NormalizedClaimTypeConstants.Username` | `wod:username` | Provider handle (the provider's own login name), when supplied |
+| `NormalizedClaimTypeConstants.Avatar` | `wod:avatar` | Avatar URL — copied or synthesized |
 
 Each field resolves from an **ordered set** of source claim types (first match wins): OAuth2 long `ClaimTypes.*` URIs and OIDC short names (`sub`, `email`, `name`, `preferred_username`, `picture`) are both accepted.
 
-> ⚠️ `ClaimTypes.Name` is a **handle** for GitHub / GitLab / Twitch / Discord / Twitter / Reddit / Yandex, but a **display name** for Google / Microsoft / Facebook / Spotify / LinkedIn / Amazon. The per-provider profile decides which `wt:*` field it feeds — never treated uniformly.
+> ⚠️ `ClaimTypes.Name` is a **handle** for GitHub / GitLab / Twitch / Discord / Twitter / Reddit / Yandex, but a **display name** for Google / Microsoft / Facebook / Spotify / LinkedIn / Amazon. The per-provider profile decides which `wod:*` field it feeds — never treated uniformly.
 
 ## Per-provider availability
 
@@ -52,8 +52,8 @@ Source: provider library `ClaimActions`. ✅ filled · ∅ provider can't supply
 
 ## Seam
 
-- **Upstream** (`Identity/OAuth/*`): each wrapper stamps `new Claim("wt:provider", context.Scheme.Name)` at sign-in. This leaf only **reads** it.
-- **Downstream** (authorization leaf): reads `wt:username` via `ClaimsPrincipalExtensions.GetUsername()`.
+- **Upstream** (`Identity/OAuth/*`): each wrapper stamps `new Claim("wod:provider", context.Scheme.Name)` at sign-in. This leaf only **reads** it.
+- **Downstream** (authorization leaf): reads `wod:username` via `ClaimsPrincipalExtensions.GetUsername()`.
 
 ## See also
 

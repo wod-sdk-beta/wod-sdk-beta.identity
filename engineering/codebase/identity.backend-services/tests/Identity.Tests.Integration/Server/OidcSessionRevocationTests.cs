@@ -2,12 +2,12 @@ using System.Security.Claims;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>An OIDC grant hangs off the sign-in session that made it: revoking the session revokes its authorizations and their tokens, and nothing else.</summary>
 public sealed class OidcSessionRevocationTests : IAsyncLifetime

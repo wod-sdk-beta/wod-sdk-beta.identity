@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+namespace WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
 /// <summary>Represents the code, recipient and context for an OTP delivery.</summary>
 public sealed record OtpDeliveryEnvelopeModel

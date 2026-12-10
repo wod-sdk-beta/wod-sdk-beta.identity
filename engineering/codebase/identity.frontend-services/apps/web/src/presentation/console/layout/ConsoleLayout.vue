@@ -3,7 +3,7 @@
 const SidebarWidth = '248px';
 </script>
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wow-two-beta/fe-identity/contracts';
+import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
 import { Button } from '@wow-two-beta/fe/presentation/actions';
 import { Badge } from '@wow-two-beta/fe/presentation/display';
 import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';

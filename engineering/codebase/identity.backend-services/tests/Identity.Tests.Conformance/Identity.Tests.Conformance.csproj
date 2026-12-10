@@ -16,15 +16,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="WoW2.Sdk.Beta.Be.Testing.Data" />
+    <PackageReference Include="WoD.Sdk.Beta.Be.Testing.Data" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\packages\Module\WoW.Two.Sdk.Beta.Be.Identity.Module.csproj" />
-    <ProjectReference Include="..\..\packages\Client\WoW.Two.Sdk.Beta.Be.Identity.Client.csproj" />
-    <ProjectReference Include="..\..\packages\Testing\WoW.Two.Sdk.Beta.Be.Identity.Testing.csproj" />
+    <ProjectReference Include="..\..\packages\Module\WoD.Sdk.Beta.Be.Identity.Module.csproj" />
+    <ProjectReference Include="..\..\packages\Client\WoD.Sdk.Beta.Be.Identity.Client.csproj" />
+    <ProjectReference Include="..\..\packages\Testing\WoD.Sdk.Beta.Be.Identity.Testing.csproj" />
     <ProjectReference Include="..\..\service\Identity.Api\Identity.Api.csproj" />
   </ItemGroup>
 

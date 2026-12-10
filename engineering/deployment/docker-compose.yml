@@ -13,9 +13,9 @@
 # instead of spinning as PID 1.
 #
 # The service sends its emails (account confirmation, password reset, password-change codes and links) to Mailpit, a
-# local mail sink, until wow2's dev mailboxes exist: identity.mailpit.env holds the relay settings, nothing leaves the
+# local mail sink, until wod's dev mailboxes exist: identity.mailpit.env holds the relay settings, nothing leaves the
 # machine, and http://127.0.0.1:8025 shows every message. Mailpit is a separate container, not part of the service: the
-# runtime ships no test mode, fake channel or message sink. To send through wow2's dev sender, set the same keys in
+# runtime ships no test mode, fake channel or message sink. To send through wod's dev sender, set the same keys in
 # identity.local.env (below), which is read after identity.mailpit.env and wins; an environment: entry would beat both,
 # so none sets an email key. identity-keys also makes the key that signs the service's confirmation and reset tokens.
 # Sign-up is on
@@ -37,12 +37,12 @@
 # beside this file (optional, gitignored). Make it in your own terminal or editor, never through a chat, and keep the
 # token out of any message or command a chat runs:
 #   touch identity.local.env && chmod 600 identity.local.env
-# then add, in an editor, for wow2's dev bot (it polls here, so no hosted instance may have set a webhook on it, or
+# then add, in an editor, for wod's dev bot (it polls here, so no hosted instance may have set a webhook on it, or
 # polling answers 409):
 #   Identity__Telegram__IsEnabled=true
 #   Identity__Telegram__BotUserName=<the bot's user name>
 #   Identity__Telegram__BotToken=<the token BotFather gave>
-# and, for wow2's dev sender instead of Mailpit (the password is typed in the editor like the token):
+# and, for wod's dev sender instead of Mailpit (the password is typed in the editor like the token):
 #   Identity__Email__From=<the sender's address>
 #   Identity__Email__FromName=<its display name>
 #   Identity__Email__Smtp__Host=<the relay host>

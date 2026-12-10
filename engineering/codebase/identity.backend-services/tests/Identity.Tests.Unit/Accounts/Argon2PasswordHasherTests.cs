@@ -1,10 +1,10 @@
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Identity;
-using WoW.Two.Sdk.Beta.Be.Foundation.Errors;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
+using WoD.Sdk.Beta.Be.Foundation.Errors;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>The Argon2id hasher bounds the hashes that hold their 19 MiB at once, and the OTP defaults space the resends.</summary>
 public sealed class Argon2PasswordHasherTests

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One phone number linked to a Telegram chat of the instance's bot (<c>identity_telegram_links</c>): the person shared

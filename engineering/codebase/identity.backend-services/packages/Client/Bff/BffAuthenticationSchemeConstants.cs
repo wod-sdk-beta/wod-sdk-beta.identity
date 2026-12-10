@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Holds the authentication schemes <c>AddIdentityBff</c> registers.</summary>
 public static class BffAuthenticationSchemeConstants

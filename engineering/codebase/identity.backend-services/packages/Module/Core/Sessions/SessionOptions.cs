@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>Holds how long a sign-in session lasts and how often its last use is recorded.</summary>
 /// <remarks>

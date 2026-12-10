@@ -2,10 +2,10 @@ using System.Globalization;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.AccessChanges;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>
 /// Provides organizations and memberships: create, rename and delete an organization, and add, re-role and remove

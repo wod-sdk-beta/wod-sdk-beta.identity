@@ -2,14 +2,14 @@ using System.Net;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
-using WoW.Two.Sdk.Beta.Be.Jobs.Core.PersonOperations;
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
+using WoD.Sdk.Beta.Be.Jobs.Core.PersonOperations;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Signals;
 
 /// <summary>Long operations hearing signals: a role change and a sign-out let background work continue, access loss cancels it.</summary>
 public sealed class PersonOperationBridgeTests

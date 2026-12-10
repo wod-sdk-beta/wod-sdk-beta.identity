@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wow-two-beta/fe-identity/contracts';
-import { ChangePasswordForm } from '@wow-two-beta/fe-identity/kit';
+import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
+import { ChangePasswordForm } from '@wod-beta/fe-identity/kit';
 import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
 import { onMounted } from 'vue';
 import { hostedHref, useHostedOptions } from '../../../application/account';

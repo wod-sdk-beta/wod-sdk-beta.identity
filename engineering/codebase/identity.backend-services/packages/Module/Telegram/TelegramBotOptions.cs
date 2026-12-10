@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Holds the instance's own Telegram bot: whether it runs, how it is reached, and its link and message wording.</summary>
 /// <remarks>

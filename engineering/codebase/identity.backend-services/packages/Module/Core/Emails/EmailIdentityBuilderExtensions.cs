@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Channels;
+using WoD.Sdk.Beta.Be.Identity.Core.Channels;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
 /// <summary>Opts the email slice into an identity registration.</summary>
 public static class EmailIdentityBuilderExtensions

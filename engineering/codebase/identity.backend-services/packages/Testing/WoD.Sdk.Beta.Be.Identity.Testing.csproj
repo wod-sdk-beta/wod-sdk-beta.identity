@@ -6,13 +6,13 @@
     validation its fake stands in for, and the be sdk test kit.
   -->
   <PropertyGroup>
-    <RootNamespace>WoW.Two.Sdk.Beta.Be.Identity</RootNamespace>
+    <RootNamespace>WoD.Sdk.Beta.Be.Identity</RootNamespace>
     <Description>Identity test kit: a fake token issuer that signs person, service and exchanged tokens, so a consumer tests with no Identity running. A fake app notice broker and its conformance suite.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be.Testing" />
+    <PackageReference Include="WoD.Sdk.Beta.Be.Testing" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
@@ -20,8 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Abstractions\WoW.Two.Sdk.Beta.Be.Identity.Abstractions.csproj" />
-    <ProjectReference Include="..\Auth\WoW.Two.Sdk.Beta.Be.Identity.Auth.csproj" />
+    <ProjectReference Include="..\Abstractions\WoD.Sdk.Beta.Be.Identity.Abstractions.csproj" />
+    <ProjectReference Include="..\Auth\WoD.Sdk.Beta.Be.Identity.Auth.csproj" />
   </ItemGroup>
 
 </Project>

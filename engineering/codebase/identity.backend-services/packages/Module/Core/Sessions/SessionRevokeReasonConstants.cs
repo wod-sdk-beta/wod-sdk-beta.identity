@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>Names why a session ended early, in <c>revoke_reason</c>.</summary>
 public static class SessionRevokeReasonConstants

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>One trusted contact of a member, as the organization's owners and admins see it.</summary>
 public sealed record MemberTrustedContactDto

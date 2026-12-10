@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { InvitationsPanel } from '@wow-two-beta/fe-identity/admin';
+import { InvitationsPanel } from '@wod-beta/fe-identity/admin';
 import { Card } from '@wow-two-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { useConsoleContext } from '../../../application/console';

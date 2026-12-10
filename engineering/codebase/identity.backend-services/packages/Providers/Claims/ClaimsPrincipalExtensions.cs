@@ -1,8 +1,8 @@
 using System.Security.Claims;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Claims;
+namespace WoD.Sdk.Beta.Be.Identity.Claims;
 
-/// <summary>Reads the canonical <c>wt:*</c> claims stamped by <see cref="ClaimMapper"/>; each accessor returns <c>null</c> when the claim is absent.</summary>
+/// <summary>Reads the canonical <c>wod:*</c> claims stamped by <see cref="ClaimMapper"/>; each accessor returns <c>null</c> when the claim is absent.</summary>
 public static class ClaimsPrincipalExtensions
 {
     /// <summary>The sign-in provider (auth scheme name), or <c>null</c>.</summary>

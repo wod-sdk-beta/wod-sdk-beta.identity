@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Otp.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// Records the <c>telegram</c> channel's code messages in the bot's ledger as <see cref="TelegramMessageKindConstants.Code"/>,

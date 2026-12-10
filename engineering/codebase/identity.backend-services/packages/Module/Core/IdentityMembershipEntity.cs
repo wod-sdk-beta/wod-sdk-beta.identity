@@ -1,9 +1,9 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Join row placing a user in an organization with one role (composite key organization + user).</summary>
-public sealed class IdentityMembershipEntity : ICompositeKeyEntity
+public sealed class IdentityMembershipEntity : IEntityWithCompositeKey
 {
     /// <summary>The organization.</summary>
     public Guid OrganizationId { get; set; }

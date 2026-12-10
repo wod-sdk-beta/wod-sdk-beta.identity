@@ -1,8 +1,8 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
+using WoD.Sdk.Beta.Be.Identity.Core.Admin;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests;
+namespace WoD.Sdk.Beta.Be.Identity.Tests;
 
 /// <summary>
 /// <c>admin create</c>'s arguments and result line without a database: the options it reads, a usage error for anything

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>
 /// Formats the session cookie so it carries only the session reference: whatever principal or tokens a ticket holds when

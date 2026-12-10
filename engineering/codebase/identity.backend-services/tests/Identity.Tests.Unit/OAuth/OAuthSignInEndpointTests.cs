@@ -11,11 +11,11 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Claims;
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.OAuth.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Claims;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.OAuth.Endpoints;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.OAuth;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.OAuth;
 
 /// <summary>Drives <see cref="OAuthSignInEndpointRouteBuilderExtensions.MapOAuthSignInEndpoints"/> over an in-memory
 /// host: a stand-in provider scheme echoes the return address it was challenged with, and a header scheme signs a

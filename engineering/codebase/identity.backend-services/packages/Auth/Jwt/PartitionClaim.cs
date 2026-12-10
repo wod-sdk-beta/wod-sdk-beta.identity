@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Jwt;
+namespace WoD.Sdk.Beta.Be.Identity.Jwt;
 
 /// <summary>Keeps the tenant out of a token's own hands: only what the host trusts names it.</summary>
 internal static class PartitionClaim

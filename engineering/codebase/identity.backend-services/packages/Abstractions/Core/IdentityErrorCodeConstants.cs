@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds the stable codes the identity slices return as <c>IdentityError.Code</c>; their ru and uz texts are <see cref="IdentityErrorTextConstants"/>.</summary>
 public static class IdentityErrorCodeConstants

@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
-using WoW.Two.Sdk.Beta.Be.Identity.Claims;
+using WoD.Sdk.Beta.Be.Identity.Claims;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OAuth.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.OAuth.Endpoints;
 
 /// <summary>Maps the browser sign-in surface of an OAuth provider: begin sign-in, read the signed-in user, sign out.</summary>
 public static class OAuthSignInEndpointRouteBuilderExtensions

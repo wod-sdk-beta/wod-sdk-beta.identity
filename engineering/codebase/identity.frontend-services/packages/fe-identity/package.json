@@ -1,12 +1,12 @@
 {
-  "name": "@wow-two-beta/fe-identity",
+  "name": "@wod-beta/fe-identity",
   "version": "0.0.0",
   "description": "Identity domain UI: the account and organization API contracts, an account client with one embeddable component per sign-in and password step, and the organization members and invitations panels.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wow-two-sdk-beta/wow-two-sdk-beta.identity.git",
+    "url": "git+https://github.com/wod-sdk-beta/wod-sdk-beta.identity.git",
     "directory": "engineering/codebase/identity.frontend-services/packages/fe-identity"
   },
   "files": [

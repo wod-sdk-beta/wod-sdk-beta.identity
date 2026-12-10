@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
 /// <summary>
 /// Provides sign-in sessions (I16): one row per signed-in browser or device, its id the <c>sid</c> claim. A person lists

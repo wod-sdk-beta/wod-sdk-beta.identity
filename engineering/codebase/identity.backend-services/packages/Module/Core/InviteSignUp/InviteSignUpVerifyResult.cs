@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Represents an invitation sign-up verified with its trusted contact's code.</summary>
 public sealed record InviteSignUpVerifyResult

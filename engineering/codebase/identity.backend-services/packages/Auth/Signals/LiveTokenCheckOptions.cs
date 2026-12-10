@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>
 /// Holds how a service asks Identity whether a token is live: the introspection endpoint and the client asking, which authenticates

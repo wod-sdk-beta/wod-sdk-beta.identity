@@ -1,16 +1,16 @@
-# @wow-two-beta/fe-identity
+# @wod-beta/fe-identity
 
 The Identity domain's UI: one component per sign-in method and password step, the same ones the service's hosted
 pages render. Each calls the consumer's own backend (Form 1, the default same-origin client) or the running Identity
 service (Forms 2 and 3, `baseUrl`), and signs in by cookie session.
 
 ```bash
-pnpm add @wow-two-beta/fe-identity @wow-two-beta/fe vue
+pnpm add @wod-beta/fe-identity @wow-two-beta/fe vue
 ```
 
 ```vue
 <script setup lang="ts">
-import { PasswordSignIn, PhoneCodeSignIn } from '@wow-two-beta/fe-identity/kit';
+import { PasswordSignIn, PhoneCodeSignIn } from '@wod-beta/fe-identity/kit';
 </script>
 
 <template>
@@ -23,7 +23,7 @@ The components are styled with Tailwind utilities on the fe sdk theme; add the p
 sources. Messages resolve through the fe sdk `LocaleProvider` under `IdentityKit.*`, with English fallbacks.
 
 ```css
-@source '../../node_modules/@wow-two-beta/fe-identity/dist';
+@source '../../node_modules/@wod-beta/fe-identity/dist';
 ```
 
 | Export | Holds |

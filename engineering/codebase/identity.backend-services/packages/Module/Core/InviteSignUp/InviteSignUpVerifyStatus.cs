@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Refers to how verifying an invitation sign-up with its trusted contact's code ended.</summary>
 public enum InviteSignUpVerifyStatus

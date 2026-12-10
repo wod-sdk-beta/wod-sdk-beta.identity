@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Names the phone sign-in failures the account API reports in <c>identityCode</c> and <c>messageKey</c>, beside the contract's codes.</summary>
 public static class PhoneSignInErrorCodeConstants

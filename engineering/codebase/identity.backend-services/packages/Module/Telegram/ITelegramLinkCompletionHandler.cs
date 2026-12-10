@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Defines what follows a completed start link of one purpose, such as sending the pending sign-in code.</summary>
 public interface ITelegramLinkCompletionHandler

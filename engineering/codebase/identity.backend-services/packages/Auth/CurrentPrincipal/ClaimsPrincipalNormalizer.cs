@@ -1,11 +1,11 @@
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.ApiKeys;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.ApiKeys;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.CurrentPrincipal;
+namespace WoD.Sdk.Beta.Be.Identity.CurrentPrincipal;
 
 /// <summary>
 /// The one place that reads a caller out of a <see cref="ClaimsPrincipal"/>: a JWT, a cookie session and an API key all

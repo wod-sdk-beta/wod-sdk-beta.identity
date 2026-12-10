@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds password rules (consumed by the password slice). Defaults follow NIST SP 800-63B: length over composition.</summary>
 /// <remarks>Set in code with <c>AddUserAccounts(o =&gt; o.Password…)</c> or in the host section <c>Identity:Password</c>, which is applied last.</remarks>

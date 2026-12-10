@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Names the kinds of host that claim the identity schema in the migrator's owner marker.</summary>
 public static class IdentitySchemaOwnerConstants

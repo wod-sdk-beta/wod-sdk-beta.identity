@@ -2,14 +2,14 @@ using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignIn;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.SignInDeclaration;
 
 /// <summary>
 /// The declaration read from the live settings: the instance's one look from <c>Identity:Pages</c> for every app, the

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Otp.Telegram;
 
 /// <summary>
 /// Records each code message <see cref="TelegramOtpDeliveryHandler"/> sent, so it can be cleaned up once the code expires.

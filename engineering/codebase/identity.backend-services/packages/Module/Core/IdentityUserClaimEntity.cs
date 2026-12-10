@@ -1,9 +1,9 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>A claim held by a user.</summary>
-public sealed class IdentityUserClaimEntity : IKeyedEntity<long>
+public sealed class IdentityUserClaimEntity : IEntityWithId<long>
 {
     /// <summary>Surrogate primary key: a store-generated <c>bigint</c> identity, in insertion order.</summary>
     public long Id { get; set; }

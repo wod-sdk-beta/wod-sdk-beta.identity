@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Holds the pacing of the bot's message sweep: how often it runs and how many due messages one run takes.</summary>
 public sealed record TelegramMessageSweepSchedule

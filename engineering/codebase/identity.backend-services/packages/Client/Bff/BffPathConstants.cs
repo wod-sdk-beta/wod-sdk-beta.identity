@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Holds the session routes, relative to <see cref="IdentityBffOptions.RoutePrefix"/>.</summary>
 public static class BffPathConstants

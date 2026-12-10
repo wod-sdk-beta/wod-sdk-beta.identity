@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Names the kinds of message the bot records itself; a notice's sender names its own kinds.</summary>
 public static class TelegramMessageKindConstants

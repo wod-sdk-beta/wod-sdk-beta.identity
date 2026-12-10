@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// One message the instance's bot sent and must clean up (<c>identity_telegram_messages</c>): a code or a notice. Once

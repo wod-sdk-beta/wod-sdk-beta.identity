@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>One trusted contact a sign-in's code may go to instead of the number's own chat.</summary>
 public sealed record PhoneSignInTargetDto

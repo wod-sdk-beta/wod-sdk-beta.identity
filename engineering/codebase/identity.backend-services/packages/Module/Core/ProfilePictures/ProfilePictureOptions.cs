@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 
 /// <summary>
 /// Holds the rules an uploaded profile picture meets and the one picture the instance keeps from it: JPEG, PNG or WebP by

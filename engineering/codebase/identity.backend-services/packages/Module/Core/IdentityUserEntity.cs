@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// A user account with ASP.NET-Identity-shaped columns in <c>identity_users</c>, persisted through the Data layer (audit
@@ -12,7 +12,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
 /// A deleted account keeps its row (<see cref="DeletedAt"/> set), so a product's key into <c>identity_users</c> never
 /// dangles; the context hides such rows from every query, and erasure also scrubs the personal columns in place.
 /// </remarks>
-public sealed class IdentityUserEntity : IKeyedEntity<Guid>, ICreatedTimeAuditable, IUpdatedTimeAuditable, IDeletedTimeAuditable
+public sealed class IdentityUserEntity : IEntityWithId<Guid>, ICreatedTimeAuditable, IUpdatedTimeAuditable, IDeletedTimeAuditable
 {
     /// <summary>Primary key and the person's <c>sub</c>: a uuid v7 the account service assigns from <see cref="TimeProvider"/> at creation.</summary>
     public Guid Id { get; set; }

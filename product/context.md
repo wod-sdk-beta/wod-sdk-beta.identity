@@ -7,7 +7,7 @@
 ## Current state
 
 v0.5 (Ocharo sign-in) is in progress; v0.1–v0.4 are closed. `main` at `2376611` ships NuGet `10.0.17-beta`, npm
-`@wow-two-beta/fe-identity` `0.0.7` and image `v0.5.7` (2026-11-02). The first consumer is Ocharo: Desk signs in
+`@wod-beta/fe-identity` `0.0.7` and image `v0.5.7` (2026-11-02). The first consumer is Ocharo: Desk signs in
 through Ocharo's own instance with the `Client` BFF. Track: [v0.5](../engineering/planning/version-track/v0.5/v0.5.md).
 
 ### What exists
@@ -77,25 +77,25 @@ through Ocharo's own instance with the `Client` BFF. Track: [v0.5](../engineerin
 - 2026-10-25 — D4: every code channel is configuration — own bot, Telegram Gateway, SMS, email — worded by
   `IOtpMessageFormatter` in `uz`, `ru` and `en`.
 - 2026-10-25 — the SDK splits into one repo per domain, Identity first; shared seams live in the kernel
-  `WoW2.Sdk.Beta.Be.Abstractions`; a domain's spec and analysis live in its repo, the hub keeps pointers.
+  `WoD.Sdk.Beta.Be.Abstractions`; a domain's spec and analysis live in its repo, the hub keeps pointers.
 - 2026-10-25 — P1 adds test mode with fake channels, an operator passkey or TOTP, a claims-contributor hook,
   OpenTelemetry and health.
 - 2026-10-25 — every password policy is configurable, all off by default, minimum length 15.
 - 2026-10-26 — three forms under one broker contract; seven packages: Abstractions, Auth, Module, Client,
   Providers, Server, Testing; a Form 1 → 3 move swaps the Module package for the Client.
 - 2026-10-26 — package versions come from tags with no release commit; a nightly job tests against the newest core.
-- 2026-10-26 — `@wow-two-beta/fe-identity` ships embeddable components and widgets and can forward a flow to the
+- 2026-10-26 — `@wod-beta/fe-identity` ships embeddable components and widgets and can forward a flow to the
   hosted pages; `auth` stays in `@wow-two-beta/fe`.
 - 2026-10-26 — the whole identity schema is always created and configuration switches only reads and writes; one SQL
   migration set in the Module; schema `identity` plus the `identity_` prefix; never two instances on one schema.
 - 2026-10-26 — D2 widens to one instance per isolation boundary (owner, product or residency); production migrations
   run as an explicit deploy step.
-- 2026-10-28 — Ocharo's instance is a service of Ocharo's product, its schema in Ocharo's database; wow2's shared
+- 2026-10-28 — Ocharo's instance is a service of Ocharo's product, its schema in Ocharo's database; wod's shared
   instance is a Wheelhouse product of its own. Products may key into Identity's published tables.
 - 2026-10-26 — breaking changes are allowed while the products have no users.
-- 2026-10-26 — the management screens ship in `@wow-two-beta/fe-identity`'s `./admin` export; `apps/web` composes
+- 2026-10-26 — the management screens ship in `@wod-beta/fe-identity`'s `./admin` export; `apps/web` composes
   them into the console, and a central services console or a product's admin page imports the same export.
-- 2026-10-27 — after the spine, Ocharo's slice comes before wow2's hosted pages: shortlist, close the gaps, deploy
+- 2026-10-27 — after the spine, Ocharo's slice comes before wod's hosted pages: shortlist, close the gaps, deploy
   with Ocharo and verify; the rest of P1 and the console layout review follow.
 - 2026-11-01 — the flows other apps need ship and deploy first, Ocharo goes live on them, the console comes after; no
   test mode in the runtime; one look per instance; routes say sign in, sign up and sign out.

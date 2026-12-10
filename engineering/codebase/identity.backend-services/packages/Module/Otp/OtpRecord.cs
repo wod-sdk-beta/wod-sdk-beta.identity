@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>
 /// One stored OTP, the canonical shape every <see cref="IOtpRepository"/> maps onto. It holds digests only:

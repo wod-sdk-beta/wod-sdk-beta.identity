@@ -1,10 +1,10 @@
 using System.Globalization;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.ProfilePictures;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using static WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration.SignInRuleCodeConstants;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using static WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration.SignInRuleCodeConstants;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>
 /// Builds the declaration from its settings: the password method, then the phone code, each while it is on, with their

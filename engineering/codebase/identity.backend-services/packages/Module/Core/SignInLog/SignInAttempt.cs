@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>Carries one sign-in attempt to the log; the service masks the subject and adds the request's address, user agent and trace.</summary>
 public sealed record SignInAttempt

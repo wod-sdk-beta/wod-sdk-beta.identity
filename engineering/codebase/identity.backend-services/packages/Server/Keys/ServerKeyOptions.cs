@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Keys;
+namespace WoD.Sdk.Beta.Be.Identity.Keys;
 
 /// <summary>Holds where the OIDC server's certificates come from: settings per role, or ephemeral keys on a local run.</summary>
 /// <remarks>

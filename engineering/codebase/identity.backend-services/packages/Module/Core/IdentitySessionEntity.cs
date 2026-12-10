@@ -1,13 +1,13 @@
-using WoW.Two.Sdk.Beta.Be.Data.Abstractions;
+using WoD.Sdk.Beta.Be.Data.Abstractions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>
 /// One signed-in browser or device: a cookie sign-in creates it, its id travels as the <c>sid</c> claim in the cookie
 /// and in every OIDC token issued under it, and revoking it ends all of them. Consumed by the sessions slice.
 /// </summary>
 /// <remarks>A session lives while it is unrevoked, unexpired and its <see cref="SecurityStamp"/> equals the person's: a stamp rotation ends every session.</remarks>
-public sealed class IdentitySessionEntity : IKeyedEntity<Guid>
+public sealed class IdentitySessionEntity : IEntityWithId<Guid>
 {
     /// <summary>Primary key and the <c>sid</c> claim: a uuid v7 made at sign-in.</summary>
     public Guid Id { get; set; }

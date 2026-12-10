@@ -1,7 +1,7 @@
 using Identity.Application.Notices.Commands;
-using WoW.Two.Sdk.Beta.Be.Identity.Notices;
-using WoW.Two.Sdk.Beta.Be.Mediator.Cqrs;
-using WoW.Two.Sdk.Beta.Be.Mediator.Result;
+using WoD.Sdk.Beta.Be.Identity.Notices;
+using WoD.Sdk.Beta.Be.Mediator.Cqrs;
+using WoD.Sdk.Beta.Be.Mediator.Result;
 
 namespace Identity.Infrastructure.Notices.CommandHandlers;
 

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 /// <summary>
 /// Holds the countries a phone number may come from and their dialling codes: the same list, in the same order, as the

@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Web;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 
 namespace Identity.Tests.E2E.Accounts;
 

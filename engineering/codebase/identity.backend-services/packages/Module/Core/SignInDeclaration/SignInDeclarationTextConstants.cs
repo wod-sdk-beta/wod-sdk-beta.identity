@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>
 /// Holds the declaration's rule messages by locale, then by key: message templates whose <c>{Name}</c> placeholders fill

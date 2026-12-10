@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Answers <c>phone-sign-in/confirmation</c> while nobody answered.</summary>
 public sealed record DeviceConfirmationPendingDto

@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.Microsoft
+# WoD.Sdk.Beta.Be.Identity.OAuth.Microsoft
 
 > Microsoft Account / Entra ID OAuth provider via built-in `Microsoft.AspNetCore.Authentication.MicrosoftAccount`. Scheme `Microsoft`.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.OAuth.Microsoft
+dotnet add package WoD.Sdk.Beta.Be.Identity.OAuth.Microsoft
 ```
 
 ## Usage
@@ -30,7 +30,7 @@ Single-tenant — point the endpoints at your tenant via `configure`:
 
 ## Baseline
 
-`SaveTokens=true` + scope merge + `wt:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
+`SaveTokens=true` + scope merge + `wod:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
 
 ## Quirk
 

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Represents the outcome of making an invitation: the stored row with its token and link, or why it was refused.</summary>
 public sealed record InvitationCreateResult

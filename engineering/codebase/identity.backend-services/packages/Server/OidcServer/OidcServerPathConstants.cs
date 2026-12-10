@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>Holds the paths the OpenID Connect server answers at; discovery advertises them.</summary>
 public static class OidcServerPathConstants

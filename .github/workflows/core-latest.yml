@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           pinned=$(sed -n 's|.*<BackendSdkVersion>\(.*\)</BackendSdkVersion>.*|\1|p' Directory.Packages.props)
-          newest=$(curl --fail --silent --show-error https://api.nuget.org/v3-flatcontainer/wow2.sdk.beta.be/index.json \
+          newest=$(curl --fail --silent --show-error https://api.nuget.org/v3-flatcontainer/wod.sdk.beta.be/index.json \
             | jq -r '.versions[-1]')
           echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
@@ -63,7 +63,7 @@ jobs:
           {
             echo "| be sdk | pinned | tested | result |"
             echo "|---|---|---|---|"
-            echo "| \`WoW2.Sdk.Beta.Be\` | $PINNED | $NEWEST | $OUTCOME |"
+            echo "| \`WoD.Sdk.Beta.Be\` | $PINNED | $NEWEST | $OUTCOME |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   fe:

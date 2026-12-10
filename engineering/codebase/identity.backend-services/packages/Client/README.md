@@ -1,11 +1,11 @@
-# WoW2.Sdk.Beta.Be.Identity.Client
+# WoD.Sdk.Beta.Be.Identity.Client
 
 Forms 2 and 3 of Identity: a product signs in against a running Identity instance. Today it holds the BFF sign-in: an
 API and its SPA on one origin sign people in by the OpenID Connect code flow with PKCE, keep the tokens server-side and
 give the SPA session routes.
 
 ```bash
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Client --prerelease
+dotnet add package WoD.Sdk.Beta.Be.Identity.Client --prerelease
 ```
 
 ```csharp
@@ -121,4 +121,4 @@ builder.Services.AddIdentityBff();
 - Protect the persisted ring at rest (`ProtectKeysWithCertificate`) where the store is shared.
 - API requests answer 401, 403 and 404 RFC 7807 problems with a `code`; page requests are redirected to sign in.
 
-Namespaces: `WoW.Two.Sdk.Beta.Be.Identity.Bff`, `WoW.Two.Sdk.Beta.Be.Identity.Notices`.
+Namespaces: `WoD.Sdk.Beta.Be.Identity.Bff`, `WoD.Sdk.Beta.Be.Identity.Notices`.

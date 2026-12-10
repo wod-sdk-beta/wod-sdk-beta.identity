@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Bff;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Bff;
 
 /// <summary>The BFF's settings: bound from <c>Identity:Client</c>, code over the section, checked at boot, handed to the handlers.</summary>
 public sealed class BffOptionsTests

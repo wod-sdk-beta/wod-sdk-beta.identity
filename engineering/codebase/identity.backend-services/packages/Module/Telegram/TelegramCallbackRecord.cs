@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>A recorded inline button and the message it is on, as a press finds them.</summary>
 /// <param name="Callback">The button.</param>

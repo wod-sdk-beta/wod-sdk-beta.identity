@@ -2,9 +2,9 @@ using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Authorization;
 
 /// <summary>
 /// Validates <see cref="RouteOrganizationRequirement"/>: the route value parses as the same organization id as the

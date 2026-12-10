@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp;
+namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>Accesses one-time-code records in process memory; for tests and single-process hosts.</summary>
 public sealed class MemoryOtpRepository : IOtpRepository

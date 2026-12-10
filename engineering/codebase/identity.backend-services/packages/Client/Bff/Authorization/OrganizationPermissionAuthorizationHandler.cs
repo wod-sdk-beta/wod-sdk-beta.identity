@@ -1,8 +1,8 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Authorization;
 
 /// <summary>
 /// Validates <see cref="OrganizationPermissionRequirement"/>: the principal's active organization (<c>org_id</c>) grants

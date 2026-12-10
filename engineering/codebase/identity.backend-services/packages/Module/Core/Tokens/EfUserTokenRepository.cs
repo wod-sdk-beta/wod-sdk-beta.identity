@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 
 /// <summary>Accesses stored user tokens through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

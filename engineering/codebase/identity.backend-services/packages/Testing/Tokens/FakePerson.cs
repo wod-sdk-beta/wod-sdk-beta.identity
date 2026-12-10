@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Testing;
+namespace WoD.Sdk.Beta.Be.Identity.Testing;
 
 /// <summary>Holds the person a <see cref="FakeTokenIssuer"/> signs a token for.</summary>
 public sealed record FakePerson

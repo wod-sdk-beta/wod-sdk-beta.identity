@@ -5,13 +5,13 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
 ## Backend
 
 - `Identity.BackendServices.slnx` groups `Packages/`, `Services/` and `Tests/`.
-- `packages/` holds the NuGet family `WoW2.Sdk.Beta.Be.Identity.*`, moved out of the be sdk with namespaces kept:
+- `packages/` holds the NuGet family `WoD.Sdk.Beta.Be.Identity.*`, moved out of the be sdk with namespaces kept:
   `Abstractions` (the contract), `Auth` (store-less auth), `Module` (Form 1), `Client` (Forms 2/3), `Providers`
   (upstream sign-in), `Server` (the OIDC server: `OidcServer/`, `Keys/` and `DataProtection/`) and `Testing` (the test
   kit: the fake token issuer, and the broker fakes and conformance suites). App notices, the first broker, sit in
   `Notices/` of `Abstractions`, `Module`, `Client` and `Testing`; organization members (`IMemberBroker`) in `Members/`.
   Each folder under a
-  package is a namespace below `WoW.Two.Sdk.Beta.Be.Identity`, with its lead doc beside the code
+  package is a namespace below `WoD.Sdk.Beta.Be.Identity`, with its lead doc beside the code
   (`packages/Module/Core/core.md`). Inventory: `engineering/architecture/package-registry.md`.
   `Directory.Build.props` makes them packable by path; the core pin in `Directory.Packages.props` is their floor.
 - The Module owns its PostgreSQL schema: `packages/Module/Migrations/Postgres/NNN-name/{Apply,Rollback}.sql`, embedded
@@ -53,7 +53,7 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
 
 ## Frontend
 
-A pnpm workspace: `packages/fe-identity` (`@wow-two-beta/fe-identity`, published) and `apps/web` (hosted pages and console,
+A pnpm workspace: `packages/fe-identity` (`@wod-beta/fe-identity`, published) and `apps/web` (hosted pages and console,
 private). `scripts/deploy.mjs` copies `apps/web/dist/` to `identity.backend-services/service/Identity.Api/wwwroot/`.
 
 - `fe-identity` holds the account API's TypeScript contract (`./contracts`: request and answer shapes, `AccountRouteConstants`,
@@ -65,4 +65,4 @@ private). `scripts/deploy.mjs` copies `apps/web/dist/` to `identity.backend-serv
   `ocharo`, background); the console stays at `/`. The sign-in methods and the look come from
   `GET /api/account/sign-in-options`; `?clientId=` never changes the look.
 
-Rules: wow-two-ws/conventions/development/repo/structure/domain-structure.md
+Rules: wod-ws/conventions/development/repo/structure/domain-structure.md

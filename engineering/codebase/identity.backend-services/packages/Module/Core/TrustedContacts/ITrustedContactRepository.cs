@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Defines persistence of accounts' trusted contacts, and the reads the slice's rules need beside them.</summary>
 public interface ITrustedContactRepository

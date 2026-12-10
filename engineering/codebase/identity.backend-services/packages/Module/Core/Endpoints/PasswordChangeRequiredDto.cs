@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>The sign-in's answer when the password matched but breaks the current rules: no session or token, only the way to change it.</summary>
 public sealed record PasswordChangeRequiredDto

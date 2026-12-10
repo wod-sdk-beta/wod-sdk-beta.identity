@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 /// <summary>
 /// Provides the phone slice over the shipped <see cref="IOtpService"/>: set a number, confirm it with a one-time code

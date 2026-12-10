@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Bff;
 using Identity.Tests.E2E.Oidc;
 
 namespace Identity.Tests.E2E.Bff;

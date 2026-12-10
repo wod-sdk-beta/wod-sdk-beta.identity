@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Members;
+namespace WoD.Sdk.Beta.Be.Identity.Members;
 
 /// <summary>One member of an organization as a service reads them (<see cref="IMemberBroker"/>), and an item of the route's answer.</summary>
 public sealed record MemberModel

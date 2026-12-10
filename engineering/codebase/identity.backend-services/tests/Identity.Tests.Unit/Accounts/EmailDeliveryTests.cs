@@ -2,12 +2,12 @@ using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Comms.Email;
-using WoW.Two.Sdk.Beta.Be.Comms.Email.MailKit;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+using WoD.Sdk.Beta.Be.Comms.Email;
+using WoD.Sdk.Beta.Be.Comms.Email.MailKit;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
 /// <summary>The SMTP relay binds from <c>Identity:Email</c>; without one the instance still starts and every send is skipped.</summary>
 public sealed class EmailDeliveryTests

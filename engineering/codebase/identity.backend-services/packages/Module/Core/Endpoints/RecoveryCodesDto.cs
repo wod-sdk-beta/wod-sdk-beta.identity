@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Fresh recovery codes, shown once; earlier codes stop working.</summary>
 public sealed record RecoveryCodesDto

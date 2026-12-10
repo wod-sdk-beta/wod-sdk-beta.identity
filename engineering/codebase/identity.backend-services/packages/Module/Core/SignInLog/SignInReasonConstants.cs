@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 /// <summary>Names why a logged sign-in attempt did not succeed, in <c>reason</c>.</summary>
 public static class SignInReasonConstants

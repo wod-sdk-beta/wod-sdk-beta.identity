@@ -6,7 +6,7 @@
 
 ## Purpose
 
-Give downstream code one canonical `wt:*` set independent of the OAuth provider: a per-request `IClaimsTransformation` reads `wt:provider`, selects that provider's profile, and projects raw claims onto `wt:user_id` / `wt:email` / `wt:display_name` / `wt:username` / `wt:avatar`.
+Give downstream code one canonical `wod:*` set independent of the OAuth provider: a per-request `IClaimsTransformation` reads `wod:provider`, selects that provider's profile, and projects raw claims onto `wod:user_id` / `wod:email` / `wod:display_name` / `wod:username` / `wod:avatar`.
 
 ## Registration
 
@@ -17,21 +17,21 @@ Give downstream code one canonical `wt:*` set independent of the OAuth provider:
 
 ## Transformation
 
-- **MUST** be idempotent: if `wt:user_id` is already present, return the principal unchanged.
-- **MUST** read the provider from `wt:provider` and **MUST NOT** stamp `wt:provider` itself (the OAuth wrapper's job).
-- When `wt:provider` is absent, empty, or has no matching profile, **MUST** return the principal unchanged.
+- **MUST** be idempotent: if `wod:user_id` is already present, return the principal unchanged.
+- **MUST** read the provider from `wod:provider` and **MUST NOT** stamp `wod:provider` itself (the OAuth wrapper's job).
+- When `wod:provider` is absent, empty, or has no matching profile, **MUST** return the principal unchanged.
 - For each canonical field, **MUST** resolve from the profile's ordered source claim types, taking the **first non-empty** match.
 - **MUST** accept both the long OAuth2 `ClaimTypes.*` URI and the short OIDC name (`sub`, `email`, `name`, `preferred_username`, `picture`) where the profile lists both.
 - **MUST NOT** fabricate: a field the provider does not supply **MUST** be left unset (no empty claim).
-- **MUST NOT** mutate or remove existing claims; only **adds** `wt:*`.
+- **MUST NOT** mutate or remove existing claims; only **adds** `wod:*`.
 
 ## Field guarantees
 
-- `wt:user_id` — **guaranteed** after normalization for every built-in provider whose row is not "verify"; **provider-dependent** for "verify" rows.
-- `wt:email` — **provider-dependent**: present only when returned (typically absent for Twitter/X; absent by default for Reddit).
-- `wt:display_name` — **provider-dependent**: absent for providers with no display claim (Discord, Reddit); best-effort for Apple (first-consent only).
-- `wt:username` — present **only** for providers whose profile maps a handle (GitHub / GitLab / Twitch / Discord / Twitter / Reddit / Yandex / Microsoft `preferred_username`); **MUST NOT** be populated from a `ClaimTypes.Name` the profile classifies as a display name.
-- `wt:avatar` — **provider-dependent**: direct avatar claim when present; else the synthesizer result **only** when `IsAvatarSynthesisEnabled` is enabled; else absent.
+- `wod:user_id` — **guaranteed** after normalization for every built-in provider whose row is not "verify"; **provider-dependent** for "verify" rows.
+- `wod:email` — **provider-dependent**: present only when returned (typically absent for Twitter/X; absent by default for Reddit).
+- `wod:display_name` — **provider-dependent**: absent for providers with no display claim (Discord, Reddit); best-effort for Apple (first-consent only).
+- `wod:username` — present **only** for providers whose profile maps a handle (GitHub / GitLab / Twitch / Discord / Twitter / Reddit / Yandex / Microsoft `preferred_username`); **MUST NOT** be populated from a `ClaimTypes.Name` the profile classifies as a display name.
+- `wod:avatar` — **provider-dependent**: direct avatar claim when present; else the synthesizer result **only** when `IsAvatarSynthesisEnabled` is enabled; else absent.
 
 ## Options
 
@@ -43,8 +43,8 @@ Give downstream code one canonical `wt:*` set independent of the OAuth provider:
 
 ## Failure modes
 
-- A synthesizer **MUST** return `null` rather than throw when it cannot build a URL; a `null` result **MUST** leave `wt:avatar` unset.
-- **MUST NOT** throw on a principal lacking expected provider claims — degrades to fewer (or no) `wt:*` claims.
+- A synthesizer **MUST** return `null` rather than throw when it cannot build a URL; a `null` result **MUST** leave `wod:avatar` unset.
+- **MUST NOT** throw on a principal lacking expected provider claims — degrades to fewer (or no) `wod:*` claims.
 
 ## Non-goals
 

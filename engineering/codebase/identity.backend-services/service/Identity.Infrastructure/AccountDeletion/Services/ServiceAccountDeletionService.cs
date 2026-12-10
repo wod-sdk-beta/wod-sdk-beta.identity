@@ -5,9 +5,9 @@ using Identity.Infrastructure.AccountDeletion.Constants;
 using Identity.Infrastructure.AccountDeletion.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.PersonalData;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.SignInLog;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
 namespace Identity.Infrastructure.AccountDeletion.Services;
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants, SignUpMode, type InvitationStatus } from '@wow-two-beta/fe-identity/contracts';
-import { InviteSignUpForm, PhoneCodeSignIn, SignUpForm } from '@wow-two-beta/fe-identity/kit';
+import { HostedPageRouteConstants, SignUpMode, type InvitationStatus } from '@wod-beta/fe-identity/contracts';
+import { InviteSignUpForm, PhoneCodeSignIn, SignUpForm } from '@wod-beta/fe-identity/kit';
 import { Button } from '@wow-two-beta/fe/presentation/actions';
 import { AlertSimple } from '@wow-two-beta/fe/presentation/feedback';
 import { DividerLayout } from '@wow-two-beta/fe/presentation/layout';

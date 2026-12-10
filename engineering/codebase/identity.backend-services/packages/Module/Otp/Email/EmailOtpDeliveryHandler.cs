@@ -1,8 +1,8 @@
 using System.Globalization;
-using WoW.Two.Sdk.Beta.Be.Comms.Email;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Comms.Email;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp.Email;
+namespace WoD.Sdk.Beta.Be.Identity.Otp.Email;
 
 /// <summary>Handles <see cref="OtpDeliveryEnvelopeModel"/> deliveries as plain-text email through the registered <see cref="IEmailBroker"/>.</summary>
 /// <param name="email">The email provider.</param>

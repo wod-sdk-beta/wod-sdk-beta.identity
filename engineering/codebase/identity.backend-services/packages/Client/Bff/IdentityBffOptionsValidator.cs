@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Validates <see cref="IdentityBffOptions"/> at boot, so a missing instance or client fails the host rather than the first sign-in.</summary>
 internal sealed class IdentityBffOptionsValidator : IValidateOptions<IdentityBffOptions>

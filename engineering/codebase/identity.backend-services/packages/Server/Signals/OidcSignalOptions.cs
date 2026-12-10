@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Holds how revocation signals reach the services that named a signal URL (<c>Identity:Server:Signals</c>).</summary>
 public sealed record OidcSignalOptions

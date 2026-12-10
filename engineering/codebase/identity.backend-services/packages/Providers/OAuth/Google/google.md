@@ -1,4 +1,4 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.Google
+# WoD.Sdk.Beta.Be.Identity.OAuth.Google
 
 > Two Google sign-in flows: **redirect** (server-side challenge → `Google` scheme cookie) and **ID-token authentication** (SPA obtains a token client-side, backend validates it).
 
@@ -12,8 +12,8 @@
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.Cookies
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.OAuth.Google
+dotnet add package WoD.Sdk.Beta.Be.Identity.Cookies
+dotnet add package WoD.Sdk.Beta.Be.Identity.OAuth.Google
 ```
 
 ## Usage
@@ -30,7 +30,7 @@ builder.Services
 
 ## Baseline (redirect flow)
 
-`SaveTokens=true` + scope merge + `wt:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
+`SaveTokens=true` + scope merge + `wod:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
 
 ## ID-token authentication (SPA flow)
 

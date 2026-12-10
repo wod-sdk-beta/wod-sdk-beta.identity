@@ -1,12 +1,12 @@
-# wow-two-sdk-beta.identity — Backend Development Guidelines
+# wod-sdk-beta.identity — Backend Development Guidelines
 
-Defer to wow-two-ws/conventions/development/backend/ and the domain repo shape in
-wow-two-ws/conventions/development/repo/structure/domain-structure.md. Repo deltas:
+Defer to wod-ws/conventions/development/backend/ and the domain repo shape in
+wod-ws/conventions/development/repo/structure/domain-structure.md. Repo deltas:
 
 - `packages/*` are the NuGet family: packable, XML docs, warnings as errors, a `README.md` beside each csproj (all set
   by path in `Directory.Build.props`). `service/` and `tests/` are not packable.
-- A new package is a `packages/{Layer}/WoW.Two.Sdk.Beta.Be.Identity.{Layer}.csproj`; its id drops `.Two` (`WoW2.…`), its
-  namespaces root at `WoW.Two.Sdk.Beta.Be.Identity`, and its row joins `engineering/architecture/package-registry.md`.
+- A new package is a `packages/{Layer}/WoD.Sdk.Beta.Be.Identity.{Layer}.csproj`; its id drops `.Two` (`WoD.…`), its
+  namespaces root at `WoD.Sdk.Beta.Be.Identity`, and its row joins `engineering/architecture/package-registry.md`.
 - The contract (`Abstractions`) holds no DI registration, options binding or I/O; a new broker member gets a
   conformance case in `packages/Testing` that every implementation passes.
 - Store: the Module's `IdentityDbContext` over `Identity:Database`, PostgreSQL only (the service reads

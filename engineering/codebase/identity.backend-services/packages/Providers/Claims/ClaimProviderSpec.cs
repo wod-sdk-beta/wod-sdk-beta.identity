@@ -1,8 +1,8 @@
 using System.Security.Claims;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Claims;
+namespace WoD.Sdk.Beta.Be.Identity.Claims;
 
-/// <summary>Declares how one provider's raw claims map onto the canonical <c>wt:*</c> set; each field lists source claim types in priority order (first match wins).</summary>
+/// <summary>Declares how one provider's raw claims map onto the canonical <c>wod:*</c> set; each field lists source claim types in priority order (first match wins).</summary>
 public sealed record ClaimProviderSpec
 {
     /// <summary>Auth scheme this spec applies to (e.g. <c>"GitHub"</c>); matched case-insensitively.</summary>

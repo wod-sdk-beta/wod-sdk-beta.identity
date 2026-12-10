@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
 /// <summary>One of a user's memberships, with the organization's name and handle.</summary>
 public sealed record OrganizationMembershipModel

@@ -16,10 +16,10 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Bff;
 
 /// <summary>
 /// A BFF pipeline in memory over a stand-in instance (discovery only): API requests answer problems, pages redirect,

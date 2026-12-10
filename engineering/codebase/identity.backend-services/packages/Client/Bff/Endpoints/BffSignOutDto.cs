@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
 
 /// <summary>Represents a finished local sign-out, as <c>POST {prefix}/sign-out</c> answers it.</summary>
 public sealed record BffSignOutDto

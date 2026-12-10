@@ -1,9 +1,9 @@
 using AspNet.Security.OAuth.Amazon;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.OAuth.Extensions;
+using WoD.Sdk.Beta.Be.Identity.OAuth.Extensions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OAuth.Amazon;
+namespace WoD.Sdk.Beta.Be.Identity.OAuth.Amazon;
 
 /// <summary>Amazon OAuth provider.</summary>
 public static class AmazonOAuthServiceCollectionExtensions

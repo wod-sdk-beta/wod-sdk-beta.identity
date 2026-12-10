@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Maps the bot's webhook.</summary>
 public static class TelegramWebhookEndpointRouteBuilderExtensions

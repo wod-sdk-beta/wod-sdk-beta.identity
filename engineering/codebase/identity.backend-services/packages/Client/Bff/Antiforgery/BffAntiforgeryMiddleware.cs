@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Antiforgery;
 
 /// <summary>
 /// Validates the antiforgery header of a session's unsafe API requests: a request under an API prefix with a method other

@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.AccessChanges;
+namespace WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 
 /// <summary>
 /// Defines what else happens when a person's access to an organization changes, as <see cref="Sessions.ISessionRevocationHandler"/>

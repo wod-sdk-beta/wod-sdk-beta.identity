@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Holds the claim types the principal factory writes and the security-stamp check reads.</summary>
 public sealed record IdentityClaimOptions

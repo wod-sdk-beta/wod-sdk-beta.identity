@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Endpoints;
 
 /// <summary>Maps a session's principal to the session route's answer.</summary>
 internal static class BffSessionMapper

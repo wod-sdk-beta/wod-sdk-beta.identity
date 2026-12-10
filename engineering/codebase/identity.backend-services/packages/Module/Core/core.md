@@ -34,7 +34,7 @@ var alice   = await service.FindByNameAsync("ALICE");   // case-insensitive via 
 ## Schema
 
 - PostgreSQL only: the SQLite dialect retired on 2026-10-27, as products may not run SQLite
-  (`wow-two-ws/conventions/development/backend/dotnet/core/mla/domains/persistence/database/database.md`).
+  (`wod-ws/conventions/development/backend/dotnet/core/mla/domains/persistence/database/database.md`).
 - `IdentityDbContext` maps 11 account tables: `identity_users`, `identity_roles`, `identity_user_roles`,
   `identity_user_claims`, `identity_role_claims`, `identity_user_logins`, `identity_user_tokens`,
   `identity_refresh_tokens`, `identity_passkeys`, `identity_organizations`, `identity_memberships`, all created by

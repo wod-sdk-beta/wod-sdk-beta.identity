@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 /// <summary>Opts the phone slice into an identity registration.</summary>
 public static class PhoneIdentityBuilderExtensions

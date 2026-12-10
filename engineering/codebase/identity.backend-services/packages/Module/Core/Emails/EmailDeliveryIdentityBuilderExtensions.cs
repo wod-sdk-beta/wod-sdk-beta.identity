@@ -3,11 +3,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
-using WoW.Two.Sdk.Beta.Be.Comms.Email;
-using WoW.Two.Sdk.Beta.Be.Comms.Email.MailKit;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Comms.Email;
+using WoD.Sdk.Beta.Be.Comms.Email.MailKit;
+using WoD.Sdk.Beta.Be.Foundation.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
 /// <summary>Opts the SMTP email delivery into an identity registration.</summary>
 public static class EmailDeliveryIdentityBuilderExtensions

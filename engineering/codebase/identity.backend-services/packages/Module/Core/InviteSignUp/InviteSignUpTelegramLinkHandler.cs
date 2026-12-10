@@ -1,7 +1,7 @@
 using Telegram.Bot.Types.ReplyMarkups;
-using WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Finishes an invitation sign-up once its start link's contact proves a number, and tells the person how it went.</summary>
 /// <param name="signUp">Joins the person.</param>

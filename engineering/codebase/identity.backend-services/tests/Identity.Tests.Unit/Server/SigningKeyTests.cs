@@ -1,9 +1,9 @@
 using System.Security.Cryptography.X509Certificates;
 using AwesomeAssertions;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Server;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 
 /// <summary>The settings key source (inline PEM bundles and file paths), the certificate check and the date-based selection.</summary>
 public sealed class SigningKeyTests : IDisposable

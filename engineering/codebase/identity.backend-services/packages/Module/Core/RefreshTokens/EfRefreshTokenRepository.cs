@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+namespace WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 
 /// <summary>Accesses refresh tokens through <see cref="IdentityDbContext"/>; consumption is one conditional update.</summary>
 /// <param name="context">The identity context.</param>

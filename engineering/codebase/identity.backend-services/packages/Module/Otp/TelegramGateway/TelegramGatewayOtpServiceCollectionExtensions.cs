@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Foundation.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Otp.TelegramGateway;
+namespace WoD.Sdk.Beta.Be.Identity.Otp.TelegramGateway;
 
 /// <summary>Telegram Gateway OTP delivery registration.</summary>
 public static class TelegramGatewayOtpServiceCollectionExtensions

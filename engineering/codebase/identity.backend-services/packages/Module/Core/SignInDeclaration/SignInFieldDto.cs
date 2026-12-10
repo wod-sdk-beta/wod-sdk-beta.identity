@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>One field of a method's form: its name in the request, its input kind and the rules the browser checks first.</summary>
 public sealed record SignInFieldDto

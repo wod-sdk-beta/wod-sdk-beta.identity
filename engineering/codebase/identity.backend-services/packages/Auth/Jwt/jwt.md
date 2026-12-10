@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.Jwt
+# WoD.Sdk.Beta.Be.Identity.Jwt
 
 > JWT bearer authentication with issuer, audience, lifetime, algorithm and verification keys enforced: one issuer, or several trusted ones.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.Jwt
+dotnet add package WoD.Sdk.Beta.Be.Identity.Jwt
 ```
 
 ## Usage
@@ -72,7 +72,7 @@ builder.Services.AddJwtBearerAuthentication(o =>
 - The principal loses any `partition` the token carries and gets the issuer's `Partition` when set: a token's own claims never choose the tenant. One-issuer mode stamps nothing and leaves a token's claims as they are.
 - A resolver or discovery failure answers `401`, with the reason in the host's log.
 
-Tests stand in for all of this with `FakeTokenIssuer` in `WoW2.Sdk.Beta.Be.Identity.Testing`.
+Tests stand in for all of this with `FakeTokenIssuer` in `WoD.Sdk.Beta.Be.Identity.Testing`.
 
 ## Notes
 

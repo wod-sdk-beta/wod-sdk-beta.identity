@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
 
 /// <summary>Accesses external accounts through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

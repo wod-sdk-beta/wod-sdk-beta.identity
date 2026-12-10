@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>One person's profile picture (<c>identity_profile_pictures</c>): the processed square WebP, keyed by the person.</summary>
 public sealed class IdentityProfilePictureEntity

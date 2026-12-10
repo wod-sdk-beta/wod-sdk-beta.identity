@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Holds how long the token deny list keeps an entry whose signal didn't say.</summary>
 public sealed record DenyListOptions

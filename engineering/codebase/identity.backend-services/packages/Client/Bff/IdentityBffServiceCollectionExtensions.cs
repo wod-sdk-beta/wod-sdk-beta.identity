@@ -11,17 +11,17 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using WoW.Two.Sdk.Beta.Be.Http.Auth.OAuth2TokenExchange;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Http.Auth.OAuth2TokenExchange;
+using WoD.Sdk.Beta.Be.Identity.Bff.Antiforgery;
+using WoD.Sdk.Beta.Be.Identity.Bff.Authorization;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>Registers the BFF sign-in against an Identity instance.</summary>
 public static class IdentityBffServiceCollectionExtensions
@@ -121,7 +121,7 @@ public static class IdentityBffServiceCollectionExtensions
         cookie.LogoutPath = bff.RoutePrefix + BffPathConstants.SignOut;
         cookie.ReturnUrlParameter = "returnUrl";
         cookie.TicketDataFormat = new BffTicketDataFormat(new TicketDataFormat(
-            protection.CreateProtector("WoW.Two.Sdk.Beta.Be.Identity.Bff.Cookie", BffAuthenticationSchemeConstants.Cookie, "v1")));
+            protection.CreateProtector("WoD.Sdk.Beta.Be.Identity.Bff.Cookie", BffAuthenticationSchemeConstants.Cookie, "v1")));
         cookie.EventsType = typeof(BffCookieEvents);
     }
 

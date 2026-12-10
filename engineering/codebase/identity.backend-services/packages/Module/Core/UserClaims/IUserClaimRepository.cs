@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.UserClaims;
+namespace WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
 
 /// <summary>Defines per-user claim persistence.</summary>
 public interface IUserClaimRepository

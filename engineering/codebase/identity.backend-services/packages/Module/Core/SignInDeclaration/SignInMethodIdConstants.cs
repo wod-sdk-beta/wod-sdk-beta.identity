@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>Names the sign-in methods the declaration lists; <c>fe-identity</c> has one component per id.</summary>
 public static class SignInMethodIdConstants

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
+namespace WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
 
 /// <summary>
 /// Accesses one-time codes in <c>identity_otp_codes</c> through <see cref="IdentityDbContext"/>, so every instance on the

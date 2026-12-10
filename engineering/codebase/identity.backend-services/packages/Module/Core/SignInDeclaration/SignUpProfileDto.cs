@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>The profile fields an invitation sign-up asks for (<c>Identity:SignUp:Profile</c>), with the picture's rules.</summary>
 public sealed record SignUpProfileDto

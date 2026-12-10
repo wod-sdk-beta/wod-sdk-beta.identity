@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Channels;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Channels;
 
 /// <summary>One way to reach a person that they have proven they control: an OTP channel and the address behind it.</summary>
 public sealed record VerifiedChannel

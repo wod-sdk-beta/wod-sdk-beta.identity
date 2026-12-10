@@ -2,9 +2,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Foundation.Configuration;
+using WoD.Sdk.Beta.Be.Foundation.Configuration;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.DataProtection;
+namespace WoD.Sdk.Beta.Be.Identity.DataProtection;
 
 /// <summary>
 /// Checks the ring at boot, failing closed: a named application, readable certificates with RSA private keys of 2048

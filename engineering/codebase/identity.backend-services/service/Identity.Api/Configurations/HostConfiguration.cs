@@ -1,4 +1,4 @@
-using WoW.Two.Sdk.Beta.Be.Meta;
+using WoD.Sdk.Beta.Be.Meta;
 
 namespace Identity.Api.Configurations;
 

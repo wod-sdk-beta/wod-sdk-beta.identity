@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
 
 /// <summary>
 /// Provides external accounts: link a provider account (Google, Microsoft, Telegram, …) to a user, find the user behind

@@ -1,4 +1,4 @@
-# WoW2.Sdk.Beta.Be.Identity.Auth
+# WoD.Sdk.Beta.Be.Identity.Auth
 
 The store-less part of Identity: what a product uses with no Identity store or service.
 
@@ -11,7 +11,7 @@ Module and Client build on it, so a Form 1 or Form 3 product gets it transitivel
 takes it alone.
 
 ```bash
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Auth --prerelease
+dotnet add package WoD.Sdk.Beta.Be.Identity.Auth --prerelease
 ```
 
-Namespaces are unchanged from the be sdk: `WoW.Two.Sdk.Beta.Be.Identity.{Cookies,ApiKeys,Authorization,Guest,Jwt,CurrentUser}`; the signals live in `WoW.Two.Sdk.Beta.Be.Identity.Signals`.
+Namespaces are unchanged from the be sdk: `WoD.Sdk.Beta.Be.Identity.{Cookies,ApiKeys,Authorization,Guest,Jwt,CurrentUser}`; the signals live in `WoD.Sdk.Beta.Be.Identity.Signals`.

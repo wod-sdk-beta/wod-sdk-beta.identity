@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>One app notice to one person (<see cref="IAppNoticeBroker"/>), and the body of <c>POST /api/identity/v1/notices</c>.</summary>
 public sealed record AppNotice

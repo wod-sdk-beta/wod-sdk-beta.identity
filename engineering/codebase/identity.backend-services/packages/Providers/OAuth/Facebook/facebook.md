@@ -1,11 +1,11 @@
-# WoW.Two.Sdk.Beta.Be.Identity.OAuth.Facebook
+# WoD.Sdk.Beta.Be.Identity.OAuth.Facebook
 
 > Facebook OAuth provider via built-in `Microsoft.AspNetCore.Authentication.Facebook`. Scheme `Facebook`.
 
 ## Install
 
 ```
-dotnet add package WoW.Two.Sdk.Beta.Be.Identity.OAuth.Facebook
+dotnet add package WoD.Sdk.Beta.Be.Identity.OAuth.Facebook
 ```
 
 ## Usage
@@ -27,7 +27,7 @@ Profile fields are configured separately from scopes:
 
 ## Baseline
 
-`SaveTokens=true` + scope merge + `wt:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
+`SaveTokens=true` + scope merge + `wod:provider` stamp applied automatically — see [`../oauth.md`](../oauth.md).
 
 ## Quirk
 

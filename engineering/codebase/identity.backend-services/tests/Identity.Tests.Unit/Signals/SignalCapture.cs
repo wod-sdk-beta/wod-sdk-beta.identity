@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using AwesomeAssertions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Messaging;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Signals;
 
 /// <summary>
 /// A handler that records what reached the bus. Registered after the package's own handlers, it runs after them, so once it holds a

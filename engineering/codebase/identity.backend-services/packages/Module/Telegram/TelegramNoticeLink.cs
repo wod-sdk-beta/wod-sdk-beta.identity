@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>A link button on a notice: a press opens <see cref="Url"/> and reaches no handler.</summary>
 public sealed record TelegramNoticeLink

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Admin;
 
 /// <summary>Represents how creating the instance's first admin ended.</summary>
 public sealed record InstanceAdminResult

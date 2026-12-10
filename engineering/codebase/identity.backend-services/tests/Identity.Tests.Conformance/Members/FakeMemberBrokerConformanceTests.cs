@@ -1,4 +1,4 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Members;
+using WoD.Sdk.Beta.Be.Identity.Members;
 
 namespace Identity.Tests.Conformance.Members;
 

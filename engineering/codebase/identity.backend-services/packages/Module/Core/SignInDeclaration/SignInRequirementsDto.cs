@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>The verifications a sign-in needs before any token, from <c>Identity:SignIn</c>.</summary>
 public sealed record SignInRequirementsDto

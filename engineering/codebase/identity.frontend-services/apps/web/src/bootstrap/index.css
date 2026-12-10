@@ -3,4 +3,4 @@
 /* Every fe sdk theme, so a hosted page takes its app's theme by name (`theme-{id}`); after styles.css, so it wins. */
 @import '@wow-two-beta/fe/themes.css';
 @source '../../node_modules/@wow-two-beta/fe/dist';
-@source '../../node_modules/@wow-two-beta/fe-identity/dist';
+@source '../../node_modules/@wod-beta/fe-identity/dist';

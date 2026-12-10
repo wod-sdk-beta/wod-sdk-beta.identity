@@ -16,10 +16,10 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff;
-using WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Bff;
+using WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Bff;
 
 /// <summary>The session's life against a stand-in token endpoint: start, resolve, refresh inside the window, end past it or once refused.</summary>
 public sealed class BffSessionServiceTests

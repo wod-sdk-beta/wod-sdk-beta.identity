@@ -1,13 +1,13 @@
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Admin;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Accounts;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.Admin;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
+using WoD.Sdk.Beta.Be.Identity.Core.Roles;
+using WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Admin;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Admin;
 
 /// <summary>
 /// <see cref="InstanceAdminService"/> over PostgreSQL, the logic behind <c>admin create</c>: the person created with a

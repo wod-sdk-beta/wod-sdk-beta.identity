@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Comms.Email.MailKit;
+using WoD.Sdk.Beta.Be.Comms.Email.MailKit;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Emails;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Emails;
 
 /// <summary>Holds how the instance sends email: the sender and the SMTP relay (<c>Identity:Email</c>).</summary>
 /// <remarks>

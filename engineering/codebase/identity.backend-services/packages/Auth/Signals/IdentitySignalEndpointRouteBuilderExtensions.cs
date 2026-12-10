@@ -6,13 +6,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Messaging;
-using WoW.Two.Sdk.Beta.Be.Messaging.Buses;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Messaging.Buses;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Maps the route that hears Identity's revocation signals.</summary>
 public static class IdentitySignalEndpointRouteBuilderExtensions

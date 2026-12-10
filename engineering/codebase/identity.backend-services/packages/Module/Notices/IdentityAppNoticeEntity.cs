@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Notices;
+namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
 /// <summary>
 /// One app's request under one idempotency key (<c>identity_app_notices</c>): <see cref="PendingStatus"/> while it sends,

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TrustedContacts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 
 /// <summary>Accesses <c>identity_known_devices</c> and <c>identity_device_confirmations</c> through <see cref="IdentityDbContext"/>.</summary>
 /// <param name="context">The identity context.</param>

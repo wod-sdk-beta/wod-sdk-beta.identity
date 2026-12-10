@@ -5,13 +5,13 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Server;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
-using WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Issuers;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.OidcServer;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Issuers;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>
 /// Signs a signal with the instance's token key, so a receiver verifies it through the JWKS with no shared secret: a short JWT

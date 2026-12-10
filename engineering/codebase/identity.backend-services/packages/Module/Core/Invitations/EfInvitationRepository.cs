@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Invitations;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 /// <summary>Implements <see cref="IInvitationRepository"/> over <see cref="IdentityDbContext"/>; redemption and withdrawal are conditional updates.</summary>
 /// <param name="context">The identity context.</param>

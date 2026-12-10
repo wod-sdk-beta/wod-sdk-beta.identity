@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
+namespace WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
 
 /// <summary>Defines external-account persistence: which provider account belongs to which user.</summary>
 public interface IExternalAccountRepository

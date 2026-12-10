@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Names what a completed start link leads to; each purpose has one <see cref="ITelegramLinkCompletionHandler"/>.</summary>
 public static class TelegramLinkPurposeConstants

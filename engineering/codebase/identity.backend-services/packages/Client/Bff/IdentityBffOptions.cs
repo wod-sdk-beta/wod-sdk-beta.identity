@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Cookies;
+using WoD.Sdk.Beta.Be.Identity.Cookies;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff;
+namespace WoD.Sdk.Beta.Be.Identity.Bff;
 
 /// <summary>
 /// Holds how a BFF (an API and its SPA on one origin) signs in through an Identity instance: the instance and the client
@@ -52,7 +52,7 @@ public sealed record IdentityBffOptions
     public string PostSignOutRedirectPath { get; set; } = "/";
 
     /// <summary>Gets or sets the session lifetime from the sign-in when the instance names no end of its own sign-in
-    /// session (<c>refresh_token_expires_in</c>); a wow2 instance names it, and the session then ends with the instance's,
+    /// session (<c>refresh_token_expires_in</c>); a wod instance names it, and the session then ends with the instance's,
     /// fixed or sliding (<c>Identity:Sessions</c>). Default 12 hours.</summary>
     public TimeSpan SessionLifetime { get; set; } = TimeSpan.FromHours(12);
 

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Cookies;
+namespace WoD.Sdk.Beta.Be.Identity.Cookies;
 
 /// <summary>Names a cookie for the deploy environment it serves. Cookies ignore the port, so two environments on one
 /// host name (prod on 443, dev on 8443) would overwrite each other's sign-in: the primary environment keeps the plain

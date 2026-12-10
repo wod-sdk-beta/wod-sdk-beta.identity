@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Otp;
-using WoW.Two.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
+using WoD.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>Opts the password slice and its optional breach check into an identity registration.</summary>
 public static class PasswordIdentityBuilderExtensions
@@ -62,7 +62,7 @@ public static class PasswordIdentityBuilderExtensions
             var options = serviceProvider.GetRequiredService<BreachedPasswordOptions>();
             http.BaseAddress = options.BaseAddress;
             http.Timeout = options.Timeout;
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("WoW2.Sdk.Beta.Be");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("WoD.Sdk.Beta.Be");
         });
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserPasswordValidator, BreachedPasswordValidator>());
         return builder;

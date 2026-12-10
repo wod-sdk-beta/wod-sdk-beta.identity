@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>What an invitation link offers, as <c>GET invitations/{token}</c> answers it before anyone signs up.</summary>
 public sealed record InvitationPreviewDto

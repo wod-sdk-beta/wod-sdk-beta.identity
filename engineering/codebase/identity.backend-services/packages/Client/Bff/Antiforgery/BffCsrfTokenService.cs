@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Antiforgery;
 
 /// <summary>
 /// Provides the antiforgery token bound to a session's <c>sid</c>: the session route hands it to the SPA, which echoes it
@@ -12,7 +12,7 @@ namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Antiforgery;
 internal sealed class BffCsrfTokenService(IDataProtectionProvider protection)
 {
     /// <summary>Holds the protector of antiforgery tokens.</summary>
-    private readonly IDataProtector _protector = protection.CreateProtector("WoW.Two.Sdk.Beta.Be.Identity.Bff.Csrf", "v1");
+    private readonly IDataProtector _protector = protection.CreateProtector("WoD.Sdk.Beta.Be.Identity.Bff.Csrf", "v1");
 
     /// <summary>A token for the session <paramref name="sessionId"/>.</summary>
     /// <param name="sessionId">The session's <c>sid</c>.</param>

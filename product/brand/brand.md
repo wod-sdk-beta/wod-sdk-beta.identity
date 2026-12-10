@@ -3,7 +3,7 @@
 *Last updated: 2026-11-26*
 
 > The brand of Identity's hosted pages: sign-in, account and admin console. Rules:
-> `wow-two-ws/conventions/development/capability-forms.md` § Theming.
+> `wod-ws/conventions/development/capability-forms.md` § Theming.
 
 | Part | Value |
 |---|---|
@@ -15,7 +15,7 @@
 | Languages | `uz`, `ru`, `en` |
 
 - the hosted pages are built on the fe sdk, so every SDK theme ships in the image.
-- embedded parts from `@wow-two-beta/fe-identity` take the consuming app's theme and have no theme setting.
+- embedded parts from `@wod-beta/fe-identity` take the consuming app's theme and have no theme setting.
 - hosted pages load no third-party assets: fonts, icons and scripts ship in the image (proposed, Q19).
 
 ## Keyway
@@ -29,7 +29,7 @@
 - allow clear space of one quarter of the visible height around standalone placements.
 - use a `16` CSS px slot or larger. The touch icon uses an opaque evergreen `#182520` carrier.
 - the browser tab and the default Identity console use Keyway. Named instances use their monogram in the console.
-- shared geometry follows `wow-two-ws/conventions/design/identity/logo-system.md`.
+- shared geometry follows `wod-ws/conventions/design/identity/logo-system.md`.
 
 ## Source and exports
 

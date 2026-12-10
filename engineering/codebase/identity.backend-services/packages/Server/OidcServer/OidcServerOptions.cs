@@ -1,7 +1,7 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Keys;
-using WoW.Two.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Identity.Keys;
+using WoD.Sdk.Beta.Be.Identity.Signals;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OidcServer;
+namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>Holds the OpenID Connect server's settings: issuer, sign-in path, token lifetimes, keys and the client registry.</summary>
 /// <remarks>Set in code with <c>.AddOidcServer(o => …)</c> or in the host section <c>Identity:Server</c>, which is applied last.</remarks>

@@ -2,17 +2,17 @@ using System.Security.Claims;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
-using WoW.Two.Sdk.Beta.Be.Identity.ApiKeys;
-using WoW.Two.Sdk.Beta.Be.Identity.Authorization;
+using WoD.Sdk.Beta.Be.Identity.ApiKeys;
+using WoD.Sdk.Beta.Be.Identity.Authorization;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.ApiKeys;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.ApiKeys;
 
 /// <summary>An allowlisted session or a key granting the scope passes; a key never rides the session branch.</summary>
 public sealed class AllowlistedSessionOrApiKeyAuthorizationTests
 {
     private const string Scope = "catalog:read";
     private const string SessionScheme = "Cookies";
-    private const string UsernameClaim = "wt:username";
+    private const string UsernameClaim = "wod:username";
 
     [Fact]
     public async Task Session_OnTheAllowlist_Passes_AndOneOffItIsRefused()

@@ -1,9 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using WoW.Two.Sdk.Beta.Be.Identity.OAuth.Google.Authenticators;
-using WoW.Two.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Identity.OAuth.Google.Authenticators;
+using WoD.Sdk.Beta.Be.Foundation.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OAuth.Google;
+namespace WoD.Sdk.Beta.Be.Identity.OAuth.Google;
 
 /// <summary>Google ID-token authenticator registration (the SPA sign-in flow, distinct from the redirect <c>AddGoogleAuthentication</c>).</summary>
 public static class GoogleIdTokenAuthenticatorServiceCollectionExtensions

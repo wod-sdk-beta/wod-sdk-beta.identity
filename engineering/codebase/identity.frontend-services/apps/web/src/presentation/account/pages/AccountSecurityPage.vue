@@ -5,7 +5,7 @@ import {
   SessionList,
   TrustedByList,
   TrustedContactsList,
-} from '@wow-two-beta/fe-identity/kit';
+} from '@wod-beta/fe-identity/kit';
 import { ApiFailureExtensions } from '@wow-two-beta/fe/foundation/http';
 import { AlertSimple, Spinner } from '@wow-two-beta/fe/presentation/feedback';
 import { computed } from 'vue';

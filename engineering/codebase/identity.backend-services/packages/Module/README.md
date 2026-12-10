@@ -1,4 +1,4 @@
-# WoW2.Sdk.Beta.Be.Identity.Module
+# WoD.Sdk.Beta.Be.Identity.Module
 
 Form 1 of Identity: user accounts in the consumer's process, over the consumer's database.
 
@@ -16,7 +16,7 @@ Form 1 of Identity: user accounts in the consumer's process, over the consumer's
   line (`Core/Admin/admin.md`)
 
 ```bash
-dotnet add package WoW2.Sdk.Beta.Be.Identity.Module --prerelease
+dotnet add package WoD.Sdk.Beta.Be.Identity.Module --prerelease
 ```
 
 ```csharp
@@ -24,5 +24,5 @@ services.AddUserAccounts();                                  // Identity:Databas
 await app.Services.MigrateBespokeOnStartupAsync();           // a local boot applies the set; a deployed boot verifies it
 ```
 
-Namespaces are unchanged from the be sdk: `WoW.Two.Sdk.Beta.Be.Identity.{Core,Otp,Mfa,PasswordHashing}`; app notices
-are `WoW.Two.Sdk.Beta.Be.Identity.Notices`, members `WoW.Two.Sdk.Beta.Be.Identity.Members`.
+Namespaces are unchanged from the be sdk: `WoD.Sdk.Beta.Be.Identity.{Core,Otp,Mfa,PasswordHashing}`; app notices
+are `WoD.Sdk.Beta.Be.Identity.Notices`, members `WoD.Sdk.Beta.Be.Identity.Members`.

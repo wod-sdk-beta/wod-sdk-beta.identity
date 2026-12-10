@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Channels;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Channels;
 
 /// <summary>
 /// Defines where a person can be reached with a one-time code or link: each slice that verifies a way to reach them

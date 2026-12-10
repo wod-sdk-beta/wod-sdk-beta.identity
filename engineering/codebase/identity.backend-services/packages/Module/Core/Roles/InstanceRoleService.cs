@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Roles;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>
 /// Provides the instance roles of <see cref="InstanceRoleConstants"/>: roles over the instance itself, held in

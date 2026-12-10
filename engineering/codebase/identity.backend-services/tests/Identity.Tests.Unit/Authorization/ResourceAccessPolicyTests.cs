@@ -8,12 +8,12 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Authorization;
-using WoW.Two.Sdk.Beta.Be.Identity.Jwt;
-using WoW.Two.Sdk.Beta.Be.Identity.Testing;
-using WoW.Two.Sdk.Beta.Be.Identity.Tests.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Authorization;
+using WoD.Sdk.Beta.Be.Identity.Jwt;
+using WoD.Sdk.Beta.Be.Identity.Testing;
+using WoD.Sdk.Beta.Be.Identity.Tests.Jwt;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.Authorization;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.Authorization;
 
 /// <summary>Drives the scope and audience policies over a JWT with one space-delimited claim and over a scheme with one claim per scope.</summary>
 public sealed class ResourceAccessPolicyTests : IDisposable

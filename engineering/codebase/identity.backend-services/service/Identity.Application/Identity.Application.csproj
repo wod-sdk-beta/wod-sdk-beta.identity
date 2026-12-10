@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoW2.Sdk.Beta.Be" />
-    <ProjectReference Include="../../packages/Abstractions/WoW.Two.Sdk.Beta.Be.Identity.Abstractions.csproj" />
+    <PackageReference Include="WoD.Sdk.Beta.Be" />
+    <ProjectReference Include="../../packages/Abstractions/WoD.Sdk.Beta.Be.Identity.Abstractions.csproj" />
   </ItemGroup>
 </Project>

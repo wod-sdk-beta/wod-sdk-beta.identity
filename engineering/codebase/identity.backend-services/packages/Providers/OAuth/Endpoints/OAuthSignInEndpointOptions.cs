@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.OAuth.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.OAuth.Endpoints;
 
 /// <summary>Holds the options of the OAuth sign-in endpoints that
 /// <see cref="OAuthSignInEndpointRouteBuilderExtensions.MapOAuthSignInEndpoints"/> maps.</summary>

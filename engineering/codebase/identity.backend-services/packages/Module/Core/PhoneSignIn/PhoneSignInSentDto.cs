@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Answers a phone sign-in send: the code went to Telegram at once, or the start link to open first.</summary>
 public sealed record PhoneSignInSentDto

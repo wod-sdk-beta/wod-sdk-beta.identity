@@ -1,11 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
 using OtpNet;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Tokens;
-using WoW.Two.Sdk.Beta.Be.Identity.Mfa.Totp;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Identity.Mfa.Totp;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.TwoFactor;
+namespace WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
 
 /// <summary>
 /// Provides the two-factor slice: an authenticator (TOTP) key per user, enable/disable with a verified code, and

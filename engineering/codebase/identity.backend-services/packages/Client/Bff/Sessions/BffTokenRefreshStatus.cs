@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>Refers to how a refresh at the instance's token endpoint ended.</summary>
 internal enum BffTokenRefreshStatus

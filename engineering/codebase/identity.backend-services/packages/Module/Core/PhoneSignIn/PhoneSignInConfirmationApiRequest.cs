@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
+namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
 /// <summary>Polls a sign-in waiting for a trusted contact's press, and completes it once approved.</summary>
 public sealed record PhoneSignInConfirmationApiRequest

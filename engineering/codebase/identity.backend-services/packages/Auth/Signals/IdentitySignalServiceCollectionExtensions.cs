@@ -1,13 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Identity.Core.Signals;
-using WoW.Two.Sdk.Beta.Be.Messaging;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
-using WoW.Two.Sdk.Beta.Be.Messaging.Webhooks.Inbound.Validators;
+using WoD.Sdk.Beta.Be.Identity.Core.Signals;
+using WoD.Sdk.Beta.Be.Messaging;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Inbound;
+using WoD.Sdk.Beta.Be.Messaging.Webhooks.Inbound.Validators;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Signals;
+namespace WoD.Sdk.Beta.Be.Identity.Signals;
 
 /// <summary>Registers the receiving side of Identity's revocation signals.</summary>
 public static class IdentitySignalServiceCollectionExtensions

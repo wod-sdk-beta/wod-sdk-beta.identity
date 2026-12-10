@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using WoW.Two.Sdk.Beta.Be.Web.RateLimit;
+using WoD.Sdk.Beta.Be.Web.RateLimit;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Registers and applies the account API's credential rate limit (<see cref="AccountRateLimitPolicyConstants.Credentials"/>).</summary>
 internal static class AccountRateLimitServiceCollectionExtensions

@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Passwords;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 /// <summary>How a password change is confirmed before it takes effect (<c>Identity:Password:Change:Confirmation</c>).</summary>
 public enum PasswordChangeConfirmationType

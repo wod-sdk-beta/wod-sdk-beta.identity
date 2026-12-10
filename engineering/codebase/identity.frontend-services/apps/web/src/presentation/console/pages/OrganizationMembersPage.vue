@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MembersPanel } from '@wow-two-beta/fe-identity/admin';
+import { MembersPanel } from '@wod-beta/fe-identity/admin';
 import { Card } from '@wow-two-beta/fe/presentation/display';
 import OrganizationFrame from '../components/OrganizationFrame.vue';
 

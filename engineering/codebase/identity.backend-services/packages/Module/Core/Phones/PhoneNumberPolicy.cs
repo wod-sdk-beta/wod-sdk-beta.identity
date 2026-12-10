@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Phones;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 /// <summary>
 /// Provides the instance's phone-number rules: reading a typed number as E.164, the countries a number belongs to, and

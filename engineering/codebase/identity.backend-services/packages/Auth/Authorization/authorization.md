@@ -5,7 +5,7 @@ Provider-agnostic ASP.NET Core authorization primitives for self-hosted, single-
 ## Primitives
 
 - **Principal allowlist** — `AllowlistRequirement` + `AllowlistAuthorizationHandler`, configured via `AllowlistOptions`. Gates to an allowed set keyed on a claim.
-  - `ClaimType` default `"wt:username"` (seam: `Identity/Claims` `NormalizedClaimTypeConstants.Username`).
+  - `ClaimType` default `"wod:username"` (seam: `Identity/Claims` `NormalizedClaimTypeConstants.Username`).
   - **Open-when-empty:** `Allowed` empty ⇒ any *authenticated* principal passes. Non-empty ⇒ principal must carry a `ClaimType` claim whose value ∈ `Allowed` (case-insensitive by default).
 - **Default-deny** — `AddDefaultDenyAuthorization(scheme, withAllowlist)` builds `RequireAuthenticatedUser()` (+ allowlist) on **one named scheme**, registers it under `PolicyName` (`"DefaultDeny"`) **and** sets it as `FallbackPolicy` ⇒ endpoints without `[Authorize]`/`[AllowAnonymous]` are denied by default.
   - Single named scheme (the cookie) → clean **401**, not an external-IdP **302**.
@@ -37,7 +37,7 @@ app.MapPost("/files/purge", Purge).RequireAuthorization(policy => policy.Require
 builder.Services
     .AddCookieAuthentication(o => o.ChallengeMode = AuthChallengeMode.Api) // app cookie (clean 401)
     .Add{Provider}Authentication(/* ... */)                               // external IdP (OAuth/OIDC)
-    .AddClaimNormalization()                                              // → wt:username (Identity/Claims)
+    .AddClaimNormalization()                                              // → wod:username (Identity/Claims)
     .AddPrincipalAllowlist(o =>
     {
         // empty Allowed ⇒ OPEN (single admin). Add usernames to lock down:
@@ -46,6 +46,6 @@ builder.Services
     .AddDefaultDenyAuthorization(CookieAuthenticationDefaults.AuthenticationScheme, withAllowlist: true);
 ```
 
-`AddClaimNormalization` is the planned `Identity/Claims` seam emitting the `wt:username` claim the allowlist keys on.
+`AddClaimNormalization` is the planned `Identity/Claims` seam emitting the `wod:username` claim the allowlist keys on.
 
 See also: `Identity/Cookies` (named scheme + `AuthChallengeMode.Api`), `Authorization.spec.md`, `Authorization.standard.md`.

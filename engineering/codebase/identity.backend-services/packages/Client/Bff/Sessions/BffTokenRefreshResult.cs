@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Bff.Sessions;
+namespace WoD.Sdk.Beta.Be.Identity.Bff.Sessions;
 
 /// <summary>Represents the outcome of one refresh: its status and, once refreshed, the new tokens and claims.</summary>
 internal sealed record BffTokenRefreshResult

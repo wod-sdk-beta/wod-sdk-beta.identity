@@ -1,6 +1,6 @@
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
-namespace WoW.Two.Sdk.Beta.Be.Identity.Tests.BotModes;
+namespace WoD.Sdk.Beta.Be.Identity.Tests.BotModes;
 
 /// <summary>
 /// Answers only who holds a phone number confirmed, from <see cref="ConfirmedPhones"/>, for the bot's tests that need no

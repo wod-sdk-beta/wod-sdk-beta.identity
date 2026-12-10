@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using WoW.Two.Sdk.Beta.Be.Identity.Core;
-using WoW.Two.Sdk.Beta.Be.Testing.Data.Architecture;
+using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Testing.Data.Architecture;
 
 namespace Identity.Tests.Architecture.Naming;
 

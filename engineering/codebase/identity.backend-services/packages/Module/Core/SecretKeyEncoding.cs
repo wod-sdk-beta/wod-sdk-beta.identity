@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core;
+namespace WoD.Sdk.Beta.Be.Identity.Core;
 
 /// <summary>Decodes a configured secret key written as standard base64 or base64url, so a key a deploy tool generates in either alphabet is usable.</summary>
 /// <remarks>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wow-two-beta/fe-identity/contracts';
+import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
 import { Badge, Card } from '@wow-two-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';

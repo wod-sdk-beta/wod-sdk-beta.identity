@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Telegram;
+namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Names the texts the bot sends besides codes and notices; <see cref="TelegramBotOptions.Messages"/> overrides them per culture.</summary>
 public static class TelegramBotMessageKeyConstants

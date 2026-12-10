@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
+namespace WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 
 /// <summary>
 /// The sign-in declaration <c>GET sign-in-options</c> answers: how the hosted pages look, whether anyone may sign up, and

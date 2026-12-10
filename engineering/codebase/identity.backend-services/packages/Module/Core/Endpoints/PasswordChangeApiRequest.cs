@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
 /// <summary>Changes the password of a person who is signed in, or holds the ticket a sign-in answered with.</summary>
 public sealed record PasswordChangeApiRequest

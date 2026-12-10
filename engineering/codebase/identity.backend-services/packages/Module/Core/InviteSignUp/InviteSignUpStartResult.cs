@@ -1,4 +1,4 @@
-namespace WoW.Two.Sdk.Beta.Be.Identity.Core.InviteSignUp;
+namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
 /// <summary>Represents a started invitation sign-up: the link to open and the browser's binding, or why it did not start.</summary>
 public sealed record InviteSignUpStartResult
