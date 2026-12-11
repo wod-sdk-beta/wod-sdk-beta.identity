@@ -46,11 +46,14 @@ All of them are **not published yet**.
 | `WoD.Sdk.Beta.Be.Identity.Providers` | social sign-in: 17 OAuth providers and a Google ID-token check | `dotnet add package WoD.Sdk.Beta.Be.Identity.Providers --prerelease` |
 | `WoD.Sdk.Beta.Be.Identity.Server` | the OIDC server: OpenIddict, signing keys, JWKS | `dotnet add package WoD.Sdk.Beta.Be.Identity.Server --prerelease` |
 | `WoD.Sdk.Beta.Be.Identity.Testing` | fakes, personas, a code sink and the conformance base | `dotnet add package WoD.Sdk.Beta.Be.Identity.Testing --prerelease` |
-| `@wod-beta/fe-identity` | contract mirror, embeddable components and widgets, admin screens | `pnpm add @wod-beta/fe-identity` |
+| `@wod-sdk-beta/fe-identity` | contract mirror, embeddable components and widgets, admin screens | `pnpm add @wod-sdk-beta/fe-identity` |
 | `identity` image | the service: hosted pages, console, management API | `docker pull ghcr.io/wod-sdk-beta/wod-sdk-beta.identity/identity` |
 
 - NuGet line `10.y.z-beta` from `be-v*` tags · npm line `0.0.z` from `fe-v*` tags · image `X.Y.Z` from `v*` tags.
 - A product pins the family with one `IdentitySdkVersion` property beside `BackendSdkVersion`.
+- The NuGet family and the npm package are on GitHub Packages (the family is mirrored to nuget.org), and GitHub's feeds
+  need a `read:packages` token to read: map `@wod-sdk-beta:registry=https://npm.pkg.github.com` in `.npmrc` and the
+  `wod-sdk-beta` source (`https://nuget.pkg.github.com/wod-sdk-beta/index.json`) in `NuGet.config`, as this repository does.
 
 ---
 
@@ -102,7 +105,7 @@ The same as Form 2, pointed at the central instance's authority; you run no cont
 ### Frontend
 
 ```bash
-pnpm add @wod-beta/fe-identity
+pnpm add @wod-sdk-beta/fe-identity
 ```
 
 Embed the sign-in components on your own pages, or forward the flow to the instance's hosted pages and come back.

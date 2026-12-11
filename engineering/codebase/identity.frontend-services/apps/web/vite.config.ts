@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
-import { colorModeScript } from '@wod-beta/fe/foundation/primitives';
+import { colorModeScript } from '@wod-sdk-beta/fe/foundation/primitives';
 import { defineConfig, type Plugin } from 'vite';
 import mkcert from 'vite-plugin-mkcert';
 

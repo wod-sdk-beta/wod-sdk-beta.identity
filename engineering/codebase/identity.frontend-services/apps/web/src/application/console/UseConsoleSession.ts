@@ -1,4 +1,4 @@
-import type { ApiFailure } from '@wod-beta/fe/foundation/http';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import type { ConsoleSession, NewConsoleOrganization } from '../../domain/console/ConsoleSession';
 import { accountApi } from '../../integration/account';

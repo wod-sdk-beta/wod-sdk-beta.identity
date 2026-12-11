@@ -1,10 +1,10 @@
-import type { ApiFailure } from '@wod-beta/fe/foundation/http';
-import { ResultExtensions, type Result } from '@wod-beta/fe/foundation/results';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import { ResultExtensions, type Result } from '@wod-sdk-beta/fe/foundation/results';
 import {
   SignInMethodIdConstants,
   type SignInMethodDto,
   type SignInOptionsDto,
-} from '@wod-beta/fe-identity/contracts';
+} from '@wod-sdk-beta/fe-identity/contracts';
 import { SignInMethodId, type SignInMethod, type SignInOptions } from '../../domain/account';
 import { accountApi } from './AccountApi';
 

@@ -1,16 +1,17 @@
 # Publishes the domain's packages from main, with versions derived from tags — CI never commits a version:
 #   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, GitHub Packages
 #   job mirror  the same family on nuget.org once job be succeeded, or the `mirror_version` a dispatch names
-#   job fe  @wod-beta/fe-identity, line 0.0.z, tag fe-v{version}, npm
+#   job fe  @wod-sdk-beta/fe-identity, line 0.0.z, tag fe-v{version}, GitHub Packages (npm)
 #   job unlist  a manual dispatch with `unlist` deletes versions from GitHub Packages (it has no unlist), then unlists them on nuget.org
 # Each job runs only when its sources changed since its newest tag; a dispatch with `force` also releases be, the
 # recovery after a failed publish. The tag is pushed before the publish, so a failed publish burns its number and never
 # reuses it. No GitHub Release is created for a be-v or fe-v tag: the shared
 # publish workflow reads the newest release as the image's base.
 #
-# GitHub Packages takes the workflow's own GITHUB_TOKEN; npm trusts this file by name through OIDC (trusted
-# publishing). The repository stores no token. Disarmed until the repository variable PUBLISH_PACKAGES is true; the npm
-# job also waits for the package's first version, published by hand, before its trusted publisher can exist.
+# GitHub Packages takes the workflow's own GITHUB_TOKEN with packages: write, for NuGet and npm alike; the first
+# version creates the package, linked to this repository through `repository` in its package.json. Restores read the
+# org secret WOD_PACKAGES_TOKEN (read:packages) through NuGet.config and .npmrc. Disarmed until the repository variable
+# PUBLISH_PACKAGES is true.
 #
 # GitHub Packages is the primary NuGet source and nuget.org its mirror of the same version: job mirror pushes the
 # packages job be kept to nuget.org, by trusted publishing, only after job be succeeded. A failed mirror re-runs its own
@@ -55,7 +56,7 @@ concurrency:
 env:
   BACKEND: engineering/codebase/identity.backend-services
   FRONTEND: engineering/codebase/identity.frontend-services
-  FE_PACKAGE: '@wod-beta/fe-identity'
+  FE_PACKAGE: '@wod-sdk-beta/fe-identity'
 
 jobs:
   plan:
@@ -70,9 +71,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: engineering/codebase/identity.frontend-services/.nvmrc
       - name: Pick the lines whose sources changed since their newest tag
         id: plan
         env:
@@ -89,15 +87,6 @@ jobs:
           fe=$(changed 'fe-v*' "$FRONTEND/packages")
           # force releases the be line though its sources match its newest tag: that tag came from a failed publish.
           if [ "$FORCE" = true ]; then be=true; fi
-          # npm creates a package only by hand: its first version has no trusted publisher to accept this workflow.
-          # The answer is read before grep: under pipefail, `npm view | grep` takes npm's failing exit and never skips.
-          if [ "$fe" = true ]; then
-            answer=$(npm view "$FE_PACKAGE" version 2>&1 || true)
-            if grep -q E404 <<< "$answer"; then
-              echo "::notice::$FE_PACKAGE has no npm version yet; publish 0.0.1 by hand and add the trusted publisher."
-              fe=false
-            fi
-          fi
           echo "be=$be" >> "$GITHUB_OUTPUT"
           echo "fe=$fe" >> "$GITHUB_OUTPUT"
           echo "Lines to release: be=$be, fe=$fe" >> "$GITHUB_STEP_SUMMARY"
@@ -112,6 +101,9 @@ jobs:
     permissions:
       contents: write # push the be-v tag
       packages: write # push to GitHub Packages and read the versions back
+    env:
+      # NuGet.config reads it to restore WoD.* from GitHub Packages (the build and the pack-smoke consumer's core).
+      WOD_PACKAGES_TOKEN: ${{ secrets.WOD_PACKAGES_TOKEN }}
     defaults:
       run:
         working-directory: engineering/codebase/identity.backend-services
@@ -196,7 +188,10 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write # push the fe-v tag
-      id-token: write # npm trusted publishing and provenance
+      packages: write # publish to GitHub Packages with the workflow token
+    env:
+      # .npmrc reads it: the install and next-version.sh's `npm view` read @wod-sdk-beta/* from GitHub Packages.
+      WOD_PACKAGES_TOKEN: ${{ secrets.WOD_PACKAGES_TOKEN }}
     defaults:
       run:
         working-directory: engineering/codebase/identity.frontend-services
@@ -239,9 +234,23 @@ jobs:
           git tag -a "fe-v$VERSION" -m "$FE_PACKAGE $VERSION"
           git push origin "refs/tags/fe-v$VERSION"
 
-      # Publishes exactly the archive the consumer check installed; the OIDC token also signs provenance.
-      - name: Publish to npm
-        run: npm publish "$RUNNER_TEMP/fe-identity.tgz" --access public --provenance --registry https://registry.npmjs.org
+      # Publishes exactly the archive the consumer check installed, with the workflow token (packages: write): no stored
+      # secret, no provenance (GitHub Packages has none). It runs from $RUNNER_TEMP: the workspace's .npmrc, which npm
+      # reads from the working directory, carries the read-only WOD_PACKAGES_TOKEN and would win over this user config.
+      # The file holds no token: npm expands ${NODE_AUTH_TOKEN} from the step's env.
+      - name: Configure the GitHub Packages publish
+        run: |
+          cat > "$RUNNER_TEMP/gpr.npmrc" <<'EOF'
+          @wod-sdk-beta:registry=https://npm.pkg.github.com
+          //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+          EOF
+
+      - name: Publish to GitHub Packages
+        working-directory: ${{ runner.temp }}
+        env:
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/gpr.npmrc
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish "$RUNNER_TEMP/fe-identity.tgz" --registry=https://npm.pkg.github.com
 
   # nuget.org mirrors the version GitHub Packages already holds, after job be succeeded: its verify step has seen the
   # whole family there. The release path pushes the kept packages and needs no checkout; a mirror_version dispatch

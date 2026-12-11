@@ -1,5 +1,5 @@
-import type { ApiFailure } from '@wod-beta/fe/foundation/http';
-import type { Result } from '@wod-beta/fe/foundation/results';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import type { Result } from '@wod-sdk-beta/fe/foundation/results';
 import { inject, provide, type InjectionKey, type ShallowRef } from 'vue';
 import type { SignInOptions } from '../../domain/account';
 import type { ConsoleOrganization, ConsoleSession, NewConsoleOrganization } from '../../domain/console/ConsoleSession';

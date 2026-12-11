@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants, SignUpMode, type InvitationStatus } from '@wod-beta/fe-identity/contracts';
-import { InviteSignUpForm, PhoneCodeSignIn, SignUpForm } from '@wod-beta/fe-identity/kit';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
-import { DividerLayout } from '@wod-beta/fe/presentation/layout';
+import { HostedPageRouteConstants, SignUpMode, type InvitationStatus } from '@wod-sdk-beta/fe-identity/contracts';
+import { InviteSignUpForm, PhoneCodeSignIn, SignUpForm } from '@wod-sdk-beta/fe-identity/kit';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { DividerLayout } from '@wod-sdk-beta/fe/presentation/layout';
 import { computed, shallowRef } from 'vue';
 import { emailedReturnUrl, hostedHref, useHostedOptions, useInvitation } from '../../../application/account';
 import { SignInMethodId, type SignInRequest } from '../../../domain/account';

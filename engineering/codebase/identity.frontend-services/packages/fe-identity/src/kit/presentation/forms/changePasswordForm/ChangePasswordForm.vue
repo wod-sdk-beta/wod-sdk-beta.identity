@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-beta/fe/foundation/results';
-import { object, string } from '@wod-beta/fe/foundation/validators';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
-import { Field, PasswordInput, TextInput } from '@wod-beta/fe/presentation/forms';
+import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { object, string } from '@wod-sdk-beta/fe/foundation/validators';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Field, PasswordInput, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, onMounted, shallowRef } from 'vue';
 import {
   PasswordChangeConfirmationType,

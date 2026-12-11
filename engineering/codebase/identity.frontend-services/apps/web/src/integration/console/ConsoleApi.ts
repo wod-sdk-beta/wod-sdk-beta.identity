@@ -1,5 +1,5 @@
-import { ApiFailureFactory, createApiClient } from '@wod-beta/fe/foundation/http';
-import { ResultExtensions } from '@wod-beta/fe/foundation/results';
+import { ApiFailureFactory, createApiClient } from '@wod-sdk-beta/fe/foundation/http';
+import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
 import type { ConsoleOrganization, ConsoleSession, NewConsoleOrganization } from '../../domain/console/ConsoleSession';
 
 const client = createApiClient();

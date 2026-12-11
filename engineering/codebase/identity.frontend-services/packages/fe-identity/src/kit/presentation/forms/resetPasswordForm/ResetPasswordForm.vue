@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { object } from '@wod-beta/fe/foundation/validators';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
-import { Field, PasswordInput } from '@wod-beta/fe/presentation/forms';
+import { object } from '@wod-sdk-beta/fe/foundation/validators';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Field, PasswordInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, shallowRef } from 'vue';
 import type { SignInRuleDto } from '../../../../contracts';
 import type { AccountClient } from '../../../account';

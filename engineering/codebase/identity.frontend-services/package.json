@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Frontend workspace for the Identity domain: the @wod-beta/fe-identity package and the hosted pages app.",
+  "description": "Frontend workspace for the Identity domain: the @wod-sdk-beta/fe-identity package and the hosted pages app.",
   "packageManager": "pnpm@10.33.2",
   "engines": {
     "node": ">=24.11.0 <25"
@@ -19,7 +19,7 @@
     "format": "pnpm -r format",
     "format:check": "pnpm -r format:check",
     "lint": "pnpm -r lint",
-    "check:package": "pnpm --filter @wod-beta/fe-identity check:package",
+    "check:package": "pnpm --filter @wod-sdk-beta/fe-identity check:package",
     "deploy": "pnpm build && node scripts/deploy.mjs"
   }
 }

@@ -51,11 +51,11 @@
 | `…Identity.Providers` | upstream social sign-in: 17 OAuth providers, Google ID token | products that need them; the service |
 | `…Identity.Server` | the OIDC server: OpenIddict, keys and JWKS, client registry, back-channel sender | the service |
 | `…Identity.Testing` | fakes, personas, code sink, the conformance base | test projects |
-| `@wod-beta/fe-identity` | contract mirror, embeddable components and widgets, forward to the hosted pages | product frontends; `apps/web` |
+| `@wod-sdk-beta/fe-identity` | contract mirror, embeddable components and widgets, forward to the hosted pages | product frontends; `apps/web` |
 
 - the contract references only the kernel `WoD.Sdk.Beta.Be.Abstractions` (`Result`, `AppError`, `IEvent`,
   `ICurrentUserService`); the be sdk never references an Identity package.
-- session and transport strategies (`auth`) stay in `@wod-beta/fe`.
+- session and transport strategies (`auth`) stay in `@wod-sdk-beta/fe`.
 - the package graph and the service's role: [architecture](../engineering/architecture/architecture.md).
 
 ---

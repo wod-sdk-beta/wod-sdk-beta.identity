@@ -1,4 +1,4 @@
-import { StringValidator } from '@wod-beta/fe/foundation/validators';
+import { StringValidator } from '@wod-sdk-beta/fe/foundation/validators';
 import type { SignInRuleDto } from '../../../contracts';
 import { declaredRule } from './PasswordRules';
 

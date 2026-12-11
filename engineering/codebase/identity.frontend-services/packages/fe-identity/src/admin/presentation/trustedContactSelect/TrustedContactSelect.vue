@@ -6,7 +6,7 @@ import {
   SelectPickerTrigger,
   SelectPickerValue,
   type SelectPickerOption,
-} from '@wod-beta/fe/presentation/forms';
+} from '@wod-sdk-beta/fe/presentation/forms';
 import { computed } from 'vue';
 import type { TrustedContactOption } from './TrustedContactOption';
 

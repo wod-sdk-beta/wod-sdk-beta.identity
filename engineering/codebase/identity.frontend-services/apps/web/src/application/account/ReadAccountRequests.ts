@@ -1,4 +1,4 @@
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import type { SignInRequest } from '../../domain/account';
 
 type RouteQuery = Readonly<Record<string, unknown>>;

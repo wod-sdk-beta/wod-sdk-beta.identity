@@ -30,10 +30,10 @@ const fail = (message) => {
 
 try {
   // The fe sdk peer floor follows the pinned dev version: >=0.0.n <0.1.0 (domain-structure § Core).
-  const pinned = manifest.devDependencies?.['@wod-beta/fe'];
+  const pinned = manifest.devDependencies?.['@wod-sdk-beta/fe'];
   const expectedPeer = `>=${pinned} <0.1.0`;
-  if (manifest.peerDependencies?.['@wod-beta/fe'] !== expectedPeer) {
-    fail(`peerDependencies["@wod-beta/fe"] must be "${expectedPeer}" to match the pinned ${pinned}`);
+  if (manifest.peerDependencies?.['@wod-sdk-beta/fe'] !== expectedPeer) {
+    fail(`peerDependencies["@wod-sdk-beta/fe"] must be "${expectedPeer}" to match the pinned ${pinned}`);
   }
 
   const packed = JSON.parse(

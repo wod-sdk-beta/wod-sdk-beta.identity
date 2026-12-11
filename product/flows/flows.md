@@ -31,7 +31,7 @@
 
 ### Form 1 sign-in
 
-- the product shows the sign-in screens itself, from `@wod-beta/fe-identity`, on its own origin.
+- the product shows the sign-in screens itself, from `@wod-sdk-beta/fe-identity`, on its own origin.
 - the module checks the credentials in process and issues the product's cookie; no redirect, no SSO.
 
 ---

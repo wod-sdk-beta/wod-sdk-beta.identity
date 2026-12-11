@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
-import { ResetPasswordForm } from '@wod-beta/fe-identity/kit';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
+import { ResetPasswordForm } from '@wod-sdk-beta/fe-identity/kit';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { hostedHref, useHostedOptions } from '../../../application/account';
 import HostedPage from '../../common/layout/HostedPage.vue';
 

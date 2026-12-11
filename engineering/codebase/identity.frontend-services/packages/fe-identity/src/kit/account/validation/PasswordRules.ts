@@ -4,7 +4,7 @@ import {
   StringValidator,
   type ValidationIssue,
   type ValidationMessageCatalogue,
-} from '@wod-beta/fe/foundation/validators';
+} from '@wod-sdk-beta/fe/foundation/validators';
 import { SignInRuleCodeConstants, type SignInRuleDto } from '../../../contracts';
 import { requiredText } from './FieldRules';
 

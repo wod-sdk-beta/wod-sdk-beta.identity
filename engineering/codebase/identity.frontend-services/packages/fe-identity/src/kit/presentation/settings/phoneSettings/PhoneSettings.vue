@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-beta/fe/foundation/results';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple, InlineSpinner } from '@wod-beta/fe/presentation/feedback';
+import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple, InlineSpinner } from '@wod-sdk-beta/fe/presentation/feedback';
 import { onMounted, onScopeDispose, shallowRef } from 'vue';
 import { IdentityErrorCodeConstants, type AccountPhoneDto } from '../../../../contracts';
 import type { AccountClient } from '../../../account';

@@ -3,8 +3,8 @@
 export type OrganizationSection = 'members' | 'invitations';
 </script>
 <script setup lang="ts">
-import { InertPill } from '@wod-beta/fe/presentation/display';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths, useConsoleContext } from '../../../application/console';

@@ -1,4 +1,4 @@
-import type { SignInRuleDto } from '@wod-beta/fe-identity/contracts';
+import type { SignInRuleDto } from '@wod-sdk-beta/fe-identity/contracts';
 
 /** Names a sign-in method the hosted pages can lay out. */
 export const SignInMethodId = {

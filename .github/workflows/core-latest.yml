@@ -1,5 +1,7 @@
 # Compat run against the newest core: builds and tests the domain with the newest published be sdk and fe sdk, every
 # night and on dispatch, whether or not anything changed here — drift in core shows up before a product meets it.
+# The be sdk is the newest of nuget.org and the GitHub Packages feed (the core is moving between them); the fe sdk
+# lives on GitHub Packages.
 # A red run is a break to fix in the domain, never a release gate. The summary records the tested pair.
 name: core-latest
 
@@ -20,6 +22,9 @@ jobs:
     name: be sdk (newest)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # NuGet.config reads it to restore WoD.*, and the SPA build's pnpm install reads it through .npmrc.
+      WOD_PACKAGES_TOKEN: ${{ secrets.WOD_PACKAGES_TOKEN }}
     defaults:
       run:
         working-directory: engineering/codebase/identity.backend-services
@@ -38,13 +43,28 @@ jobs:
         with:
           node-version-file: engineering/codebase/identity.frontend-services/.nvmrc
 
+      # The newest of both feeds, by version order (every be sdk version is 11.y.z-beta, so `sort -V` orders them). The
+      # GitHub feed answers 404 while it holds none yet; any other failure stops the run rather than guess low.
       - name: Resolve the newest be sdk
         id: core
+        env:
+          GH_TOKEN: ${{ secrets.WOD_PACKAGES_TOKEN }}
         run: |
           set -euo pipefail
           pinned=$(sed -n 's|.*<BackendSdkVersion>\(.*\)</BackendSdkVersion>.*|\1|p' Directory.Packages.props)
-          newest=$(curl --fail --silent --show-error https://api.nuget.org/v3-flatcontainer/wod.sdk.beta.be/index.json \
-            | jq -r '.versions[-1]')
+          nuget_org=$(curl --fail --silent --show-error https://api.nuget.org/v3-flatcontainer/wod.sdk.beta.be/index.json \
+            | jq -r '.versions[]')
+          if github=$(gh api --paginate /orgs/wod-sdk-beta/packages/nuget/WoD.Sdk.Beta.Be/versions --jq '.[].name' \
+            2> "$RUNNER_TEMP/gh.err"); then
+            :
+          elif grep -q 'HTTP 404' "$RUNNER_TEMP/gh.err"; then
+            github=""
+          else
+            cat "$RUNNER_TEMP/gh.err" >&2
+            exit 1
+          fi
+          newest=$(printf '%s\n' "$nuget_org" "$github" | { grep -E '^[0-9]' || true; } | sort -V | tail -n 1)
+          [ -n "$newest" ] || { echo "::error::no WoD.Sdk.Beta.Be version on either feed"; exit 1; }
           echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
 
@@ -70,6 +90,9 @@ jobs:
     name: fe sdk (newest)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # .npmrc reads it: the install and `npm view` ask the GitHub Packages registry for @wod-sdk-beta/*.
+      WOD_PACKAGES_TOKEN: ${{ secrets.WOD_PACKAGES_TOKEN }}
     defaults:
       run:
         working-directory: engineering/codebase/identity.frontend-services
@@ -88,8 +111,8 @@ jobs:
         id: core
         run: |
           set -euo pipefail
-          echo "pinned=$(node -p "require('./apps/web/package.json').dependencies['@wod-beta/fe']")" >> "$GITHUB_OUTPUT"
-          echo "newest=$(npm view @wod-beta/fe version)" >> "$GITHUB_OUTPUT"
+          echo "pinned=$(node -p "require('./apps/web/package.json').dependencies['@wod-sdk-beta/fe']")" >> "$GITHUB_OUTPUT"
+          echo "newest=$(npm view @wod-sdk-beta/fe version)" >> "$GITHUB_OUTPUT"
 
       # The checkout only: the lockfile moves to the newest fe sdk for this run and is never committed.
       - name: Move to the newest fe sdk
@@ -97,7 +120,7 @@ jobs:
           NEWEST: ${{ steps.core.outputs.newest }}
         run: |
           pnpm install --frozen-lockfile
-          pnpm -r update "@wod-beta/fe@$NEWEST"
+          pnpm -r update "@wod-sdk-beta/fe@$NEWEST"
 
       - run: pnpm lint
       - run: pnpm test
@@ -114,5 +137,5 @@ jobs:
           {
             echo "| fe sdk | pinned | tested | result |"
             echo "|---|---|---|---|"
-            echo "| \`@wod-beta/fe\` | $PINNED | $NEWEST | $OUTCOME |"
+            echo "| \`@wod-sdk-beta/fe\` | $PINNED | $NEWEST | $OUTCOME |"
           } >> "$GITHUB_STEP_SUMMARY"

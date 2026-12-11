@@ -15,7 +15,7 @@
 | Languages | `uz`, `ru`, `en` |
 
 - the hosted pages are built on the fe sdk, so every SDK theme ships in the image.
-- embedded parts from `@wod-beta/fe-identity` take the consuming app's theme and have no theme setting.
+- embedded parts from `@wod-sdk-beta/fe-identity` take the consuming app's theme and have no theme setting.
 - hosted pages load no third-party assets: fonts, icons and scripts ship in the image (proposed, Q19).
 
 ## Keyway

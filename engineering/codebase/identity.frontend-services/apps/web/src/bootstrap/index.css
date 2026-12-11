@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import '@wod-beta/fe/styles.css';
+@import '@wod-sdk-beta/fe/styles.css';
 /* Every fe sdk theme, so a hosted page takes its app's theme by name (`theme-{id}`); after styles.css, so it wins. */
-@import '@wod-beta/fe/themes.css';
-@source '../../node_modules/@wod-beta/fe/dist';
-@source '../../node_modules/@wod-beta/fe-identity/dist';
+@import '@wod-sdk-beta/fe/themes.css';
+@source '../../node_modules/@wod-sdk-beta/fe/dist';
+@source '../../node_modules/@wod-sdk-beta/fe-identity/dist';

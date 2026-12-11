@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Card } from '@wod-beta/fe/presentation/display';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import { Card } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 import { useConsoleContext } from '../../../application/console';
 import { isInstanceAdmin, type ConsoleOrganization } from '../../../domain/console/ConsoleSession';

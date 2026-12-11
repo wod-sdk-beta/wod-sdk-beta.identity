@@ -1,4 +1,4 @@
-import { createMessageResolver, type StringValidator } from '@wod-beta/fe/foundation/validators';
+import { createMessageResolver, type StringValidator } from '@wod-sdk-beta/fe/foundation/validators';
 import { describe, expect, it } from 'vitest';
 import type { SignInRuleDto } from '../src/contracts';
 import { codeRule, passwordRule, passwordRuleMessages } from '../src/kit';

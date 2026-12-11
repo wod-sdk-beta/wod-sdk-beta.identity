@@ -33,7 +33,11 @@ concurrency:
 
 jobs:
   delivery:
-    uses: wod-platform/wod-platform.pipelines/.github/workflows/delivery.yml@v0.15.0
+    uses: wod-platform/wod-platform.pipelines/.github/workflows/delivery.yml@v0.18.0
+    # A caller in another organization passes the secret by name; `secrets: inherit` reaches only the caller's own
+    # organization. The pipelines export it to the restore and build jobs and hand it to buildx as a build secret.
+    secrets:
+      WOD_PACKAGES_TOKEN: ${{ secrets.WOD_PACKAGES_TOKEN }}
     with:
       commit: ${{ inputs.commit }}
       # Backend: every tier (unit, integration, E2E, migrations, conformance in process); the database tiers run on

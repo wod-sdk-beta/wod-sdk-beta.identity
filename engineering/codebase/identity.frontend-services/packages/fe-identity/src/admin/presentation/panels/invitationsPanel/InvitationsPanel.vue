@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-beta/fe/foundation/results';
-import { Button, CopyButton } from '@wod-beta/fe/presentation/actions';
-import { Card } from '@wod-beta/fe/presentation/display';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
+import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { Button, CopyButton } from '@wod-sdk-beta/fe/presentation/actions';
+import { Card } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed, onMounted, onScopeDispose, shallowRef, watch } from 'vue';
 import type { InvitationCreatedDto, InvitationDto } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';

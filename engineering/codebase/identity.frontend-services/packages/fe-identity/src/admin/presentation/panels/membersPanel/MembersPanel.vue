@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-beta/fe/foundation/results';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { Card } from '@wod-beta/fe/presentation/display';
+import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { Card } from '@wod-sdk-beta/fe/presentation/display';
 import { onMounted, onScopeDispose, shallowRef, watch } from 'vue';
 import type { OrganizationMemberDto } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';

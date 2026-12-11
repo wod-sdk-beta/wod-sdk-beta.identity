@@ -3,18 +3,18 @@
 const SidebarWidth = '248px';
 </script>
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { InertPill } from '@wod-beta/fe/presentation/display';
-import { AlertSimple, Spinner } from '@wod-beta/fe/presentation/feedback';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple, Spinner } from '@wod-sdk-beta/fe/presentation/feedback';
 import {
   AppShell,
   AppShellContent,
   AppShellHeader,
   AppShellMain,
   AppShellSidebar,
-} from '@wod-beta/fe/presentation/layout';
-import { AccountMenu, MenuItem, type AccountMenuVersion } from '@wod-beta/fe/presentation/nav';
+} from '@wod-sdk-beta/fe/presentation/layout';
+import { AccountMenu, MenuItem, type AccountMenuVersion } from '@wod-sdk-beta/fe/presentation/nav';
 import { computed, shallowRef, watch } from 'vue';
 import { RouterLink, RouterView } from 'vue-router';
 import { useSignInOptions } from '../../../application/account';

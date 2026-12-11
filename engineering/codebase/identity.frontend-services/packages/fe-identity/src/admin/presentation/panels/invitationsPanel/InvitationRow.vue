@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wod-beta/fe/foundation/i18n';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { InertPill, InertPillVariant } from '@wod-beta/fe/presentation/display';
+import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { InertPill, InertPillVariant } from '@wod-sdk-beta/fe/presentation/display';
 import { computed, shallowRef } from 'vue';
 import type { InvitationDto, InvitationStatus } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';

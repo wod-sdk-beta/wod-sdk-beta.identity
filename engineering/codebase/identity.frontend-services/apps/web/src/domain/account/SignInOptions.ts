@@ -1,4 +1,4 @@
-import type { SignInRuleDto, SignUpMode } from '@wod-beta/fe-identity/contracts';
+import type { SignInRuleDto, SignUpMode } from '@wod-sdk-beta/fe-identity/contracts';
 import type { SignInMethod } from './SignInMethod';
 import type { SignUpProfile } from './SignUpProfile';
 

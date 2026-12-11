@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wod-beta/fe/foundation/i18n';
-import { InertPill } from '@wod-beta/fe/presentation/display';
+import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
+import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import type { SessionDto } from '../../../../contracts';
 import type { AccountClient } from '../../../account';

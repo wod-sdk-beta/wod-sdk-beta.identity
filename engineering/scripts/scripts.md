@@ -4,7 +4,7 @@ Release helpers `publish-packages.yml` calls; each runs from anywhere in the rep
 
 | Script | Does |
 |---|---|
-| `next-version.sh be\|fe` | prints the next version: `10.y.z-beta` from the newest `be-v*` tag; `0.0.z` from the higher of the newest `fe-v*` tag and npm |
+| `next-version.sh be\|fe` | prints the next version: `10.y.z-beta` from the newest `be-v*` tag; `0.0.z` from the higher of the newest `fe-v*` tag and the versions GitHub Packages holds (`npm view`, read with `WOD_PACKAGES_TOKEN`) |
 | `test-next-version.sh` | tests the version logic in throwaway repositories (CI: the delivery workflow's release-scripts check) |
 | `verify-release-packages.sh <dir> <version> <commit>` | one nupkg and snupkg per `packages/*` project: id, version, MIT, README, commit, assembly; be sdk floor = the `BackendSdkVersion` pin; family at one version |
 | `verify-published-packages.sh <version>` | polls GitHub Packages (`gh api` versions, `GH_TOKEN`) until every id shows the version |
@@ -16,7 +16,7 @@ Release helpers `publish-packages.yml` calls; each runs from anywhere in the rep
 | Artifact | Line | Tag | Workflow |
 |---|---|---|---|
 | NuGet family (GitHub Packages) | `10.y.z-beta` | `be-v{version}` | `publish-packages.yml`, job `be` |
-| `@wod-beta/fe-identity` | `0.0.z` | `fe-v{version}` | `publish-packages.yml`, job `fe` |
+| `@wod-sdk-beta/fe-identity` (GitHub Packages) | `0.0.z` | `fe-v{version}` | `publish-packages.yml`, job `fe` |
 | `identity` image | `X.Y.Z` | `vX.Y.Z` | `publish-docker-image.yml` |
 
 - A job runs only when its sources changed since its newest tag; the tag is pushed before the publish.
@@ -35,4 +35,9 @@ Release helpers `publish-packages.yml` calls; each runs from anywhere in the rep
   (`https://nuget.pkg.github.com/wod-sdk-beta/index.json`) with the workflow's `GITHUB_TOKEN`, so no policy or secret.
   The `mirror` job needs nuget.org's trusted-publishing policy for the family's ids and `publish-packages.yml`; until it
   exists the mirror fails with 403 and its job re-runs once it does.
-  npm: publish `0.0.1` by hand and add the trusted publisher; `next-version.sh fe` reads npm, so no tag.
+  npm: the `fe` job publishes `@wod-sdk-beta/fe-identity` the same way (`packages: write`, the workflow's `GITHUB_TOKEN`, a
+  temp `.npmrc` outside the workspace, `publishConfig.registry` and `repository` in package.json; no provenance, no trusted
+  publisher, no first version by hand). The package moved from npmjs `@wod-beta/fe-identity` (`0.0.17`) on 2026-12-12; the
+  line continues from the newest `fe-v*` tag.
+- Restores in these jobs read `WOD_PACKAGES_TOKEN` (org secret, `read:packages`) through `NuGet.config` and `.npmrc`;
+  locally export it from the keychain first (CLAUDE.md).

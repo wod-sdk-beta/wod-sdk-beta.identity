@@ -5,9 +5,9 @@ import {
   SessionList,
   TrustedByList,
   TrustedContactsList,
-} from '@wod-beta/fe-identity/kit';
-import { ApiFailureExtensions } from '@wod-beta/fe/foundation/http';
-import { AlertSimple, Spinner } from '@wod-beta/fe/presentation/feedback';
+} from '@wod-sdk-beta/fe-identity/kit';
+import { ApiFailureExtensions } from '@wod-sdk-beta/fe/foundation/http';
+import { AlertSimple, Spinner } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 import { useAccountInfo, useHostedOptions } from '../../../application/account';
 import { SignInMethodId } from '../../../domain/account';

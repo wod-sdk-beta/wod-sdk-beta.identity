@@ -53,7 +53,7 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
 
 ## Frontend
 
-A pnpm workspace: `packages/fe-identity` (`@wod-beta/fe-identity`, published) and `apps/web` (hosted pages and console,
+A pnpm workspace: `packages/fe-identity` (`@wod-sdk-beta/fe-identity`, published to GitHub Packages) and `apps/web` (hosted pages and console,
 private). `scripts/deploy.mjs` copies `apps/web/dist/` to `identity.backend-services/service/Identity.Api/wwwroot/`.
 
 - `fe-identity` holds the account API's TypeScript contract (`./contracts`: request and answer shapes, `AccountRouteConstants`,

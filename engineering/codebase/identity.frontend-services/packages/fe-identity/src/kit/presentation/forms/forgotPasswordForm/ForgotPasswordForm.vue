@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
-import { EmailInput, Field } from '@wod-beta/fe/presentation/forms';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { EmailInput, Field } from '@wod-sdk-beta/fe/presentation/forms';
 import { shallowRef } from 'vue';
 import type { AccountClient } from '../../../account';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';

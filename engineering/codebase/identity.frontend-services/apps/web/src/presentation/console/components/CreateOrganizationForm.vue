@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { readIdentityCode } from '@wod-beta/fe-identity/kit';
-import { useAppForm } from '@wod-beta/fe/forms-engine/house';
-import { ApiFailureExtensions, type ApiFailure } from '@wod-beta/fe/foundation/http';
-import { AppErrorType, type AppError, type Result } from '@wod-beta/fe/foundation/results';
-import { object, string } from '@wod-beta/fe/foundation/validators';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
-import { Field, TextInput } from '@wod-beta/fe/presentation/forms';
+import { readIdentityCode } from '@wod-sdk-beta/fe-identity/kit';
+import { useAppForm } from '@wod-sdk-beta/fe/forms-engine/house';
+import { ApiFailureExtensions, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import { AppErrorType, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
+import { object, string } from '@wod-sdk-beta/fe/foundation/validators';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Field, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed } from 'vue';
 import {
   ConsoleErrorCode,

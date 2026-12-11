@@ -16,5 +16,7 @@ Rules: wod-ws/conventions/development/
   ruleset blocks deleting `main` and force-pushing to it.
 - rollout state, run from the hub: `python3 -I scripts/release/library.py plan wod-sdk-beta.identity`
   (`wod-ws/scripts/release/library.py`).
-- hand steps left: the first npm publish of `@wod-beta/fe-identity`, the NuGet trusted-publishing consent,
-  Wheelhouse registration, the instance's secrets, DNS.
+- hand steps left: the nuget.org trusted-publishing policy for the mirror job, Wheelhouse registration, the instance's
+  secrets, DNS. Nothing is left for the packages themselves: the NuGet family and `@wod-sdk-beta/fe-identity` publish to
+  GitHub Packages with the workflow's `GITHUB_TOKEN` (the first fe-identity version creates the package), and restores read
+  the org secret `WOD_PACKAGES_TOKEN`.

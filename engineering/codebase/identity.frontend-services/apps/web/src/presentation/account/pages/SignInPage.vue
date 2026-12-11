@@ -3,10 +3,10 @@ import {
   HostedPageRouteConstants,
   SignUpMode,
   type PasswordChangeRequiredDto,
-} from '@wod-beta/fe-identity/contracts';
-import { ChangePasswordForm, PasswordSignIn, PhoneCodeSignIn } from '@wod-beta/fe-identity/kit';
-import { AlertSimple, Spinner } from '@wod-beta/fe/presentation/feedback';
-import { DividerLayout } from '@wod-beta/fe/presentation/layout';
+} from '@wod-sdk-beta/fe-identity/contracts';
+import { ChangePasswordForm, PasswordSignIn, PhoneCodeSignIn } from '@wod-sdk-beta/fe-identity/kit';
+import { AlertSimple, Spinner } from '@wod-sdk-beta/fe/presentation/feedback';
+import { DividerLayout } from '@wod-sdk-beta/fe/presentation/layout';
 import { shallowRef } from 'vue';
 import { emailedReturnUrl, hostedHref, useHostedOptions, useSignedInGate } from '../../../application/account';
 import { SignInMethodId, type SignInRequest } from '../../../domain/account';

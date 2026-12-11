@@ -1,5 +1,5 @@
-import { createAppRouter, lazyPage, RouterHistoryMode, type RouteConfig } from '@wod-beta/fe/router';
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
+import { createAppRouter, lazyPage, RouterHistoryMode, type RouteConfig } from '@wod-sdk-beta/fe/router';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import {
   hostedHref,
   hostedNavigation,

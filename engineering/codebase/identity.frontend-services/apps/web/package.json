@@ -17,8 +17,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@wod-beta/fe": "0.0.88",
-    "@wod-beta/fe-identity": "workspace:*",
+    "@wod-sdk-beta/fe": "0.0.89",
+    "@wod-sdk-beta/fe-identity": "workspace:*",
     "vue": "^3.5.13",
     "vue-router": "^4.6.4"
   },

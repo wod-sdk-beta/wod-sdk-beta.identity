@@ -1,6 +1,6 @@
-import type { ApiFailure } from '@wod-beta/fe/foundation/http';
-import { ResultExtensions } from '@wod-beta/fe/foundation/results';
-import type { InvitationPreviewDto } from '@wod-beta/fe-identity/contracts';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
+import type { InvitationPreviewDto } from '@wod-sdk-beta/fe-identity/contracts';
 import { onMounted, onScopeDispose, shallowRef } from 'vue';
 import { accountApi } from '../../integration/account';
 

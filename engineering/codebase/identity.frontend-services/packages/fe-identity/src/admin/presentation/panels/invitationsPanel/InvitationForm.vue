@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { object, oneOf, phone as phoneRule } from '@wod-beta/fe/foundation/validators';
-import { Button } from '@wod-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-beta/fe/presentation/feedback';
-import { Field, PhoneInput } from '@wod-beta/fe/presentation/forms';
+import { object, oneOf, phone as phoneRule } from '@wod-sdk-beta/fe/foundation/validators';
+import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Field, PhoneInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import {
   OrganizationRoleConstants,

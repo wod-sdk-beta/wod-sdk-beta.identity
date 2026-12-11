@@ -78,7 +78,7 @@ flowchart BT
 | extension | `Providers` · `Server` | forms or core |
 | test kit | `Testing` | contract, edge, `WoD.Sdk.Beta.Be.Testing` |
 | service | `service/Identity.Api` | any package above, by `ProjectReference` |
-| fe | `@wod-beta/fe-identity` | peers `@wod-beta/fe` and `vue`; exports `./contracts`, `./kit`, `./admin` |
+| fe | `@wod-sdk-beta/fe-identity` | peers `@wod-sdk-beta/fe` and `vue`; exports `./contracts`, `./kit`, `./admin` |
 
 - core and the kernel never reference an Identity package; another domain references `Identity.Abstractions` only.
 - a Form 3 product pulls none of OpenIddict, Fido2, Otp.NET, Argon2, Telegram.Bot or the OAuth set; a Form 1 product
@@ -132,7 +132,7 @@ later, in a platform repository.
 | Path | For | Takes | Builds |
 |---|---|---|---|
 | default image | an owner whose needs fit configuration | the `identity` image and its settings | nothing |
-| own host | an owner needing code the default lacks | the NuGet family and `@wod-beta/fe-identity` | a thin host: the registration, its pages, its extras |
+| own host | an owner needing code the default lacks | the NuGet family and `@wod-sdk-beta/fe-identity` | a thin host: the registration, its pages, its extras |
 
 - fits today: every capability is a package (Module, Server, Providers, Auth), feature switches are configuration in
   every form (Q51), and `keys generate` already lives in the Server package.

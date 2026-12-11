@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { InvitationsPanel } from '@wod-beta/fe-identity/admin';
-import { Card } from '@wod-beta/fe/presentation/display';
+import { InvitationsPanel } from '@wod-sdk-beta/fe-identity/admin';
+import { Card } from '@wod-sdk-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { useConsoleContext } from '../../../application/console';
 import { SignInMethodId } from '../../../domain/account';

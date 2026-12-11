@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ColorModeProvider } from '@wod-beta/fe/foundation/primitives';
-import { RouteAnnouncer } from '@wod-beta/fe/router';
+import { ColorModeProvider } from '@wod-sdk-beta/fe/foundation/primitives';
+import { RouteAnnouncer } from '@wod-sdk-beta/fe/router';
 import { RouterView } from 'vue-router';
 
 /** Composes the Identity service's one app: its hosted pages and its console, each a route, in the OS colour mode. */

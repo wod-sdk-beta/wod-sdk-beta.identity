@@ -1,5 +1,5 @@
-import { ApiFailureFactory, createApiClient, type ApiFailure } from '@wod-beta/fe/foundation/http';
-import { ResultExtensions, type Result } from '@wod-beta/fe/foundation/results';
+import { ApiFailureFactory, createApiClient, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import { ResultExtensions, type Result } from '@wod-sdk-beta/fe/foundation/results';
 import {
   OrganizationRouteConstants,
   type InvitationApiRequest,

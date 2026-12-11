@@ -1,4 +1,4 @@
-import type { ApiFailure } from '@wod-beta/fe/foundation/http';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import { inject, provide, type InjectionKey, type ShallowRef } from 'vue';
 import type { SignInOptions } from '../../domain/account';
 

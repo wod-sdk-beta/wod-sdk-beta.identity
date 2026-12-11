@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
-import { InertPill, Card } from '@wod-beta/fe/presentation/display';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
+import { InertPill, Card } from '@wod-sdk-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths, useConsoleContext } from '../../../application/console';

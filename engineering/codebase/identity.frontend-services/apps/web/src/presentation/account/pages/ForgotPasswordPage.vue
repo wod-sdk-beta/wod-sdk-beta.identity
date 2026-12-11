@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
-import { ForgotPasswordForm } from '@wod-beta/fe-identity/kit';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
+import { ForgotPasswordForm } from '@wod-sdk-beta/fe-identity/kit';
 import { emailedReturnUrl, hostedHref } from '../../../application/account';
 import type { SignInRequest } from '../../../domain/account';
 import HostedPage from '../../common/layout/HostedPage.vue';

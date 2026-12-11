@@ -1,4 +1,4 @@
-import { HostedPageRouteConstants } from '@wod-beta/fe-identity/contracts';
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
 
 /** Leaves the hosted pages for a server route such as `/connect/authorize`, which only a full load reaches. */
 export const hostedNavigation = {

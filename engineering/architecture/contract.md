@@ -264,4 +264,4 @@ Authorization: Bearer <client-credentials token: aud = Identity:Members:Audience
 |---|---|---|
 | 1 | Module services over the consumer's `DbContext` | in process |
 | 2/3 | Client: OIDC sign-in against an instance; `IdentityServiceNoticeBroker`, `IdentityServiceMemberBroker` | OIDC (`/connect/authorize`, `/connect/token`, `/connect/userinfo`, `/connect/endsession`, discovery, JWKS) served by Server; `POST /api/identity/v1/notices`; `GET /api/identity/v1/organizations/{organizationId}/members` |
-| fe | `@wod-beta/fe/auth` strategies in the fe sdk (default paths `/api/identity/*`); `fe-identity` holds the account client and the sign-in and password components the hosted pages render | the host's session routes |
+| fe | `@wod-sdk-beta/fe/auth` strategies in the fe sdk (default paths `/api/identity/*`); `fe-identity` holds the account client and the sign-in and password components the hosted pages render | the host's session routes |
