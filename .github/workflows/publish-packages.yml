@@ -1,7 +1,8 @@
 # Publishes the domain's packages from main, with versions derived from tags — CI never commits a version:
 #   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, GitHub Packages
+#   job mirror  the same family on nuget.org once job be succeeded, or the `mirror_version` a dispatch names
 #   job fe  @wod-beta/fe-identity, line 0.0.z, tag fe-v{version}, npm
-#   job unlist  a manual dispatch with `unlist` deletes versions from GitHub Packages instead (it has no unlist)
+#   job unlist  a manual dispatch with `unlist` deletes versions from GitHub Packages (it has no unlist), then unlists them on nuget.org
 # Each job runs only when its sources changed since its newest tag; a dispatch with `force` also releases be, the
 # recovery after a failed publish. The tag is pushed before the publish, so a failed publish burns its number and never
 # reuses it. No GitHub Release is created for a be-v or fe-v tag: the shared
@@ -10,6 +11,11 @@
 # GitHub Packages takes the workflow's own GITHUB_TOKEN; npm trusts this file by name through OIDC (trusted
 # publishing). The repository stores no token. Disarmed until the repository variable PUBLISH_PACKAGES is true; the npm
 # job also waits for the package's first version, published by hand, before its trusted publisher can exist.
+#
+# GitHub Packages is the primary NuGet source and nuget.org its mirror of the same version: job mirror pushes the
+# packages job be kept to nuget.org, by trusted publishing, only after job be succeeded. A failed mirror re-runs its own
+# job, never a new version, and leaves the release as it is. A dispatch with `mirror_version` plans, builds and publishes
+# nothing: it downloads that existing version from GitHub Packages and mirrors it.
 name: publish-packages
 
 on:
@@ -34,6 +40,10 @@ on:
         type: boolean
         required: false
         default: false
+      mirror_version:
+        description: 'Mirror instead of publishing: push this version, already on GitHub Packages, to nuget.org'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -49,7 +59,7 @@ env:
 
 jobs:
   plan:
-    if: vars.PUBLISH_PACKAGES == 'true' && github.ref == 'refs/heads/main' && !inputs.unlist
+    if: vars.PUBLISH_PACKAGES == 'true' && github.ref == 'refs/heads/main' && !inputs.unlist && !inputs.mirror_version
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -97,6 +107,8 @@ jobs:
     if: needs.plan.outputs.be == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     permissions:
       contents: write # push the be-v tag
       packages: write # push to GitHub Packages and read the versions back
@@ -231,8 +243,78 @@ jobs:
       - name: Publish to npm
         run: npm publish "$RUNNER_TEMP/fe-identity.tgz" --access public --provenance --registry https://registry.npmjs.org
 
+  # nuget.org mirrors the version GitHub Packages already holds, after job be succeeded: its verify step has seen the
+  # whole family there. The release path pushes the kept packages and needs no checkout; a mirror_version dispatch
+  # downloads the version from GitHub Packages first. A failed push re-runs this job alone, never a new version: the be-v
+  # tag and the GitHub Packages versions are job be's and stay as they are.
+  mirror:
+    name: mirror to nuget.org
+    needs: be
+    if: >-
+      ${{ !cancelled() && !inputs.unlist && vars.PUBLISH_PACKAGES == 'true' && github.ref == 'refs/heads/main' &&
+      (needs.be.result == 'success' || inputs.mirror_version != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # check out the package projects of a mirror_version dispatch
+      packages: read # download an existing version from GitHub Packages
+      id-token: write # mint the OIDC token for NuGet trusted publishing
+    env:
+      VERSION: ${{ inputs.mirror_version || needs.be.outputs.version }}
+    steps:
+      - name: Download the kept packages
+        if: ${{ !inputs.mirror_version }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-${{ needs.be.outputs.version }}
+          path: packages
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ inputs.mirror_version }}
+        with:
+          persist-credentials: false
+
+      # The ids are the ones verify-published-packages.sh polls. GitHub Packages holds no symbol packages, so a
+      # mirrored existing version has no .snupkg.
+      - name: Download the version from GitHub Packages
+        if: ${{ inputs.mirror_version }}
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::'$VERSION' is not a version"; exit 2; }
+          shopt -s nullglob
+          ids=()
+          for project in engineering/codebase/*.backend-services/packages/*/*.csproj; do
+            ids+=("$(basename "$project" .csproj)")
+          done
+          [ "${#ids[@]}" -gt 0 ] || { echo "::error::no packages/*/*.csproj found"; exit 1; }
+          mkdir packages
+          for id in "${ids[@]}"; do
+            lower=${id,,}
+            curl --fail --silent --show-error --location --user "x:$GITHUB_PACKAGES_TOKEN" \
+              --output "packages/$lower.$VERSION.nupkg" \
+              "https://nuget.pkg.github.com/wod-sdk-beta/download/$lower/$VERSION/$lower.$VERSION.nupkg"
+            echo "downloaded: $id $VERSION"
+          done
+
+      - name: Authenticate to nuget.org (trusted publishing)
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: MaxDev
+
+      - name: Push to nuget.org # the adjacent .snupkg is pushed automatically
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: >-
+          dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY" --skip-duplicate
+
   # A manual dispatch with `unlist` deletes versions instead of publishing: a family version, or <id>@<version> pairs.
-  # GitHub Packages has no unlist, so a version is deleted for good and its number cannot be pushed again.
+  # GitHub Packages has no unlist, so a version is deleted for good and its number cannot be pushed again. nuget.org
+  # has no delete: its mirror of the version is unlisted, which hides it from search and new restores while every
+  # existing restore keeps working; relisting is the web UI's.
   unlist:
     name: delete
     if: inputs.unlist && github.ref == 'refs/heads/main'
@@ -241,6 +323,7 @@ jobs:
     permissions:
       contents: read
       packages: write # delete package versions
+      id-token: write # mint the OIDC token for NuGet trusted publishing (the policy carries the unlist scope)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -290,3 +373,22 @@ jobs:
             fi
           done
           exit "$failed"
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: ${{ env.BACKEND }}/global.json
+
+      - name: Authenticate to nuget.org (trusted publishing) # the policy carries the unlist scope
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: MaxDev
+
+      - name: Unlist on nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          SELECTION: ${{ inputs.unlist }}
+        # The selection splits into tokens without globbing; the script validates every token before it touches nuget.org.
+        run: |
+          read -r -a selection <<< "$SELECTION"
+          bash engineering/scripts/unlist-packages.sh "${selection[@]}"
