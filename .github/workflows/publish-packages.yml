@@ -1,14 +1,15 @@
 # Publishes the domain's packages from main, with versions derived from tags — CI never commits a version:
-#   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, nuget.org
+#   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, GitHub Packages
 #   job fe  @wod-beta/fe-identity, line 0.0.z, tag fe-v{version}, npm
-#   job unlist  a manual dispatch with `unlist` hides versions on nuget.org instead (engineering/scripts/unlist-packages.sh)
-# Each job runs only when its sources changed since its newest tag. The tag is pushed before the publish, so a failed
-# publish burns its number and never reuses it. No GitHub Release is created for a be-v or fe-v tag: the shared
+#   job unlist  a manual dispatch with `unlist` deletes versions from GitHub Packages instead (it has no unlist)
+# Each job runs only when its sources changed since its newest tag; a dispatch with `force` also releases be, the
+# recovery after a failed publish. The tag is pushed before the publish, so a failed publish burns its number and never
+# reuses it. No GitHub Release is created for a be-v or fe-v tag: the shared
 # publish workflow reads the newest release as the image's base.
 #
-# Both registries trust this file by name through OIDC (trusted publishing); the repository stores no token. Disarmed
-# until the repository variable PUBLISH_PACKAGES is true, which is set once nuget.org trusts this workflow; the npm job
-# also waits for the package's first version, published by hand, before its trusted publisher can exist.
+# GitHub Packages takes the workflow's own GITHUB_TOKEN; npm trusts this file by name through OIDC (trusted
+# publishing). The repository stores no token. Disarmed until the repository variable PUBLISH_PACKAGES is true; the npm
+# job also waits for the package's first version, published by hand, before its trusted publisher can exist.
 name: publish-packages
 
 on:
@@ -25,9 +26,14 @@ on:
   workflow_dispatch:
     inputs:
       unlist:
-        description: 'Unlist instead of publishing: a family version (10.0.3-beta) or space-separated <id>@<version> pairs'
+        description: 'Delete instead of publishing: a family version (10.0.3-beta) or space-separated <id>@<version> pairs'
         required: false
         default: ''
+      force:
+        description: 'Release even with no package change since the newest tag -- the recovery after a failed publish'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +65,8 @@ jobs:
           node-version-file: engineering/codebase/identity.frontend-services/.nvmrc
       - name: Pick the lines whose sources changed since their newest tag
         id: plan
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           set -euo pipefail
           changed() { # changed <tag glob> <path>...: true without a tag yet, or when a path changed since the tag
@@ -69,6 +77,8 @@ jobs:
           }
           be=$(changed 'be-v*' "$BACKEND/packages" "$BACKEND"/Directory.*.props "$BACKEND/global.json")
           fe=$(changed 'fe-v*' "$FRONTEND/packages")
+          # force releases the be line though its sources match its newest tag: that tag came from a failed publish.
+          if [ "$FORCE" = true ]; then be=true; fi
           # npm creates a package only by hand: its first version has no trusted publisher to accept this workflow.
           # The answer is read before grep: under pipefail, `npm view | grep` takes npm's failing exit and never skips.
           if [ "$fe" = true ]; then
@@ -89,7 +99,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write # push the be-v tag
-      id-token: write # mint the OIDC token for NuGet trusted publishing
+      packages: write # push to GitHub Packages and read the versions back
     defaults:
       run:
         working-directory: engineering/codebase/identity.backend-services
@@ -153,21 +163,18 @@ jobs:
           git tag -a "be-v$VERSION" -m "NuGet family $VERSION"
           git push origin "refs/tags/be-v$VERSION"
 
-      - name: Authenticate to nuget.org (trusted publishing)
-        id: nuget
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: MaxDev
-
-      - name: Publish to nuget.org
+      # The symbol packages (*.snupkg) stay in the kept artifact: GitHub Packages takes no symbol packages.
+      - name: Publish to GitHub Packages
         env:
-          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
-          dotnet nuget push "$RUNNER_TEMP/packages/*.nupkg" --source https://api.nuget.org/v3/index.json
-          --api-key "$NUGET_API_KEY" --skip-duplicate
+          dotnet nuget push "$RUNNER_TEMP/packages/*.nupkg" --source https://nuget.pkg.github.com/wod-sdk-beta/index.json
+          --api-key "$GITHUB_PACKAGES_TOKEN" --skip-duplicate
 
       - name: Verify the published family
-        timeout-minutes: 17
+        timeout-minutes: 7
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash ../../scripts/verify-published-packages.sh "${{ steps.version.outputs.version }}"
 
   fe:
@@ -224,31 +231,62 @@ jobs:
       - name: Publish to npm
         run: npm publish "$RUNNER_TEMP/fe-identity.tgz" --access public --provenance --registry https://registry.npmjs.org
 
-  # A manual dispatch with `unlist` hides versions instead of publishing: a family version, or <id>@<version> pairs.
+  # A manual dispatch with `unlist` deletes versions instead of publishing: a family version, or <id>@<version> pairs.
+  # GitHub Packages has no unlist, so a version is deleted for good and its number cannot be pushed again.
   unlist:
+    name: delete
     if: inputs.unlist && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      id-token: write # mint the OIDC token for NuGet trusted publishing (the policy carries the unlist scope)
+      packages: write # delete package versions
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          global-json-file: ${{ env.BACKEND }}/global.json
 
-      - name: Authenticate to nuget.org (trusted publishing)
-        id: nuget
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: MaxDev
-
-      - name: Unlist
+      - name: Delete
         env:
-          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
           SELECTION: ${{ inputs.unlist }}
-        # Word splitting is intended: the script validates every token before it touches nuget.org.
-        run: bash engineering/scripts/unlist-packages.sh $SELECTION
+        run: |
+          set -euo pipefail
+          version_pattern='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
+          id_pattern='^[A-Za-z0-9_.-]+$'
+          targets=()
+          # Word splitting is intended: every token is validated before it reaches the API.
+          read -r -a tokens <<< "$SELECTION"
+          if [ "${#tokens[@]}" -eq 1 ] && [[ "${tokens[0]}" =~ $version_pattern ]]; then
+            for project in "$BACKEND"/packages/*/*.csproj; do
+              targets+=("$(basename "$project" .csproj)@${tokens[0]}")
+            done
+          else
+            for target in "${tokens[@]}"; do
+              id=${target%@*} version=${target#*@}
+              if [ "$id" = "$target" ] || ! [[ "$id" =~ $id_pattern ]] || ! [[ "$version" =~ $version_pattern ]]; then
+                echo "::error::'$target' is neither a version nor <id>@<version>"
+                exit 2
+              fi
+              targets+=("$target")
+            done
+          fi
+          [ "${#targets[@]}" -gt 0 ] || { echo "::error::nothing to delete"; exit 2; }
+          failed=0
+          for target in "${targets[@]}"; do
+            id=${target%@*} version=${target#*@}
+            # A version never published is skipped, so a family-wide delete tolerates a package added later.
+            version_id=$(gh api "/orgs/wod-sdk-beta/packages/nuget/$id/versions?per_page=100" --paginate \
+              --jq ".[] | select(.name == \"$version\") | .id" 2> /dev/null || true)
+            if [ -z "$version_id" ]; then
+              echo "skipped: $id $version is not published"
+              continue
+            fi
+            if gh api -X DELETE "/orgs/wod-sdk-beta/packages/nuget/$id/versions/$version_id" > /dev/null; then
+              echo "deleted: $id $version"
+            else
+              echo "::error::could not delete $id $version"
+              failed=1
+            fi
+          done
+          exit "$failed"
