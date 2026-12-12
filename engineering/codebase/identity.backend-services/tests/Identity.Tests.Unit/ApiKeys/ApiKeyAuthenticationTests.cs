@@ -5,6 +5,7 @@ using AwesomeAssertions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -89,14 +90,222 @@ public sealed class ApiKeyAuthenticationTests
     }
 
     [Fact]
-    public async Task Gate_ShouldLetThisMachineThrough_WhenNoKeyIsPresented()
+    public async Task Gate_ShouldRefuseThisMachine_ByDefault()
     {
         await using var host = await Host.StartAsync();
 
-        using var response = await host.Client.GetAsync(new Uri("/api/who", UriKind.Relative));
+        using var response = await host.Client.SendAsync(Local("/api/who"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "a same-host reverse proxy makes every request loopback");
+    }
+
+    [Fact]
+    public async Task Gate_ShouldLetThisMachineThrough_WhenNoKeyIsPresentedAndTheHostOptedIn()
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+
+        using var response = await host.Client.SendAsync(Local("/api/who"));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         (await response.Content.ReadAsStringAsync()).Should().Be("anonymous");
+    }
+
+    [Fact]
+    public async Task Gate_ShouldNotCountAnUnknownAddress_AsThisMachine()
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+
+        using var response = await host.Client.GetAsync(new Uri("/api/who", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "a Unix socket or a proxy that hides the address is not loopback");
+    }
+
+    [Theory]
+    [InlineData("X-Forwarded-For", "198.51.100.7")]
+    [InlineData("X-Original-For", "1")]
+    [InlineData("Forwarded", "for=198.51.100.7")]
+    [InlineData("X-Real-IP", "198.51.100.7")]
+    [InlineData("X-Forwarded-Host", "app.example.test")]
+    [InlineData("X-Forwarded-Proto", "https")]
+    [InlineData("X-Forwarded-Port", "443")]
+    [InlineData("x-forwarded-by", "10.0.0.5")]
+    [InlineData("X-Client-IP", "198.51.100.7")]
+    [InlineData("CF-Connecting-IP", "198.51.100.7")]
+    [InlineData("True-Client-IP", "198.51.100.7")]
+    [InlineData("Fastly-Client-IP", "198.51.100.7")]
+    [InlineData("X-Cluster-Client-IP", "198.51.100.7")]
+    public async Task Gate_ShouldNotCountALoopbackCaller_WhoCarriesAProxyHeader(string header, string value)
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+        using var request = Local("/api/who");
+        request.Headers.Add(header, value);
+
+        using var response = await host.Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "a client behind a same-host proxy can send any of these");
+    }
+
+    [Fact]
+    public async Task Gate_ShouldRefuseTheSpoof_OfXOriginalForPlusTheProxysForwardedFor()
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+        using var request = Local("/api/who");
+        request.Headers.Add("X-Original-For", "1");
+        request.Headers.Add("X-Forwarded-For", "198.51.100.7");
+
+        using var response = await host.Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the old rule read X-Original-For as proof the forwarded-headers middleware ran");
+    }
+
+    [Fact]
+    public async Task Gate_ShouldRefuseTheSpoof_AfterTheForwardedHeadersMiddlewareRan()
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn, useForwardedHeaders: true);
+        using var request = Local("/api/who");
+        request.Headers.Add("X-Original-For", "1");
+        request.Headers.Add("X-Forwarded-For", "198.51.100.7");
+        using var headerFree = Local("/api/who");
+
+        using var proxied = await host.Client.SendAsync(request);
+        using var direct = await host.Client.SendAsync(headerFree);
+
+        proxied.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the proxy's caller is not loopback once the middleware applied its header");
+        direct.StatusCode.Should().Be(HttpStatusCode.OK, "a header-free loopback call is still this machine");
+    }
+
+    [Theory]
+    [InlineData("::1")]
+    [InlineData("::ffff:127.0.0.1")]
+    [InlineData("127.0.0.2")]
+    public async Task Gate_ShouldCountEveryLoopbackForm_AsThisMachine_WhenNoProxyHeaderComes(string address)
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+
+        using var response = await host.Client.SendAsync(Local("/api/who", address));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK, "the framework counts 127.0.0.0/8, ::1 and ::ffff:127.0.0.1 as loopback");
+    }
+
+    [Fact]
+    public async Task Gate_ShouldFollowTheFramework_OnAnIPv4MappedAddressOtherThanLoopback()
+    {
+        IPAddress.IsLoopback(IPAddress.Parse("::ffff:127.0.0.2")).Should().BeFalse("the framework's own answer, which the gate follows");
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+
+        using var response = await host.Client.SendAsync(Local("/api/who", "::ffff:127.0.0.2"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Theory]
+    [InlineData("::ffff:203.0.113.9")]
+    [InlineData("2001:db8::1")]
+    public async Task Gate_ShouldNotCountAnotherMachinesAddress_AsThisMachine_InAnyForm(string address)
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+
+        using var response = await host.Client.SendAsync(Local("/api/who", address));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Gate_ShouldNotCountALoopbackCaller_WhoCarriesTheRenamedOriginalForHeader()
+    {
+        await using var host = await Host.StartAsync(
+            configureGate: OptedIn,
+            configureServices: services => services.Configure<ForwardedHeadersOptions>(options => options.OriginalForHeaderName = "X-Edge-Origin"));
+        using var renamed = Local("/api/who");
+        renamed.Headers.Add("X-Edge-Origin", "10.0.0.5");
+        using var headerFree = Local("/api/who");
+
+        using var refused = await host.Client.SendAsync(renamed);
+        using var passed = await host.Client.SendAsync(headerFree);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the forwarded-headers middleware leaves the replaced address under the configured name");
+        passed.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Gate_ShouldRefuseALoopbackAddress_ThatATrustedProxyForwarded()
+    {
+        await using var host = await Host.StartAsync(
+            configureGate: OptedIn,
+            useForwardedHeaders: true,
+            configureServices: services => services.Configure<ForwardedHeadersOptions>(options => options.KnownProxies.Add(IPAddress.Parse("10.0.0.5"))));
+        using var spoofed = Remote("/api/who", address: "10.0.0.5");
+        spoofed.Headers.Add("X-Forwarded-For", "127.0.0.1");
+        using var seen = Remote("/addr", address: "10.0.0.5");
+        seen.Headers.Add("X-Forwarded-For", "127.0.0.1");
+
+        using var address = await host.Client.SendAsync(seen);
+        using var response = await host.Client.SendAsync(spoofed);
+
+        (await address.Content.ReadAsStringAsync()).Should().Be("127.0.0.1", "the real middleware took the proxy's word, so the request looks loopback");
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, "the header the middleware leaves behind still marks a proxied caller");
+    }
+
+    [Fact]
+    public async Task Boot_ShouldRefuseTheLocalPass_OutsideALocalRun_WhenTheHostDeclaresNoReverseProxy()
+    {
+        var start = () => Host.StartAsync(configureGate: gate => gate.IsLocalAllowedWithoutKey = true);
+
+        var failure = await start.Should().ThrowAsync<OptionsValidationException>();
+
+        failure.Which.Message.Should().Contain("NoReverseProxy").And.Contain("must send a key");
+    }
+
+    [Fact]
+    public async Task Boot_ShouldAcceptTheLocalPass_WhenTheHostSaysNoReverseProxyStandsInFront()
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
+
+        using var response = await host.Client.SendAsync(Local("/api/who"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData("10.0.0.5", null)]
+    [InlineData(null, "10.0.0.0/8")]
+    public async Task Boot_ShouldRefuseTheLocalPass_WhenTheHostOnlyTrustsAProxyOrANetwork(string? proxy, string? network)
+    {
+        var start = () => Host.StartAsync(
+            configureGate: gate => gate.IsLocalAllowedWithoutKey = true,
+            configureServices: services => TrustProxy(services, proxy, network));
+
+        var failure = await start.Should().ThrowAsync<OptionsValidationException>("a trusted proxy does not make loopback trustworthy");
+
+        failure.Which.Message.Should().Contain("NoReverseProxy").And.Contain("must send a key");
+    }
+
+    [Fact]
+    public async Task Boot_ShouldAcceptTheLocalPass_WhenNoReverseProxyIsDeclared_EvenWithATrustedProxy()
+    {
+        await using var host = await Host.StartAsync(configureGate: OptedIn, configureServices: services => TrustProxy(services, "10.0.0.5", null));
+
+        using var response = await host.Client.SendAsync(Local("/api/who"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Boot_ShouldRefuseTheLocalPass_InDevelopmentOnADeployedHost()
+    {
+        var start = () => Host.StartAsync(configureGate: gate => gate.IsLocalAllowedWithoutKey = true, environment: "Development", deployEnvironment: "dev");
+
+        await start.Should().ThrowAsync<OptionsValidationException>("DEPLOY_ENVIRONMENT makes it a deployed host, not a local run");
+    }
+
+    [Fact]
+    public async Task Boot_ShouldAcceptTheLocalPass_InDevelopment_WithNoDeclaration()
+    {
+        await using var host = await Host.StartAsync(configureGate: gate => gate.IsLocalAllowedWithoutKey = true, environment: "Development");
+
+        using var response = await host.Client.SendAsync(Local("/api/who"));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -189,9 +398,9 @@ public sealed class ApiKeyAuthenticationTests
     [Fact]
     public async Task Scheme_ShouldIgnoreABearerWithoutTheMarker_SoOtherSchemesCanReadIt()
     {
-        await using var host = await Host.StartAsync();
+        await using var host = await Host.StartAsync(configureGate: OptedIn);
 
-        using var local = new HttpRequestMessage(HttpMethod.Get, "/api/who");
+        using var local = Local("/api/who");
         local.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "eyJhbGciOiJIUzI1NiJ9.e30.sig");
         using var localResponse = await host.Client.SendAsync(local);
         using var remoteResponse = await host.Client.SendAsync(Remote("/api/who", bearer: "eyJhbGciOiJIUzI1NiJ9.e30.sig"));
@@ -245,11 +454,36 @@ public sealed class ApiKeyAuthenticationTests
     private static string Retyped(string secret, int index)
         => string.Concat(secret.AsSpan(0, index), secret[index] == 'A' ? "B" : "A", secret.AsSpan(index + 1));
 
-    /// <summary>Builds a request the host sees as coming from another machine.</summary>
-    private static HttpRequestMessage Remote(string path, string? bearer = null, string? header = null)
+    /// <summary>Opts the gate into the local pass on a host that declares no reverse proxy stands in front of it.</summary>
+    private static void OptedIn(ApiKeyAccessGateOptions gate)
+    {
+        gate.IsLocalAllowedWithoutKey = true;
+        gate.NoReverseProxy = true;
+    }
+
+    /// <summary>Trusts a proxy address or a network in the forwarded-headers setup.</summary>
+    private static void TrustProxy(IServiceCollection services, string? proxy, string? network)
+        => services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            if (proxy is not null)
+                options.KnownProxies.Add(IPAddress.Parse(proxy));
+            if (network is not null)
+                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        });
+
+    /// <summary>Builds a request the host sees as coming from its own loopback address, or another form of it.</summary>
+    private static HttpRequestMessage Local(string path, string address = "127.0.0.1")
     {
         var request = new HttpRequestMessage(HttpMethod.Get, path);
-        request.Headers.Add(RemoteHeader, "203.0.113.9");
+        request.Headers.Add(RemoteHeader, address);
+        return request;
+    }
+
+    /// <summary>Builds a request the host sees as coming from another machine.</summary>
+    private static HttpRequestMessage Remote(string path, string? bearer = null, string? header = null, string address = "203.0.113.9")
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add(RemoteHeader, address);
         if (bearer is not null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         if (header is not null)
@@ -264,11 +498,19 @@ public sealed class ApiKeyAuthenticationTests
 
         public DictionaryApiKeyRepository Store => store;
 
-        public static async Task<Host> StartAsync(Action<ApiKeyOptions>? configureKeys = null)
+        public static async Task<Host> StartAsync(
+            Action<ApiKeyOptions>? configureKeys = null,
+            Action<ApiKeyAccessGateOptions>? configureGate = null,
+            Action<IServiceCollection>? configureServices = null,
+            string environment = "Production",
+            bool useForwardedHeaders = false,
+            string? deployEnvironment = null)
         {
             var store = new DictionaryApiKeyRepository();
-            var builder = WebApplication.CreateSlimBuilder();
+            var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environment });
             builder.WebHost.UseTestServer();
+            if (deployEnvironment is not null)
+                builder.Configuration["DEPLOY_ENVIRONMENT"] = deployEnvironment;
             builder.Logging.ClearProviders();
             builder.Services.AddSingleton<IApiKeyRepository>(store);
             builder.Services.AddAuthorization(options =>
@@ -283,7 +525,12 @@ public sealed class ApiKeyAuthenticationTests
                 {
                     gate.OpenPaths.Add("/api/status");
                     gate.LocalOnlyPaths.Add("/api/keys");
+                    configureGate?.Invoke(gate);
                 });
+
+            if (useForwardedHeaders)
+                builder.Services.Configure<ForwardedHeadersOptions>(options => options.ForwardedHeaders = ForwardedHeaders.XForwardedFor);
+            configureServices?.Invoke(builder.Services);
 
             var app = builder.Build();
             app.Use((context, next) =>
@@ -292,6 +539,8 @@ public sealed class ApiKeyAuthenticationTests
                     context.Connection.RemoteIpAddress = IPAddress.Parse(address.ToString());
                 return next(context);
             });
+            if (useForwardedHeaders)
+                app.UseForwardedHeaders();
             app.UseAuthentication();
             app.UseApiKeyAccessGate();
             app.UseAuthorization();
@@ -303,7 +552,17 @@ public sealed class ApiKeyAuthenticationTests
             app.MapGet("/api/keys", () => "keys");
             app.MapGet("/api/status", () => "ok");
             app.MapGet("/page", () => "page");
-            await app.StartAsync();
+            app.MapGet("/addr", (HttpContext context) => context.Connection.RemoteIpAddress?.ToString());
+            try
+            {
+                await app.StartAsync();
+            }
+            catch
+            {
+                await app.DisposeAsync();
+                throw;
+            }
+
             return new Host(app, store, app.Services.GetRequiredService<ApiKeySecretFactory>());
         }
 

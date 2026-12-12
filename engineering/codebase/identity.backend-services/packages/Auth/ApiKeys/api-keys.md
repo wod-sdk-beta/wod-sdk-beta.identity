@@ -13,7 +13,7 @@ Extracted from TranscriptForge v0.7 (public API and MCP access).
 | `ApiKeyAuthenticationHandler` | scheme `ApiKey` — claims `api_key_id` and `sub`, `Name`, `iss` from `ApiKeyOptions.Issuer`, the record's `client_id`, `org_id` and `partition`, and one `scope` per granted scope; last use written once per `TouchInterval` |
 | `RequireApiKeyScope` / `HasApiKeyScope` | a policy that admits only keys granting a scope; the principal check for composed policies |
 | `RequireAllowlistedSessionOrApiKeyScope` | a policy that admits an allowlisted session or a key granting a scope; a key never rides the session branch |
-| `ApiKeyAccessGateMiddleware` | guarded / open / local-only paths; loopback passes without a key |
+| `ApiKeyAccessGateMiddleware` | guarded / open / local-only paths; loopback passes without a key only when `IsLocalAllowedWithoutKey` is on (off by default) and no proxy header comes with it; outside a local run the host also declares `NoReverseProxy` (a trusted proxy does not count), else it refuses to start |
 
 ```csharp
 builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();

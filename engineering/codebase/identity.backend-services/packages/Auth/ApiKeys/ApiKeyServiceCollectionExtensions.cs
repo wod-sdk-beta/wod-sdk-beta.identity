@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace WoD.Sdk.Beta.Be.Identity.ApiKeys;
 
@@ -16,7 +17,7 @@ public static class ApiKeyServiceCollectionExtensions
     /// </remarks>
     /// <param name="services">The service collection to configure.</param>
     /// <param name="configureKeys">Configures the secret shape — at least the product's marker.</param>
-    /// <param name="configureGate">Configures the guarded, open and local-only paths and the local pass.</param>
+    /// <param name="configureGate">Configures the guarded, open and local-only paths, the local pass and the declared proxy topology.</param>
     /// <returns>The same <paramref name="services"/> for chaining.</returns>
     public static IServiceCollection AddApiKeyAuthentication(
         this IServiceCollection services,
@@ -35,7 +36,8 @@ public static class ApiKeyServiceCollectionExtensions
                 "ApiKeyOptions.VisibleLength must show fewer characters than the secret has.")
             .Validate(options => !string.IsNullOrWhiteSpace(options.HeaderName), "ApiKeyOptions.HeaderName is required.")
             .ValidateOnStart();
-        services.AddOptions<ApiKeyAccessGateOptions>().Configure(configureGate ?? (_ => { }));
+        services.AddOptions<ApiKeyAccessGateOptions>().Configure(configureGate ?? (_ => { })).ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ApiKeyAccessGateOptions>, ApiKeyAccessGateOptionsValidator>());
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<ApiKeySecretFactory>();
         services.TryAddSingleton<ApiKeySecretReader>();

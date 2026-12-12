@@ -21,8 +21,13 @@
   `ApiKey` identity, so a key never passes on its name or through the open (empty) allowlist; the allowlist's own
   empty-means-open rule is unchanged. Without `AddPrincipalAllowlist` the allowlist is open to sessions.
 - The gate guards `GuardedPaths` minus `OpenPaths`. With a key it authenticates the `ApiKey` scheme and sets
-  `HttpContext.User`; without one it passes loopback callers (when `IsLocalAllowedWithoutKey`) and callers another scheme
-  already authenticated, and answers 401 otherwise.
-- Local means a loopback or absent remote address. Behind a reverse proxy on the same machine, restore the client
-  address with forwarded headers or turn `IsLocalAllowedWithoutKey` off — otherwise every proxied request looks local.
+  `HttpContext.User`; without one it passes loopback callers only when the host opts in (`IsLocalAllowedWithoutKey`, off by
+  default) and callers another scheme already authenticated, and answers 401 otherwise.
+- Local means a loopback remote address (the one `UseForwardedHeaders` left, as `IPAddress.IsLoopback` decides: `127.0.0.0/8`, `::1` and `::ffff:127.0.0.1`, not other IPv4-mapped addresses)
+  and no proxy header at all: `Forwarded`, any `X-Forwarded-*`, `X-Original-For` and the forwarded-headers middleware's configured
+  `OriginalForHeaderName`, `X-Real-IP`, `X-Client-IP`, `CF-Connecting-IP`, `True-Client-IP`, `Fastly-Client-IP`,
+  `X-Cluster-Client-IP`: a header is client input, so none proves a consumed proxy hop. An absent address is not local.
+- Outside a local run (`Development` without `DEPLOY_ENVIRONMENT`), `IsLocalAllowedWithoutKey` needs `NoReverseProxy = true`, or the
+  host refuses to start. A trusted proxy or network does not lift it: a same-host proxy forwards remote callers from loopback, and the
+  be sdk always trusts loopback. A host behind any proxy sends a key.
 - Key management endpoints belong in `LocalOnlyPaths`: a key reaching one is 403, so a leaked key cannot mint more.

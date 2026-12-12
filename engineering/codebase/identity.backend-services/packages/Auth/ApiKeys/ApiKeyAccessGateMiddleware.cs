@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,7 +10,7 @@ using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
 namespace WoD.Sdk.Beta.Be.Identity.ApiKeys;
 
-/// <summary>Guards the configured paths: this machine passes, everyone else presents a live key.</summary>
+/// <summary>Guards the configured paths: everyone presents a live key, and this machine passes only when <see cref="ApiKeyAccessGateOptions.IsLocalAllowedWithoutKey"/> says so.</summary>
 /// <remarks>
 /// A presented key is always checked — a revoked or unknown key is 401, even from this machine. Local-only paths
 /// answer 403 to a key. Open paths pass untouched. Failures render as ProblemDetails.
@@ -17,11 +18,20 @@ namespace WoD.Sdk.Beta.Be.Identity.ApiKeys;
 /// <param name="next">The next middleware.</param>
 /// <param name="options">The gate's paths and local pass.</param>
 /// <param name="reader">The reader of a presented secret.</param>
+/// <param name="forwarded">The forwarded-headers options, read for the name of the header that middleware leaves behind.</param>
 public sealed class ApiKeyAccessGateMiddleware(
     RequestDelegate next,
     IOptions<ApiKeyAccessGateOptions> options,
-    ApiKeySecretReader reader)
+    ApiKeySecretReader reader,
+    IOptions<ForwardedHeadersOptions> forwarded)
 {
+    private const string ForwardedPrefix = "X-Forwarded-";
+
+    private static readonly string[] ProxyHeaders =
+    [
+        "Forwarded", "X-Original-For", "X-Real-IP", "X-Client-IP", "CF-Connecting-IP", "True-Client-IP", "Fastly-Client-IP", "X-Cluster-Client-IP",
+    ];
+
     /// <summary>Lets the request through, or answers 401 or 403 with a problem.</summary>
     /// <param name="context">The request context.</param>
     /// <returns>A task that completes when the request is handled.</returns>
@@ -56,7 +66,7 @@ public sealed class ApiKeyAccessGateMiddleware(
             return;
         }
 
-        if ((gate.IsLocalAllowedWithoutKey && IsLocal(context.Connection)) || context.User.Identity?.IsAuthenticated == true)
+        if ((gate.IsLocalAllowedWithoutKey && IsLocal(context)) || context.User.Identity?.IsAuthenticated == true)
         {
             await next(context);
             return;
@@ -67,13 +77,31 @@ public sealed class ApiKeyAccessGateMiddleware(
             AppErrorFactory.Unauthorized("An API key is required; send it as a Bearer token or in the key header."));
     }
 
-    /// <summary>Checks whether a request comes from this machine — loopback, or an in-process test server.</summary>
-    /// <param name="connection">The request's connection.</param>
-    /// <returns><c>true</c> for a loopback or absent remote address.</returns>
-    private static bool IsLocal(ConnectionInfo connection)
+    /// <summary>Checks whether a request comes from this machine: a loopback remote address and no proxy header at all.</summary>
+    /// <remarks>
+    /// The address is the one the forwarded-headers middleware left. A header can be sent by anyone, and a same-host proxy
+    /// forwards remote callers from loopback, so any proxy header marks a proxied caller: <c>Forwarded</c>, every
+    /// <c>X-Forwarded-*</c>, the client-address headers of common proxies and CDNs, and the header the forwarded-headers
+    /// middleware leaves for the address it replaced (<see cref="ForwardedHeadersOptions.OriginalForHeaderName"/>, renamed or not).
+    /// Loopback is <see cref="IPAddress.IsLoopback"/>'s answer: <c>127.0.0.0/8</c>, <c>::1</c> and <c>::ffff:127.0.0.1</c>, not other mapped addresses.
+    /// </remarks>
+    /// <param name="context">The request context.</param>
+    /// <returns><c>true</c> for a loopback address with no proxy header; an absent address is not local.</returns>
+    private bool IsLocal(HttpContext context)
     {
-        return connection.RemoteIpAddress is null || IPAddress.IsLoopback(connection.RemoteIpAddress);
+        var originalFor = forwarded.Value.OriginalForHeaderName;
+        return context.Connection.RemoteIpAddress is { } address
+            && IPAddress.IsLoopback(address)
+            && !context.Request.Headers.Keys.Any(header => IsProxyHeader(header, originalFor));
     }
+
+    /// <summary>Whether a request header name is one a proxy adds.</summary>
+    /// <param name="header">The header name.</param>
+    /// <param name="originalFor">The configured name of the forwarded-headers middleware's original-address header.</param>
+    private static bool IsProxyHeader(string header, string originalFor)
+        => header.StartsWith(ForwardedPrefix, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(header, originalFor, StringComparison.OrdinalIgnoreCase)
+            || ProxyHeaders.Contains(header, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Answers with the SDK's ProblemDetails rendering of an error, or a plain problem without the SDK web floor.</summary>
     /// <param name="context">The request context.</param>
