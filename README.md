@@ -51,7 +51,7 @@ All of them are **not published yet**.
 
 - NuGet line `10.y.z-beta` from `be-v*` tags · npm line `0.0.z` from `fe-v*` tags · image `X.Y.Z` from `v*` tags.
 - A product pins the family with one `IdentitySdkVersion` property beside `BackendSdkVersion`.
-- The NuGet family and the npm package are on GitHub Packages (the family is mirrored to nuget.org), and GitHub's feeds
+- The NuGet family and the npm package are on GitHub Packages (the only registry while they are prototypes), and GitHub's feeds
   need a `read:packages` token to read: map `@wod-sdk-beta:registry=https://npm.pkg.github.com` in `.npmrc` and the
   `wod-sdk-beta` source (`https://nuget.pkg.github.com/wod-sdk-beta/index.json`) in `NuGet.config`, as this repository does.
 
