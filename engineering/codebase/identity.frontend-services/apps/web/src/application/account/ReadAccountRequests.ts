@@ -38,13 +38,15 @@ export function readSignInRequest(query: RouteQuery): SignInRequest {
 const FreshSignInParameter = { prompt: 'prompt', maxAge: 'max_age' } as const;
 
 /**
- * Whether the return URL asks for a fresh sign-in: an authorization request carrying `prompt=login` (alone or among
- * other prompts) or any `max_age`. The server sent the person here for exactly that, so a standing session must not
- * continue on its own; it would come straight back.
+ * Whether the return URL asks for a fresh sign-in, so a standing session must not continue on its own: it would come
+ * straight back. The server drops `prompt` and `max_age` from the return URL and sends its sealed
+ * `HostedPageRouteConstants.freshSignInParameter` marker instead, so the marker counts; `prompt=login` (alone or among
+ * other prompts) and any `max_age` still count for a host that passes them through.
  */
 export function isFreshSignInRequested(returnUrl: string): boolean {
   const query = new URL(returnUrl, 'https://identity.invalid').searchParams;
   return (
+    query.has(HostedPageRouteConstants.freshSignInParameter) ||
     query.getAll(FreshSignInParameter.prompt).some((prompt) => prompt.split(' ').includes('login')) ||
     query.has(FreshSignInParameter.maxAge)
   );

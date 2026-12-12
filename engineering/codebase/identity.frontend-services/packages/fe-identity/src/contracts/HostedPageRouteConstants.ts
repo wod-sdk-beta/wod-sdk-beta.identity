@@ -12,12 +12,17 @@ export const HostedPageRouteConstants = {
   resetPassword: '/reset-password',
   /** Spends a password change link; the token travels in the URL fragment (`#token=`), `returnUrl` in the query. */
   changePassword: '/change-password',
-  /** The signed-in person's security settings: the password change, own phone, trusted contacts and sessions. */
+  /** The signed-in person's security settings: the password change, two-factor, own phone, trusted contacts and sessions. */
   accountSecurity: '/account/security',
   /** The query parameter that carries the local path a page continues to. */
   returnUrlParameter: 'returnUrl',
   /** The query parameter of an OIDC authorization request that names its client. */
   clientIdParameter: 'client_id',
+  /**
+   * The query parameter of the authorization return URL that the server sets, sealed, in place of `prompt=login` and
+   * `max_age` when it sends a signed-in person to sign in again; its presence says a standing session must not continue.
+   */
+  freshSignInParameter: 'fresh_sign_in',
   /** The query parameter that carries an account id. */
   userIdParameter: 'userId',
   /** The query parameter that carries an email address. */

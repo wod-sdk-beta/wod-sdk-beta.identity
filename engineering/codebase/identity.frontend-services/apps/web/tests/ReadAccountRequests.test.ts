@@ -1,3 +1,4 @@
+import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   emailedReturnUrl,
@@ -89,14 +90,44 @@ describe('hosted page link', () => {
 });
 
 describe('fresh sign-in request', () => {
+  /**
+   * The marker as the server seals it: a Data Protection payload in url-safe base64. The server's `fresh_sign_in`
+   * (`OidcServerEndpointRouteBuilderExtensions.FreshSignInParameter`) is pinned by the same literal in its own tests.
+   */
+  const sealed = 'CfDJ8NVIuVkEo0RHgvvOhS4pTT6_Zq8yKcHwMhuRVSPvqk1eE3d5LZ7Q4GhM-sxQc1nBwYhRrSYtJZ0';
+
+  it('names the marker the server sends', () => {
+    expect(HostedPageRouteConstants.freshSignInParameter).toBe('fresh_sign_in');
+  });
+
   it.each([
+    // What the server sends to /sign-in for a step-up: the request's own parameters, without `prompt` and `max_age`, then the marker.
+    [`/connect/authorize?client_id=desk&response_type=code&state=s1&fresh_sign_in=${sealed}`, true],
+    [
+      `/connect/authorize?client_id=desk&redirect_uri=https%3A%2F%2Fdesk.test%2Fcb&scope=openid%20profile&code_challenge=abc&fresh_sign_in=${sealed}`,
+      true,
+    ],
+    ['/connect/authorize?client_id=desk&fresh_sign_in=x', true],
+    // A host that passes the parameters through.
     ['/connect/authorize?client_id=desk&prompt=login', true],
     ['/connect/authorize?client_id=desk&prompt=consent+login', true],
     ['/connect/authorize?client_id=desk&max_age=300', true],
+    // No step-up.
     ['/connect/authorize?client_id=desk&prompt=consent', false],
     ['/connect/authorize?client_id=desk&prompt=none', false],
+    ['/connect/authorize?client_id=desk&response_type=code&state=s1', false],
     ['/', false],
   ])('reads %j as %s', (returnUrl, expected) => {
     expect(isFreshSignInRequested(returnUrl)).toBe(expected);
+  });
+
+  it('reads the return URL the sign-in page gets from the server, once its query is decoded', () => {
+    const returnUrl = `/connect/authorize?client_id=desk&response_type=code&state=s1&fresh_sign_in=${sealed}`;
+    const signInUrl = `/sign-in?returnUrl=${encodeURIComponent(returnUrl)}`;
+
+    const request = readSignInRequest(Object.fromEntries(new URL(signInUrl, 'https://identity.invalid').searchParams));
+
+    expect(request).toEqual({ returnUrl, clientId: 'desk' });
+    expect(isFreshSignInRequested(request.returnUrl)).toBe(true);
   });
 });
