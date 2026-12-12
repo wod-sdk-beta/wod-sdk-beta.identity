@@ -11,6 +11,7 @@ using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.Signals;
 using WoD.Sdk.Beta.Be.Identity.Keys;
 using WoD.Sdk.Beta.Be.Identity.Signals;
+using WoD.Sdk.Beta.Be.Jobs.Core;
 using WoD.Sdk.Beta.Be.Messaging;
 using WoD.Sdk.Beta.Be.Messaging.Webhooks;
 using WoD.Sdk.Beta.Be.Messaging.Webhooks.Issuers;
@@ -51,8 +52,11 @@ public static class OidcServerIdentityBuilderExtensions
         services.TryAddSingleton<ISigningKeySource, SettingsSigningKeySource>();
         services.TryAddScoped<OidcClaimMapper>();
         services.TryAddScoped<OidcClientSeeder>();
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<ISessionRevocationHandler, OidcSessionRevocationHandler>());
+        services.TryAddScoped<OidcSessionRevocationHandler>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<ISessionRevocationHandler, OidcSessionRevocationHandler>(provider => provider.GetRequiredService<OidcSessionRevocationHandler>()));
         AddSignals(services);
+        AddStorePrune(services);
+        AddKeysCheck(services);
         services.AddHostedService<OidcClientSeedingService>();
 
         services.AddOpenIddict()
@@ -118,6 +122,41 @@ public static class OidcServerIdentityBuilderExtensions
         services.AddSingleton<IConfigureOptions<OpenIddictServerOptions>, ServerKeyConfiguration>();
         AddTransportSecurity(services);
         return builder;
+    }
+
+    /// <summary>
+    /// The certificates' expiry: the <c>identity-keys</c> health check, and a daily job that logs a warning while a certificate
+    /// role is near its end or has none valid. Every replica runs it.
+    /// </summary>
+    private static void AddKeysCheck(IServiceCollection services)
+    {
+        services.TryAddSingleton<ServerKeysHealthCheck>();
+        services.AddHealthChecks().AddCheck<ServerKeysHealthCheck>(ServerKeysHealthCheck.Name, tags: ["ready"]);
+        services.AddPeriodicJob<ServerKeysHealthCheck>(
+            ServerKeysHealthCheck.WarningJobName,
+            static (check, cancellationToken) => check.WarnAsync(cancellationToken),
+            static (job, _) =>
+            {
+                job.Interval = TimeSpan.FromDays(1);
+                job.InitialDelay = TimeSpan.FromMinutes(1);
+            });
+    }
+
+    /// <summary>
+    /// The prune: OpenIddict keeps every token and authorization, so a periodic job removes the used-up ones past
+    /// <see cref="OidcServerOptions.StoreRetention"/>. Every replica runs it; each pass is idempotent.
+    /// </summary>
+    private static void AddStorePrune(IServiceCollection services)
+    {
+        services.TryAddScoped<OidcStorePruner>();
+        services.AddPeriodicJob<OidcStorePruner>(
+            OidcStorePruner.JobName,
+            static (pruner, cancellationToken) => pruner.PruneAsync(cancellationToken),
+            static (job, provider) =>
+            {
+                job.Interval = provider.GetRequiredService<IOptions<OidcServerOptions>>().Value.StorePruneInterval;
+                job.InitialDelay = TimeSpan.FromMinutes(1);
+            });
     }
 
     /// <summary>

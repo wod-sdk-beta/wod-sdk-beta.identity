@@ -26,6 +26,8 @@ app.MapOidcServerEndpoints();
     "IdentityTokenLifetime": "00:05:00",
     "RefreshTokenLifetime": "12:00:00",           // absolute: rotation never extends it
     "ServiceTokenLifetime": "00:05:00",           // client credentials and token exchange; at most 10 minutes
+    "StoreRetention": "14.00:00:00",              // how long used-up tokens and authorizations stay before the prune takes them
+    "StorePruneInterval": "01:00:00",             // how often the prune runs; zero turns it off
     "Keys": { "Signing": [ "…" ], "Encryption": [ "…" ] },   // ../Keys/keys.md
     "Clients": [
       {
@@ -49,9 +51,9 @@ app.MapOidcServerEndpoints();
 | `/.well-known/openid-configuration` · `/.well-known/jwks` | OpenIddict | discovery (code flow, S256, the claims below) and the signing keys |
 | `/connect/authorize` | pass-through | reads the cookie session; none, `prompt=login` or an exceeded `max_age` redirects to `SignInPath?returnUrl=…`, where the return URL trades `prompt` and `max_age` for `fresh_sign_in`, the request's instant sealed with Data Protection: back from the sign-in page, the request passes only for a session signed in after it (a missing or forged marker asks again). `prompt=none` answers `login_required`; ties the grant to the session's `sid` |
 | `/connect/token` | pass-through | code and refresh grants re-check the person (exists, same stamp) and the session behind the grant, and write fresh claims; a lockout does not end a grant. Client credentials and token exchange issue a service token (below) |
-| `/connect/introspect` | OpenIddict, with `OidcLiveTokenCheckHandler` | RFC 7662 for a client with `CanIntrospect`: `active: false` once the person is gone, their session ended, or their membership or role in the token's organization differs |
+| `/connect/introspect` | OpenIddict, with `OidcLiveTokenCheckHandler` | RFC 7662 for a client with `CanIntrospect`, for an access token only: `active: false` for a refresh token, for an access token that names neither the asking client (as presenter) nor an audience it answers for (its `Audience` or a URI in its `Resources`), once the person is gone, their session ended, or their membership or role in the token's organization differs. A service that introspects names the resource it answers for in its client's `Resources` |
 | `/connect/userinfo` | pass-through | the current profile and organization claims for the access token, while its session lives |
-| `/connect/endsession` | pass-through | with a valid `id_token_hint`, ends the cookie and its session (when they are the hint's person) and revokes the app's authorizations and tokens for that person; a `POST` from this origin (`Sec-Fetch-Site: same-origin`, or a matching `Origin`) ends the cookie and its session without a hint; anything else, such as a bare `GET` another site sends, ends nothing; every case returns to the validated `post_logout_redirect_uri` |
+| `/connect/endsession` | pass-through | with a valid `id_token_hint`, ends the cookie and its session (when they are the hint's person) and revokes the grants under the hint's `sid` only, so the same person's other devices keep their sessions; a hint without `sid` (issued before sessions) revokes no grants; a `POST` from this origin (`Sec-Fetch-Site: same-origin`, or a matching `Origin`) ends the cookie and its session without a hint; anything else, such as a bare `GET` another site sends, ends nothing; every case returns to the validated `post_logout_redirect_uri` |
 
 ## Claims
 
@@ -88,6 +90,34 @@ session that made it:
   seen) runs `OidcSessionRevocationHandler`: it revokes that session's authorizations and every token under them, so
   its refresh chains end at once
 - a grant without `sid` (issued before sessions, or by a host without the slice) passes the session check
+- the handler finds a session's authorizations by `subject` and the indexed expression `((properties::jsonb) ->> 'sid')`
+  (migration `015-oidc-authorization-session`), not by reading every grant the person ever had; end-session by `id_token_hint`
+  revokes through the same handler (`RevokeAsync(subject, sessionIds)`), for the hint's `sid` alone
+
+## Store pruning
+
+OpenIddict keeps every token and authorization: each sign-in writes an authorization and each refresh a token. The periodic
+job `identity-oidc-prune` (`OidcStorePruner`, first pass one minute after start, then every `StorePruneInterval`) removes the
+used-up ones, those revoked, redeemed, expired or orphaned, once they are older than `StoreRetention`; a live token and a live
+authorization stay. Every replica runs it and each pass is idempotent. Service tokens never enter the store
+(`OidcServiceTokenEntryHandler`). The boot refuses a `StoreRetention` of zero or less.
+
+## Health
+
+`AddOidcServer` registers the `identity-keys` health check (tag `ready`, `ServerKeysHealthCheck`) over the server's signing and
+encryption certificates and, when the host registers the ring (`AddDataProtectionRing`), the Data Protection ring's:
+
+- Unhealthy when a role has no certificate valid now (the next restart then refuses to boot)
+- Degraded when the certificate that lasts longest in a role ends within 30 days; add its successor before then
+  ([keys](../Keys/keys.md))
+- Healthy with ephemeral keys (a local run) and a ring that lists none
+- the answer is kept for 5 minutes, so a probe that polls does not read the certificate files each time; the job
+  `identity-keys-warning` runs the check once a day and logs a warning while the answer is not Healthy
+
+The Module adds two Degraded-only checks (never Unhealthy, tag `ready`): `identity-email` while no SMTP relay is set
+(`Identity:Email:Smtp:Host`, every email is skipped) and `identity-telegram` while a deployed bot in webhook mode could not
+register its webhook (no public address, or Telegram refused). Neither reaches out; the second reads what the start's
+registration found, and its answer never carries Telegram's error text.
 
 ## Service tokens
 

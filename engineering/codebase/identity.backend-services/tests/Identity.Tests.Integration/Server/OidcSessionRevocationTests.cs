@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using OpenIddict.Abstractions;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
@@ -13,12 +14,14 @@ namespace WoD.Sdk.Beta.Be.Identity.Tests.Server;
 public sealed class OidcSessionRevocationTests : IAsyncLifetime
 {
     private readonly IdentityTestDatabase _database = new();
+    private readonly FakeTimeProvider _clock = new(DateTimeOffset.UtcNow);
     private ServiceProvider _provider = null!;
 
     public async Task InitializeAsync()
     {
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton<TimeProvider>(_clock);
         _database.Register(services);
         services.AddUserAccounts()
             .AddSessions()
@@ -56,6 +59,65 @@ public sealed class OidcSessionRevocationTests : IAsyncLifetime
         (await tokens.GetStatusAsync((await tokens.FindByIdAsync(keptToken))!)).Should().Be(Statuses.Valid);
     }
 
+    [Fact]
+    public async Task Prune_ShouldRemoveEndedGrantsPastTheRetention_AndNeverALiveOne()
+    {
+        var user = new IdentityUserEntity { UserName = "gus", Email = "gus@example.test" };
+        await using (var scope = _provider.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(user);
+        var ended = await StartAsync(user);
+        var live = await StartAsync(user);
+        var (endedAuthorization, endedToken) = await GrantAsync(user, ended.Id);
+        var (liveAuthorization, liveToken) = await GrantAsync(user, live.Id, TimeSpan.FromDays(60));
+        await using (var scope = _provider.CreateAsyncScope())
+            (await scope.ServiceProvider.GetRequiredService<UserSessionService>().RevokeAsync(user.Id, ended.Id)).Should().BeTrue();
+
+        _clock.Advance(TimeSpan.FromDays(2));
+        await PruneAsync();
+        (await ExistsAsync(endedAuthorization, endedToken)).Should().BeTrue("inside the retention an ended grant stays");
+
+        _clock.Advance(TimeSpan.FromDays(13));
+        await PruneAsync();
+        (await ExistsAsync(endedAuthorization, endedToken)).Should().BeFalse("past the retention the ended grant goes");
+        (await ExistsAsync(liveAuthorization, liveToken)).Should().BeTrue("a live grant is never pruned");
+    }
+
+    [Fact]
+    public async Task RevokingASession_ShouldLeaveAnotherPersonsGrantAlone_EvenUnderTheSameSessionId()
+    {
+        var user = new IdentityUserEntity { UserName = "hal", Email = "hal@example.test" };
+        var other = new IdentityUserEntity { UserName = "ivy", Email = "ivy@example.test" };
+        await using (var scope = _provider.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(user);
+            await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(other);
+        }
+
+        var session = await StartAsync(user);
+        var (authorization, token) = await GrantAsync(other, session.Id);
+
+        await using (var scope = _provider.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<OidcSessionRevocationHandler>().RevokeAsync(user.Id.ToString("D"), [session.Id], CancellationToken.None);
+
+        await using var read = _provider.CreateAsyncScope();
+        var authorizations = read.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>();
+        (await authorizations.GetStatusAsync((await authorizations.FindByIdAsync(authorization))!)).Should().Be(Statuses.Valid, "the lookup is by person and session");
+        _ = token;
+    }
+
+    private async Task PruneAsync()
+    {
+        await using var scope = _provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<OidcStorePruner>().PruneAsync(CancellationToken.None);
+    }
+
+    private async Task<bool> ExistsAsync(string authorization, string token)
+    {
+        await using var scope = _provider.CreateAsyncScope();
+        var found = await scope.ServiceProvider.GetRequiredService<IOpenIddictAuthorizationManager>().FindByIdAsync(authorization) is not null;
+        return found && await scope.ServiceProvider.GetRequiredService<IOpenIddictTokenManager>().FindByIdAsync(token) is not null;
+    }
+
     public async Task DisposeAsync()
     {
         await _provider.DisposeAsync();
@@ -69,7 +131,7 @@ public sealed class OidcSessionRevocationTests : IAsyncLifetime
     }
 
     /// <summary>An authorization made as the authorize endpoint makes it, and a refresh token under it.</summary>
-    private async Task<(string Authorization, string Token)> GrantAsync(IdentityUserEntity user, Guid sessionId)
+    private async Task<(string Authorization, string Token)> GrantAsync(IdentityUserEntity user, Guid sessionId, TimeSpan? lifetime = null)
     {
         await using var scope = _provider.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -92,7 +154,7 @@ public sealed class OidcSessionRevocationTests : IAsyncLifetime
             Status = Statuses.Valid,
             Type = TokenTypeIdentifiers.RefreshToken,
             CreationDate = DateTimeOffset.UtcNow,
-            ExpirationDate = DateTimeOffset.UtcNow.AddHours(12),
+            ExpirationDate = DateTimeOffset.UtcNow + (lifetime ?? TimeSpan.FromHours(12)),
         });
         return (authorizationId, (await tokens.GetIdAsync(token))!);
     }

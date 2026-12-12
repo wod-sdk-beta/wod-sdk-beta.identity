@@ -30,6 +30,7 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
                      (nameof(options.AccessTokenLifetime), options.AccessTokenLifetime),
                      (nameof(options.IdentityTokenLifetime), options.IdentityTokenLifetime),
                      (nameof(options.RefreshTokenLifetime), options.RefreshTokenLifetime),
+                     (nameof(options.StoreRetention), options.StoreRetention),
                  })
         {
             if (lifetime <= TimeSpan.Zero)

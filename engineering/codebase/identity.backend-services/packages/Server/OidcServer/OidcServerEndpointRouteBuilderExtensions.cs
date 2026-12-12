@@ -196,7 +196,6 @@ public static class OidcServerEndpointRouteBuilderExtensions
     /// </summary>
     private static async Task<IResult> EndSessionAsync(HttpContext http, CancellationToken cancellationToken)
     {
-        var request = RequestOf(http);
         var services = http.RequestServices;
         var hint = await http.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         var subject = hint.Principal?.GetClaim(Claims.Subject);
@@ -221,22 +220,9 @@ public static class OidcServerEndpointRouteBuilderExtensions
             }
         }
 
-        // With an id_token_hint, the app's tokens for that person end too: its refresh tokens stop working at once.
-        if (subject is not null)
-        {
-            var applications = services.GetRequiredService<IOpenIddictApplicationManager>();
-            var authorizations = services.GetRequiredService<IOpenIddictAuthorizationManager>();
-            var tokens = services.GetRequiredService<IOpenIddictTokenManager>();
-            foreach (var clientId in hint.Principal!.GetAudiences().Concat(hint.Principal!.GetPresenters()).Append(request.ClientId).OfType<string>().Distinct(StringComparer.Ordinal))
-            {
-                if (await applications.FindByClientIdAsync(clientId, cancellationToken) is not { } application
-                    || await applications.GetIdAsync(application, cancellationToken) is not { } applicationId)
-                    continue;
-
-                await authorizations.RevokeAsync(subject, applicationId, status: null, type: null, cancellationToken);
-                await tokens.RevokeAsync(subject, applicationId, status: null, type: null, cancellationToken);
-            }
-        }
+        // With an id_token_hint, the grants of the hint's own session end, whichever cookie asked; the person's other sessions keep theirs.
+        if (subject is not null && Guid.TryParse(hint.Principal!.GetClaim(SessionClaimTypeConstants.SessionId), out var hintedSession))
+            await services.GetRequiredService<OidcSessionRevocationHandler>().RevokeAsync(subject, [hintedSession], cancellationToken);
 
         // OpenIddict redirects to the validated post_logout_redirect_uri, or here when the request named none.
         return Results.SignOut(new AuthenticationProperties { RedirectUri = "/" }, [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);

@@ -90,6 +90,30 @@ public sealed class OidcSessionTests(OidcHostFixture fixture)
     }
 
     [Fact]
+    public async Task EndSessionWithAHint_ShouldEndOnlyThatSessionsGrants_NotTheSamePersonsOtherDevice()
+    {
+        var email = $"devices-{Guid.NewGuid():N}@example.test";
+        using var laptop = fixture.Server.CreateClient();
+        await laptop.SignUpAndSignInAsync(email, Password);
+        using var phone = fixture.Server.CreateClient();
+        await phone.SignInAsync(email, Password);
+        var laptopTokens = await laptop.SignInToAppAsync();
+        var phoneTokens = await phone.SignInToAppAsync();
+
+        // The phone's ID token, held by a browser with no cookie: it ends the phone's grants and leaves the laptop's.
+        using var anonymous = fixture.Server.CreateClient();
+        using var byHint = await anonymous.Http.GetAsync($"/connect/endsession?id_token_hint={phoneTokens.IdentityToken}");
+        byHint.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        (await phone.RefreshAsync(phoneTokens.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.BadRequest, "the hint's own session ended");
+        var laptopRefreshed = await TokenSet.ReadAsync(await laptop.RefreshAsync(laptopTokens.RefreshToken));
+
+        // Signing out of the laptop ends the laptop's grants alone.
+        using var signedOut = await laptop.Http.GetAsync($"/connect/endsession?id_token_hint={laptopRefreshed.IdentityToken}");
+        signedOut.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        (await laptop.RefreshAsync(laptopRefreshed.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task EndSession_ShouldEndNothing_OnABareGetAnotherSiteCouldSend()
     {
         using var client = fixture.Server.CreateClient();

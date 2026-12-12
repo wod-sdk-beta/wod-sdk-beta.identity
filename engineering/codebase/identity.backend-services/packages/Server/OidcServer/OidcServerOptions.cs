@@ -39,6 +39,15 @@ public sealed record OidcServerOptions
     /// </summary>
     public TimeSpan ServiceTokenLifetime { get; set; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// Gets or sets how long OpenIddict's tokens and authorizations are kept once they are used up, revoked or expired; the
+    /// periodic prune removes them past it, and never a live one. Default 14 days.
+    /// </summary>
+    public TimeSpan StoreRetention { get; set; } = TimeSpan.FromDays(14);
+
+    /// <summary>Gets or sets how often the prune runs; zero or less turns it off. Default 1 hour.</summary>
+    public TimeSpan StorePruneInterval { get; set; } = TimeSpan.FromHours(1);
+
     /// <summary>Gets or sets where the signing and encryption certificates come from (<c>Identity:Server:Keys</c>).</summary>
     public ServerKeyOptions Keys { get; set; } = new();
 
