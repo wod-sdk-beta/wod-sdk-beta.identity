@@ -308,6 +308,8 @@ public sealed partial class ConfigCheckVerbTests
         ["Identity:SignUp:Profile:Picture"] = "Required",
         ["Identity:TrustedContacts:IsEnabled"] = "true",
         ["Identity:TrustedContacts:MaxPerPerson"] = "3",
+        ["Identity:TwoFactor:Issuer"] = "Example Desk",
+        ["Identity:TwoFactor:RecoveryCodeCount"] = "8",
         ["Identity:Telegram:NoticeLifetime"] = "1.00:00:00",
         ["Identity:Server:ServiceTokenLifetime"] = "00:05:00",
         ["Identity:Server:Signals:RequireHttps"] = "true",

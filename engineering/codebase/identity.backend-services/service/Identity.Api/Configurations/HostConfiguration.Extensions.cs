@@ -1,6 +1,7 @@
 using Identity.Api.Console.Authorization;
 using Identity.Api.Settings;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
 using WoD.Sdk.Beta.Be.Data;
 using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Audit;
 using WoD.Sdk.Beta.Be.Foundation.Configuration;
@@ -22,6 +23,7 @@ using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInDeclaration;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
+using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
 using WoD.Sdk.Beta.Be.Identity.DataProtection;
 using WoD.Sdk.Beta.Be.Identity.OidcServer;
 using WoD.Sdk.Beta.Be.Identity.Otp.Email;
@@ -74,6 +76,10 @@ public static partial class HostConfiguration
     ///     default; a phone-only instance turns both off
     ///   - the instance roles (<c>admin</c>, <c>support</c>, <c>auditor</c>) gate the console and never enter an app's tokens;
     ///     the first <c>admin</c> comes from <c>admin create</c>, and creates the organizations in the console
+    ///   - two-factor (the authenticator and its recovery codes, which the hosted security page offers) is on for every account to
+    ///     set up; the authenticator entry carries the pages' brand (<c>Identity:Pages:BrandName</c>) as its issuer unless
+    ///     <c>Identity:TwoFactor:Issuer</c> names another, and <c>Identity:TwoFactor:RecoveryCodeCount</c> (10 by default) sets the
+    ///     codes per generation; no delivered-code method is offered unless <c>Identity:TwoFactor:Methods</c> names one
     /// </remarks>
     private static WebApplicationBuilder AddIdentityModule(this WebApplicationBuilder builder)
     {
@@ -86,6 +92,7 @@ public static partial class HostConfiguration
             .AddSmtpEmail(builder.Configuration)
             .AddPasswordChange()
             .AddSignIn()
+            .AddTwoFactor()
             .AddLockout()
             .AddSecurityStampValidation()
             .AddSessions()
@@ -97,6 +104,7 @@ public static partial class HostConfiguration
             .AddSignInDeclaration()
             .AddOidcServer()
             .AddDataProtectionRing();
+        builder.Services.AddOptions<TwoFactorOptions>().Configure<IOptions<HostedPageOptions>>((options, pages) => options.Issuer = pages.Value.BrandName);
         builder.Services.AddEmailOtpDelivery();
         builder.AddTokenSigningKey();
         builder.Services.AddAccountPageLinks();
