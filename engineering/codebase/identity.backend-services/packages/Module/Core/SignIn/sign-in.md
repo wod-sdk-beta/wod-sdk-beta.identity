@@ -54,6 +54,7 @@ await signIn.TwoFactorSignInAsync(userId, ticket, code);          // or Recovery
 - With `.AddSignInLog()`, every attempt it judges leaves a sign-in log row (`../SignInLog/sign-in-log.md`) and the result
   carries its id (`SignInLogEntryId`); `SignInAsync(user, methods, logMethod)` names the step the row records.
 - A cookie sign-in through the account API starts a session (`../Sessions/sessions.md`); the principal then carries `sid`.
+- The account API finishes a result through `SignInCompletion` (`Completion/completion.md`): one place starts the session, builds the challenge and refuses.
 
 ## Reauthentication (audit I1)
 

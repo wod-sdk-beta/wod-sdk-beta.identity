@@ -25,7 +25,7 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 | Route | Does |
 |---|---|
 | `POST sign-up` | creates the account and sends the confirmation email when configured, only while sign-up is on |
-| `POST sign-in[?useCookies=true]` | `{ identifier, password }` (the user name or email); bearer `{ accessToken, expiresIn, refreshToken }` or a cookie; `twoFactorCode` / `recoveryCode` / `twoFactorMethod` in the body; `200` with `{ isPasswordChangeRequired, confirmation, ticket }` and no session when the password breaks the current rules |
+| `POST sign-in[?useCookies=true]` | `{ identifier, password }` (the user name or email); bearer `{ accessToken, expiresIn, refreshToken }` or a cookie; `twoFactorCode` / `recoveryCode` / `twoFactorMethod` in the body; `200` with `{ isPasswordChangeRequired, confirmation, ticket }` and no session when the password breaks the current rules; a second factor answers the challenge below |
 | `POST refresh` · `POST sign-out` | rotate the refresh token · revoke it, end the cookie's session and clear the cookie |
 | `GET confirm-email?userId&token` | confirms the email |
 | `POST resend-confirmation-email` · `POST forgot-password` | always `204`, so they reveal no accounts |
@@ -101,9 +101,12 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 
 ## Two-factor sign-in
 
-- A sign-in that needs the second factor answers `401` with `twoFactorMethod`, `twoFactorMethods` and, for a delivered
-  method, `isCodeSent` / `codeExpiresAt` as problem extensions; `IsCodeSentAutomatically` sends the preferred method's code then.
-- Resend or switch: repeat the sign-in with `twoFactorMethod` and no code. Complete: repeat it with `twoFactorCode`.
+- A sign-in that needs the second factor answers `401 TwoFactorRequired` with the same extensions on every route (`sign-in`,
+  `email-sign-in`, `passkeys/sign-in`, `sign-in/two-factor`): `twoFactorMethod`, `twoFactorMethods`, `userId`, `twoFactorTicket` and, for a delivered
+  method, `isCodeSent` / `codeExpiresAt`; `IsCodeSentAutomatically` sends the preferred method's code then (`completion.md`).
+- Resend or switch: repeat the sign-in with `twoFactorMethod` and no code, or call `sign-in/two-factor` with `{ userId, ticket, twoFactorMethod }`.
+  Complete: repeat it with `twoFactorCode`, or finish on `sign-in/two-factor` with the ticket; the password is not asked again.
+- A wrong second-factor code answers `401 InvalidTwoFactorCode`, a wrong recovery code `401 InvalidRecoveryCode`, on `sign-in` and `sign-in/two-factor` alike.
 
 ## Passkeys
 

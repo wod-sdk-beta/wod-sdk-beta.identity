@@ -14,6 +14,7 @@ using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 using WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn.Completion;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
@@ -334,7 +335,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     private static AppError FailureOf(SignInResult result) => result.Status switch
     {
         SignInStatus.LockedOut => LockedOut(),
-        SignInStatus.NotAllowed => UserAccountEndpointRouteBuilderExtensions.NotAllowedError(result.UnmetPrecondition),
+        SignInStatus.NotAllowed => SignInCompletion.RefusalOf(result, failedError: null),
         _ => IdentityErrors.Of(AppErrorType.Unauthorized, "The sign-in could not be completed.", IdentityErrorCodeConstants.SignInFailed),
     };
 }

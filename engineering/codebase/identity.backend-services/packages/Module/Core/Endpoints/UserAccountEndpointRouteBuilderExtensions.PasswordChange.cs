@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
-using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn.Completion;
 using WoD.Sdk.Beta.Be.Web.Contracts;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
@@ -75,7 +75,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         if (session is { } signedIn && cookie is not null)
         {
             if (changed.IsSessionKept)
-                await ReissueCookieAsync(services, user, principal, signedIn.SessionId, cookie, http, cancellationToken);
+                await services.GetRequiredService<SignInCompletion>().ReissueCookieAsync(http, user, principal, signedIn.SessionId, cookie, cancellationToken);
             else
                 await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
@@ -88,17 +88,6 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         var changed = await http.RequestServices.GetRequiredService<UserPasswordChangeService>()
             .ChangeByLinkAsync(request.Token, request.NewPassword, cancellationToken);
         return changed.IsSuccess ? Results.NoContent() : throw ChangeFailure(changed);
-    }
-
-    /// <summary>The sign-in's answer for a password that matched but breaks the current rules: the way to change it, no session.</summary>
-    private static IResult PasswordChangeRequired(SignInResult result, HttpContext http)
-    {
-        http.Response.Headers.CacheControl = "no-store";
-        return Results.Ok(ApiResponse<PasswordChangeRequiredDto>.Ok(new PasswordChangeRequiredDto
-        {
-            Confirmation = http.RequestServices.GetRequiredService<IdentityCoreOptions>().Password.Change.Confirmation.ToString(),
-            Ticket = result.PasswordChangeTicket!,
-        }));
     }
 
     /// <summary>The person asking: the signed-in one, else the one a live forced-change ticket names.</summary>
@@ -125,32 +114,4 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
 
     private static async Task<bool> HasCookieSchemeAsync(IServiceProvider services)
         => await services.GetRequiredService<IAuthenticationSchemeProvider>().GetSchemeAsync(CookieAuthenticationDefaults.AuthenticationScheme) is not null;
-
-    /// <summary>
-    /// Issues the cookie again for the session a change kept: the new security stamp, the same <c>sid</c> and sign-in
-    /// methods, the expiry of the cookie it replaces.
-    /// </summary>
-    private static async Task ReissueCookieAsync(
-        IServiceProvider services,
-        IdentityUserEntity user,
-        ClaimsPrincipal presented,
-        Guid sessionId,
-        AuthenticateResult cookie,
-        HttpContext http,
-        CancellationToken cancellationToken)
-    {
-        var fresh = await services.GetRequiredService<UserClaimsPrincipalFactory>().CreateAsync(user, cancellationToken: cancellationToken);
-        if (fresh.Identity is ClaimsIdentity identity)
-        {
-            foreach (var method in presented.FindAll(AuthenticationMethodConstants.ClaimType))
-                identity.AddClaim(new Claim(AuthenticationMethodConstants.ClaimType, method.Value));
-
-            identity.AddClaim(new Claim(services.GetRequiredService<IdentityCoreOptions>().Claims.SessionIdClaimType, sessionId.ToString()));
-        }
-
-        await http.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            fresh,
-            new AuthenticationProperties { IssuedUtc = cookie.Properties?.IssuedUtc, ExpiresUtc = cookie.Properties?.ExpiresUtc, IsPersistent = cookie.Properties?.IsPersistent == true });
-    }
 }
