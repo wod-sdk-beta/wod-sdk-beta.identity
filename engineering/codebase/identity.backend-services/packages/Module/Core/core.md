@@ -100,7 +100,6 @@ var alice   = await service.FindByNameAsync("ALICE");   // case-insensitive via 
 | `AddExternalAccounts()` | `ExternalAccountService` | `ExternalAccounts/` |
 | `AddTwoFactor()` | `UserTwoFactorService` | `TwoFactor/` |
 | `AddPhoneNumbers(o => …)` | `UserPhoneService`, `PhoneNumberPolicy` (E.164, `Identity:Phone`) | `Phones/` |
-| `AddDatabaseOtpStore()` | `EfOtpRepository`: one-time codes in `identity_otp_codes` in place of memory | `OneTimeCodes/` |
 | `AddPhoneSignIn(…)` + `MapPhoneSignInEndpoints()` | `UserPhoneSignInService` (code over the instance's Telegram bot; needs `AddTelegramLinks`, which it registers) | `PhoneSignIn/` |
 | `AddRefreshTokens()` | `RefreshTokenService` | `RefreshTokens/` |
 | `AddSessions(o => …)` | `UserSessionService` (one session per cookie sign-in, `sid`, list and revoke) + cookie hook | `Sessions/` |

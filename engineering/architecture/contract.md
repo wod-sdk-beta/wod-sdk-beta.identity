@@ -112,7 +112,6 @@ Namespaces are unchanged from the be sdk. Entities are not generic: one `Identit
 | `AddExternalAccounts` | `ExternalAccountService` |
 | `AddTwoFactor` | `UserTwoFactorService`, `UserTwoFactorMethodService` |
 | `AddPhoneNumbers` | `UserPhoneService`, `PhoneNumberPolicy` |
-| `AddDatabaseOtpStore` | `EfOtpRepository` |
 | `AddPhoneSignIn` (+ `AddTelegramLinks`) | `UserPhoneSignInService`, `TelegramLinkService` |
 | `AddAppNotices` | `AppNoticeService`, `IAppNoticeBroker` (`TelegramAppNoticeBroker`) |
 | `AddOrganizations` | `OrganizationService`, `IMemberBroker` (`IdentityCoreMemberBroker`) |

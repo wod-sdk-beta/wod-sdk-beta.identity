@@ -54,3 +54,11 @@ await methods.EnableAsync(user, "sms", code);                        // enables 
 - Recovery codes are stored as SHA-256 digests; redemption ignores case and the dash.
 - Enabling, disabling and resetting the key rotate the security stamp; disabling forgets the key, codes and preference.
 - Two-factor sign-in also needs `.AddUserTokens(...)` for the ticket between the two steps.
+
+## Proof and replay (audit I1)
+
+- `ResetAuthenticatorKeyAsync` stages a `PendingAuthenticatorKey`; the live key, the 2FA flag and the security stamp stay until `EnableAsync` verifies a code from the pending key, so an unverified reset locks nobody out.
+- A pending key lives `UserTwoFactorService.PendingKeyLifetime` (15 minutes, a constant); past it `EnableAsync` drops it and refuses any code from it (`AuthenticatorNotConfigured` when no live key stands behind it).
+- Turning two-factor on while it is off asks the current password, or for a passwordless account a session younger than `ReauthenticationService.FreshSessionWindow`: `ReauthenticationService.CheckEnrollmentAsync`, a wrong password counts toward the lockout. With it already on, `ReauthenticationService.EnableTwoFactorAsync` judges the code from the pending key like any second-factor proof, so wrong codes count toward the lockout. `POST manage/2fa/methods/{method}/enable` takes the same body and runs the same two paths (`ReauthenticationService.EnableTwoFactorAsync` takes the method name), so no route turns two-factor on without that proof, and both enable routes and `…/send` are credential-limited.
+- Reset, disable and recovery-code regeneration need a proof when 2FA is on: an authenticator `code` or a `recoveryCode` (`ReauthenticationService.CheckSecondFactorAsync`). A missing proof is 403 `ReauthenticationRequired`, a wrong one `InvalidAuthenticatorCode` / `InvalidRecoveryCode`, a locked account 429; wrong proofs count toward the lockout.
+- An accepted authenticator step is recorded in the token row (`AuthenticatorLastStep`, compare-and-set), so a code verifies once; a recovery code is spent by a compare-and-set on the single row (3 tries), so parallel redemptions spend it once.

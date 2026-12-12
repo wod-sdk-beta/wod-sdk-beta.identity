@@ -33,8 +33,8 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 | `POST manage/password/confirmation` · `POST manage/password` | password change: ask how it is confirmed (sends a code or link), then change it; a signed-in person or a `ticket` holder; mapped only with `.AddPasswordChange()` |
 | `POST password/change` | changes the password with the token of an emailed link, anonymous; mapped with `.AddPasswordChange()` |
 | `GET manage/info` | the signed-in account (authorized) |
-| `GET manage/2fa` · `POST manage/2fa/authenticator` · `enable` · `disable` · `recovery-codes` | two-factor setup; mapped only with `.AddTwoFactor()` |
-| `POST manage/2fa/methods/{method}/send` · `…/{method}/enable` · `manage/2fa/preferred` | delivered-code methods: send, enable with the code, choose the first method |
+| `GET manage/2fa` · `POST manage/2fa/authenticator` · `enable` · `disable` · `recovery-codes` | two-factor setup; mapped only with `.AddTwoFactor()`; `enable` takes `{ code, password }` and is credential-limited: with two-factor off the password (a passwordless account: a session younger than 10 minutes, else 403 `ReauthenticationRequired`) is asked, with it on a wrong code counts toward the lockout |
+| `POST manage/2fa/methods/{method}/send` · `…/{method}/enable` · `manage/2fa/preferred` | delivered-code methods: send (credential-limited), enable with the code (the same `{ code, password }` body, proof and limits as `manage/2fa/enable`, for the authenticator too), choose the first method |
 | `POST email-sign-in/send` · `POST email-sign-in[?useCookies=true]` | passwordless link or code; mapped only with `.AddEmailSignIn()` |
 | `POST sign-in/two-factor[?useCookies=true]` | finishes a first factor that answered with a ticket; mapped with `.AddTwoFactor()` |
 | `GET manage/personal-data` · `POST manage/delete-account` | export and erasure; mapped only with `.AddPersonalData()` |
@@ -110,3 +110,9 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 - `options` holds WebAuthn JSON for `PublicKeyCredential.parseCreationOptionsFromJSON` / `parseRequestOptionsFromJSON`.
 - Send back `{ state, credential: credential.toJSON() }`; adding a passkey also takes an optional `name`.
 - A failed or replayed passkey sign-in answers `401`; lockout `429` and unconfirmed `403`, as for passwords.
+
+## Proofs for sensitive changes (audit I1)
+
+- `POST /manage/2fa/authenticator`, `/disable` and `/recovery-codes` take `{ code }` or `{ recoveryCode }` in the body when 2FA is on (403 `ReauthenticationRequired` without one, `InvalidAuthenticatorCode` / `InvalidRecoveryCode` for a wrong one, 429 `LockedOut`); all three are `LimitCredentials`.
+- `POST /manage/delete-account` takes `password`; a passwordless account sends `code` or `recoveryCode` when 2FA is on, or must hold a session signed in within 10 minutes (else 403 `ReauthenticationRequired`).
+- `DELETE /manage/sessions` also revokes the person's refresh-token families, so bearer sign-ins end with the cookie sessions.

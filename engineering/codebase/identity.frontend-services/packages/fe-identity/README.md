@@ -36,7 +36,7 @@ sources. Messages resolve through the fe sdk `LocaleProvider` under `IdentityKit
 | Export | Holds |
 |---|---|
 | `./contracts` | the account API's request and answer shapes, the sign-in declaration (`SignInOptionsDto`, `SignInMethodIdConstants`, `SignUpProfileDto`, `ProfileFieldMode`), `AccountRouteConstants`, `HostedPageRouteConstants`, `IdentityErrorCodeConstants`, `InviteSignUpStatus`, `PasswordChangeConfirmationType` |
-| `./kit` | `createAccountClient` (with `getSignInOptions`, `startInviteSignUp`, `getInviteSignUpStatus`, `verifyInviteSignUp`, `getPhoneSignInTargets`, `choosePhoneSignInAccount`, `confirmPhoneSignIn`, `getPhone`, `createPhoneTelegramLink`, `getTrustedContacts`, `revokeTrustedContact`, `getTrustedBy`, `leaveTrustedContact`, `getSessions`), `readIdentityCode`, `isIdentityCode`, `readTwoFactorChallenge`, `passwordRule`, `codeRule`, `inspectPicture`; `PasswordSignIn`, `PhoneCodeSignIn`, `SignUpForm`, `InviteSignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `ChangePasswordForm`, `PhoneSettings`, `TrustedContactsList`, `TrustedByList`, `SessionList` |
+| `./kit` | `createAccountClient` (with `getSignInOptions`, `startInviteSignUp`, `getInviteSignUpStatus`, `verifyInviteSignUp`, `getPhoneSignInTargets`, `choosePhoneSignInAccount`, `confirmPhoneSignIn`, `getPhone`, `createPhoneTelegramLink`, `getTrustedContacts`, `revokeTrustedContact`, `getTrustedBy`, `leaveTrustedContact`, `getSessions`, `getTwoFactor`, `resetAuthenticator`, `enableTwoFactor`, `disableTwoFactor`, `regenerateRecoveryCodes`, `deleteAccount`), `readIdentityCode`, `isIdentityCode`, `isReauthenticationRequired`, `readTwoFactorChallenge`, `passwordRule`, `codeRule`, `inspectPicture`; `PasswordSignIn`, `PhoneCodeSignIn`, `SignUpForm`, `InviteSignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `ChangePasswordForm`, `TwoFactorSettings`, `PhoneSettings`, `TrustedContactsList`, `TrustedByList`, `SessionList` |
 | `./admin` | `createOrganizationClient`; `MembersPanel` and `InvitationsPanel` |
 
 - `getSignInOptions({ clientId, locale })` reads `GET /api/account/sign-in-options`: the hosted pages' look, whether
@@ -71,6 +71,12 @@ Trusted contacts (another person of the instance who receives a person's sign-in
   the default, or by that contact: the form sends `verification=trusted-contact`, the contact receives a code in
   Telegram, and the code typed on the form (`verifyInviteSignUp`) finishes the sign-up with no phone on the new account.
   It takes `codeRules` and `isPersistenceOffered` for that code step.
+- `TwoFactorSettings` sets up the authenticator and manages it: with two-factor on, `resetAuthenticator`, `disableTwoFactor`,
+  `regenerateRecoveryCodes` and `deleteAccount` (no password, second factor on, session older than the service's fresh-session
+  window) carry `code` or `recoveryCode`, only one of them, and the component asks for it before it sends anything. A
+  replaced key stays pending: the live authenticator works until `enableTwoFactor` verifies a code from the new key. A refused
+  proof reads by `identityCode` (`ReauthenticationRequired`, `InvalidAuthenticatorCode`, `InvalidRecoveryCode`, `LockedOut`) and
+  keeps what was typed. It renders nothing while `manage/2fa` answers `404`.
 - `PhoneSettings` adds or changes the signed-in account's own phone through the bot's `add-phone` link and polls until
   the number shows, or fires `signedOut` once a changed number ended the session; `TrustedContactsList` lists the account's contacts and revokes one (`canRevoke`, from a session
   signed in with the own phone); `TrustedByList` lists the accounts that trust the person and leaves one (`canLeave`);

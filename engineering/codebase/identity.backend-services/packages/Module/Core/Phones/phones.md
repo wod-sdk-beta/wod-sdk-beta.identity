@@ -27,3 +27,7 @@ if (user is not null) await signIn.SignInAsync(user);
   every country `PhoneCountryConstants` knows, an unknown code refuses the start. The list matches the fe sdk's `PhoneInput`.
 - Confirmation codes bind to the user id and the number, so a code cannot confirm another account or a changed number.
 - Code length, lifetime, attempts and rate limits come from `OtpOptions`.
+
+## One holder per confirmed number (audit I1)
+
+Migration `014-confirmed-phone-unique` adds a unique partial index on `phone_number` for live, confirmed accounts (built `CONCURRENTLY`; it first unconfirms all but the lowest-id holder of a number). `ConfirmPhoneNumberAsync` checks the holder first, and a violation of the index (a parallel confirmation) becomes `DuplicatePhone` (`DuplicatePhoneException` inside the Module).

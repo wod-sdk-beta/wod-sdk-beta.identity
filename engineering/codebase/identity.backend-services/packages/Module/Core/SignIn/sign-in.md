@@ -52,3 +52,7 @@ await signIn.TwoFactorSignInAsync(userId, ticket, code);          // or Recovery
 - With `.AddSignInLog()`, every attempt it judges leaves a sign-in log row (`../SignInLog/sign-in-log.md`) and the result
   carries its id (`SignInLogEntryId`); `SignInAsync(user, methods, logMethod)` names the step the row records.
 - A cookie sign-in through the account API starts a session (`../Sessions/sessions.md`); the principal then carries `sid`.
+
+## Reauthentication (audit I1)
+
+`ReauthenticationService` judges the proofs of sensitive changes: `CheckPasswordAsync`, `CheckSecondFactorAsync` (authenticator code or recovery code) and `IsFreshSessionAsync` (a session younger than 10 minutes, `FreshSessionWindow`, a constant). Every wrong proof counts toward the lockout, is written to the sign-in log (method `password` or `2fa:*`), and a locked account answers `LockedOut`. Delete-account, password change, the three 2FA management routes and both enable routes (`CheckEnrollmentAsync` while two-factor is off, `EnableTwoFactorAsync` while it is on) use it.

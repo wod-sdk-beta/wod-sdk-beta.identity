@@ -179,7 +179,9 @@ describe('trusted contact sign-in client', () => {
   it('keeps a refused phone sign-in’s device confirmation problem', async () => {
     const { client } = fakeAccountApi({
       'POST /phone-sign-in': () =>
-        problem(409, 'Nobody could be asked.', { identityCode: IdentityErrorCodeConstants.deviceConfirmationUnavailable }),
+        problem(409, 'Nobody could be asked.', {
+          identityCode: IdentityErrorCodeConstants.deviceConfirmationUnavailable,
+        }),
     });
 
     const result = await client.signInWithPhone({ phone: '+998901234567', code: '123456' });
@@ -263,8 +265,12 @@ describe('new device confirmation client', () => {
     const expired = await client.confirmPhoneSignIn(request);
     const challenged = await client.confirmPhoneSignIn(request);
 
-    expect(!denied.ok && isIdentityCode(denied.failure, IdentityErrorCodeConstants.deviceConfirmationDenied)).toBe(true);
-    expect(!expired.ok && isIdentityCode(expired.failure, IdentityErrorCodeConstants.deviceConfirmationExpired)).toBe(true);
+    expect(!denied.ok && isIdentityCode(denied.failure, IdentityErrorCodeConstants.deviceConfirmationDenied)).toBe(
+      true,
+    );
+    expect(!expired.ok && isIdentityCode(expired.failure, IdentityErrorCodeConstants.deviceConfirmationExpired)).toBe(
+      true,
+    );
     expect(!challenged.ok && readTwoFactorChallenge(challenged.failure)).toMatchObject({
       userId: 'u1',
       twoFactorTicket: 'tk',

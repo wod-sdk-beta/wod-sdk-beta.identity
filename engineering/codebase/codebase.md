@@ -16,7 +16,8 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
   `Directory.Build.props` makes them packable by path; the core pin in `Directory.Packages.props` is their floor.
 - The Module owns its PostgreSQL schema: `packages/Module/Migrations/Postgres/NNN-name/{Apply,Rollback}.sql`, embedded
   and run as the be sdk migration set `identity` (`001-accounts`, `002-oidc`, `003-spine`, `004-phone-sign-in`,
-  `005-display-name`);
+  `005-display-name`, `006-invitations`, `007-invite-sign-up`, `008-telegram-link-changes`, `009-telegram-messages`, `010-trusted-contacts`,
+  `011-device-confirmations`, `012-device-confirmation-request`, `013-app-notices`, `014-confirmed-phone-unique`);
   `IdentityDbContext` (`packages/Module/Core/`) only maps it, OpenIddict's four `identity_oidc_*` tables, the sessions,
   the sign-in log, the Data Protection keys, the one-time codes and the Telegram links included.
 - `service/Identity.Api` hosts the module by `ProjectReference`: `AddApiDefaults()` / `UseApiDefaults()`,

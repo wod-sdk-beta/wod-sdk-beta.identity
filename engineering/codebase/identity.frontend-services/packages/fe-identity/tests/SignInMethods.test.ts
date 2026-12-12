@@ -835,7 +835,9 @@ describe('phone code sign-in on a new device', () => {
     const { wrapper, received } = await reachWait({
       'POST /phone-sign-in': waiting('2026-11-05T10:00:10Z'),
       [confirmationPath]: () =>
-        isEnded ? problem(401, 'This request has ended.', { identityCode: 'DeviceConfirmationExpired' }) : pendingAnswer(),
+        isEnded
+          ? problem(401, 'This request has ended.', { identityCode: 'DeviceConfirmationExpired' })
+          : pendingAnswer(),
     });
 
     await vi.advanceTimersByTimeAsync(30000);

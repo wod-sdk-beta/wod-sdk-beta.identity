@@ -6,7 +6,7 @@ seam swaps through DI; every option set comes from code, then the host section, 
 | Seam | Default |
 |---|---|
 | `IOtpService` | `OtpService` — rate limit → generate → store; verify in fixed time, count attempts, consume on success |
-| `IOtpRepository` | `MemoryOtpRepository` (single instance; register a shared store before `AddOtpService` for more) |
+| `IOtpRepository` | `EfOtpRepository`, registered by `AddUserAccounts` (codes in `identity_otp_codes`, shared by every instance; tests register an in-memory store of their own) |
 | `IOtpCodeGenerator` | `OtpCodeGenerator` — crypto-random codes to an `OtpCodeSpec` (numeric, alphanumeric, letters) |
 | `IOtpMessageFormatter` | `OtpMessageFormatter` — per-culture ICU templates, built-in `en` · `ru` · `uz` |
 | `IOtpDeliveryHandlerFactory` | resolves the handler registered for a channel name |
@@ -66,9 +66,13 @@ var verified = await otp.VerifyAsync(user.Id, typedCode, "phone-confirmation", c
   and `MaxSubjectFailures` wrong tries per subject across all its codes within `SubjectFailureWindow`: past that budget no
   code is issued or verified, so asking for a new code buys no fresh guesses.
 - Bound codes: `CreateBoundAsync(subject, scope, spec, origin, binding)` and `VerifyBoundAsync(subject, code, scope, binding)`
-  key the limits by the subject alone while the binding enters the code's digest, so one subject (a trusted contact)
-  receives codes for several targets (accounts, sign-ups) under one window and one failure budget, and each code verifies
-  only for its own target; a mismatch counts as a wrong code.
+  add the binding to the code's digest, so a bound code verifies only for its own target; the limits stay keyed by the
+  subject, so a caller that wants a code per target gives each its own subject. `VerifyBoundAsync(..., failureCapSubject)`
+  also counts every wrong try (made against a pending code) toward the failure budget of `(failureCapSubject, scope)` and
+  refuses with `MaxAttemptsReached` once that is spent: one cap over several subjects. `IsPastFailureBudgetAsync(subject, scope)`
+  reads that budget alone.
+- A send retires the older codes and saves the new one as one step (`SaveReplacingPendingAsync`: a transaction-scoped
+  advisory lock per subject and scope in the database store), so parallel sends leave one pending code.
 - A new code retires the subject's older ones (their expiry moves to now), so spending it never revives them;
   `DiscardAsync(created.CodeId)` removes a code whose delivery failed.
 - Two-factor sign-in over these channels: `Identity/Core/TwoFactor`.

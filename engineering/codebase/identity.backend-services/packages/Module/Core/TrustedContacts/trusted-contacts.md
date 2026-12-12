@@ -102,11 +102,14 @@ Account routes sit under `/api/account`; answers use the `ApiResponse` envelope,
 - Revoking a contact, or the contact leaving, ends every session started through them (`trusted_contact_revoked`).
 - An account holding an instance role has no contact in slice 1: none is recorded for it, `targets` lists none, and it
   is never offered in an account choice. A role granted later leaves its rows unused.
-- Limits: every code a contact receives is keyed by the contact (OTP scope `identity.trusted-contact`), so the contact's
-  30 s window and failure budget count every account's codes; each code is bound to its target (`account:{id}` or
-  `sign-up:{id}`, `IOtpService.CreateBoundAsync`), so it verifies for nothing else. A send from an account's own number
-  also needs that number's own window and failure budget to allow it. A number whose own code ran out of tries tries no
-  contact's code.
+- Limits: the contact has one send slot (OTP scope `identity.trusted-contact-send`: one 30 s window and origin limit,
+  whichever account or sign-up the code is for). Each code is its own OTP subject, `trusted-contact:{contact}:{binding}`
+  with the binding `account:{id}` or `sign-up:{id}` (`IOtpService.CreateBoundAsync`), so it verifies for nothing else, never
+  retires another account's pending code, and has its own 5-try and 10-per-hour budgets. A separate per-contact cap spans all
+  bindings: every wrong try on any of the contact's codes counts toward `Identity:Otp:MaxSubjectFailures` (10) per
+  `SubjectFailureWindow` (1 h); past it the contact's codes verify for nobody, and a send or `IsContactRateLimitedAsync`
+  answers rate-limited until the window moves on. A send from an account's own number also needs that number's own window
+  and failure budget to allow it. A number whose own code ran out of tries tries no contact's code.
 - Account deletion removes the person's contacts and their place as anyone's contact.
 - Bot texts (`contact-code-sign-in`, `contact-code-sign-up`, `contact-sign-in-notice`, `revoke-trust-button`,
   `trust-revoked`, `add-phone-*`) come in `en`, `ru` and `uz`; `Identity:Telegram:Messages:{culture}:{key}` overrides them.

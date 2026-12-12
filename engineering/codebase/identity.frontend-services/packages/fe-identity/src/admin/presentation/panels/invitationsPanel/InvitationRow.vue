@@ -77,7 +77,9 @@ async function revoke() {
           {{ roleLabel(t, invitation.role) }}<template v-if="when"> · {{ when }}</template>
         </p>
       </div>
-      <InertPill :variant="statusVariants[invitation.status]">{{ invitationStatusLabel(t, invitation.status) }}</InertPill>
+      <InertPill :variant="statusVariants[invitation.status]">
+        {{ invitationStatusLabel(t, invitation.status) }}
+      </InertPill>
       <Button
         v-if="invitation.status === 'pending'"
         type="button"

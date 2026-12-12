@@ -7,7 +7,6 @@ contact in the bot.
 ## Quick start
 
 ```csharp
-identity.AddDatabaseOtpStore()                 // codes in the database, shared by every instance (one Identity:Otp:HashKey)
         .AddPhoneSignIn();                     // phone slice + the bot's links + UserPhoneSignInService
 
 app.MapGroup("/api/account").MapPhoneSignInEndpoints();     // phone-sign-in/send · phone-sign-in

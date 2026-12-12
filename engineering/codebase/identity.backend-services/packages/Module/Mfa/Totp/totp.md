@@ -33,3 +33,7 @@ if (!totp.VerifyCode(user.TotpSecret, providedCode))
 
 - [Otp.NET](https://github.com/kspearrin/Otp.NET)
 - [RFC 6238](https://datatracker.ietf.org/doc/html/rfc6238)
+
+## Replay (audit I1)
+
+`ITotpService.TryVerifyCode(key, code, out step)` returns the matched time step; `UserTwoFactorService` refuses a step at or below the last one it accepted (`AuthenticatorLastStep`, an atomic `IUserTokenRepository.TryReplaceAsync`), so one code signs in or proves once.
