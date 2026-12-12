@@ -38,6 +38,7 @@ public sealed class RevocationSignalTests : IAsyncLifetime
     private const string ServiceSecret = "e2e-test-only-files-service-secret";
 
     private readonly SignalRouter _router = new();
+    private readonly object _clockLock = new();
     private Timer? _clock;
     private OidcHost _server = null!;
     private WebApplication _files = null!;
@@ -268,11 +269,15 @@ public sealed class RevocationSignalTests : IAsyncLifetime
         return role;
     }
 
+    // Timer callbacks overlap: the check and the set run under one lock so the clock only ever moves forward.
     private void TickClock()
     {
-        var now = DateTimeOffset.UtcNow;
-        if (now > _server.Host.Clock.GetUtcNow())
-            _server.Host.Clock.SetUtcNow(now);
+        lock (_clockLock)
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (now > _server.Host.Clock.GetUtcNow())
+                _server.Host.Clock.SetUtcNow(now);
+        }
     }
 
     private async Task<Person> SignedInPersonAsync(string? role = null)
