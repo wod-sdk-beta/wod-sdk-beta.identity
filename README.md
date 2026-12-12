@@ -43,7 +43,7 @@ All of them are **not published yet**.
 | `WoD.Sdk.Beta.Be.Identity.Auth` | store-less auth: cookies, API keys, allowlists, guest, JWT validation | `dotnet add package WoD.Sdk.Beta.Be.Identity.Auth --prerelease` |
 | `WoD.Sdk.Beta.Be.Identity.Module` | Form 1: the store, SQL migrations, OTP channels, passkeys, TOTP | `dotnet add package WoD.Sdk.Beta.Be.Identity.Module --prerelease` |
 | `WoD.Sdk.Beta.Be.Identity.Client` | Forms 2 and 3: the OIDC client and the HTTP brokers | `dotnet add package WoD.Sdk.Beta.Be.Identity.Client --prerelease` |
-| `WoD.Sdk.Beta.Be.Identity.Providers` | social sign-in: 17 OAuth providers and a Google ID-token check | `dotnet add package WoD.Sdk.Beta.Be.Identity.Providers --prerelease` |
+| `WoD.Sdk.Beta.Be.Identity.Providers` | social sign-in: GitHub, Google, Microsoft and Apple, any other through `AddOAuthProvider` or the config-driven `AddUpstreamProviders`, and a Google ID-token check | `dotnet add package WoD.Sdk.Beta.Be.Identity.Providers --prerelease` |
 | `WoD.Sdk.Beta.Be.Identity.Server` | the OIDC server: OpenIddict, signing keys, JWKS | `dotnet add package WoD.Sdk.Beta.Be.Identity.Server --prerelease` |
 | `WoD.Sdk.Beta.Be.Identity.Testing` | fakes, personas, a code sink and the conformance base | `dotnet add package WoD.Sdk.Beta.Be.Identity.Testing --prerelease` |
 | `@wod-sdk-beta/fe-identity` | contract mirror, embeddable components and widgets, admin screens | `pnpm add @wod-sdk-beta/fe-identity` |

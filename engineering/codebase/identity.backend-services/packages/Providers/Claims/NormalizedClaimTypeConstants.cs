@@ -15,7 +15,7 @@ public static class NormalizedClaimTypeConstants
     /// <summary>Holds human-friendly display name, when the provider supplies one.</summary>
     public const string DisplayName = "wod:display_name";
 
-    /// <summary>Holds provider handle / login (e.g. GitHub login, Discord username), when the provider supplies one.</summary>
+    /// <summary>Holds provider handle / login (e.g. GitHub login, Microsoft <c>preferred_username</c>), when the provider supplies one.</summary>
     public const string Username = "wod:username";
 
     /// <summary>Holds absolute URL to the user's avatar, when available or synthesizable.</summary>

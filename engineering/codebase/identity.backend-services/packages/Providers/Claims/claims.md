@@ -24,31 +24,18 @@ var who  = User.GetUsername();   // handle; authorization leaf reads this
 
 Each field resolves from an **ordered set** of source claim types (first match wins): OAuth2 long `ClaimTypes.*` URIs and OIDC short names (`sub`, `email`, `name`, `preferred_username`, `picture`) are both accepted.
 
-> ⚠️ `ClaimTypes.Name` is a **handle** for GitHub / GitLab / Twitch / Discord / Twitter / Reddit / Yandex, but a **display name** for Google / Microsoft / Facebook / Spotify / LinkedIn / Amazon. The per-provider profile decides which `wod:*` field it feeds — never treated uniformly.
+> ⚠️ `ClaimTypes.Name` is a **handle** for GitHub, but a **display name** for Google / Microsoft / Apple. The per-provider profile decides which `wod:*` field it feeds — never treated uniformly.
 
 ## Per-provider availability
 
-Source: provider library `ClaimActions`. ✅ filled · ∅ provider can't supply · ⚙ synthesized · ⚠ verify (best-effort).
+Source: provider library `ClaimActions`. ✅ filled · ∅ provider can't supply · ⚙ synthesized.
 
 | Provider | user_id | email | display_name | username | avatar |
 |---|---|---|---|---|---|
 | GitHub | ✅ `NameIdentifier` | ✅ `Email` | ✅ `urn:github:name` | ✅ `Name` (login) | ⚙ `…/u/{id}` |
 | Google | ✅ `NameIdentifier`/sub | ✅ `Email` | ✅ `Name` | ∅ | ✅ `urn:google:picture` / ∅ |
 | Microsoft | ✅ `oid`/`NameIdentifier` | ✅ `Email`/`mail`/`preferred_username` | ✅ `Name` | ✅ `preferred_username` / ∅ | ∅ |
-| Facebook | ✅ `NameIdentifier` | ✅ `Email` | ✅ `Name` | ∅ | ∅ |
 | Apple | ✅ `NameIdentifier`/sub | ✅ `Email` | ✅ `Name` (1st consent) | ∅ | ∅ |
-| Twitter/X | ✅ `NameIdentifier` | ⚠ `Email` (usually ∅) | ✅ `urn:…:name`/`Name` | ✅ `Name` (handle) | ⚠ URL claim if present |
-| Discord | ✅ `NameIdentifier` | ✅ `Email` | ∅ | ✅ `Name` (username) | ⚙ `cdn…/{id}/{hash}.png` |
-| GitLab | ✅ `NameIdentifier` | ✅ `Email` | ✅ `urn:gitlab:name` | ✅ `Name` (handle) | ✅ `urn:gitlab:avatar` |
-| Twitch | ✅ `NameIdentifier` | ✅ `Email` | ✅ `urn:twitch:displayname` | ✅ `Name` (login) | ✅ `urn:twitch:profileimageurl` |
-| Spotify | ✅ `NameIdentifier` | ✅ `Email` | ✅ `Name` (display_name) | ∅ | ✅ `urn:spotify:profilepicture` |
-| LinkedIn | ✅ `NameIdentifier`/sub | ✅ `Email` | ✅ `Name` | ∅ | ⚠ `picture` if present |
-| Amazon | ⚠ `NameIdentifier` | ⚠ `Email` | ⚠ `Name` | ∅ | ∅ |
-| Reddit | ⚠ `NameIdentifier` | ⚠ `Email` (∅ default) | ∅ | ⚠ `Name` (handle) | ∅ |
-| Yandex | ⚠ `NameIdentifier` | ⚠ `Email` | ⚠ `urn:…`/`Name` | ⚠ `Name` (login) | ∅ |
-| Vkontakte | ⚠ `NameIdentifier` | ⚠ `Email` (scoped) | ⚠ `Name` | ∅ | ⚠ photo claim |
-| Slack | ⚠ `NameIdentifier` | ⚠ `Email` | ⚠ `Name` | ∅ | ⚠ `picture` |
-| Notion | ⚠ `NameIdentifier` | ⚠ `Email` | ⚠ `Name` | ∅ | ⚠ `picture` |
 
 ## Seam
 

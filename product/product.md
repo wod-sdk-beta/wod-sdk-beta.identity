@@ -48,7 +48,7 @@
 | `…Identity.Auth` | store-less auth: cookies, API keys, allowlist, guest, JWT validation, the session facade | Module, Client; API resources |
 | `…Identity.Module` | Form 1: the store, slices, SQL migrations, OTP channels, passkeys, TOTP | Form 1 products; the service |
 | `…Identity.Client` | Forms 2/3: OIDC client, HTTP brokers, sign-out and webhook receivers | Form 2 and 3 products |
-| `…Identity.Providers` | upstream social sign-in: 17 OAuth providers, Google ID token | products that need them; the service |
+| `…Identity.Providers` | upstream social sign-in: GitHub, Google, Microsoft and Apple, any other through `AddOAuthProvider` or the config-driven `AddUpstreamProviders`; Google ID token | products that need them; the service |
 | `…Identity.Server` | the OIDC server: OpenIddict, keys and JWKS, client registry, back-channel sender | the service |
 | `…Identity.Testing` | fakes, personas, code sink, the conformance base | test projects |
 | `@wod-sdk-beta/fe-identity` | contract mirror, embeddable components and widgets, forward to the hosted pages | product frontends; `apps/web` |

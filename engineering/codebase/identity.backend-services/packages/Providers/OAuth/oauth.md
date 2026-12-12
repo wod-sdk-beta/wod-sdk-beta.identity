@@ -2,26 +2,24 @@
 
 > Provider-baseline standard. Every OAuth provider wrapper conforms to one shape, applies one baseline, and stamps the originating scheme so downstream claim normalization is provider-agnostic.
 
-## Uniform signature
+## One registration
 
-Every provider exposes exactly one extension with this shape:
+`AddOAuthProvider<TOptions, THandler>(scheme, clientId, clientSecret, configure, scopes)` (`Upstream/`) is the only place that
+applies the baseline; a provider is its options and handler types plus a default scheme:
 
 ```csharp
-public static AuthenticationBuilder Add{Provider}Authentication(
-    this AuthenticationBuilder auth,
-    string clientId,
-    string clientSecret,
-    Action<{ProviderOptions}>? configure = null,
-    params string[] scopes)
+auth.AddOAuthProvider<GitHubAuthenticationOptions, GitHubAuthenticationHandler>("GitHub", clientId, clientSecret, configure, scopes);
 ```
 
 - `clientId` / `clientSecret` guarded by `ArgumentException.ThrowIfNullOrWhiteSpace`; `auth` by `ArgumentNullException.ThrowIfNull`.
-- Apple is the only departure — it carries required extras: `(auth, clientId, teamId, keyId, privateKeyPath, configure, scopes)`.
-- Facebook maps `clientId`→`AppId`, `clientSecret`→`AppSecret` (its options use app-id naming).
+- The named wrappers (`AddGitHubAuthentication`, `AddGoogleAuthentication`, `AddMicrosoftAuthentication`) are one line over it and keep the old signature.
+- Apple is the only departure: it carries required extras, `AddAppleAuthentication(auth, clientId, teamId, keyId, privateKeyPath, configure, scopes)`, and registers through its package's `AddApple`.
+- `AddUpstreamProviders(configuration, section = "Identity:Providers")` registers each of GitHub, Google, Microsoft and Apple whose `{Name}:ClientId` is set (`ClientSecret`, `Scopes`; Apple `TeamId`, `KeyId`, `PrivateKeyPath`), and nothing else: an unset client id leaves the provider out, a set one without its other keys or under an unknown name refuses at startup, naming the key.
+- Whether the instance itself offers upstream sign-in through the Module's external accounts is not decided here (batch I3); the instance host calls neither.
 
 ## Baseline contract (`OAuthBaseline`)
 
-Applied inside every wrapper's options delegate, operating on base `OAuthOptions`. Order is fixed:
+Applied inside `AddOAuthProvider`'s options delegate, operating on base `OAuthOptions`. Order is fixed:
 
 ```csharp
 auth.Add{X}(o =>
@@ -39,16 +37,9 @@ auth.Add{X}(o =>
 
 We do **not** add any `ClaimActions` / claim mapping here. Claim normalization is owned by the `Identity/Claims` leaf, which reads the `wod:provider` stamp via `NormalizedClaimTypeConstants.Provider` (`"wod:provider"`).
 
-## Conformance checklist — adding a provider
+## Adding a provider
 
-1. Folder `packages/Providers/OAuth/{Provider}/` (PascalCase, matches namespace segment).
-2. One static class `{Provider}OAuthServiceCollectionExtensions` with the uniform signature above.
-3. Guards: `ThrowIfNull(auth)` + `ThrowIfNullOrWhiteSpace(clientId, clientSecret)`.
-4. Delegate order: set credentials → `ApplyBaseline(o, scopes)` → `configure?.Invoke(o)` → `StampProvider(o)`.
-5. No `ClaimActions` / claim mapping (that's `Identity/Claims`' job).
-6. XML `<summary>` on the class and method (+ `<param>` on each) — zero warnings (`TreatWarningsAsErrors`).
-7. Add the NuGet version line to `Directory.Packages.props` § Providers (match the sibling `AspNet.Security.OAuth.*` version) and the `PackageReference` to the Providers csproj.
-8. Add a row to the table below + a `{provider}.md` folder doc.
+A provider a consumer uses registers through `AddOAuthProvider<TOptions, THandler>` with its own aspnet-contrib package. To ship it here, add a folder `packages/Providers/OAuth/{Provider}/` with one wrapper (and a `{provider}.md`), the package line in `Directory.Packages.props` § Providers and the Providers csproj, a row below, and a case in `UpstreamProviderExtensions`. Providers no consumer under the workspace used (Amazon, Discord, Facebook, GitLab, LinkedIn, Notion, Reddit, Slack, Spotify, Twitch, Twitter, Vkontakte, Yandex) were removed on 2026-12-12; git history keeps them.
 
 ## Providers
 
@@ -57,20 +48,7 @@ We do **not** add any `ClaimActions` / claim mapping here. Claim normalization i
 | GitHub | `GitHub` | `AspNet.Security.OAuth.GitHub` | — | `user:email` needed for verified email |
 | Google | `Google` | `Microsoft.AspNetCore.Authentication.Google` | — | built-in `GoogleOptions` |
 | Microsoft | `Microsoft` | `Microsoft.AspNetCore.Authentication.MicrosoftAccount` | — | tenant endpoints via `configure`; for full Entra/Graph use `Microsoft.Identity.Web` |
-| Facebook | `Facebook` | `Microsoft.AspNetCore.Authentication.Facebook` | — | `Fields` ≠ scopes — set `o.Fields` in `configure` |
 | Apple | `Apple` | `AspNet.Security.OAuth.Apple` | — | `.p8` private key; `form_post` response mode; extra `teamId`/`keyId`/`privateKeyPath` args |
-| X (Twitter) | `Twitter` | `AspNet.Security.OAuth.Twitter` | `tweet.read users.read` | OAuth2 **+ PKCE** (not OAuth-1.0a); email rarely present |
-| Amazon | `Amazon` | `AspNet.Security.OAuth.Amazon` | — | — |
-| Discord | `Discord` | `AspNet.Security.OAuth.Discord` | — | — |
-| GitLab | `GitLab` | `AspNet.Security.OAuth.GitLab` | — | self-managed: set host via `configure` |
-| LinkedIn | `LinkedIn` | `AspNet.Security.OAuth.LinkedIn` | — | OpenID scopes (`openid profile email`) |
-| Notion | `Notion` | `AspNet.Security.OAuth.Notion` | — | workspace-scoped tokens |
-| Reddit | `Reddit` | `AspNet.Security.OAuth.Reddit` | — | refresh requires `duration=permanent` |
-| Slack | `Slack` | `AspNet.Security.OAuth.Slack` | — | user vs bot scopes differ |
-| Spotify | `Spotify` | `AspNet.Security.OAuth.Spotify` | — | — |
-| Twitch | `Twitch` | `AspNet.Security.OAuth.Twitch` | — | — |
-| Vkontakte | `Vkontakte` | `AspNet.Security.OAuth.Vkontakte` | — | — |
-| Yandex | `Yandex` | `AspNet.Security.OAuth.Yandex` | — | — |
 
 ## See also
 

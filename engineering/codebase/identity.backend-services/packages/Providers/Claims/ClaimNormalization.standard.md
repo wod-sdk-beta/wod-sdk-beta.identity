@@ -27,10 +27,10 @@ Give downstream code one canonical `wod:*` set independent of the OAuth provider
 
 ## Field guarantees
 
-- `wod:user_id` — **guaranteed** after normalization for every built-in provider whose row is not "verify"; **provider-dependent** for "verify" rows.
-- `wod:email` — **provider-dependent**: present only when returned (typically absent for Twitter/X; absent by default for Reddit).
-- `wod:display_name` — **provider-dependent**: absent for providers with no display claim (Discord, Reddit); best-effort for Apple (first-consent only).
-- `wod:username` — present **only** for providers whose profile maps a handle (GitHub / GitLab / Twitch / Discord / Twitter / Reddit / Yandex / Microsoft `preferred_username`); **MUST NOT** be populated from a `ClaimTypes.Name` the profile classifies as a display name.
+- `wod:user_id` — **guaranteed** after normalization for every built-in provider.
+- `wod:email` — **provider-dependent**: present only when returned.
+- `wod:display_name` — **provider-dependent**: absent for a provider with no display claim; best-effort for Apple (first-consent only).
+- `wod:username` — present **only** for providers whose profile maps a handle (GitHub login, Microsoft `preferred_username`); **MUST NOT** be populated from a `ClaimTypes.Name` the profile classifies as a display name.
 - `wod:avatar` — **provider-dependent**: direct avatar claim when present; else the synthesizer result **only** when `IsAvatarSynthesisEnabled` is enabled; else absent.
 
 ## Options
