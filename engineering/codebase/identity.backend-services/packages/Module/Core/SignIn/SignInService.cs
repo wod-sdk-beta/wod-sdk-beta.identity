@@ -335,6 +335,10 @@ public sealed class SignInService
         var isChangeRequired = false;
         if (user is null || !VerifyTicket(user, ticket, out isChangeRequired))
             return await LogAsync(FailedResult, method, user, null, SignInReasonConstants.InvalidTicket, cancellationToken);
+
+        // A change ticket reaching a host without the change slice (mixed registration inside the ticket's life) cannot be honoured: refuse before the factor is spent.
+        if (isChangeRequired && _passwordChange is null)
+            return await LogAsync(FailedResult, method, user, null, SignInReasonConstants.InvalidTicket, cancellationToken);
         if (_lockout?.IsLockedOut(user) == true)
             return await LogAsync(LockedOutResult, method, user, null, SignInReasonConstants.LockedOut, cancellationToken);
 
@@ -345,7 +349,7 @@ public sealed class SignInService
                 : await LogAsync(FailedResult, method, user, null, SignInReasonConstants.WrongCode, cancellationToken);
         }
 
-        if (isChangeRequired && _passwordChange is not null)
+        if (isChangeRequired)
         {
             if (_lockout is not null)
                 await _lockout.ResetFailedAttemptsAsync(user, cancellationToken);

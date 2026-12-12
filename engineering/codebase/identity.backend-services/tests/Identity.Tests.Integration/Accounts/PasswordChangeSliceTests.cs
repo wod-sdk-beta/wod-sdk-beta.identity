@@ -85,6 +85,32 @@ public sealed class PasswordChangeSliceTests
     }
 
     [Fact]
+    public async Task SecondFactorSignIn_ShouldFail_WhenAChangeTicketReachesAHostWithoutThePasswordChange()
+    {
+        await using var host = AccountsHost.Create(
+            identity => identity
+                .AddArgon2Passwords()
+                .AddUserTokens(o => o.SigningKey = AccountsHost.SigningKey)
+                .AddLockout()
+                .AddTwoFactor(o => o.Issuer = "Tests")
+                .AddSignIn(),
+            options => options.Password.MinLength = 8);
+        await using var scope = host.Scope();
+        var services = scope.ServiceProvider;
+        var twoFactor = services.GetRequiredService<UserTwoFactorService>();
+        var user = new IdentityUserEntity { UserName = "vera", Email = "vera@example.test" };
+        (await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, OldPassword)).IsSuccess.Should().BeTrue();
+        var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(user));
+        (await twoFactor.EnableAsync(user, TotpCodes.At(key, 0))).IsSuccess.Should().BeTrue();
+        var ticket = services.GetRequiredService<UserTokenIssuer>().Issue(user, UserTokenPurposeConstants.TwoFactorSignInPasswordChange)!;
+
+        var completed = await services.GetRequiredService<SignInService>().TwoFactorSignInAsync(user.Id, ticket, TotpCodes.At(key, 1));
+
+        completed.Status.Should().Be(SignInStatus.Failed, "a host that cannot force the change must not open a session on a ticket that demands it");
+        completed.Principal.Should().BeNull();
+    }
+
+    [Fact]
     public async Task SignIn_ShouldCompleteAsBefore_WhenThePasswordMeetsTheCurrentRules()
     {
         await using var host = CreateHost();
