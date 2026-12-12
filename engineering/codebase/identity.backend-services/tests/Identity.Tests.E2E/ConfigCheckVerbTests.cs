@@ -261,6 +261,7 @@ public sealed partial class ConfigCheckVerbTests
             ["Identity:Email:Smtp:Host"] = "smtp.example.test",
             ["Identity:Email:Smtp:Port"] = "587",
             ["Identity:Email:Smtp:SecureSocket"] = "StartTls",
+            ["Identity:Email:Smtp:AllowInsecureTransport"] = "false",
             ["Identity:Email:Smtp:Username"] = "mailer",
             ["Identity:Email:Smtp:Password"] = "unused",
             ["Identity:Password:Change:Confirmation"] = "Link",

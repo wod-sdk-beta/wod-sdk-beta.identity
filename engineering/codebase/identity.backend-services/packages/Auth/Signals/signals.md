@@ -7,6 +7,7 @@
 services.AddJwtBearerAuthentication(o => { /* … */ });
 services.AddTokenDenyList();                                     // refuses matching bearer tokens
 services.AddPersonOperations();                                  // optional: jobs hear sign-out and access loss
+services.AddPostgresPersonOperationRelay();                      // replicas only: a signal heard here reaches every replica
 services.AddIdentitySignalReceiver(o =>
 {
     o.Audience = "https://files.example.com/signals/identity";   // this service's own signal URL
@@ -76,11 +77,14 @@ idempotent: a scanned assembly's handlers register again and run twice, so this 
 
 | Signal | Call on `IPersonOperationTracker` |
 |---|---|
-| `SessionEndedEvent` | `SessionEnded(sid, sub)` |
-| `AccessChangedEvent`, `Removed` | `AccessLost(sub, orgId)` |
+| `SessionEndedEvent` | `SessionEndedAsync(sid, sub, ct)` |
+| `AccessChangedEvent`, `Removed` | `AccessLostAsync(sub, orgId, ct)` |
 | `AccessChangedEvent`, `Changed` | none: a role change continues |
 
-The tracker is optional and in-process: `person-operations.md` in the be sdk holds each operation's reaction.
+The tracker is optional: `person-operations.md` in the be sdk holds each operation's reaction. A call cancels on this host, then
+relays to the other replicas, so a host with replicas adds `AddPostgresPersonOperationRelay()` (every replica, same channel; without
+it a signal heard on one replica cancels nothing on another). A relay that fails throws out of the handler after the local cancel,
+so the bus sees the failure, and a repeat of the signal cancels nothing new.
 
 ## Live check
 

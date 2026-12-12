@@ -1,5 +1,5 @@
 # Publishes the domain's packages from main, with versions derived from tags — CI never commits a version:
-#   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 10.y.z-beta, tag be-v{version}, GitHub Packages
+#   job be  the NuGet family WoD.Sdk.Beta.Be.Identity.*, line 11.y.z-beta, tag be-v{version}, GitHub Packages
 #   job fe  @wod-sdk-beta/fe-identity, line 0.0.z, tag fe-v{version}, GitHub Packages (npm)
 #   job unlist  a manual dispatch with `unlist` deletes versions from GitHub Packages (it has no unlist)
 # Each job runs only when its sources changed since its newest tag; a dispatch with `force` also releases be, the

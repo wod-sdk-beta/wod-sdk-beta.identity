@@ -1,7 +1,6 @@
 # Compat run against the newest core: builds and tests the domain with the newest published be sdk and fe sdk, every
 # night and on dispatch, whether or not anything changed here — drift in core shows up before a product meets it.
-# The be sdk is the newest of nuget.org and the GitHub Packages feed (the core is moving between them); the fe sdk
-# lives on GitHub Packages.
+# The be sdk and the fe sdk are the newest on the GitHub Packages feed, the only registry for wod packages.
 # A red run is a break to fix in the domain, never a release gate. The summary records the tested pair.
 name: core-latest
 
@@ -43,8 +42,8 @@ jobs:
         with:
           node-version-file: engineering/codebase/identity.frontend-services/.nvmrc
 
-      # The newest of both feeds, by version order (every be sdk version is 11.y.z-beta, so `sort -V` orders them). The
-      # GitHub feed answers 404 while it holds none yet; any other failure stops the run rather than guess low.
+      # The newest on the GitHub Packages feed, by version order (every be sdk version is 11.y.z-beta, so `sort -V`
+      # orders them). A 404 or an empty list is an error: the core must be on the feed.
       - name: Resolve the newest be sdk
         id: core
         env:
@@ -52,19 +51,9 @@ jobs:
         run: |
           set -euo pipefail
           pinned=$(sed -n 's|.*<BackendSdkVersion>\(.*\)</BackendSdkVersion>.*|\1|p' Directory.Packages.props)
-          nuget_org=$(curl --fail --silent --show-error https://api.nuget.org/v3-flatcontainer/wod.sdk.beta.be/index.json \
-            | jq -r '.versions[]')
-          if github=$(gh api --paginate /orgs/wod-sdk-beta/packages/nuget/WoD.Sdk.Beta.Be/versions --jq '.[].name' \
-            2> "$RUNNER_TEMP/gh.err"); then
-            :
-          elif grep -q 'HTTP 404' "$RUNNER_TEMP/gh.err"; then
-            github=""
-          else
-            cat "$RUNNER_TEMP/gh.err" >&2
-            exit 1
-          fi
-          newest=$(printf '%s\n' "$nuget_org" "$github" | { grep -E '^[0-9]' || true; } | sort -V | tail -n 1)
-          [ -n "$newest" ] || { echo "::error::no WoD.Sdk.Beta.Be version on either feed"; exit 1; }
+          newest=$(gh api --paginate /orgs/wod-sdk-beta/packages/nuget/WoD.Sdk.Beta.Be/versions --jq '.[].name' \
+            | { grep -E '^[0-9]' || true; } | sort -V | tail -n 1)
+          [ -n "$newest" ] || { echo "::error::no WoD.Sdk.Beta.Be version on the GitHub feed"; exit 1; }
           echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
 

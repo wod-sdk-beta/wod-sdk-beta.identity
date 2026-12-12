@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Identity.Api.Console.Models;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Foundation.Serialization;
@@ -23,8 +22,8 @@ namespace Identity.Api.Console;
 ///   - <c>POST organizations</c> (policy <see cref="Identity.Api.Configurations.HostConfiguration.ConsoleAdminPolicy"/>): creates an
 ///     organization with the admin as its owner; a preset id keeps a product's existing key; refusals carry their code in
 ///     <c>identityCode</c>: <c>400</c> <c>OrganizationNameRequired</c> or <c>InvalidOrganizationSlug</c>, <c>409</c>
-///     <c>DuplicateOrganizationSlug</c> or <c>DuplicateOrganizationId</c>; an empty, <c>null</c> or malformed JSON body answers a
-///     <c>400</c> validation problem (<c>errors</c> names the field), a body that is not JSON <c>415</c>
+///     <c>DuplicateOrganizationSlug</c> or <c>DuplicateOrganizationId</c>; the framework binds the body: one it cannot read (empty, <c>null</c>,
+///     malformed JSON, a bad <c>id</c>) answers a <c>400</c> problem, a body that is not JSON <c>415</c>
 /// </remarks>
 internal static class ConsoleRoute
 {
@@ -38,7 +37,10 @@ internal static class ConsoleRoute
     {
         var console = app.MapGroup("/api/console").RequireAuthorization();
         console.MapGet("session", SessionAsync);
-        console.MapPost("organizations", CreateOrganizationAsync).RequireAuthorization(Identity.Api.Configurations.HostConfiguration.ConsoleAdminPolicy);
+        // Accepts any content type, so the route stays matched and the binder answers 415; JSON-only metadata would hand the request to core's /api fallback (404).
+        console.MapPost("organizations", CreateOrganizationAsync)
+            .Accepts<CreateOrganizationApiRequest>("application/json", "*/*")
+            .RequireAuthorization(Identity.Api.Configurations.HostConfiguration.ConsoleAdminPolicy);
         return app;
     }
 
@@ -48,26 +50,9 @@ internal static class ConsoleRoute
         return result.Match<IResult>(success => Json(ApiResponse<ConsoleSessionDto>.Ok(success.Data)), failure => Answer(failure.Error));
     }
 
-    private static async Task<IResult> CreateOrganizationAsync(HttpRequest request, IdentityCoreOptions core, ConsoleService console, CancellationToken cancellationToken)
+    private static async Task<IResult> CreateOrganizationAsync(CreateOrganizationApiRequest body, HttpContext http, IdentityCoreOptions core, ConsoleService console, CancellationToken cancellationToken)
     {
-        // The body is read here, not bound as a parameter: a bound body the framework refuses throws, which this core pin answers 500.
-        if (!request.HasJsonContentType())
-            return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
-
-        CreateOrganizationApiRequest? body;
-        try
-        {
-            body = await request.ReadFromJsonAsync<CreateOrganizationApiRequest>(cancellationToken);
-        }
-        catch (JsonException exception)
-        {
-            return BodyProblem(exception.Path ?? "$", "The request body is not valid JSON for this request.");
-        }
-
-        if (body is null)
-            return BodyProblem(string.Empty, "A non-empty request body is required.");
-
-        var result = await console.CreateOrganizationAsync(CallerId(request.HttpContext, core), body.Id, body.Name, body.Slug, cancellationToken);
+        var result = await console.CreateOrganizationAsync(CallerId(http, core), body.Id, body.Name, body.Slug, cancellationToken);
         return result.Match<IResult>(
             success => Json(ApiResponse<ConsoleOrganizationDto>.Ok(success.Data), StatusCodes.Status201Created),
             failure => Answer(failure.Error));
@@ -75,9 +60,6 @@ internal static class ConsoleRoute
 
     private static Guid? CallerId(HttpContext http, IdentityCoreOptions core)
         => Guid.TryParse(http.User.FindFirst(core.Claims.UserIdClaimType)?.Value, out var id) ? id : null;
-
-    private static IResult BodyProblem(string field, string message)
-        => Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 
     private static IResult Answer(AppError error) => error.Type switch
     {

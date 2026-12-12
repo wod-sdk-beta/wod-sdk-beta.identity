@@ -122,7 +122,7 @@ a repository the host registered first wins.
 - The rules bind from the host after the code: `Identity:Password` (with `Change:{Confirmation,IsSignInAgainRequired,Lifetime,LinkTemplate,…}`),
   `Identity:SignIn` and `Identity:Lockout`. A value invalid on its own, or a `Change:Confirmation` of `Link` without a
   `LinkTemplate` holding `{token}`, refuses the start.
-- `Identity:Email` (`From`, `FromName`, `Smtp:{Host,Port,SecureSocket,Username,Password}`) configures `AddSmtpEmail`; with no
+- `Identity:Email` (`From`, `FromName`, `Smtp:{Host,Port,SecureSocket,AllowInsecureTransport,Username,Password}`) configures `AddSmtpEmail`; with no
   `Smtp:Host` the instance boots and every send fails with a logged `smtp_not_configured`.
 - `Identity:Phone:AllowedCountries`, `Identity:Otp:HashKey`, `Identity:Telegram:*`: `PhoneSignIn/phone-sign-in.md`.
 - `Identity:TrustedContacts:{IsEnabled,MaxPerPerson}`: `TrustedContacts/trusted-contacts.md`.

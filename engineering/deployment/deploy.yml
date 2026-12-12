@@ -120,6 +120,7 @@ services:
         Identity:Email:Smtp:Host: {}
         Identity:Email:Smtp:Port: { type: number }
         Identity:Email:Smtp:SecureSocket: { type: choice, values: [None, Auto, SslOnConnect, StartTls, StartTlsWhenAvailable] }
+        Identity:Email:Smtp:AllowInsecureTransport: { type: boolean, default: false }
         Identity:Email:Smtp:Username: {}
         Identity:Email:Smtp:Password: { secret: true }
         Identity:Password:Change:Confirmation: { type: choice, values: [None, Code, Link], default: None }

@@ -18,8 +18,26 @@ cat > "$consumer/nuget.config" <<XML
   <packageSources>
     <clear />
     <add key="local" value="$artifacts" />
+    <add key="wod-sdk-beta" value="https://nuget.pkg.github.com/wod-sdk-beta/index.json" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
+  <packageSourceCredentials>
+    <wod-sdk-beta>
+      <add key="Username" value="wod" />
+      <add key="ClearTextPassword" value="%WOD_PACKAGES_TOKEN%" />
+    </wod-sdk-beta>
+  </packageSourceCredentials>
+  <packageSourceMapping>
+    <packageSource key="local">
+      <package pattern="WoD.*" />
+    </packageSource>
+    <packageSource key="wod-sdk-beta">
+      <package pattern="WoD.*" />
+    </packageSource>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+  </packageSourceMapping>
 </configuration>
 XML
 

@@ -8,24 +8,23 @@ namespace WoD.Sdk.Beta.Be.Identity.Signals;
 /// Bridges signals to the person operations running here. The kinds carry the meaning: a role change continues, so
 /// <see cref="AccessChangeKind.Changed"/> reaches no operation; access loss cancels. A signal is at-least-once, and a repeat cancels nothing new.
 /// </summary>
+/// <remarks>The tracker cancels here first, then relays to the other replicas; a failed relay throws out of the handler to the bus.</remarks>
 /// <param name="tracker">The tracker; null on a host without <c>AddPersonOperations</c>.</param>
 internal sealed class PersonOperationSignalHandler(IPersonOperationTracker? tracker = null) : IEventHandler<SessionEndedEvent>, IEventHandler<AccessChangedEvent>
 {
     /// <inheritdoc />
-    public ValueTask HandleAsync(EventContext<SessionEndedEvent> context, CancellationToken cancellationToken)
+    public async ValueTask HandleAsync(EventContext<SessionEndedEvent> context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        tracker?.SessionEnded(context.Event.SessionId, context.Event.Subject);
-        return ValueTask.CompletedTask;
+        if (tracker is not null)
+            await tracker.SessionEndedAsync(context.Event.SessionId, context.Event.Subject, cancellationToken);
     }
 
     /// <inheritdoc />
-    public ValueTask HandleAsync(EventContext<AccessChangedEvent> context, CancellationToken cancellationToken)
+    public async ValueTask HandleAsync(EventContext<AccessChangedEvent> context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Event.Kind == AccessChangeKind.Removed)
-            tracker?.AccessLost(context.Event.Subject, context.Event.OrganizationId);
-
-        return ValueTask.CompletedTask;
+        if (tracker is not null && context.Event.Kind == AccessChangeKind.Removed)
+            await tracker.AccessLostAsync(context.Event.Subject, context.Event.OrganizationId, cancellationToken);
     }
 }

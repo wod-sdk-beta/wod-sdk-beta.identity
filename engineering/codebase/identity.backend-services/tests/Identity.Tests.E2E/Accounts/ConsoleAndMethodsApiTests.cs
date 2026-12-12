@@ -132,7 +132,7 @@ public sealed class ConsoleAndMethodsApiTests
     [InlineData("null")]
     [InlineData("{\"name\": ")]
     [InlineData("{\"name\":\"Ocharo\",\"slug\":\"ocharo\",\"id\":\"not-a-uuid\"}")]
-    public async Task CreateOrganization_ShouldAnswerAValidationProblem400_ToAnEmptyOrMalformedBody(string body)
+    public async Task CreateOrganization_ShouldAnswerAProblem400_ToABodyTheFrameworkCannotBind(string body)
     {
         await using var host = new AccountHost();
         using var client = await SignInWithRoleAsync(host, "lola@example.test", InstanceRoleConstants.Admin);
@@ -143,8 +143,6 @@ public sealed class ConsoleAndMethodsApiTests
         refused.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
         var problem = await AccountHost.ProblemAsync(refused);
         problem.GetProperty("status").GetInt32().Should().Be(400);
-        problem.GetProperty("title").GetString().Should().Be("One or more validation errors occurred.", "the body is refused as the controller's model validation refused it");
-        problem.GetProperty("errors").EnumerateObject().Should().NotBeEmpty("a validation problem names what failed");
         (await AccountHost.DataAsync(await client.GetAsync(Console))).GetProperty("organizations").GetArrayLength().Should().Be(0, "a refusal creates nothing");
     }
 
@@ -157,6 +155,7 @@ public sealed class ConsoleAndMethodsApiTests
         using var refused = await client.PostAsync(Organizations, new StringContent("name=Ocharo", Encoding.UTF8, "text/plain"));
 
         refused.StatusCode.Should().Be(HttpStatusCode.UnsupportedMediaType);
+        (await AccountHost.DataAsync(await client.GetAsync(Console))).GetProperty("organizations").GetArrayLength().Should().Be(0, "a refusal creates nothing");
     }
 
     [Theory]

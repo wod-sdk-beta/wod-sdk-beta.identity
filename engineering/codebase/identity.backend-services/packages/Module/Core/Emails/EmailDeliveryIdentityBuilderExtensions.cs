@@ -34,7 +34,7 @@ public static class EmailDeliveryIdentityBuilderExtensions
                     value => string.IsNullOrWhiteSpace(value.Smtp.Host) || IsAddress(value.From),
                     "Identity:Email:From must be an email address when Identity:Email:Smtp:Host is set.")
                 .Validate(value => value.Smtp.Port is > 0 and <= 65_535, "Identity:Email:Smtp:Port must be between 1 and 65535.")
-                .Validate(value => Enum.IsDefined(value.Smtp.SecureSocket), "Identity:Email:Smtp:SecureSocket must be a known TLS mode."));
+                .Validate(value => value.Smtp.SecureSocket is not { } mode || Enum.IsDefined(mode), "Identity:Email:Smtp:SecureSocket must be a known TLS mode."));
         builder.Services.TryAddSingleton<IEmailBroker>(provider =>
         {
             var settings = provider.GetRequiredService<EmailDeliverySettings>();

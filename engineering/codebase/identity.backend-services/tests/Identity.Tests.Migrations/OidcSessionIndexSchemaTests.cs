@@ -1,6 +1,5 @@
 using AwesomeAssertions;
 using Dapper;
-using Npgsql;
 using WoD.Sdk.Beta.Be.Foundation.Results;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Testing.Data.Migrations;
@@ -84,11 +83,11 @@ public sealed class OidcSessionIndexSchemaTests(MigratorPostgresFixture fixture)
         await InsertAsync(migrator, "person-1", "not json");
         await InsertAsync(migrator, "person-1", "");
 
-        var refused = () => migrator.ApplyAllAsync();
+        var refused = await migrator.ApplyAllAsync();
 
-        var failure = await refused.Should().ThrowAsync<PostgresException>("an unreadable row stops the migration instead of failing the index build part-way");
-        failure.Which.Message.Should().Contain("2 authorization row(s)").And.Contain("not valid JSON");
-        var repair = System.Text.RegularExpressions.Regex.Match(failure.Which.Message, @"with: (DELETE FROM .+?); then run");
+        refused.IsFailure(out var failure, out _).Should().BeTrue("an unreadable row stops the migration instead of failing the index build part-way");
+        failure!.Message.Should().Contain("2 authorization row(s)").And.Contain("not valid JSON");
+        var repair = System.Text.RegularExpressions.Regex.Match(failure.Message, @"with: (DELETE FROM .+?); then run");
         repair.Success.Should().BeTrue("the error carries the repair statement itself");
         (await IndexExistsAsync(migrator)).Should().BeFalse("no index, valid or invalid, is left behind");
         await using (var connection = await migrator.OpenConnectionAsync())
