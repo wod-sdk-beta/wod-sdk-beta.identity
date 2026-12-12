@@ -14,8 +14,8 @@ public static class PhoneSignInIdentityBuilderExtensions
     /// (<c>AddTelegramLinks</c>), and sends the pending code when a phone sign-in's start link completes. It runs while
     /// <c>Identity:Telegram:IsEnabled</c> is on; map its routes with <c>MapPhoneSignInEndpoints</c>, which take the credential
     /// rate-limit policy (<see cref="AccountRateLimitPolicyConstants.Credentials"/>), and the bot's with
-    /// <c>MapTelegramWebhook</c>. Hosts with several instances add <c>AddDatabaseOtpStore</c> and one
-    /// <c>Identity:Otp:HashKey</c>.
+    /// <c>MapTelegramWebhook</c>. Hosts with several instances share one <c>Identity:Otp:HashKey</c>;
+    /// the code store is the database one <c>AddUserAccounts</c> registers.
     /// </summary>
     /// <param name="builder">The identity builder.</param>
     /// <param name="telegram">The bot, from code; the host section <c>Identity:Telegram</c> is applied last.</param>

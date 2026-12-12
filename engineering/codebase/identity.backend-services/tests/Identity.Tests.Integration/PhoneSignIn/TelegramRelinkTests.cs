@@ -194,7 +194,6 @@ public sealed class TelegramRelinkTests
     private static AccountsHost CreateHost(FakeTelegramBotClient bot) => AccountsHost.Create(
         identity => identity
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddPhoneSignIn(
                 telegram =>
                 {

@@ -1,8 +1,8 @@
 namespace WoD.Sdk.Beta.Be.Identity.Otp;
 
 /// <summary>
-/// Defines persistence seam for OTP records; defaults to the in-memory store, multi-instance deployments register the
-/// database one (<c>AddDatabaseOtpStore</c>). Keys arrive as digests from <see cref="OtpService"/>. "Pending" means not
+/// Defines persistence seam for OTP records; <c>AddUserAccounts</c> registers the database store (<c>EfOtpRepository</c>),
+/// which every instance shares; a test may register a store of its own. Keys arrive as digests from <see cref="OtpService"/>. "Pending" means not
 /// yet consumed — expiry is judged by <see cref="IOtpService"/>, not the store. Counting an attempt and consuming are
 /// conditional, so instances verifying the same code at once never pass the attempt limit or spend it twice. A store
 /// keeps a record at least <see cref="OtpOptions.SubjectFailureWindow"/> past its creation, so the subject's failure
@@ -44,6 +44,14 @@ public interface IOtpRepository
     /// <param name="at">The instant the records stop verifying.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     Task RetirePendingAsync(string subjectHash, string scope, DateTimeOffset at, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retire every pending code of the record's subject and scope as of the record's creation, then store the record, as one step
+    /// that no concurrent call for the same subject and scope interleaves with: of two parallel sends, the later one leaves exactly one pending code.
+    /// </summary>
+    /// <param name="record">The new code.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task SaveReplacingPendingAsync(OtpRecord record, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The wrong attempts counted against the codes of <c>(subjectHash, scope)</c> created at or after

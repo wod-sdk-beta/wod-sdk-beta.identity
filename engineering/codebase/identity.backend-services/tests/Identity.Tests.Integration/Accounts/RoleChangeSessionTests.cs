@@ -248,7 +248,6 @@ public sealed class RoleChangeSessionTests
         identity => identity
             .AddSessions()
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddOrganizations(o => o.Roles[OrganizationRoleConstants.Editor] = ["content:edit"])
             .AddInvitations()
             .AddPhoneSignIn(

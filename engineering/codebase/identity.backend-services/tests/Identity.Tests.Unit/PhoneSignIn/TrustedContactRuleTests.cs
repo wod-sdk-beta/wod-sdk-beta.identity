@@ -24,7 +24,7 @@ public sealed class TrustedContactRuleTests
     public async Task BoundCode_ShouldVerifyOnlyForItsTarget_AndCountAMismatchAgainstTheSubject()
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 3, 9, 0, 0, TimeSpan.Zero));
-        await using var provider = new ServiceCollection().AddSingleton<TimeProvider>(time).AddOtpService(o => o.MaxSubjectFailures = 2).BuildServiceProvider();
+        await using var provider = new ServiceCollection().AddSingleton<TimeProvider>(time).AddMemoryOtpStore().AddOtpService(o => o.MaxSubjectFailures = 2).BuildServiceProvider();
         var otp = provider.GetRequiredService<IOtpService>();
         var spec = new OtpCodeSpec();
 
@@ -38,6 +38,50 @@ public sealed class TrustedContactRuleTests
         var again = await otp.CreateBoundAsync(Contact, Scope, spec, origin: null, "account:lola");
         (await otp.VerifyBoundAsync(Contact, again.Code!, Scope, "account:lola")).IsSuccess.Should().BeTrue();
     }
+
+    [Fact]
+    public async Task FailureCap_ShouldCountWrongTriesAcrossSubjects_AndRefuseEveryCodeOfTheCapSubject_UntilTheWindowPasses()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 3, 9, 0, 0, TimeSpan.Zero));
+        await using var provider = new ServiceCollection().AddSingleton<TimeProvider>(time).AddMemoryOtpStore().AddOtpService(o => o.MaxSubjectFailures = 3).BuildServiceProvider();
+        var otp = provider.GetRequiredService<IOtpService>();
+        var spec = new OtpCodeSpec();
+
+        // Three accounts' codes to one contact: each has its own subject, so none retires another's.
+        var lola = await otp.CreateBoundAsync($"{Contact}:account:lola", Scope, spec, origin: null, "account:lola");
+        var aziz = await otp.CreateBoundAsync($"{Contact}:account:aziz", Scope, spec, origin: null, "account:aziz");
+        var mira = await otp.CreateBoundAsync($"{Contact}:account:mira", Scope, spec, origin: null, "account:mira");
+        (await otp.IsPastFailureBudgetAsync(Contact, Scope)).Should().BeFalse();
+
+        (await otp.VerifyBoundAsync($"{Contact}:account:lola", Wrong(lola.Code!), Scope, "account:lola", Contact)).FailureReason.Should().Be(OtpFailureReason.InvalidCode);
+        (await otp.VerifyBoundAsync($"{Contact}:account:lola", Wrong(lola.Code!), Scope, "account:lola", Contact)).FailureReason.Should().Be(OtpFailureReason.InvalidCode);
+        (await otp.VerifyBoundAsync($"{Contact}:account:aziz", Wrong(aziz.Code!), Scope, "account:aziz", Contact)).FailureReason.Should().Be(OtpFailureReason.InvalidCode);
+
+        // Three wrong tries over two subjects spent the cap subject's budget; each subject alone is below it.
+        (await otp.IsPastFailureBudgetAsync(Contact, Scope)).Should().BeTrue();
+        (await otp.IsPastFailureBudgetAsync($"{Contact}:account:mira", Scope)).Should().BeFalse("mira's own budget is untouched");
+        (await otp.VerifyBoundAsync($"{Contact}:account:mira", mira.Code!, Scope, "account:mira", Contact)).FailureReason.Should().Be(OtpFailureReason.MaxAttemptsReached, "the cap refuses even a right code");
+
+        time.Advance(TimeSpan.FromHours(1) + TimeSpan.FromMinutes(1));
+        (await otp.IsPastFailureBudgetAsync(Contact, Scope)).Should().BeFalse();
+        var again = await otp.CreateBoundAsync($"{Contact}:account:mira", Scope, spec, origin: null, "account:mira");
+        (await otp.VerifyBoundAsync($"{Contact}:account:mira", again.Code!, Scope, "account:mira", Contact)).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task FailureCap_ShouldCountOnlyTriesAgainstAPendingCode()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 3, 9, 0, 0, TimeSpan.Zero));
+        await using var provider = new ServiceCollection().AddSingleton<TimeProvider>(time).AddMemoryOtpStore().AddOtpService(o => o.MaxSubjectFailures = 2).BuildServiceProvider();
+        var otp = provider.GetRequiredService<IOtpService>();
+
+        for (var probe = 0; probe < 5; probe++)
+            (await otp.VerifyBoundAsync($"{Contact}:account:lola", "000000", Scope, "account:lola", Contact)).FailureReason.Should().Be(OtpFailureReason.InvalidCode, "no code waits to be guessed");
+
+        (await otp.IsPastFailureBudgetAsync(Contact, Scope)).Should().BeFalse("a probe with no pending code is no guess");
+    }
+
+    private static string Wrong(string code) => code[0] == '0' ? "1" + code[1..] : "0" + code[1..];
 
     [Theory]
     [InlineData("Sultonbek Rakhimov", "S*** R***")]

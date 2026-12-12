@@ -6,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Web.ErrorTranslation;
+using WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core;
 
@@ -68,6 +70,7 @@ public static class IdentityCoreServiceCollectionExtensions
         services.AddModuleOptions<IdentityRuleSettings>(IdentityRuleSettings.SectionName, configure: null);
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<UserAccountService>();
+        services.TryAddScoped<IOtpRepository, EfOtpRepository>();
         services.TryAddScoped<UserClaimsPrincipalFactory>();
         services.AddScoped<IClaimsTransformation, CurrentAccessClaimsTransformation>();
         services.AddIdentityDatabase(configureDatabase);

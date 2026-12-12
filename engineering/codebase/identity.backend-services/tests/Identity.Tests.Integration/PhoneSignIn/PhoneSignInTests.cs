@@ -237,7 +237,6 @@ public sealed class PhoneSignInTests
     private static AccountsHost CreateHost(FakeTelegramBotClient bot, Action<IdentityBuilder>? slices = null) => AccountsHost.Create(
         identity => (slices is null ? identity : Apply(identity, slices))
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddPhoneSignIn(
                 telegram =>
                 {
@@ -270,7 +269,7 @@ public sealed class PhoneSignInTests
         services.AddLogging();
         services.AddSingleton(time);
         database.Register(services);
-        services.AddUserAccounts().AddDatabaseOtpStore();
+        services.AddUserAccounts();
         services.AddOtpService(o => o.HashKey = HashKey);
         return services.BuildServiceProvider();
     }

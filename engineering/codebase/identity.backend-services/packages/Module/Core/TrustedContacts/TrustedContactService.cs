@@ -75,6 +75,9 @@ public sealed partial class TrustedContactService(
     /// <summary>The OTP scope of every code a trusted contact receives; the subject is the contact.</summary>
     public const string CodeScope = "identity.trusted-contact";
 
+    /// <summary>The scope of the contact's send slot: it paces the codes a contact receives, whichever account or sign-up they are for.</summary>
+    public const string SendScope = "identity.trusted-contact-send";
+
     /// <summary>The OTP scope of account choice tokens; the subject is the contact who verified.</summary>
     public const string ChoiceScope = "identity.trusted-contact.choice";
 
@@ -352,12 +355,12 @@ public sealed partial class TrustedContactService(
         return SendCodeAsync(contact, SignUpBinding(signUpId), TelegramBotMessageKeyConstants.ContactSignUpCode, accountName ?? "—", origin, cancellationToken);
     }
 
-    /// <summary>Whether a code went to <paramref name="contactUserId"/> moments ago, or the contact spent their failure budget.</summary>
+    /// <summary>Whether a code went to <paramref name="contactUserId"/> moments ago, or wrong tries across all the contact's codes spent their failure cap.</summary>
     /// <param name="contactUserId">The contact.</param>
     /// <param name="origin">Where the request came from; null checks the contact only.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     public Task<bool> IsContactRateLimitedAsync(Guid contactUserId, string? origin, CancellationToken cancellationToken = default)
-        => otp.IsRateLimitedAsync(ContactSubject(contactUserId), CodeScope, origin, cancellationToken);
+        => IsContactLimitedAsync(contactUserId, origin, cancellationToken);
 
     /// <summary>Spends <paramref name="code"/>, the code of the sign-up <paramref name="signUpId"/> sent to <paramref name="contactUserId"/>.</summary>
     /// <param name="contactUserId">The invitation's contact.</param>
@@ -366,7 +369,7 @@ public sealed partial class TrustedContactService(
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<bool> VerifySignUpCodeAsync(Guid contactUserId, Guid signUpId, string? code, CancellationToken cancellationToken = default)
         => !string.IsNullOrWhiteSpace(code)
-            && (await otp.VerifyBoundAsync(ContactSubject(contactUserId), code.Trim(), CodeScope, SignUpBinding(signUpId), cancellationToken)).IsSuccess;
+            && (await otp.VerifyBoundAsync(ContactSubject(contactUserId, SignUpBinding(signUpId)), code.Trim(), CodeScope, SignUpBinding(signUpId), ContactSubject(contactUserId), cancellationToken)).IsSuccess;
 
     /// <summary>
     /// Spends <paramref name="code"/> as a sign-in code one of <paramref name="account"/>'s deliverable contacts received for
@@ -384,7 +387,7 @@ public sealed partial class TrustedContactService(
 
         foreach (var contact in await DeliverableContactsAsync(account, cancellationToken))
         {
-            if ((await otp.VerifyBoundAsync(ContactSubject(contact.Id), code.Trim(), CodeScope, AccountBinding(account.Id), cancellationToken)).IsSuccess)
+            if ((await otp.VerifyBoundAsync(ContactSubject(contact.Id, AccountBinding(account.Id)), code.Trim(), CodeScope, AccountBinding(account.Id), ContactSubject(contact.Id), cancellationToken)).IsSuccess)
                 return contact.Id;
         }
 
@@ -516,7 +519,13 @@ public sealed partial class TrustedContactService(
         if (await ChatOfAsync(contact, cancellationToken) is not { } chatId)
             return TrustedContactSendStatus.Unavailable;
 
-        var created = await otp.CreateBoundAsync(ContactSubject(contact.Id), CodeScope, otpOptions.DefaultSpec, origin, binding, cancellationToken);
+        // The contact's own failure cap, send window and origin limit: one slot per contact, whichever account or sign-up the code is for.
+        if (await otp.IsPastFailureBudgetAsync(ContactSubject(contact.Id), CodeScope, cancellationToken))
+            return TrustedContactSendStatus.RateLimited;
+        if (!(await otp.CreateAsync(ContactSubject(contact.Id), SendScope, otpOptions.DefaultSpec, origin, cancellationToken)).IsSuccess)
+            return TrustedContactSendStatus.RateLimited;
+
+        var created = await otp.CreateBoundAsync(ContactSubject(contact.Id, binding), CodeScope, otpOptions.DefaultSpec, origin, binding, cancellationToken);
         if (!created.IsSuccess)
             return TrustedContactSendStatus.RateLimited;
 
@@ -624,7 +633,15 @@ public sealed partial class TrustedContactService(
     private string TargetIdOf(Guid accountId, Guid contactUserId)
         => hasher.Subject(string.Create(CultureInfo.InvariantCulture, $"trusted-contact-target:{accountId:N}:{contactUserId:N}"))[..32];
 
+    private async Task<bool> IsContactLimitedAsync(Guid contactUserId, string? origin, CancellationToken cancellationToken)
+        => await otp.IsPastFailureBudgetAsync(ContactSubject(contactUserId), CodeScope, cancellationToken)
+            || await otp.IsRateLimitedAsync(ContactSubject(contactUserId), SendScope, origin, cancellationToken);
+
+    // The contact's failure cap: every wrong try on any of their codes counts here, whichever account or sign-up it was for.
     private static string ContactSubject(Guid contactUserId) => string.Create(CultureInfo.InvariantCulture, $"trusted-contact:{contactUserId:N}");
+
+    // The binding is part of the subject, so a code for one account or sign-up never retires another's code to the same contact.
+    private static string ContactSubject(Guid contactUserId, string binding) => string.Create(CultureInfo.InvariantCulture, $"trusted-contact:{contactUserId:N}:{binding}");
 
     private static string ChoiceSubject(Guid contactUserId) => string.Create(CultureInfo.InvariantCulture, $"account-choice:{contactUserId:N}");
 

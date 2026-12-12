@@ -158,7 +158,7 @@ public sealed class OtpStoreAndPhoneRulesTests
     [Fact]
     public void HashKey_ShouldStopTheStart_WhenShorterThan32Bytes()
     {
-        using var provider = new ServiceCollection().AddOtpService(o => o.HashKey = Convert.ToBase64String(new byte[16])).BuildServiceProvider();
+        using var provider = new ServiceCollection().AddMemoryOtpStore().AddOtpService(o => o.HashKey = Convert.ToBase64String(new byte[16])).BuildServiceProvider();
 
         FluentActions.Invoking(() => provider.GetRequiredService<OtpOptions>()).Should().Throw<OptionsValidationException>();
     }
@@ -247,7 +247,7 @@ public sealed class OtpStoreAndPhoneRulesTests
             services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         }
 
-        services.AddOtpService(o => o.HashKey = hashKey);
+        services.AddMemoryOtpStore().AddOtpService(o => o.HashKey = hashKey);
         services.AddUserAccounts().AddTelegramLinks(configure);
         using var provider = services.BuildServiceProvider();
         try
@@ -276,7 +276,7 @@ public sealed class OtpStoreAndPhoneRulesTests
         var services = new ServiceCollection().AddSingleton<TimeProvider>(time);
         if (store is not null)
             services.AddSingleton(store);
-        return (services.AddOtpService(configure).BuildServiceProvider(), time);
+        return (services.AddMemoryOtpStore().AddOtpService(configure).BuildServiceProvider(), time);
     }
 
     private sealed class StaticMonitor<T>(T value) : IOptionsMonitor<T>

@@ -76,7 +76,6 @@ public sealed class OtpService : IOtpService
         var now = _timeProvider.GetUtcNow();
 
         // The new code replaces every older one: none of them verifies again, even once the new one is spent.
-        await _store.RetirePendingAsync(subjectHash, scope, now, cancellationToken).ConfigureAwait(false);
         var record = new OtpRecord
         {
             Id = Guid.CreateVersion7(now),
@@ -90,7 +89,7 @@ public sealed class OtpService : IOtpService
             IsConsumed = false,
         };
 
-        await _store.SaveAsync(record, cancellationToken).ConfigureAwait(false);
+        await _store.SaveReplacingPendingAsync(record, cancellationToken).ConfigureAwait(false);
         return OtpCreationResult.Succeeded(code, record.ExpiresAt, record.Id);
     }
 
@@ -109,16 +108,32 @@ public sealed class OtpService : IOtpService
 
     /// <inheritdoc />
     public Task<OtpVerificationResult> VerifyAsync(string subject, string code, string scope, CancellationToken cancellationToken = default)
-        => VerifyCoreAsync(subject, code, scope, binding: null, cancellationToken);
+        => VerifyCoreAsync(subject, code, scope, binding: null, failureCapSubject: null, cancellationToken);
 
     /// <inheritdoc />
     public Task<OtpVerificationResult> VerifyBoundAsync(string subject, string code, string scope, string binding, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(binding);
-        return VerifyCoreAsync(subject, code, scope, binding, cancellationToken);
+        return VerifyCoreAsync(subject, code, scope, binding, failureCapSubject: null, cancellationToken);
     }
 
-    private async Task<OtpVerificationResult> VerifyCoreAsync(string subject, string code, string scope, string? binding, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public Task<OtpVerificationResult> VerifyBoundAsync(string subject, string code, string scope, string binding, string failureCapSubject, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(binding);
+        ArgumentException.ThrowIfNullOrWhiteSpace(failureCapSubject);
+        return VerifyCoreAsync(subject, code, scope, binding, failureCapSubject, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<bool> IsPastFailureBudgetAsync(string subject, string scope, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(subject);
+        ArgumentException.ThrowIfNullOrWhiteSpace(scope);
+        return IsPastFailureBudgetCoreAsync(_hasher.Subject(subject), scope, cancellationToken);
+    }
+
+    private async Task<OtpVerificationResult> VerifyCoreAsync(string subject, string code, string scope, string? binding, string? failureCapSubject, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
         ArgumentException.ThrowIfNullOrWhiteSpace(scope);
@@ -128,7 +143,9 @@ public sealed class OtpService : IOtpService
         }
 
         var subjectHash = _hasher.Subject(subject);
-        if (await IsPastFailureBudgetAsync(subjectHash, scope, cancellationToken).ConfigureAwait(false))
+        var capHash = failureCapSubject is null ? null : _hasher.Subject(failureCapSubject);
+        if (await IsPastFailureBudgetCoreAsync(subjectHash, scope, cancellationToken).ConfigureAwait(false)
+            || (capHash is not null && await IsPastFailureBudgetCoreAsync(capHash, scope, cancellationToken).ConfigureAwait(false)))
         {
             return OtpVerificationResult.Failed(OtpFailureReason.MaxAttemptsReached);
         }
@@ -153,6 +170,11 @@ public sealed class OtpService : IOtpService
 
         if (!OtpCodeHasher.Matches(record.CodeHash, _hasher.Code(subjectHash, DigestScope(scope, binding), code)))
         {
+            if (capHash is not null)
+            {
+                await CountCapFailureAsync(capHash, scope, cancellationToken).ConfigureAwait(false);
+            }
+
             return OtpVerificationResult.Failed(OtpFailureReason.InvalidCode);
         }
 
@@ -172,13 +194,36 @@ public sealed class OtpService : IOtpService
         => await _store.HasRecentAsync(subjectHash, scope, null, _options.RateLimitWindow, cancellationToken).ConfigureAwait(false)
             || (originHash is not null
                 && await _store.HasRecentAsync(subjectHash, scope, originHash, _options.OriginRateLimitWindow, cancellationToken).ConfigureAwait(false))
-            || await IsPastFailureBudgetAsync(subjectHash, scope, cancellationToken).ConfigureAwait(false);
+            || await IsPastFailureBudgetCoreAsync(subjectHash, scope, cancellationToken).ConfigureAwait(false);
 
     /// <summary>Whether the subject's wrong attempts across its codes of <paramref name="scope"/> reached <see cref="OtpOptions.MaxSubjectFailures"/> within the window.</summary>
-    private async Task<bool> IsPastFailureBudgetAsync(string subjectHash, string scope, CancellationToken cancellationToken)
+    private async Task<bool> IsPastFailureBudgetCoreAsync(string subjectHash, string scope, CancellationToken cancellationToken)
     {
         var since = _timeProvider.GetUtcNow() - _options.SubjectFailureWindow;
         var failures = await _store.CountFailedAttemptsAsync(subjectHash, scope, since, cancellationToken).ConfigureAwait(false);
         return failures >= _options.MaxSubjectFailures;
+    }
+
+    /// <summary>
+    /// Counts one wrong try toward a cap subject's budget as a stored marker: a record with one attempt that expired at once,
+    /// so no code ever verifies against it, and the store prunes it with the other records of the failure window.
+    /// </summary>
+    private Task CountCapFailureAsync(string capHash, string scope, CancellationToken cancellationToken)
+    {
+        var now = _timeProvider.GetUtcNow();
+        return _store.SaveAsync(
+            new OtpRecord
+            {
+                Id = Guid.CreateVersion7(now),
+                SubjectHash = capHash,
+                CodeHash = string.Empty,
+                OriginHash = null,
+                Scope = scope,
+                CreatedAt = now,
+                ExpiresAt = now,
+                Attempts = 1,
+                IsConsumed = false,
+            },
+            cancellationToken);
     }
 }

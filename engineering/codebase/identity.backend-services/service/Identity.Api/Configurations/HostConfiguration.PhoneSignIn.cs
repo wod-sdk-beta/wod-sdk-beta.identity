@@ -37,7 +37,6 @@ public static partial class HostConfiguration
     private static WebApplicationBuilder AddPhoneSignInByTelegram(this WebApplicationBuilder builder)
     {
         var identity = new IdentityBuilder(builder.Services)
-            .AddDatabaseOtpStore()
             .AddPhoneSignIn()
             .AddProfilePictures()
             .AddInviteSignUp()

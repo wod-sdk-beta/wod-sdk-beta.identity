@@ -1,13 +1,18 @@
 using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp;
 
-/// <summary>Accesses one-time-code records in process memory; for tests and single-process hosts.</summary>
+namespace WoD.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
+
+/// <summary>Accesses one-time-code records in process memory; for the tests that need no database; the runtime keeps codes in the database (<c>EfOtpRepository</c>).</summary>
 public sealed class MemoryOtpRepository : IOtpRepository
 {
     private static readonly TimeSpan PruneGrace = TimeSpan.FromHours(1);
 
     private readonly ConcurrentDictionary<Guid, OtpRecord> _records = new();
+    private readonly object _replaceLock = new();
     private readonly TimeProvider _timeProvider;
     private readonly TimeSpan _retention;
 
@@ -57,6 +62,17 @@ public sealed class MemoryOtpRepository : IOtpRepository
             .ThenByDescending(r => r.Id)
             .FirstOrDefault();
         return Task.FromResult(latest);
+    }
+
+    /// <inheritdoc />
+    public Task SaveReplacingPendingAsync(OtpRecord record, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        lock (_replaceLock)
+        {
+            RetirePendingAsync(record.SubjectHash, record.Scope, record.CreatedAt, cancellationToken);
+            return SaveAsync(record, cancellationToken);
+        }
     }
 
     /// <inheritdoc />
@@ -122,5 +138,17 @@ public sealed class MemoryOtpRepository : IOtpRepository
                 _records.TryRemove(entry.Key, out _);
             }
         }
+    }
+}
+
+/// <summary>Registers the in-memory one-time-code store.</summary>
+internal static class MemoryOtpStoreExtensions
+{
+    /// <summary>Keeps one-time codes in process memory, unless a store is registered already.</summary>
+    /// <param name="services">The service collection.</param>
+    public static IServiceCollection AddMemoryOtpStore(this IServiceCollection services)
+    {
+        services.TryAddSingleton<IOtpRepository, MemoryOtpRepository>();
+        return services;
     }
 }

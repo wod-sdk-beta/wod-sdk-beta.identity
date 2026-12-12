@@ -15,8 +15,8 @@ namespace WoD.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
 
 /// <summary>
 /// <see cref="TrustedContactService"/> and <see cref="OwnPhoneService"/> over PostgreSQL with a fake bot: one contact
-/// trusted by two accounts shares one 30 s window and one failure budget across both, a code bound to one account signs in
-/// no other, the cap and the self-contact are refused, and an <c>add-phone</c> link refuses a taken number and a stale
+/// trusted by several accounts shares one 30 s send window and one failure cap across them, a code for one account neither
+/// retires nor signs in another's, the cap and the self-contact are refused, and an <c>add-phone</c> link refuses a taken number and a stale
 /// change.
 /// </summary>
 public sealed class TrustedContactTests
@@ -26,7 +26,7 @@ public sealed class TrustedContactTests
     private const long ContactChat = 8101;
 
     [Fact]
-    public async Task OneContact_ShouldShareItsWindowAndBudget_AcrossTheAccountsTrustingIt_AndBindEachCodeToItsAccount()
+    public async Task OneContact_ShouldShareItsSendWindow_AcrossTheAccountsTrustingIt_AndKeepEachAccountsCodePending()
     {
         var bot = new FakeTelegramBotClient();
         await using var host = CreateHost(bot);
@@ -44,28 +44,64 @@ public sealed class TrustedContactTests
         var lolaCode = bot.LastCode(ContactChat);
         (await SendAsync(host, aziz)).Should().Be(TrustedContactSendStatus.RateLimited, "the contact received a code moments ago, whichever account it was for");
 
+        // ID1-24: a code for another account no longer retires this one's.
+        host.Time.Advance(TimeSpan.FromSeconds(31));
+        (await SendAsync(host, aziz)).Should().Be(TrustedContactSendStatus.CodeSent);
+        var azizCode = bot.LastCode(ContactChat);
+
+        await using var check = host.Scope();
+        var verifier = check.ServiceProvider.GetRequiredService<TrustedContactService>();
+        (await verifier.VerifySignInCodeAsync(aziz, lolaCode)).Should().BeNull("a code bound to one account signs in no other");
+        (await verifier.VerifySignInCodeAsync(lola, lolaCode)).Should().Be(contact.Id, "aziz's later code did not retire lola's");
+        (await verifier.VerifySignInCodeAsync(aziz, azizCode)).Should().Be(contact.Id, "nor did lola's spending retire aziz's");
+    }
+
+    [Fact]
+    public async Task WrongCodesAcrossAccounts_ShouldSpendTheContactsCap_AndBlockEveryCodeOfTheContactUntilTheWindowPasses()
+    {
+        var bot = new FakeTelegramBotClient();
+        await using var host = CreateHost(bot);
+        var contact = await PersonAsync(host, "contact", ContactPhone, ContactChat);
+        var lola = await PersonAsync(host, "lola", "+998901111111", chatId: null);
+        var aziz = await PersonAsync(host, "aziz", "+998902222222", chatId: null);
+        var mira = await PersonAsync(host, "mira", "+998903333333", chatId: null);
         await using (var scope = host.Scope())
         {
             var trusted = scope.ServiceProvider.GetRequiredService<TrustedContactService>();
-            (await trusted.VerifySignInCodeAsync(aziz, lolaCode)).Should().BeNull("a code bound to one account signs in no other");
-            (await trusted.VerifySignInCodeAsync(lola, lolaCode)).Should().Be(contact.Id);
+            foreach (var account in new[] { lola, aziz, mira })
+                (await trusted.RecordAsync(account.Id, contact.Id, contact.Id)).IsSuccess.Should().BeTrue();
         }
 
-        // Ten wrong tries on the contact's codes, for either account, spend the contact's budget for both.
-        for (var round = 0; round < 5; round++)
+        // Three accounts hold a pending code each; none has had a wrong try.
+        var codes = new Dictionary<Guid, string>();
+        foreach (var account in new[] { lola, aziz, mira })
         {
             host.Time.Advance(TimeSpan.FromSeconds(31));
-            (await SendAsync(host, round % 2 == 0 ? aziz : lola)).Should().Be(TrustedContactSendStatus.CodeSent);
-            var code = bot.LastCode(ContactChat);
-            await using var scope = host.Scope();
+            (await SendAsync(host, account)).Should().Be(TrustedContactSendStatus.CodeSent);
+            codes[account.Id] = bot.LastCode(ContactChat);
+        }
+
+        // Five wrong tries at lola's code and five at aziz's: each below the 10 an account's own codes allow, together the contact's 10.
+        await using (var scope = host.Scope())
+        {
             var trusted = scope.ServiceProvider.GetRequiredService<TrustedContactService>();
-            (await trusted.VerifySignInCodeAsync(aziz, Wrong(code))).Should().BeNull();
-            (await trusted.VerifySignInCodeAsync(lola, Wrong(code))).Should().BeNull();
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                (await trusted.VerifySignInCodeAsync(lola, Wrong(codes[lola.Id]))).Should().BeNull();
+                (await trusted.VerifySignInCodeAsync(aziz, Wrong(codes[aziz.Id]))).Should().BeNull();
+            }
+
+            (await trusted.IsContactRateLimitedAsync(contact.Id, origin: null)).Should().BeTrue("the contact's wrong tries across accounts spent their cap");
+            (await trusted.VerifySignInCodeAsync(mira, codes[mira.Id])).Should().BeNull("mira's right code is refused while the contact is capped, though no wrong try was made at it");
         }
 
         host.Time.Advance(TimeSpan.FromSeconds(31));
-        (await SendAsync(host, lola)).Should().Be(TrustedContactSendStatus.RateLimited, "the contact spent their failure budget");
-        (await SendAsync(host, aziz)).Should().Be(TrustedContactSendStatus.RateLimited);
+        (await SendAsync(host, mira)).Should().Be(TrustedContactSendStatus.RateLimited, "a capped contact receives no new code");
+
+        host.Time.Advance(TimeSpan.FromMinutes(61));
+        (await SendAsync(host, mira)).Should().Be(TrustedContactSendStatus.CodeSent);
+        await using var later = host.Scope();
+        (await later.ServiceProvider.GetRequiredService<TrustedContactService>().VerifySignInCodeAsync(mira, bot.LastCode(ContactChat))).Should().Be(contact.Id);
     }
 
     [Fact]
@@ -133,7 +169,6 @@ public sealed class TrustedContactTests
     private static AccountsHost CreateHost(FakeTelegramBotClient bot, int maxPerPerson = 3) => AccountsHost.Create(
         identity => identity
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddPhoneSignIn(
                 telegram =>
                 {

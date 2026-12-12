@@ -9,10 +9,10 @@ namespace WoD.Sdk.Beta.Be.Identity.Otp;
 public static class OtpServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers <see cref="IOtpService"/> with the code generator, the in-memory store, the message formatter and the
-    /// delivery-handler factory. Options come from <paramref name="configure"/>, then the host section
-    /// <see cref="OtpOptions.SectionName"/>. Multi-instance hosts take the database store (<c>AddDatabaseOtpStore</c> on
-    /// the identity builder) with a shared <see cref="OtpOptions.HashKey"/>, and pair it with an <c>Add…OtpDelivery</c> channel.
+    /// Registers <see cref="IOtpService"/> with the code generator, the message formatter and the delivery-handler factory;
+    /// the store is the database one that <c>AddUserAccounts</c> registers. Options come from <paramref name="configure"/>,
+    /// then the host section <see cref="OtpOptions.SectionName"/>. Hosts with several instances share one
+    /// <see cref="OtpOptions.HashKey"/>, and pair the service with an <c>Add…OtpDelivery</c> channel.
     /// </summary>
     /// <param name="services">The service collection to configure.</param>
     /// <param name="configure">Code length and kind, lifetime, rate limit, attempts and message templates.</param>
@@ -37,7 +37,6 @@ public static class OtpServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IOtpCodeGenerator, OtpCodeGenerator>();
         services.TryAddSingleton<OtpCodeHasher>();
-        services.TryAddSingleton<IOtpRepository, MemoryOtpRepository>();
         services.TryAddSingleton<IOtpMessageFormatter, OtpMessageFormatter>();
         services.TryAddScoped<IOtpDeliveryHandlerFactory, OtpDeliveryHandlerFactory>();
         services.TryAddScoped<IOtpService, OtpService>();

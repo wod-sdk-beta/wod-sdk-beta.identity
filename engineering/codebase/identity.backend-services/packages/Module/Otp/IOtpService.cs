@@ -35,9 +35,9 @@ public interface IOtpService
     /// <summary>
     /// Generates and stores a new code as <see cref="CreateAsync(string, string, OtpCodeSpec, string?, CancellationToken)"/>
     /// does, bound to <paramref name="binding"/>: the code verifies only through
-    /// <see cref="VerifyBoundAsync"/> with the same binding. Rate limits, the failure budget and retiring older codes stay
-    /// keyed by the subject alone, so several targets sharing one subject (a trusted contact receiving codes for several
-    /// accounts) share its limits.
+    /// <see cref="VerifyBoundAsync(string, string, string, string, CancellationToken)"/> with the same binding. Rate limits, the failure budget
+    /// and retiring older codes stay keyed by the subject alone, so targets that share one subject share its limits and a caller
+    /// that wants a code per target gives each its own subject (and caps them together with a failure cap subject).
     /// </summary>
     /// <param name="subject">Consumer-defined identity key the limits count by, such as a trusted contact.</param>
     /// <param name="scope">Consumer-defined scope the code is valid for.</param>
@@ -58,6 +58,29 @@ public interface IOtpService
     /// <param name="binding">The target the code must be bound to.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     Task<OtpVerificationResult> VerifyBoundAsync(string subject, string code, string scope, string binding, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Verifies a bound code as <see cref="VerifyBoundAsync(string, string, string, string, CancellationToken)"/> does, under a
+    /// cap that spans subjects: every wrong try against a pending code also counts toward the failure budget of
+    /// <c>(<paramref name="failureCapSubject"/>, <paramref name="scope"/>)</c>, and once that budget is spent the code is refused
+    /// with <see cref="OtpFailureReason.MaxAttemptsReached"/> before any comparison. The cap subject takes no codes of its own.
+    /// </summary>
+    /// <param name="subject">Consumer-defined identity key used at creation.</param>
+    /// <param name="code">The code the user entered.</param>
+    /// <param name="scope">Scope used at creation; the cap counts within it.</param>
+    /// <param name="binding">The target the code must be bound to.</param>
+    /// <param name="failureCapSubject">The key whose budget every try counts toward, such as the contact behind several per-account subjects.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    Task<OtpVerificationResult> VerifyBoundAsync(string subject, string code, string scope, string binding, string failureCapSubject, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Whether the wrong tries counted toward <c>(subject, scope)</c> within <see cref="OtpOptions.SubjectFailureWindow"/> reached
+    /// <see cref="OtpOptions.MaxSubjectFailures"/>: the failure budget alone, with no resend window.
+    /// </summary>
+    /// <param name="subject">Consumer-defined identity key, or a cap subject of <see cref="VerifyBoundAsync(string, string, string, string, string, CancellationToken)"/>.</param>
+    /// <param name="scope">Scope key.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    Task<bool> IsPastFailureBudgetAsync(string subject, string scope, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Whether a code for <c>(subject, scope)</c> was created within <see cref="OtpOptions.RateLimitWindow"/>, one from

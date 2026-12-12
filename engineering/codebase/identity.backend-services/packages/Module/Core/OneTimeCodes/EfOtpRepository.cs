@@ -74,6 +74,29 @@ public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time
     }
 
     /// <inheritdoc />
+    public async Task SaveReplacingPendingAsync(OtpRecord record, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+
+        // One transaction-scoped advisory lock per subject and scope: a parallel send waits until this one commits, then retires it in turn.
+        var owned = context.Database.CurrentTransaction is null ? await context.Database.BeginTransactionAsync(cancellationToken) : null;
+        try
+        {
+            var key = $"{record.SubjectHash}:{record.Scope}";
+            await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+            await RetirePendingAsync(record.SubjectHash, record.Scope, record.CreatedAt, cancellationToken);
+            await SaveAsync(record, cancellationToken);
+            if (owned is not null)
+                await owned.CommitAsync(cancellationToken);
+        }
+        finally
+        {
+            if (owned is not null)
+                await owned.DisposeAsync();
+        }
+    }
+
+    /// <inheritdoc />
     public Task RetirePendingAsync(string subjectHash, string scope, DateTimeOffset at, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subjectHash);

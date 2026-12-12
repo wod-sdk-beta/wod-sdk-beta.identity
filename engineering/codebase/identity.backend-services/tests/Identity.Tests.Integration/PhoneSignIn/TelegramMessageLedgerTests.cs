@@ -141,7 +141,6 @@ public sealed class TelegramMessageLedgerTests
     private static AccountsHost CreateHost(FakeTelegramBotClient bot) => AccountsHost.Create(
         identity => identity
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddPhoneSignIn(
                 telegram =>
                 {

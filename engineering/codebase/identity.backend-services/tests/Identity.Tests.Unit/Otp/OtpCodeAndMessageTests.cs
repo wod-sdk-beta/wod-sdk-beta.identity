@@ -13,6 +13,8 @@ using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 using WoD.Sdk.Beta.Be.Identity.Otp.TelegramGateway;
 using WoD.Sdk.Beta.Be.Identity.Otp.WhatsApp;
 
+using WoD.Sdk.Beta.Be.Identity.Tests.PhoneSignIn;
+
 namespace WoD.Sdk.Beta.Be.Identity.Tests.Otp;
 
 /// <summary>Code specs, per-culture wording and the email, WhatsApp and Telegram Gateway channels.</summary>
@@ -37,7 +39,7 @@ public sealed class OtpCodeAndMessageTests
     public async Task Service_ShouldTakeTheSpecLifetimeAndForgiveCaseSpacesAndDashes()
     {
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 9, 28, 9, 0, 0, TimeSpan.Zero));
-        await using var provider = new ServiceCollection().AddSingleton<TimeProvider>(time).AddOtpService().BuildServiceProvider();
+        await using var provider = new ServiceCollection().AddSingleton<TimeProvider>(time).AddMemoryOtpStore().AddOtpService().BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();
         var otp = scope.ServiceProvider.GetRequiredService<IOtpService>();
 

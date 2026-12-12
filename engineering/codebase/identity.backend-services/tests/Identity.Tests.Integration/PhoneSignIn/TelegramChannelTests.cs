@@ -116,7 +116,6 @@ public sealed class TelegramChannelTests
             .AddEmailConfirmation()
             .AddPasswordChange()
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddPhoneSignIn(Telegram, phones => phones.AllowedCountries = ["UZ"]),
         options =>
         {

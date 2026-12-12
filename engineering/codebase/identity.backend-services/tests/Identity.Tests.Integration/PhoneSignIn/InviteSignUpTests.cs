@@ -92,7 +92,6 @@ public sealed class InviteSignUpTests
     private static AccountsHost CreateHost(FakeTelegramBotClient bot) => AccountsHost.Create(
         identity => identity
             .AddSignIn()
-            .AddDatabaseOtpStore()
             .AddOrganizations(o => o.Roles["editor"] = ["content:edit"])
             .AddInvitations()
             .AddPhoneSignIn(
