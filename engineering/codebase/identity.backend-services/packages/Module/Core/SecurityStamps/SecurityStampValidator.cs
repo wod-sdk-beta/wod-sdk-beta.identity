@@ -8,7 +8,8 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.SecurityStamps;
 
 /// <summary>
 /// Validates that a principal's security stamp still equals the stored user's, so rotating the stamp revokes cookies and
-/// bearer tokens. The stored stamp is cached per host for <see cref="SecurityStampValidationOptions.ValidationInterval"/>.
+/// bearer tokens. The stored stamp is cached per host for <see cref="SecurityStampValidationOptions.ValidationInterval"/>;
+/// a stamp the cache does not hold is judged against a fresh read, which refreshes the cache.
 /// </summary>
 /// <param name="repository">The core user store.</param>
 /// <param name="identity">Identity options carrying the claim types.</param>
@@ -37,9 +38,12 @@ public sealed class SecurityStampValidator(
         if (presented is null)
             return !options.IsStamplessPrincipalRejected;
 
-        var stored = await ReadStampAsync(userId, cancellationToken);
-        var valid = stored is not null
-            && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(stored), Encoding.UTF8.GetBytes(presented));
+        var cacheKey = CacheKey(userId);
+        if (options.ValidationInterval > TimeSpan.Zero && cache.TryGetValue(cacheKey, out string? cached) && Matches(cached, presented))
+            return true;
+
+        var stored = await ReadStoredStampAsync(userId, cacheKey, cancellationToken);
+        var valid = Matches(stored, presented);
         if (!valid)
             logger.SecurityStampRejected(userId);
 
@@ -47,26 +51,30 @@ public sealed class SecurityStampValidator(
     }
 
     /// <summary>
-    /// Drops the cached stamp of <paramref name="userId"/>, so a rotation shows on this host at once; other hosts see it
-    /// within <see cref="SecurityStampValidationOptions.ValidationInterval"/>.
+    /// Drops the cached stamp of <paramref name="userId"/>, so the old stamp is refused on this host at once; other hosts
+    /// refuse it within <see cref="SecurityStampValidationOptions.ValidationInterval"/>.
     /// </summary>
     /// <param name="userId">The person whose stamp rotated.</param>
     public void Forget(Guid userId) => cache.Remove(CacheKey(userId.ToString()));
 
     private static string CacheKey(string userId) => $"identity:security-stamp:{userId}";
 
-    private async Task<string?> ReadStampAsync(string userId, CancellationToken cancellationToken)
-    {
-        var cacheKey = CacheKey(userId);
-        if (options.ValidationInterval > TimeSpan.Zero && cache.TryGetValue(cacheKey, out string? cached))
-            return cached;
+    private static bool Matches(string? stamp, string presented)
+        => stamp is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(stamp), Encoding.UTF8.GetBytes(presented));
 
+    private async Task<string?> ReadStoredStampAsync(string userId, string cacheKey, CancellationToken cancellationToken)
+    {
         var stamp = Guid.TryParse(userId, out var key)
             ? (await repository.FindByIdAsync(key, cancellationToken))?.SecurityStamp
             : null;
 
-        if (options.ValidationInterval > TimeSpan.Zero && stamp is not null)
-            cache.Set(cacheKey, stamp, options.ValidationInterval);
+        if (options.ValidationInterval > TimeSpan.Zero)
+        {
+            if (stamp is not null)
+                cache.Set(cacheKey, stamp, options.ValidationInterval);
+            else
+                cache.Remove(cacheKey);
+        }
 
         return stamp;
     }

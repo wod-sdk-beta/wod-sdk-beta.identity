@@ -19,5 +19,9 @@ services.AddJwtBearerAuthentication(o => …);     // OnTokenValidated → Fail
 - Claim types come from `IdentityCoreOptions.Claims` (`UserIdClaimType`, `SecurityStampClaimType`).
 - The stored stamp is cached per host for `ValidationInterval`; revocation reaches other hosts within that interval.
   Zero reads the user on every request.
+- A stamp the cache holds passes without a read. One it does not hold (a new rotation, or an old cookie) is judged
+  against one fresh read of the stored stamp, which refreshes the cache, so a cookie issued after any rotation (two-factor
+  enabled, a passkey added) is accepted at once and an old one is refused. `Forget(userId)` drops the cached stamp so
+  the old stamp is refused on this host at once.
 - A principal without a user id (API key, guest) passes; one with an id but no stamp passes unless
   `IsStamplessPrincipalRejected` is set.
