@@ -31,7 +31,7 @@ through Ocharo's own instance with the `Client` BFF. Track: [v0.5](../engineerin
 
 - the members panel (`./admin`) and the console; open sign-up's guest and email-first form (C13); the layout (C14).
 - app access checks, agent tokens, conformance in CI.
-- a built-in BFF session store; until a product registers a shared cache and key ring, its deploys sign people out.
+- a PostgreSQL key-ring store for the BFF (waits for a be sdk ring store); a deployed BFF host without a shared store and a persisted ring now refuses to boot unless `AllowSingleInstanceBffStore` is set.
 - local runtime: arm64 image, HTTPS from a mounted PEM, the compose build, phone sign-in tested with a real bot.
 
 ---

@@ -35,7 +35,7 @@ public sealed class BffSessionPartsTests
     [Fact]
     public async Task Repository_ShouldKeyOnTheSid_AndForgetARemovedSession()
     {
-        var repository = new DistributedCacheBffSessionRepository(new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())));
+        var repository = new DistributedCacheBffSessionRepository(new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())), Options.Create(new IdentityBffOptions { ClientId = "app" }));
         var record = new BffSessionRecord { SessionId = "sid-1", ExpiresAt = DateTimeOffset.UtcNow.AddHours(1), Payload = [1, 2, 3] };
 
         await repository.SaveAsync(record);
@@ -46,6 +46,23 @@ public sealed class BffSessionPartsTests
         found.ExpiresAt.Should().Be(record.ExpiresAt);
         (await repository.FindAsync("sid-1")).Should().BeNull();
         (await repository.FindAsync("sid-2")).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Repository_ShouldKeepTwoAppsSessionsApart_OnOneSharedCache()
+    {
+        var shared = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+        var first = new DistributedCacheBffSessionRepository(shared, Options.Create(new IdentityBffOptions { ClientId = "first-app" }));
+        var second = new DistributedCacheBffSessionRepository(shared, Options.Create(new IdentityBffOptions { ClientId = "second-app" }));
+
+        // SSO hands the same sid to both apps.
+        await first.SaveAsync(new BffSessionRecord { SessionId = "sid-1", ExpiresAt = DateTimeOffset.UtcNow.AddHours(1), Payload = [1] });
+        await second.SaveAsync(new BffSessionRecord { SessionId = "sid-1", ExpiresAt = DateTimeOffset.UtcNow.AddHours(1), Payload = [2] });
+
+        (await first.FindAsync("sid-1"))!.Payload.Should().Equal(1);
+        await second.RemoveAsync("sid-1");
+        (await first.FindAsync("sid-1")).Should().NotBeNull("the other app's sign-out leaves this app's session");
+        (await second.FindAsync("sid-1")).Should().BeNull();
     }
 
     [Fact]

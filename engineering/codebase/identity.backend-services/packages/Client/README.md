@@ -117,7 +117,22 @@ builder.Services.AddDataProtection()
 builder.Services.AddIdentityBff();
 ```
 
-- A deployed boot (`DEPLOY_ENVIRONMENT` set) logs a warning for each one still on its default; it never refuses to boot.
+Or, with PostgreSQL for the sessions and a mounted volume for the ring, one call:
+
+```csharp
+builder.Services.AddIdentityBffStore(connectionString, new DirectoryInfo("/var/lib/ocharo/keys"), "ocharo");   // before AddIdentityBff
+builder.Services.AddIdentityBff();
+```
+
+`AddIdentityBffStore` registers the be sdk PostgreSQL distributed cache (its table comes from the `cache` migration set, so
+run the host's migrate step on deploy) and `AddDataProtection().SetApplicationName(name).PersistKeysToFileSystem(dir)`. The
+directory must survive a deploy and be shared by every replica; for another ring store use the manual form above.
+
+- Sessions are keyed by client id (`identity-bff:{ClientId}:session:{sid}`), so two BFF products on one shared cache keep their own
+  sessions although the instance hands both the same `sid`; a deploy of this version signs everyone in again once.
+- A boot that is not a local run (any environment but `Development`, or `DEPLOY_ENVIRONMENT` set) with either one still on its default refuses to start, naming `AddIdentityBffStore`; set
+  `Identity:Client:AllowSingleInstanceBffStore` to `true` to say the host runs one replica, and it boots with a warning for each (a restart still
+  signs everyone out).
 - Protect the persisted ring at rest (`ProtectKeysWithCertificate`) where the store is shared.
 - API requests answer 401, 403 and 404 RFC 7807 problems with a `code`; page requests are redirected to sign in.
 

@@ -79,6 +79,11 @@ public sealed record IdentityBffOptions
     /// person's claims; each request then reads one more cache key.</summary>
     public string? SignalUrl { get; set; }
 
+    /// <summary>Gets or sets whether a host that is not a local run (not <c>Development</c>, or <c>DEPLOY_ENVIRONMENT</c> set) may boot with the in-memory session cache or an unpersisted
+    /// key ring, because it runs one replica; default <c>false</c>, and then such a host refuses to boot. <c>AddIdentityBffStore</c> is
+    /// the way out for more than one replica; set, the boot still warns, since a restart still signs everyone out.</summary>
+    public bool AllowSingleInstanceBffStore { get; set; }
+
     /// <summary>Gets or sets the handler the BFF's own calls to the instance (discovery, tokens, signal keys) go through, for a test
     /// host; null uses the network.</summary>
     public HttpMessageHandler? BackchannelHttpHandler { get; set; }

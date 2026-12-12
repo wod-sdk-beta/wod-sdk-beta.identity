@@ -45,7 +45,7 @@ public static class IdentityBffServiceCollectionExtensions
     ///   - unsafe API requests of a session need <c>X-Csrf-Token</c>, bound to the session's <c>sid</c>
     ///   - the defaults keep sessions in the in-memory distributed cache and the key ring in the process's own folder, enough
     ///     for a local run only: a deployed host registers a shared <c>IDistributedCache</c> and a persisted key ring, or every
-    ///     restart signs everyone out; a deployed boot (<c>DEPLOY_ENVIRONMENT</c> set) logs a warning for each one missing
+    ///     restart signs everyone out; a boot that is not a local run (not <c>Development</c>, or <c>DEPLOY_ENVIRONMENT</c> set) refuses to start while either is missing
     ///   - with <see cref="IdentityBffOptions.SignalUrl"/>, an ended session ends here and a changed access refreshes the next
     ///     request. That setting may come from configuration, read only once the host runs, so the signal receiver and its
     ///     in-memory event bus register either way: a broker registers before this call

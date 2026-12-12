@@ -30,7 +30,7 @@ public sealed class BffSessionServiceTests
     private readonly FakeTimeProvider _time = new(DateTimeOffset.UtcNow);
     private readonly TokenEndpoint _endpoint = new();
     private readonly RsaSecurityKey _key = new(RSA.Create(2048)) { KeyId = "test-key" };
-    private readonly IBffSessionRepository _repository = new DistributedCacheBffSessionRepository(new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())));
+    private readonly IBffSessionRepository _repository = new DistributedCacheBffSessionRepository(new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())), Options.Create(new IdentityBffOptions { ClientId = "app" }));
 
     [Fact]
     public async Task Start_ShouldKeyTheSessionOnTheSid_AndResolveItByItsReference()
