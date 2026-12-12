@@ -187,19 +187,31 @@ public sealed class SignalSenderTests : IAsyncLifetime
         var tokens = await member.SignInToAppAsync();
         var exchanged = await ExchangeAsync(member, tokens.AccessToken);
 
-        (await ActiveAsync(member, tokens.AccessToken)).Should().BeTrue();
         (await ActiveAsync(member, exchanged)).Should().BeTrue("an exchanged token has no row to look up");
 
         await MemberAsync(organization, memberId, (organizations, org, person) => organizations.ChangeRoleAsync(org, person, OrganizationRoleConstants.Viewer));
-        (await ActiveAsync(member, tokens.AccessToken)).Should().BeFalse("the token still says editor");
-        (await ActiveAsync(member, exchanged)).Should().BeFalse();
+        (await ActiveAsync(member, exchanged)).Should().BeFalse("the token still says editor");
 
         var fresh = await TokenSet.ReadAsync(await member.RefreshAsync(tokens.RefreshToken));
-        (await ActiveAsync(member, fresh.AccessToken)).Should().BeTrue("the refresh carries the new role with no sign-in");
+        var freshExchanged = await ExchangeAsync(member, fresh.AccessToken);
+        (await ActiveAsync(member, freshExchanged)).Should().BeTrue("the refresh carries the new role with no sign-in");
 
         var sid = (await member.ValidateAsync(fresh.AccessToken, OidcHost.Audience)).GetClaim("sid").Value;
         (await member.Http.DeleteAsync($"/api/account/manage/sessions/{sid}")).StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await ActiveAsync(member, fresh.AccessToken)).Should().BeFalse("the session ended");
+        (await ActiveAsync(member, freshExchanged)).Should().BeFalse("the session ended");
+    }
+
+    [Fact]
+    public async Task Introspection_ShouldAnswerOnlyAboutAnAccessTokenThatConcernsTheAskingClient()
+    {
+        using var client = _server.CreateClient();
+        await client.SignUpAndSignInAsync($"party-{Guid.NewGuid():N}@example.test", Password);
+        var tokens = await client.SignInToAppAsync();
+        var exchanged = await ExchangeAsync(client, tokens.AccessToken);
+
+        (await ActiveAsync(client, exchanged)).Should().BeTrue("the token names the resource this client answers for");
+        (await ActiveAsync(client, tokens.AccessToken)).Should().BeFalse("another app's access token names neither this client nor its resources");
+        (await ActiveAsync(client, tokens.RefreshToken, "refresh_token")).Should().BeFalse("a refresh token is never read out");
     }
 
     [Fact]
@@ -285,12 +297,12 @@ public sealed class SignalSenderTests : IAsyncLifetime
         return body.RootElement.GetProperty("access_token").GetString()!;
     }
 
-    private static async Task<bool> ActiveAsync(OidcTestClient client, string token)
+    private static async Task<bool> ActiveAsync(OidcTestClient client, string token, string hint = "access_token")
     {
         using var response = await client.Http.PostAsync("/connect/introspect", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["token"] = token,
-            ["token_type_hint"] = "access_token",
+            ["token_type_hint"] = hint,
             ["client_id"] = Reader,
             ["client_secret"] = ReaderSecret,
         }));

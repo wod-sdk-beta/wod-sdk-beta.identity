@@ -116,7 +116,7 @@ app.MapIdentitySignals("/signals/identity");
 - For a named dangerous action, offline verification isn't enough: `policy.RequireLiveToken()` asks Identity through
   `POST /connect/introspect` (RFC 7662) on that request.
 - Identity answers `active: false` once the session ended, or the person's membership or role in the token's organization differs.
-- A client may introspect with `CanIntrospect` set; it authenticates as at the token endpoint.
+- A client may introspect with `CanIntrospect` set; it authenticates as at the token endpoint. It is answered only for an access token it presented or one naming its `Audience` or a `Resources` URI as `aud`; a refresh token and any other app's token read `active: false`.
 - Apply it only to named actions; every other request stays offline.
 
 ## Limits
