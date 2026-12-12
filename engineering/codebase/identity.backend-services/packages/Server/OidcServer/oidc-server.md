@@ -123,6 +123,8 @@ registration found, and its answer never carries Telegram's error text.
 
 Spec, claims and refusals: [service tokens](../../../../../../product/features/service-tokens.md). `OidcServiceTokenGrants` serves both grants.
 
+- A route that answers those tokens registers one policy with `AddServiceTokenRoute(section, scope, policy, extend?)`: it binds the section's `Audience`, adds the audience to the accepted ones, and builds the policy from `ServiceTokenRequirement(scope, audience)`, whose audience is required: the scope, the audience, a `client_id` the `sub` repeats, and neither `sid` nor `act` (never a person's token, nor one acting for a person). A section with no `Audience` makes a policy that admits no token. The token validation is registered once for every such route, without entry validation (service tokens get no token entry); `extend` adds the route's own requirements, and `ServiceTokenProblem.Of(status, detail, code)` is the one problem shape (`identityCode`). The instance's notices, members and account deletion routes, and a product's Identity-served route, use it.
+
 - `Identity:Server:Resources` is the registry: a name, the URI that becomes the only `aud`, the `{service}.{action}` scopes (or `{service}.{area}.{action}`, such as `identity.notices.send`)
   and an optional permission namespace. OpenIddict validates `resource` and the client's permission; `aud` comes from here.
 - A client names what it may do: `Grants`, `Resources` (as itself), `ExchangeResources` (for a person), `Scopes`, and

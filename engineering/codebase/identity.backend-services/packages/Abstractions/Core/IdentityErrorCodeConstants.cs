@@ -3,6 +3,9 @@ namespace WoD.Sdk.Beta.Be.Identity.Core;
 /// <summary>Holds the stable codes the identity slices return as <c>IdentityError.Code</c>; their ru and uz texts are <see cref="IdentityErrorTextConstants"/>.</summary>
 public static class IdentityErrorCodeConstants
 {
+    /// <summary>The problem extension, and error metadata key, that carries a code on the HTTP mirror's service routes (notices, members, account deletion).</summary>
+    public const string ProblemCodeKey = "identityCode";
+
     /// <summary>A user was created without a user name.</summary>
     public const string UserNameRequired = "UserNameRequired";
 
@@ -212,4 +215,10 @@ public static class IdentityErrorCodeConstants
 
     /// <summary>No Telegram account change of the person's confirmed phone number is waiting for approval.</summary>
     public const string TelegramChangeNotFound = "TelegramChangeNotFound";
+
+    /// <summary>The service account deletion found no such person for the caller's product: the person never authorized one of its clients, or does not exist.</summary>
+    public const string PersonNotFound = "PersonNotFound";
+
+    /// <summary>The service account deletion refused a person who holds an organization role or a console permission.</summary>
+    public const string PersonHoldsAccess = "PersonHoldsAccess";
 }
