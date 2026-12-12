@@ -32,6 +32,11 @@ public sealed class EfUserRepository : IUserRepository
             _context.ChangeTracker.Clear();
             throw new DuplicatePhoneException();
         }
+        catch (DbUpdateException exception) when (DuplicateUserNameException.IsViolation(exception))
+        {
+            _context.ChangeTracker.Clear();
+            throw new DuplicateUserNameException();
+        }
     }
 
     private DbSet<IdentityUserEntity> Users => _context.Set<IdentityUserEntity>();

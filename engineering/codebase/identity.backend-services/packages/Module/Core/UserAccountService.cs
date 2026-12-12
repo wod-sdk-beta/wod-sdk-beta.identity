@@ -27,7 +27,8 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// stamp security/concurrency, enforce unique user name (and email when required), then persist. A user name over
     /// <see cref="UserNameMaxLength"/> characters or an email that is no plain address of at most
     /// <see cref="EmailMaxLength"/> characters is refused before anything persists. A phone number another live account
-    /// already holds confirmed (a parallel first sign-up won it) answers <see cref="IdentityErrorCodeConstants.DuplicatePhone"/>.
+    /// already holds confirmed (a parallel first sign-up won it) answers <see cref="IdentityErrorCodeConstants.DuplicatePhone"/>;
+    /// a user name another account takes after the check answers <see cref="IdentityErrorCodeConstants.DuplicateUserName"/>.
     /// </summary>
     /// <param name="user">The user to create.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -62,6 +63,10 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
         {
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicatePhone, "The phone number belongs to another account.");
         }
+        catch (DuplicateUserNameException)
+        {
+            return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicateUserName, $"User name '{user.UserName}' is already taken.", IdentityUserExtensions.Param("UserName", user.UserName));
+        }
 
         return IdentityResult.Success;
     }
@@ -80,6 +85,10 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
         catch (DuplicatePhoneException)
         {
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicatePhone, "The phone number belongs to another account.");
+        }
+        catch (DuplicateUserNameException)
+        {
+            return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicateUserName, $"User name '{user.UserName}' is already taken.", IdentityUserExtensions.Param("UserName", user.UserName));
         }
 
         return IdentityResult.Success;

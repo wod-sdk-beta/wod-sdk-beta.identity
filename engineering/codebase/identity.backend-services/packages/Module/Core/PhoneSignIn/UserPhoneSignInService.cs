@@ -139,7 +139,8 @@ public sealed class UserPhoneSignInService(
     /// <see cref="PhoneSignInStatus.SignUpClosed"/>. A locked-out person answers <see cref="PhoneSignInStatus.LockedOut"/>
     /// before the code is checked, so it is not spent. A code that is not the number's own may be one a trusted contact of
     /// the person received for them (<c>phone-sign-in/send</c> with a <c>targetId</c>); the result then names the contact.
-    /// A number whose own code ran out of tries or failure budget tries no contact's.
+    /// A number whose own code ran out of tries or failure budget tries no contact's. A parallel first sign-in of the
+    /// same number that created the person first wins; this one signs in as that person.
     /// </summary>
     /// <param name="phoneNumber">The number as typed.</param>
     /// <param name="code">The code the bot sent.</param>
@@ -178,22 +179,34 @@ public sealed class UserPhoneSignInService(
         if (!isSignUpAllowed)
             return PhoneSignInResult.Of(PhoneSignInStatus.SignUpClosed, phone);
 
-        var created = await CreateAsync(phone, phone, cancellationToken)
-            ?? await CreateAsync(phone, "phone-" + Guid.NewGuid().ToString("N"), cancellationToken)
+        var (created, isPhoneTaken) = await CreateAsync(phone, phone, cancellationToken);
+        if (created is null && !isPhoneTaken)
+            (created, _) = await CreateAsync(phone, "phone-" + Guid.NewGuid().ToString("N"), cancellationToken);
+        if (created is not null)
+            return new PhoneSignInResult { Status = PhoneSignInStatus.Verified, PhoneNumber = phone, User = created, IsUserCreated = true };
+
+        // A parallel first sign-in of this number committed between the lookup and the create; its person is the holder.
+        var winner = await users.FindByConfirmedPhoneNumberAsync(phone, cancellationToken)
             ?? throw new InvalidOperationException("The first phone sign-in could not create the person.");
-        return new PhoneSignInResult { Status = PhoneSignInStatus.Verified, PhoneNumber = phone, User = created, IsUserCreated = true };
+        return new PhoneSignInResult { Status = PhoneSignInStatus.Verified, PhoneNumber = phone, User = winner };
     }
 
-    /// <summary>Creates a person holding <paramref name="phone"/> confirmed under <paramref name="userName"/>; null when the name is taken.</summary>
-    private async Task<IdentityUserEntity?> CreateAsync(string phone, string userName, CancellationToken cancellationToken)
+    /// <summary>
+    /// Creates a person holding <paramref name="phone"/> confirmed under <paramref name="userName"/>: the person, or none
+    /// when the name is taken, or none and <c>IsPhoneTaken</c> when another live account holds the number confirmed.
+    /// </summary>
+    private async Task<(IdentityUserEntity? Created, bool IsPhoneTaken)> CreateAsync(string phone, string userName, CancellationToken cancellationToken)
     {
         var user = new IdentityUserEntity { UserName = userName, PhoneNumber = phone, IsPhoneNumberConfirmed = true };
         var result = await accounts.CreateAsync(user, cancellationToken);
         if (result.IsSuccess)
-            return user;
+            return (user, false);
 
-        return result.Errors.Any(error => error.Code == IdentityErrorCodeConstants.DuplicateUserName)
-            ? null
-            : throw new InvalidOperationException(result.Errors[0].Description);
+        if (result.Errors.Any(error => error.Code == IdentityErrorCodeConstants.DuplicateUserName))
+            return (null, false);
+        if (result.Errors.Any(error => error.Code == IdentityErrorCodeConstants.DuplicatePhone))
+            return (null, true);
+
+        throw new InvalidOperationException(result.Errors[0].Description);
     }
 }

@@ -56,6 +56,8 @@ The account's own code on a browser it hasn't used waits for a contact's press: 
   request carries a pending invitation's `invitationToken`; else `403` (`SignUpClosed`) and the refusal is logged. With
   a token the person, new or known, joins its organization with its role; one naming another number answers `403`
   (`InvitationIdentifierMismatch`) before the code is spent.
+- A parallel first sign-in of the same number resolves to the winner: the one that created the person first keeps
+  `IsUserCreated`, a loser whose code was valid signs in as that person, and one live account holds the number.
 - A bearer sign-in on a cookie-only host answers `400` (`BearerSignInUnsupported`) before the code is spent.
 - A hosted instance reads the bot by webhook and registers it with Telegram at start; a local run sets
   `Identity:Telegram:UpdateMode` to `Polling` with a dev bot of its own; the runtime has no fake bot. Update modes, registration and the `409` a hosted bot answers to polling: `Module/Telegram/telegram.md`.
