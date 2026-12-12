@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="WoD.Sdk.Beta.Be" />
-    <ProjectReference Include="../../packages/Abstractions/WoD.Sdk.Beta.Be.Identity.Abstractions.csproj" />
-  </ItemGroup>
-</Project>

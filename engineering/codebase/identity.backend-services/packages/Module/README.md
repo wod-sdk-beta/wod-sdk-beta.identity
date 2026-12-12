@@ -11,6 +11,7 @@ Form 1 of Identity: user accounts in the consumer's process, over the consumer's
 - OTP with email, SMS, Telegram, Telegram Gateway and WhatsApp channels; TOTP; WebAuthn; Argon2 hashing
 - app notices through the instance's Telegram bot (`AddAppNotices`, the in-process `IAppNoticeBroker`; `Notices/notices.md`)
 - organization members for services (the in-process `IMemberBroker`, registered by `AddOrganizations`; `Members/members.md`)
+- service account deletion for a product's deletion client (`AddServiceAccountDeletion`, `ServiceAccountDeletionService`; `AccountDeletion/account-deletion.md`); it takes `OpenIddict.Abstractions` and needs the Server's stores
 - the ru/uz texts of the identity error codes, contributed to error translation by `AddUserAccounts`
 - `AdminCommand`, the host verb `admin create`: the instance admin, once per instance, idempotent, one `admin-result`
   line (`Core/Admin/admin.md`)

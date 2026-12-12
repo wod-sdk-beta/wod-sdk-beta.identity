@@ -2,21 +2,17 @@
 
   <!--
     The deployable Identity service: hosts the Form 1 module and adds only hosting, the HTTP mirror of the contract and
-    the hosted pages. It takes the domain's own packages by ProjectReference, never by a published version: Module (the
-    store it serves), Server (the OIDC provider role, not built yet), Providers (upstream sign-in) and Client.
+    the hosted pages, as slices of this project (console, status, app notices, members, account deletion). It takes the
+    domain's own packages by ProjectReference, never by a published version: Module (the store it serves) and Server
+    (the OIDC provider and the service-token routes). Providers (upstream sign-in) and Client (the BFF) are not used here.
   -->
   <ItemGroup>
     <PackageReference Include="WoD.Sdk.Beta.Be" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Identity.Persistence/Identity.Persistence.csproj" />
-    <ProjectReference Include="../Identity.Infrastructure/Identity.Infrastructure.csproj" />
-    <ProjectReference Include="../Identity.Application/Identity.Application.csproj" />
     <ProjectReference Include="..\..\packages\Module\WoD.Sdk.Beta.Be.Identity.Module.csproj" />
     <ProjectReference Include="..\..\packages\Server\WoD.Sdk.Beta.Be.Identity.Server.csproj" />
-    <ProjectReference Include="..\..\packages\Providers\WoD.Sdk.Beta.Be.Identity.Providers.csproj" />
-    <ProjectReference Include="..\..\packages\Client\WoD.Sdk.Beta.Be.Identity.Client.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

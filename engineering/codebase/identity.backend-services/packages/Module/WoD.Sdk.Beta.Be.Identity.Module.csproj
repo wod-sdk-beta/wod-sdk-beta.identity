@@ -6,7 +6,7 @@
     organizations, sessions, the sign-in log, email sign-in, personal data, the account endpoints), OTP and its five
     channels, TOTP, WebAuthn and Argon2. The Module owns its PostgreSQL schema: IdentityDbContext maps it, OpenIddict's
     four OIDC tables and the Data Protection key table included (OpenIddict's entity classes come from
-    OpenIddict.EntityFrameworkCore.Models, which has no dependencies), and embedded
+    OpenIddict.EntityFrameworkCore.Models, which has no dependencies; the service account deletion takes OpenIddict.Abstractions for the grant managers), and embedded
     Migrations/Postgres/NNN-name/{Apply,Rollback}.sql create it as the be sdk migration set "identity".
   -->
   <PropertyGroup>
@@ -19,6 +19,7 @@
     <PackageReference Include="WoD.Sdk.Beta.Be" />
     <PackageReference Include="Fido2.AspNet" />
     <PackageReference Include="Konscious.Security.Cryptography.Argon2" />
+    <PackageReference Include="OpenIddict.Abstractions" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore.Models" />
     <PackageReference Include="Otp.NET" />
     <PackageReference Include="SkiaSharp" />

@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\service\Identity.Api\Identity.Api.csproj" />
+    <ProjectReference Include="..\..\packages\Client\WoD.Sdk.Beta.Be.Identity.Client.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -11,7 +11,7 @@
 ```
 product Domain / Application ──► Abstractions (the contract)
 product composition root ──► Module (Form 1)  or  Client (Forms 2/3)
-service/Identity.Api ──► Module + Server + Providers (ProjectReference) + HTTP mirror + hosted pages (apps/web)
+service/Identity.Api ──► Module + Server (ProjectReference) + HTTP mirror + hosted pages (apps/web)
 Client ──OIDC + HTTP──► service/Identity.Api ──► Module ──► the instance's database
 ```
 
@@ -46,7 +46,7 @@ flowchart BT
     AU["Identity.Auth<br/>cookies · API keys · JWT · guest · current user · session facade"]
     MO["Identity.Module<br/>store · slices · SQL migrations · OIDC tables · OTP · passkeys"]
     CL["Identity.Client<br/>OIDC client · HTTP brokers · receivers"]
-    PR["Identity.Providers<br/>17 OAuth providers"]
+    PR["Identity.Providers<br/>generic OAuth + 4 providers"]
     SV["Identity.Server<br/>OpenIddict · pass-through endpoints · client registry · keys · JWKS"]
     TE["Identity.Testing"]
     SVC["service · not packed"]
@@ -82,7 +82,7 @@ flowchart BT
 
 - core and the kernel never reference an Identity package; another domain references `Identity.Abstractions` only.
 - a Form 3 product pulls none of OpenIddict, Fido2, Otp.NET, Argon2, Telegram.Bot or the OAuth set; a Form 1 product
-  pulls only OpenIddict's dependency-free entity classes, for the OIDC tables its schema carries.
+  pulls only OpenIddict's dependency-free entity classes, for the OIDC tables its schema carries, and its abstractions, for the service account deletion's grant managers.
 - every package exists: the moved code fills `Auth`, `Module`, `Client` and `Providers`, `Server` carries the OIDC
   provider, and `Testing` holds the fake token issuer; its broker fakes wait for the contract's brokers.
 
@@ -90,7 +90,7 @@ flowchart BT
 
 ## Service
 
-- hosts the Module with the Server and Providers; it adds hosting, the HTTP mirror of the contract, the hosted pages
+- hosts the Module with the Server; it adds hosting, the HTTP mirror of the contract, the hosted pages
   and the admin console, and nothing else.
 - the OIDC provider: `AddOidcServer` on the Module's builder turns the instance's store into an OpenID Connect provider
   (OpenIddict 7.7.2, its EF Core stores on `IdentityDbContext`): code + PKCE S256, rotating refresh tokens with an

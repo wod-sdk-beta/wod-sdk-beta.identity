@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <ProjectReference Include="../Identity.Application/Identity.Application.csproj" />
-    <ProjectReference Include="../../packages/Module/WoD.Sdk.Beta.Be.Identity.Module.csproj" />
-  </ItemGroup>
-</Project>

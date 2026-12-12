@@ -160,8 +160,9 @@ registered. Sign-in by phone maps apart, with `MapPhoneSignInEndpoints`.
 one entry per deletion client under `Identity:AccountDeletion:Clients:{deletionClientId}:ProductClientIds`, the sign-in
 clients its product owns; a boot with an audience and no entry, an entry with a blank product client, or entries without an
 audience refuses to start. Register each deletion client as a confidential client for client credentials with the dedicated
-HTTPS resource as its audience and the `accounts.delete` scope. The route checks the issuer, audience, active token entry,
-scope, and exact client identity; a client not listed under `Clients` answers `403`.
+HTTPS resource as its audience and the `accounts.delete` scope. The route checks the issuer, the audience (it must be
+`Identity:AccountDeletion:Audience`), the scope, and the exact client identity (a service token: the token's `sub` is its
+`client_id`, with no `sid` or `act`); a client not listed under `Clients` answers `403`.
 
 A deletion client reaches only its own product's people, so a leaked deletion secret erases no other product's person:
 

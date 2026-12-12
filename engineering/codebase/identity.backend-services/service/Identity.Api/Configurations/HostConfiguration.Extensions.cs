@@ -1,8 +1,3 @@
-using Identity.Application.Console.Queries;
-using Identity.Infrastructure.Console.QueryHandlers;
-using WoD.Sdk.Beta.Be.Foundation.Validation;
-using WoD.Sdk.Beta.Be.Mediator;
-using WoD.Sdk.Beta.Be.Mediator.Validation;
 using Identity.Api.Console.Authorization;
 using Identity.Api.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -31,7 +26,6 @@ using WoD.Sdk.Beta.Be.Identity.DataProtection;
 using WoD.Sdk.Beta.Be.Identity.OidcServer;
 using WoD.Sdk.Beta.Be.Identity.Otp.Email;
 using WoD.Sdk.Beta.Be.Observability.HealthChecks;
-using WoD.Sdk.Beta.Be.Web.Json;
 
 namespace Identity.Api.Configurations;
 
@@ -215,17 +209,6 @@ public static partial class HostConfiguration
         app.MapGroup(OrganizationsPath).MapOrganizationEndpoints();
         app.MapOidcServerEndpoints();
         return app;
-    }
-
-    /// <summary>Registers controllers on the SDK wire contract.</summary>
-    private static WebApplicationBuilder AddControllers(this WebApplicationBuilder builder)
-    {
-        builder.Services
-            .AddMediator(typeof(GetConsoleSessionQueryHandler).Assembly)
-            .AddFluentValidatorsFromAssemblies(typeof(GetConsoleSessionQuery).Assembly)
-            .AddMediatorValidatingInterceptor();
-        builder.Services.AddControllersWithSdkJson();
-        return builder;
     }
 
     /// <summary>Applies the identity schema on a local run, or verifies its level read-only on a deployed boot.</summary>

@@ -1,3 +1,8 @@
+using Identity.Api.AccountDeletion;
+using Identity.Api.AppNotices;
+using Identity.Api.Console;
+using Identity.Api.Members;
+using Identity.Api.Status;
 using WoD.Sdk.Beta.Be.Meta;
 
 namespace Identity.Api.Configurations;
@@ -28,7 +33,7 @@ public static partial class HostConfiguration
             .AddMemberRoute()
             .AddPhoneSignInByTelegram()
             .AddSignInSession()
-            .AddControllers();
+            .AddConsoleRoute();
     }
 
     /// <summary>Runs startup tasks, then configures middleware and endpoints.</summary>
@@ -50,7 +55,8 @@ public static partial class HostConfiguration
         app.MapAppNotices();
         app.MapMembers();
         app.MapPhoneSignInByTelegram();
-        app.MapControllers();
+        app.MapConsole();
+        app.MapSystemStatus();
 
         return app;
     }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using WoD.Sdk.Beta.Be.Identity.Core;
@@ -124,6 +125,38 @@ public sealed class ConsoleAndMethodsApiTests
         refused.StatusCode.Should().Be(status);
         (await AccountHost.ProblemAsync(refused)).GetProperty("identityCode").GetString().Should().Be(code);
         (await AccountHost.DataAsync(await client.GetAsync(Console))).GetProperty("organizations").GetArrayLength().Should().Be(1, "a refusal creates nothing");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("null")]
+    [InlineData("{\"name\": ")]
+    [InlineData("{\"name\":\"Ocharo\",\"slug\":\"ocharo\",\"id\":\"not-a-uuid\"}")]
+    public async Task CreateOrganization_ShouldAnswerAValidationProblem400_ToAnEmptyOrMalformedBody(string body)
+    {
+        await using var host = new AccountHost();
+        using var client = await SignInWithRoleAsync(host, "lola@example.test", InstanceRoleConstants.Admin);
+
+        using var refused = await client.PostAsync(Organizations, new StringContent(body, Encoding.UTF8, "application/json"));
+
+        refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        refused.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+        var problem = await AccountHost.ProblemAsync(refused);
+        problem.GetProperty("status").GetInt32().Should().Be(400);
+        problem.GetProperty("title").GetString().Should().Be("One or more validation errors occurred.", "the body is refused as the controller's model validation refused it");
+        problem.GetProperty("errors").EnumerateObject().Should().NotBeEmpty("a validation problem names what failed");
+        (await AccountHost.DataAsync(await client.GetAsync(Console))).GetProperty("organizations").GetArrayLength().Should().Be(0, "a refusal creates nothing");
+    }
+
+    [Fact]
+    public async Task CreateOrganization_ShouldAnswer415_ToABodyThatIsNotJson()
+    {
+        await using var host = new AccountHost();
+        using var client = await SignInWithRoleAsync(host, "lola@example.test", InstanceRoleConstants.Admin);
+
+        using var refused = await client.PostAsync(Organizations, new StringContent("name=Ocharo", Encoding.UTF8, "text/plain"));
+
+        refused.StatusCode.Should().Be(HttpStatusCode.UnsupportedMediaType);
     }
 
     [Theory]

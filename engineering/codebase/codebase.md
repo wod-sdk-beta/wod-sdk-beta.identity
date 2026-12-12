@@ -27,7 +27,7 @@ The code lives in `identity.backend-services/` (.NET) and `identity.frontend-ser
   at `/api/account` (bearer sign-in refused: its tokens come from the OIDC server), the bot's webhook at
   `/api/telegram/webhook`, app notices at `/api/identity/v1/notices` for client-credentials tokens with
   `identity.notices.send`, organization members at `/api/identity/v1/organizations/{id}/members` for tokens with
-  `identity.members.read`, and the OIDC endpoints (`/connect/*`, `/.well-known/*`); `SystemController`; and the pages in
+  `identity.members.read`, and the OIDC endpoints (`/connect/*`, `/.well-known/*`); the console's session and organization creation at `/api/console`, `GET /api/system/status`, all minimal APIs in per-slice folders of `Identity.Api` (the old Application, Infrastructure and Persistence projects are folded in); and the pages in
   `wwwroot/` (filled by the `BuildSpa` target; `-p:BuildSpa=false` skips it). A local boot applies the set; a deployed boot only verifies it;
   `dotnet Identity.Api.dll migrate` applies it as the deploy step and exits `0` applied or current, `1` refused, `2` a
   script failed. `dotnet Identity.Api.dll keys generate --role signing|encryption|data-protection` prints one PEM
