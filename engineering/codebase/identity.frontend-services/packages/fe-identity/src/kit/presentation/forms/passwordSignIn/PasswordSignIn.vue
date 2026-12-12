@@ -122,7 +122,7 @@ async function completeSecondFactor(factor: SecondFactor, signal: AbortSignal) {
       },
       { clientId: props.clientId, signal },
     );
-    if (completed.ok) signedIn(null);
+    if (completed.ok) signedIn(completed.value);
     return completed;
   }
   const repeated = await client.signIn({ ...request, ...method, ...factor }, { clientId: props.clientId, signal });

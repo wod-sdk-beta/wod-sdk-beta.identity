@@ -92,11 +92,28 @@ describe('account client', () => {
       { clientId: 'desk' },
     );
 
-    expect(result).toEqual({ ok: true, value: undefined });
+    expect(result.ok).toBe(true);
     expect(received[0]?.url.toString()).toBe(
       `${serviceUrl}/api/account/sign-in/two-factor?useCookies=true&clientId=desk`,
     );
     expect(received[0]?.body).toEqual({ userId: 'u1', ticket: 'tk', twoFactorCode: '123456', isPersistent: true });
+  });
+
+  it('signInWithSecondFactor answers the password change a 200 carries', async () => {
+    const required = { isPasswordChangeRequired: true, confirmation: 'Code', ticket: 'tk-change' };
+    const { client } = fakeAccountApi({ 'POST /sign-in/two-factor': () => Response.json({ data: required }) });
+
+    const result = await client.signInWithSecondFactor({ userId: 'u1', ticket: 'tk', twoFactorCode: '123456' });
+
+    expect(result).toEqual({ ok: true, value: required });
+  });
+
+  it('signInWithSecondFactor answers null on 204', async () => {
+    const { client } = fakeAccountApi({ 'POST /sign-in/two-factor': noContent });
+
+    const result = await client.signInWithSecondFactor({ userId: 'u1', ticket: 'tk', twoFactorCode: '123456' });
+
+    expect(result).toEqual({ ok: true, value: null });
   });
 
   it("reads a refusal's identity code and second-factor challenge", async () => {

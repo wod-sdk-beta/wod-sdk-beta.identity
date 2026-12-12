@@ -192,6 +192,32 @@ describe('password sign-in', () => {
     expect(wrapper.emitted('signedIn')).toEqual([[]]);
   });
 
+  it('emits passwordChangeRequired when the ticket step answers the change', async () => {
+    const required = { isPasswordChangeRequired: true, confirmation: 'None', ticket: 'tk-change' };
+    const { client } = fakeAccountApi({
+      'POST /sign-in': () =>
+        problem(401, 'Enter your two-factor code.', {
+          identityCode: 'TwoFactorRequired',
+          twoFactorMethod: 'authenticator',
+          userId: 'u1',
+          twoFactorTicket: 'tk-2fa',
+        }),
+      'POST /sign-in/two-factor': () => Response.json({ data: required }),
+    });
+    const wrapper = render(PasswordSignIn, { props: { client } });
+
+    await wrapper.get('input[name="identifier"]').setValue('ann@example.test');
+    await wrapper.get('input[name="password"]').setValue('old-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    await wrapper.get('input[name="twoFactorCode"]').setValue('123456');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.emitted('passwordChangeRequired')).toEqual([[required]]);
+    expect(wrapper.emitted('signedIn')).toBeUndefined();
+  });
+
   it('goes back to the password from the second factor on request', async () => {
     const { client } = fakeAccountApi({
       'POST /sign-in': () => problem(401, 'Enter your two-factor code.', { identityCode: 'TwoFactorRequired' }),

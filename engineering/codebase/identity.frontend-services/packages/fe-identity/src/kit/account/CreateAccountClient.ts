@@ -143,11 +143,14 @@ export interface AccountClient {
     request: SignInApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<PasswordChangeRequiredDto | null, ApiFailure>>;
-  /** Completes a sign-in whose `TwoFactorRequired` challenge carried a ticket, and sets the session cookie. */
+  /**
+   * Completes a sign-in whose `TwoFactorRequired` challenge carried a ticket: `null` once the session cookie is set,
+   * or the ticket of the password change a rule-breaking password still owes, which sets no session.
+   */
   signInWithSecondFactor(
     request: TwoFactorSignInApiRequest,
     options?: AccountSignInOptions,
-  ): Promise<Result<void, ApiFailure>>;
+  ): Promise<Result<PasswordChangeRequiredDto | null, ApiFailure>>;
   /** Confirms an email with the emailed token. */
   confirmEmail(request: ConfirmEmailApiRequest, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Sends the confirmation email again; succeeds whether or not the account exists. */
@@ -838,13 +841,15 @@ export function createAccountClient(options: AccountClientOptions = {}): Account
       });
       return answered.ok ? decodeSignedIn(answered.value) : answered;
     },
-    signInWithSecondFactor: (request, { clientId, signal } = {}) =>
-      client.post(AccountRouteConstants.signInTwoFactor, {
+    async signInWithSecondFactor(request, { clientId, signal } = {}) {
+      const answered = await client.post(AccountRouteConstants.signInTwoFactor, {
         query: signInQuery(clientId),
         body: request,
-        response: 'empty',
+        response: 'text',
         signal,
-      }),
+      });
+      return answered.ok ? decodeSignedIn(answered.value) : answered;
+    },
     confirmEmail: (request, signal) =>
       client.get(AccountRouteConstants.confirmEmail, { query: { ...request }, response: 'empty', signal }),
     resendConfirmationEmail: (request, signal) => send(AccountRouteConstants.resendConfirmationEmail, request, signal),
