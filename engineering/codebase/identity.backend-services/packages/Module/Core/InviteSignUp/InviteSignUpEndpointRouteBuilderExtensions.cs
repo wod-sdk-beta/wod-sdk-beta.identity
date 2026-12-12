@@ -1,7 +1,4 @@
 using System.Globalization;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
@@ -15,9 +12,11 @@ using WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn.Completion;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 using WoD.Sdk.Beta.Be.Web.Contracts;
+using FromServicesAttribute = Microsoft.AspNetCore.Mvc.FromServicesAttribute;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 
@@ -67,10 +66,15 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         return endpoints;
     }
 
-    private static async Task<IResult> StartAsync(string token, string? clientId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> StartAsync(
+        string token,
+        string? clientId,
+        [FromServices] InviteSignUpService signUps,
+        [FromServices] IOptionsMonitor<ProfilePictureOptions> pictures,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
-        var services = http.RequestServices;
-        var rules = services.GetRequiredService<IOptionsMonitor<ProfilePictureOptions>>().CurrentValue;
+        var rules = pictures.CurrentValue;
         if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
             limit.MaxRequestBodySize = rules.MaxUploadBytes + FormOverheadBytes;
 
@@ -100,7 +104,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
                 picture = file.Length > rules.MaxUploadBytes ? new byte[rules.MaxUploadBytes + 1] : await ReadAsync(file, cancellationToken);
         }
 
-        var started = await services.GetRequiredService<InviteSignUpService>().StartAsync(
+        var started = await signUps.StartAsync(
             new InviteSignUpStartRequest
             {
                 Token = token,
@@ -137,13 +141,19 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         }
     }
 
-    private static async Task<IResult> StatusAsync(string? clientId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> StatusAsync(
+        string? clientId,
+        [FromServices] InviteSignUpService signUps,
+        [FromServices] SignInService signIn,
+        [FromServices] SignInCompletion completion,
+        [FromServices] DeviceConfirmationService? devices,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
         if (!TryReadCookie(http, out var signUpId, out var secret))
             throw NotFound().ToException();
 
-        var services = http.RequestServices;
-        var poll = await services.GetRequiredService<InviteSignUpService>().PollAsync(signUpId, secret, cancellationToken);
+        var poll = await signUps.PollAsync(signUpId, secret, cancellationToken);
         var isSignedIn = http.User.Identity?.IsAuthenticated == true;
         switch (poll.State)
         {
@@ -154,8 +164,16 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
                 return Status("pending");
             // A bot share doesn't stand in for a contact's press: a known person on a new device signs in by code.
             case InviteSignUpState.Completed when poll.SignInAs is { } person:
-                if (!await IsNewDeviceAsync(person, http, cancellationToken))
-                    isSignedIn = await SignInAsync(person, clientId ?? poll.ClientId, http, cancellationToken);
+                if (!await IsNewDeviceAsync(person, devices, http, cancellationToken))
+                {
+                    var context = new SignInContext { ClientId = clientId ?? poll.ClientId };
+                    var result = await JudgeAsync(person, context, signIn, cancellationToken);
+
+                    // A poll is a GET and sends nothing: a person who needs a second factor signs in themselves.
+                    if (result.Status != SignInStatus.RequiresTwoFactor)
+                        isSignedIn = (await CompleteAsync(result, person, context, isPersistent: false, failedError: null, completion, http, cancellationToken)).IsSessionStarted;
+                }
+
                 break;
         }
 
@@ -168,12 +186,19 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         };
     }
 
-    private static async Task<IResult> VerifyAsync(InviteSignUpVerifyApiRequest request, string? clientId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> VerifyAsync(
+        InviteSignUpVerifyApiRequest request,
+        string? clientId,
+        [FromServices] InviteSignUpService signUps,
+        [FromServices] SignInService signIn,
+        [FromServices] SignInCompletion completion,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
         if (!TryReadCookie(http, out var signUpId, out var secret))
             throw NotFound().ToException();
 
-        var verified = await http.RequestServices.GetRequiredService<InviteSignUpService>().VerifyThroughContactAsync(signUpId, secret, request.Code, cancellationToken);
+        var verified = await signUps.VerifyThroughContactAsync(signUpId, secret, request.Code, cancellationToken);
         switch (verified.Status)
         {
             case InviteSignUpVerifyStatus.InvalidCode:
@@ -189,52 +214,40 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         }
 
         http.Response.Cookies.Delete(CookieName, new CookieOptions { Secure = true, Path = "/" });
-        var isSignedIn = await SignInAsync(verified.SignInAs!, clientId ?? verified.ClientId, http, cancellationToken, verified.TrustedContactUserId, request.IsPersistent);
-        if (isSignedIn
-            && verified.TrustedContactUserId is { } contactId
-            && http.RequestServices.GetService<DeviceConfirmationService>() is { IsEnabled: true } devices)
-        {
-            await devices.RememberThroughContactAsync(verified.SignInAs!.Id, contactId, DeviceCookie.Ensure(http, isCookieClient: true), cancellationToken);
-        }
-
-        return isSignedIn
-            ? Results.NoContent()
-            : throw IdentityErrors.Of(AppErrorType.Unauthorized, "The account was created; sign in to continue.", IdentityErrorCodeConstants.SignInFailed).ToException();
+        var context = new SignInContext { ClientId = clientId ?? verified.ClientId, TrustedContactUserId = verified.TrustedContactUserId };
+        var result = await JudgeAsync(verified.SignInAs!, context, signIn, cancellationToken);
+        var outcome = await CompleteAsync(result, verified.SignInAs!, context, request.IsPersistent, AccountCreatedError(), completion, http, cancellationToken);
+        return outcome.ToResult(http);
     }
 
     /// <summary>Whether <paramref name="person"/> has a contact who would have to answer for this browser.</summary>
-    private static async Task<bool> IsNewDeviceAsync(IdentityUserEntity person, HttpContext http, CancellationToken cancellationToken)
-        => http.RequestServices.GetService<DeviceConfirmationService>() is { IsEnabled: true } devices
-            && await devices.IsConfirmationNeededAsync(person, DeviceCookie.Ensure(http, isCookieClient: true), cancellationToken);
+    private static async Task<bool> IsNewDeviceAsync(IdentityUserEntity person, DeviceConfirmationService? devices, HttpContext http, CancellationToken cancellationToken)
+        => devices is { IsEnabled: true } && await devices.IsConfirmationNeededAsync(person, DeviceCookie.Ensure(http, isCookieClient: true), cancellationToken);
 
     /// <summary>
-    /// Signs the browser in as <paramref name="person"/> with a cookie session; false when the person must sign in themselves,
-    /// such as with a second factor. A sign-up through a trusted contact logs <c>trusted_contact_code</c> and marks the session.
+    /// Judges <paramref name="person"/>'s sign-in by the phone the bot verified; a sign-up through a trusted contact logs
+    /// <c>trusted_contact_code</c> and marks the session.
     /// </summary>
-    private static async Task<bool> SignInAsync(
-        IdentityUserEntity person, string? clientId, HttpContext http, CancellationToken cancellationToken, Guid? trustedContactUserId = null, bool isPersistent = false)
+    private static Task<SignInResult> JudgeAsync(IdentityUserEntity person, SignInContext context, SignInService signIn, CancellationToken cancellationToken)
     {
-        var services = http.RequestServices;
-        var context = new SignInContext { ClientId = clientId, TrustedContactUserId = trustedContactUserId };
-        var method = trustedContactUserId is null ? SignInMethodConstants.PhoneContact : SignInMethodConstants.TrustedContactCode;
-        var result = await services.GetRequiredService<SignInService>().SignInAsync(person, [AuthenticationMethodConstants.OneTimePassword], method, context, cancellationToken);
-        if (!result.IsSuccess || result.Principal is not { } principal)
-            return false;
-
-        var properties = new AuthenticationProperties();
-        if (services.GetService<UserSessionService>() is { } sessions && principal.Identity is ClaimsIdentity identity)
-        {
-            var methods = principal.FindAll(AuthenticationMethodConstants.ClaimType).Select(claim => claim.Value);
-            var session = await sessions.StartAsync(person, methods, result.SignInLogEntryId, isPersistent, trustedContactUserId, cancellationToken);
-            identity.AddClaim(new Claim(services.GetRequiredService<IdentityCoreOptions>().Claims.SessionIdClaimType, session.Id.ToString()));
-            properties.IssuedUtc = session.CreatedAt;
-            properties.ExpiresUtc = session.ExpiresAt;
-            properties.IsPersistent = sessions.IsCookiePersistent(isPersistent);
-        }
-
-        await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, properties);
-        return true;
+        var method = context.TrustedContactUserId is null ? SignInMethodConstants.PhoneContact : SignInMethodConstants.TrustedContactCode;
+        return signIn.SignInAsync(person, [AuthenticationMethodConstants.OneTimePassword], method, context, cancellationToken);
     }
+
+    /// <summary>
+    /// Finishes <paramref name="result"/> with a cookie session; a person who must sign in themselves, such as with a second
+    /// factor, ends in the challenge.
+    /// </summary>
+    private static Task<SignInCompletionOutcome> CompleteAsync(
+        SignInResult result, IdentityUserEntity person, SignInContext context, bool isPersistent, AppError? failedError, SignInCompletion completion, HttpContext http, CancellationToken cancellationToken)
+        => completion.CompleteAsync(
+            http,
+            new SignInCompletionRequest { Result = result, Mode = SessionMode.Cookie, IsPersistent = isPersistent, Context = context, User = person, FailedError = failedError },
+            cancellationToken);
+
+    /// <summary>The refusal of a verified sign-up whose sign-in failed: the account exists, so the person signs in themselves.</summary>
+    internal static AppError AccountCreatedError()
+        => IdentityErrors.Of(AppErrorType.Unauthorized, "The account was created; sign in to continue.", IdentityErrorCodeConstants.SignInFailed);
 
     /// <summary>The error a sign-up through a trusted contact is refused with: <c>404</c> while they are off, <c>400</c> with none named, <c>409</c> when unreachable.</summary>
     private static AppError TrustedContactError(IdentityResult refusal)

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+using WoD.Sdk.Beta.Be.Identity.Core.InviteSignUp;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn.Completion;
@@ -45,6 +46,16 @@ public sealed class SignInCompletionTests
         var error = SignInCompletion.RefusalOf(new SignInResult { Status = SignInStatus.Failed }, failedError: null);
 
         error.Message.Should().Be("The sign-in could not be completed; start again.");
+    }
+
+    [Fact]
+    public void RefusalOf_ShouldAnswerTheAccountCreatedError_ForAFailedInviteVerify()
+    {
+        var error = SignInCompletion.RefusalOf(new SignInResult { Status = SignInStatus.Failed }, InviteSignUpEndpointRouteBuilderExtensions.AccountCreatedError());
+
+        error.Type.Should().Be(AppErrorType.Unauthorized);
+        error.Message.Should().Be("The account was created; sign in to continue.");
+        error.Metadata![IdentityErrorCodeConstants.ProblemCodeKey].Should().Be(IdentityErrorCodeConstants.SignInFailed);
     }
 
     [Fact]

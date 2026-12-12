@@ -51,7 +51,10 @@ The account's own code on a browser it hasn't used waits for a contact's press: 
 - A locked-out person answers `429` `LockedOut` before the code is checked, so the code stays unspent.
 - Both routes take the per-address `identity-credentials` rate-limit policy (`../Endpoints/endpoints.md`).
 - A verified code signs in with `amr` `otp` and sign-in log method `phone_code`; lockout and preconditions still apply,
-  and a second factor answers `401` with the ticket for `sign-in/two-factor`.
+  and a second factor answers `401` `TwoFactorRequired` as `sign-in` does: the ticket for `sign-in/two-factor`, the account's
+  `twoFactorMethods`, and a delivered method's code sent at once while `TwoFactorOptions.IsCodeSentAutomatically` is on
+  (`../SignIn/Completion/completion.md`). The session, the challenge and the refusals of every route here come from that
+  one completion; a refusal that is none of the above answers `401` `SignInFailed`, "The sign-in could not be completed; start again."
 - A first sign-in creates the person, holding the number confirmed, only while `Identity:SignUp:Mode` is `Open` or the
   request carries a pending invitation's `invitationToken`; else `403` (`SignUpClosed`) and the refusal is logged. With
   a token the person, new or known, joins its organization with its role; one naming another number answers `403`

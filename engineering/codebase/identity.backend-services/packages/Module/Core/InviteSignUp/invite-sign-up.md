@@ -13,7 +13,9 @@ Sign-up from an invitation with the phone the instance's bot verifies, no code t
 4. `InviteSignUpService.CompleteAsync` finds or creates the person holding the number confirmed, gives a new person the
    name and picture (a known one keeps theirs), and redeems the invitation, in one transaction.
 5. The starting browser polls `GET /api/account/invitations/sign-up/status`; the first `completed` answer signs it in
-   with a cookie session (`amr` `otp`, sign-in log method `phone_contact`), unless a second factor is due.
+   with a cookie session through `SignInCompletion` (`amr` `otp`, sign-in log method `phone_contact`), unless a second factor is
+   due or the account is locked out: the poll then answers `isSignedIn: false` and the person signs in themselves. A GET sends
+   nothing, so a due second factor is not completed: no challenge is built and no code goes out.
 
 ## Through a trusted contact
 
@@ -22,8 +24,10 @@ With trusted contacts registered and the invitation naming a contact, the form's
 answers `{ isCodeSentToTrustedContact: true, expiresAt }` with the same cookie and no link;
 `POST invitations/sign-up/verify` `{ code, isPersistent }` then creates the person with no phone, the name and picture,
 redeems the invitation and records the contact, in one transaction, and signs the browser in (method
-`trusted_contact_code`, the session naming the contact). The invitation's own phone or email is not asked of the new
-person. Rules: `../TrustedContacts/trusted-contacts.md`.
+`trusted_contact_code`, the session naming the contact; the trusted-contact handler of the completion remembers the browser). A person
+who must sign in themselves is not refused with `401` `SignInFailed` any more: `verify` answers the completion's outcome, `401`
+`TwoFactorRequired` with the ticket and the methods, `429` `LockedOut`, or the `403` of an unmet precondition; a plain failure answers `401` `SignInFailed` "The account was created; sign in to continue.". The invitation's own
+phone or email is not asked of the new person. Rules: `../TrustedContacts/trusted-contacts.md`.
 
 ## Notes
 

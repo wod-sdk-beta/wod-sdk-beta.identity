@@ -1,7 +1,4 @@
 using System.Globalization;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -11,15 +8,12 @@ using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 using WoD.Sdk.Beta.Be.Identity.Core.Phones;
-using WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
-using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn.Completion;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
-using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
-using WoD.Sdk.Beta.Be.Identity.Jwt.Issuance;
 using WoD.Sdk.Beta.Be.Web.Contracts;
+using FromServicesAttribute = Microsoft.AspNetCore.Mvc.FromServicesAttribute;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
@@ -42,7 +36,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     ///     <c>phone_code</c>, optional <c>?clientId=</c>. A first sign-in creates the person while <c>Identity:SignUp:Mode</c>
     ///     is <c>Open</c> or the request carries a pending invitation's <c>invitationToken</c>, else <c>403</c> (message key
     ///     <c>SignUpClosed</c>); with a token the person, new or known, joins its organization with its role; a wrong code is
-    ///     <c>401</c> (<c>InvalidPhoneCode</c>); a second factor answers <c>401</c> with the ticket for <c>sign-in/two-factor</c>;
+    ///     <c>401</c> (<c>InvalidPhoneCode</c>); a second factor answers <c>401</c> <c>TwoFactorRequired</c> as <c>sign-in</c> does (the ticket for <c>sign-in/two-factor</c>, the account's <c>twoFactorMethods</c>, and a code sent at once while <c>IsCodeSentAutomatically</c> and the method is delivered);
     ///     a bearer sign-in on a cookie-only instance is <c>400</c> (<c>BearerSignInUnsupported</c>) and a locked-out person
     ///     <c>429</c> (<c>LockedOut</c>), both before the code is spent
     ///   - with trusted contacts registered (<c>AddTrustedContacts</c>): <c>phone-sign-in/targets</c> takes <c>{ phone }</c> and
@@ -80,40 +74,56 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         return endpoints;
     }
 
-    private static async Task<IResult> TargetsAsync(PhoneSignInTargetsApiRequest request, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> TargetsAsync(
+        PhoneSignInTargetsApiRequest request, [FromServices] UserPhoneSignInService phoneSignIn, [FromServices] TrustedContactService trusted, CancellationToken cancellationToken)
     {
-        _ = ServiceOf(http);
-        var targets = await http.RequestServices.GetRequiredService<TrustedContactService>().ListTargetsAsync(request.Phone, cancellationToken);
+        RequireEnabled(phoneSignIn);
+        var targets = await trusted.ListTargetsAsync(request.Phone, cancellationToken);
         return Results.Ok(ApiResponse<PhoneSignInTargetsDto>.Ok(new PhoneSignInTargetsDto
         {
             TrustedContacts = [.. targets.Select(target => new PhoneSignInTargetDto { Id = target.Id, Label = target.Label })],
         }));
     }
 
-    private static async Task<IResult> ChooseAsync(PhoneSignInChooseApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> ChooseAsync(
+        PhoneSignInChooseApiRequest request,
+        bool? useCookies,
+        string? clientId,
+        [FromServices] UserPhoneSignInService phoneSignIn,
+        [FromServices] TrustedContactService trusted,
+        [FromServices] SignInService signIn,
+        [FromServices] SignInCompletion completion,
+        [FromServices] DeviceConfirmationService? devices,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
-        _ = ServiceOf(http);
-        var services = http.RequestServices;
-        if (useCookies != true && services.GetService<ITokenIssuer>() is null)
-            throw IdentityErrors.Of(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
-        var chosen = await services.GetRequiredService<TrustedContactService>().ChooseAsync(request.Token, request.UserId, cancellationToken)
+        RequireEnabled(phoneSignIn);
+        completion.RequireMode(SignInCompletion.ModeOf(useCookies));
+        var chosen = await trusted.ChooseAsync(request.Token, request.UserId, cancellationToken)
             ?? throw IdentityErrors.Of(AppErrorType.Unauthorized, "The account choice has expired or does not offer that account; sign in again.", TrustedContactErrorCodeConstants.InvalidAccountChoice).ToException();
-        return await SignInPersonAsync(chosen.User, chosen.TrustedContactUserId, clientId, useCookies, request.IsPersistent, http, cancellationToken);
+        return await SignInPersonAsync(chosen.User, chosen.TrustedContactUserId, clientId, useCookies, request.IsPersistent, signIn, completion, devices, http, cancellationToken);
     }
 
-    private static async Task<IResult> ConfirmationAsync(PhoneSignInConfirmationApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> ConfirmationAsync(
+        PhoneSignInConfirmationApiRequest request,
+        bool? useCookies,
+        string? clientId,
+        [FromServices] UserPhoneSignInService phoneSignIn,
+        [FromServices] SignInService signIn,
+        [FromServices] SignInCompletion completion,
+        [FromServices] DeviceConfirmationService devices,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
-        _ = ServiceOf(http);
-        var services = http.RequestServices;
-        if (useCookies != true && services.GetService<ITokenIssuer>() is null)
-            throw IdentityErrors.Of(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
-        var poll = await services.GetRequiredService<DeviceConfirmationService>().PollAsync(request.Token, DeviceCookie.Read(http), useCookies == true, cancellationToken);
+        RequireEnabled(phoneSignIn);
+        completion.RequireMode(SignInCompletion.ModeOf(useCookies));
+        var poll = await devices.PollAsync(request.Token, DeviceCookie.Read(http), useCookies == true, cancellationToken);
         switch (poll.State)
         {
             case DeviceConfirmationState.Pending:
                 return Results.Ok(ApiResponse<DeviceConfirmationPendingDto>.Ok(new DeviceConfirmationPendingDto()));
             case DeviceConfirmationState.Approved:
-                return await SignInPersonAsync(poll.User!, trustedContactUserId: null, clientId, useCookies, request.IsPersistent, http, cancellationToken, isDeviceConfirmed: true);
+                return await SignInPersonAsync(poll.User!, trustedContactUserId: null, clientId, useCookies, request.IsPersistent, signIn, completion, devices, http, cancellationToken, isDeviceConfirmed: true);
             case DeviceConfirmationState.Denied:
                 throw IdentityErrors.Of(AppErrorType.Forbidden, "Your trusted contact did not confirm this device.", TrustedContactErrorCodeConstants.DeviceConfirmationDenied).ToException();
             default:
@@ -121,11 +131,16 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         }
     }
 
-    private static async Task<IResult> SendAsync(PhoneSignInSendApiRequest request, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> SendAsync(
+        PhoneSignInSendApiRequest request,
+        [FromServices] UserPhoneSignInService phoneSignIn,
+        [FromServices] TrustedContactService? trusted,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
-        var phoneSignIn = ServiceOf(http);
+        RequireEnabled(phoneSignIn);
         if (!string.IsNullOrWhiteSpace(request.TargetId))
-            return await SendToContactAsync(request, http, cancellationToken);
+            return await SendToContactAsync(request, trusted, http, cancellationToken);
 
         var result = await phoneSignIn.SendAsync(request.Phone, http.Connection.RemoteIpAddress?.ToString(), CultureInfo.CurrentUICulture, cancellationToken);
         return result.Status switch
@@ -137,10 +152,11 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         };
     }
 
-    private static async Task<IResult> SendToContactAsync(PhoneSignInSendApiRequest request, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> SendToContactAsync(PhoneSignInSendApiRequest request, TrustedContactService? trusted, HttpContext http, CancellationToken cancellationToken)
     {
-        var trusted = http.RequestServices.GetService<TrustedContactService>()
-            ?? throw IdentityErrors.Of(AppErrorType.NotFound, "Trusted contacts are off on this instance.", TrustedContactErrorCodeConstants.TrustedContactsOff).ToException();
+        if (trusted is null)
+            throw IdentityErrors.Of(AppErrorType.NotFound, "Trusted contacts are off on this instance.", TrustedContactErrorCodeConstants.TrustedContactsOff).ToException();
+
         var status = await trusted.SendSignInCodeAsync(request.Phone, request.TargetId, http.Connection.RemoteIpAddress?.ToString(), cancellationToken);
         return status switch
         {
@@ -153,15 +169,26 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         };
     }
 
-    private static async Task<IResult> SignInAsync(PhoneSignInApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> SignInAsync(
+        PhoneSignInApiRequest request,
+        bool? useCookies,
+        string? clientId,
+        [FromServices] UserPhoneSignInService phoneSignIn,
+        [FromServices] SignInService signIn,
+        [FromServices] SignInCompletion completion,
+        [FromServices] InvitationService? invitations,
+        [FromServices] TrustedContactService? trusted,
+        [FromServices] DeviceConfirmationService? devices,
+        [FromServices] SignInLogService? log,
+        [FromServices] IOptionsMonitor<SignUpOptions>? signUp,
+        HttpContext http,
+        CancellationToken cancellationToken)
     {
-        var services = http.RequestServices;
-        var phoneSignIn = ServiceOf(http);
-        if (useCookies != true && services.GetService<ITokenIssuer>() is null)
-            throw IdentityErrors.Of(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
+        RequireEnabled(phoneSignIn);
+        completion.RequireMode(SignInCompletion.ModeOf(useCookies));
         var invitation = await UserAccountEndpointRouteBuilderExtensions.InvitationOfAsync(
-            services, request.InvitationToken, email: null, PhoneNumberPolicy.Normalize(request.Phone), cancellationToken);
-        var isSignUpAllowed = invitation is not null || services.GetService<IOptionsMonitor<SignUpOptions>>()?.CurrentValue.IsOpen == true;
+            http.RequestServices, request.InvitationToken, email: null, PhoneNumberPolicy.Normalize(request.Phone), cancellationToken);
+        var isSignUpAllowed = invitation is not null || signUp?.CurrentValue.IsOpen == true;
         PhoneSignInResult verified;
         if (invitation is null)
         {
@@ -169,7 +196,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         }
         else
         {
-            (verified, var redemption) = await services.GetRequiredService<InvitationService>().RedeemWithAsync(
+            (verified, var redemption) = await invitations!.RedeemWithAsync(
                 invitation,
                 token => phoneSignIn.VerifyAsync(request.Phone, request.Code, isSignUpAllowed, token),
                 result => result.Status == PhoneSignInStatus.Verified ? result.User : null,
@@ -181,14 +208,14 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         switch (verified.Status)
         {
             case PhoneSignInStatus.InvalidCode:
-                await RecordRefusalAsync(services, verified.PhoneNumber, SignInReasonConstants.WrongCode, clientId, cancellationToken);
+                await RecordRefusalAsync(log, verified.PhoneNumber, SignInReasonConstants.WrongCode, clientId, cancellationToken);
                 throw IdentityErrors.Of(AppErrorType.Unauthorized, "The code is invalid or has expired.", IdentityErrorCodeConstants.InvalidPhoneCode).ToException();
             case PhoneSignInStatus.SignUpClosed:
-                await RecordRefusalAsync(services, verified.PhoneNumber, SignInReasonConstants.UnknownAccount, clientId, cancellationToken);
+                await RecordRefusalAsync(log, verified.PhoneNumber, SignInReasonConstants.UnknownAccount, clientId, cancellationToken);
                 throw IdentityErrors.Of(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
             case PhoneSignInStatus.LockedOut:
-                await RecordRefusalAsync(services, verified.PhoneNumber, SignInReasonConstants.LockedOut, clientId, cancellationToken, SignInResultConstants.LockedOut, verified.User?.Id);
-                throw LockedOut().ToException();
+                await RecordRefusalAsync(log, verified.PhoneNumber, SignInReasonConstants.LockedOut, clientId, cancellationToken, SignInResultConstants.LockedOut, verified.User?.Id);
+                throw SignInCompletion.RefusalOf(new SignInResult { Status = SignInStatus.LockedOut }, failedError: null).ToException();
             case not PhoneSignInStatus.Verified:
                 throw NumberError(verified.Status).ToException();
         }
@@ -196,7 +223,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         // A trusted contact signing in with their own number picks the account: their own, or one trusting them.
         if (verified is { TrustedContactUserId: null, IsUserCreated: false, User: { } person }
             && invitation is null
-            && services.GetService<TrustedContactService>() is { } trusted
+            && trusted is not null
             && await trusted.OfferAccountsAsync(person, cancellationToken) is { } choice)
         {
             return Results.Ok(ApiResponse<PhoneSignInAccountChoiceDto>.Ok(new PhoneSignInAccountChoiceDto
@@ -218,19 +245,27 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
             }));
         }
 
-        return await SignInPersonAsync(verified.User!, verified.TrustedContactUserId, clientId, useCookies, request.IsPersistent, http, cancellationToken);
+        return await SignInPersonAsync(verified.User!, verified.TrustedContactUserId, clientId, useCookies, request.IsPersistent, signIn, completion, devices, http, cancellationToken);
     }
 
     /// <summary>
     /// Signs <paramref name="user"/> in after a verified phone code: their own (<c>phone_code</c>), or one a trusted contact
-    /// received (<c>trusted_contact_code</c>, the session naming the contact, a notice to the account's own chat). The person's
-    /// own code on a new device waits for a contact's press first, unless <paramref name="isDeviceConfirmed"/>.
+    /// received (<c>trusted_contact_code</c>, the session naming the contact; the completion's trusted-contact handler sends the notice
+    /// to the account's own chat). The person's own code on a new device waits for a contact's press first, unless <paramref name="isDeviceConfirmed"/>.
     /// </summary>
     private static async Task<IResult> SignInPersonAsync(
-        IdentityUserEntity user, Guid? trustedContactUserId, string? clientId, bool? useCookies, bool isPersistent, HttpContext http, CancellationToken cancellationToken, bool isDeviceConfirmed = false)
+        IdentityUserEntity user,
+        Guid? trustedContactUserId,
+        string? clientId,
+        bool? useCookies,
+        bool isPersistent,
+        SignInService signIn,
+        SignInCompletion completion,
+        DeviceConfirmationService? devices,
+        HttpContext http,
+        CancellationToken cancellationToken,
+        bool isDeviceConfirmed = false)
     {
-        var services = http.RequestServices;
-        var devices = services.GetService<DeviceConfirmationService>();
         if (devices is { IsEnabled: true } && trustedContactUserId is null && !isDeviceConfirmed)
         {
             var (ipMasked, userAgent) = PersonalDataMasks.Describe(http);
@@ -249,93 +284,28 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
 
         var context = new SignInContext { ClientId = clientId, TrustedContactUserId = trustedContactUserId };
         var method = trustedContactUserId is null ? SignInMethodConstants.PhoneCode : SignInMethodConstants.TrustedContactCode;
-        var result = await services.GetRequiredService<SignInService>().SignInAsync(user, [AuthenticationMethodConstants.OneTimePassword], method, context, cancellationToken);
-        if (result is { Status: SignInStatus.RequiresTwoFactor, TwoFactorTicket: { } ticket })
-            throw TwoFactorChallenge(result.UserId, ticket, result.TwoFactorMethod ?? TwoFactorMethodNameConstants.Authenticator).ToException();
-        if (!result.IsSuccess)
-            throw FailureOf(result).ToException();
-
-        if (trustedContactUserId is { } contactId && services.GetService<TrustedContactService>() is { } trusted)
-        {
-            await trusted.NotifySignInAsync(user, contactId, clientId, cancellationToken);
-            if (devices is { IsEnabled: true } && useCookies == true)
-                await devices.RememberThroughContactAsync(user.Id, contactId, DeviceCookie.Ensure(http, isCookieClient: true), cancellationToken);
-        }
-
-        return await SessionAsync(result, user, useCookies, isPersistent, trustedContactUserId, http, cancellationToken);
+        var result = await signIn.SignInAsync(user, [AuthenticationMethodConstants.OneTimePassword], method, context, cancellationToken);
+        var outcome = await completion.CompleteAsync(
+            http,
+            new SignInCompletionRequest { Result = result, Mode = SignInCompletion.ModeOf(useCookies), IsPersistent = isPersistent, Context = context, User = user },
+            cancellationToken);
+        return outcome.ToResult(http);
     }
 
-    /// <summary>The session of a successful sign-in, as <c>sign-in</c> makes it: a cookie carrying a new session's <c>sid</c>, or a bearer token pair.</summary>
-    private static async Task<IResult> SessionAsync(SignInResult result, IdentityUserEntity user, bool? useCookies, bool isPersistent, Guid? trustedContactUserId, HttpContext http, CancellationToken cancellationToken)
+    private static void RequireEnabled(UserPhoneSignInService phoneSignIn)
     {
-        var services = http.RequestServices;
-        var principal = result.Principal!;
-        if (useCookies == true)
-        {
-            var properties = new AuthenticationProperties();
-            if (services.GetService<UserSessionService>() is { } sessions && principal.Identity is ClaimsIdentity identity)
-            {
-                var methods = principal.FindAll(AuthenticationMethodConstants.ClaimType).Select(claim => claim.Value);
-                var session = await sessions.StartAsync(user, methods, result.SignInLogEntryId, isPersistent, trustedContactUserId, cancellationToken);
-                identity.AddClaim(new Claim(services.GetRequiredService<IdentityCoreOptions>().Claims.SessionIdClaimType, session.Id.ToString()));
-                properties.IssuedUtc = session.CreatedAt;
-                properties.ExpiresUtc = session.ExpiresAt;
-                properties.IsPersistent = sessions.IsCookiePersistent(isPersistent);
-            }
-
-            await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, properties);
-            return Results.NoContent();
-        }
-
-        var issuer = services.GetRequiredService<ITokenIssuer>();
-        var lifetime = services.GetService<JwtTokenIssuerOptions>()?.Lifetime ?? TimeSpan.FromHours(1);
-        var refreshToken = services.GetService<RefreshTokenService>() is { } refresh ? (await refresh.IssueAsync(user, isPersistent, cancellationToken)).Token : null;
-        return Results.Ok(ApiResponse<AccessTokenDto>.Ok(new AccessTokenDto
-        {
-            AccessToken = issuer.Issue(principal.Claims, new TokenIssuanceContext { Lifetime = lifetime }),
-            ExpiresIn = (int)lifetime.TotalSeconds,
-            RefreshToken = refreshToken,
-        }));
-    }
-
-    private static UserPhoneSignInService ServiceOf(HttpContext http)
-    {
-        var phoneSignIn = http.RequestServices.GetRequiredService<UserPhoneSignInService>();
-        return phoneSignIn.IsEnabled
-            ? phoneSignIn
-            : throw IdentityErrors.Of(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException();
+        if (!phoneSignIn.IsEnabled)
+            throw IdentityErrors.Of(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException();
     }
 
     private static async Task RecordRefusalAsync(
-        IServiceProvider services, string? phone, string reason, string? clientId, CancellationToken cancellationToken, string result = SignInResultConstants.Failed, Guid? userId = null)
+        SignInLogService? log, string? phone, string reason, string? clientId, CancellationToken cancellationToken, string result = SignInResultConstants.Failed, Guid? userId = null)
     {
-        if (services.GetService<SignInLogService>() is { } log)
+        if (log is not null)
             await log.RecordAsync(new SignInAttempt { Method = SignInMethodConstants.PhoneCode, Result = result, Reason = reason, Subject = phone, UserId = userId, ClientId = clientId }, cancellationToken);
     }
-
-    private static AppError LockedOut()
-        => IdentityErrors.Of(AppErrorType.TooManyRequests, "The account is temporarily locked out.", IdentityErrorCodeConstants.LockedOut);
 
     private static AppError NumberError(PhoneSignInStatus status) => status == PhoneSignInStatus.CountryNotAllowed
         ? IdentityErrors.Of(AppErrorType.Validation, "Phone numbers from this country cannot sign in here.", PhoneSignInErrorCodeConstants.PhoneCountryNotAllowed)
         : IdentityErrors.Of(AppErrorType.Validation, "Enter the phone number in international format, such as +998901234567.", PhoneSignInErrorCodeConstants.InvalidPhoneNumber);
-
-    /// <summary>The 401 a second factor answers with; the code cannot be repeated, so the ticket rides along for <c>sign-in/two-factor</c>.</summary>
-    private static AppError TwoFactorChallenge(string? userId, string ticket, string method)
-    {
-        var extensions = new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["twoFactorMethod"] = method,
-            ["userId"] = userId,
-            ["twoFactorTicket"] = ticket,
-        };
-        return IdentityErrors.Of(AppErrorType.Unauthorized, "Enter your two-factor code.", IdentityErrorCodeConstants.TwoFactorRequired, extensions);
-    }
-
-    private static AppError FailureOf(SignInResult result) => result.Status switch
-    {
-        SignInStatus.LockedOut => LockedOut(),
-        SignInStatus.NotAllowed => SignInCompletion.RefusalOf(result, failedError: null),
-        _ => IdentityErrors.Of(AppErrorType.Unauthorized, "The sign-in could not be completed.", IdentityErrorCodeConstants.SignInFailed),
-    };
 }

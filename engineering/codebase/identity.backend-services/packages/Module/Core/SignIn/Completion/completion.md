@@ -65,3 +65,8 @@ refuses with `TwoFactorMethodUnavailable`.
 An `ISignInCompletionHandler` acts on a succeeded sign-in before its session starts, in registration order; a slice
 registers one for its own entries with `TryAddEnumerable`, so the core completion references no slice.
 `SignInCompletedContext` carries the request, the person, the mode and the `SignInContext`.
+
+`AddTrustedContacts` registers `TrustedContactSignInCompletionHandler`: for a sign-in through a trusted contact
+(`SignInContext.TrustedContactUserId` set) it sends the account's own chat the notice and, for a cookie sign-in with new-device
+confirmation on, makes the browser known through that contact. The phone entries and the invite sign-up's `verify` reach it
+through the completion; an account without its own phone gets no notice.

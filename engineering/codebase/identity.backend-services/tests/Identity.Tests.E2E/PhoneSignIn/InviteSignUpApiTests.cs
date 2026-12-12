@@ -1,18 +1,26 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using OtpNet;
 using SkiaSharp;
 using Telegram.Bot;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Admin;
 using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
+using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Otp.Models;
+using WoD.Sdk.Beta.Be.Identity.Telegram;
 using WoD.Sdk.Beta.Be.Testing;
 
 namespace Identity.Tests.E2E.PhoneSignIn;
@@ -27,6 +35,8 @@ public sealed class InviteSignUpApiTests
     private const string Phone = "+998901234567";
     private const string Secret = "hook-secret_e2e";
     private const long ChatId = 6161;
+    private const string OwnerPhone = "+998907777777";
+    private const long OwnerChat = 6262;
 
     [Fact]
     public async Task InviteSignUp_ShouldJoinThroughTheBot_SignTheBrowserInOnce_AndKeepThePicture()
@@ -93,12 +103,106 @@ public sealed class InviteSignUpApiTests
         }
     }
 
-    private static WebApiTestHost<Program> CreateHost(string connectionString, FakeTelegramBotClient bot)
+    [Fact]
+    public async Task Status_ShouldReportNotSignedIn_ForAPersonWithASecondFactor()
     {
-        var host = new WebApiTestHost<Program>
+        var connectionString = await PostgresTestServer.CreateDatabaseAsync();
+        try
         {
-            ConfigureConfigurationHook = configuration => configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            var bot = new FakeTelegramBotClient();
+            await using var host = CreateHost(connectionString, bot, configure: services => new IdentityBuilder(services).AddTwoFactor(options => options.Issuer = "E2E"));
+            using var browser = Client(host);
+            var (organizationId, token) = await InviteAsync(host);
+            var personId = await SeedPersonWithTwoFactorAsync(host);
+
+            var link = (await DataAsync(await StartAsync(browser, token, "Maftuna", Png(400, 300)))).GetProperty("telegramLinkUrl").GetString()!;
+            (await PostUpdateAsync(browser, StartUpdate(link))).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await PostUpdateAsync(browser, ContactUpdate("998901234567"))).StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var done = await StatusAsync(browser);
+
+            done.GetProperty("status").GetString().Should().Be("completed", "the person joined all the same");
+            done.GetProperty("isSignedIn").GetBoolean().Should().BeFalse("a person with a second factor signs in themselves");
+            (await browser.GetAsync("/api/account/manage/info")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            await using var scope = host.Services.CreateAsyncScope();
+            (await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Memberships.AnyAsync(m => m.UserId == personId && m.OrganizationId == organizationId)).Should().BeTrue();
+        }
+        finally
+        {
+            await PostgresTestServer.DropDatabaseAsync(connectionString);
+        }
+    }
+
+    [Fact]
+    public async Task Status_ShouldSendNoCode_ForAPersonWhoseSecondFactorIsDelivered()
+    {
+        var connectionString = await PostgresTestServer.CreateDatabaseAsync();
+        try
+        {
+            var bot = new FakeTelegramBotClient();
+            var codes = new SentCodes();
+            await using var host = CreateHost(connectionString, bot, configure: services =>
             {
+                new IdentityBuilder(services).AddTwoFactor(options =>
+                {
+                    options.Issuer = "E2E";
+                    options.Methods["sms"] = new TwoFactorMethodOptions { Channel = OtpChannelNameConstants.Sms };
+                });
+                services.AddKeyedSingleton<IOtpDeliveryHandler>(OtpChannelNameConstants.Sms, codes);
+            });
+            using var browser = Client(host);
+            var (_, token) = await InviteAsync(host);
+            await SeedPersonWithTwoFactorAsync(host, preferred: "sms");
+
+            var link = (await DataAsync(await StartAsync(browser, token, "Maftuna", Png(400, 300)))).GetProperty("telegramLinkUrl").GetString()!;
+            (await PostUpdateAsync(browser, StartUpdate(link))).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await PostUpdateAsync(browser, ContactUpdate("998901234567"))).StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var done = await StatusAsync(browser);
+
+            done.GetProperty("status").GetString().Should().Be("completed");
+            done.GetProperty("isSignedIn").GetBoolean().Should().BeFalse("a person with a second factor signs in themselves");
+            codes.Sent.Should().BeEmpty("a poll is a GET: the second factor's code goes out only when the person asks to sign in");
+        }
+        finally
+        {
+            await PostgresTestServer.DropDatabaseAsync(connectionString);
+        }
+    }
+
+    [Fact]
+    public async Task Verify_ShouldStartASessionNamingTheContact_AndRememberTheDevice()
+    {
+        var connectionString = await PostgresTestServer.CreateDatabaseAsync();
+        try
+        {
+            var bot = new FakeTelegramBotClient();
+            await using var host = CreateHost(connectionString, bot, withContacts: true);
+            using var browser = Client(host);
+            var (ownerId, token) = await InviteThroughContactAsync(host);
+
+            var started = await DataAsync(await StartAsync(browser, token, "Maftuna", Png(400, 300), verification: "trusted-contact"));
+            started.GetProperty("isCodeSentToTrustedContact").GetBoolean().Should().BeTrue();
+            using var verified = await browser.PostAsJsonAsync("/api/account/invitations/sign-up/verify?clientId=desk", new { code = bot.LastCode(OwnerChat), isPersistent = false });
+
+            verified.StatusCode.Should().Be(HttpStatusCode.NoContent, await verified.Content.ReadAsStringAsync());
+            (await browser.GetAsync("/api/account/manage/info")).StatusCode.Should().Be(HttpStatusCode.OK);
+            await using var scope = host.Services.CreateAsyncScope();
+            var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+            (await context.Sessions.SingleAsync()).TrustedContactUserId.Should().Be(ownerId, "the session names the contact who vouched");
+            (await context.KnownDevices.SingleAsync()).ConfirmedByUserId.Should().Be(ownerId, "the contact's code makes the browser known");
+        }
+        finally
+        {
+            await PostgresTestServer.DropDatabaseAsync(connectionString);
+        }
+    }
+
+    private static WebApiTestHost<Program> CreateHost(
+        string connectionString, FakeTelegramBotClient bot, bool withContacts = false, Action<IServiceCollection>? configure = null)
+    {
+        var settings = new Dictionary<string, string?>
+        {
                 ["DatabaseSettings:ConnectionString"] = connectionString,
                 ["AllowedHosts"] = "localhost",
                 ["Logging:LogLevel:Default"] = "Warning",
@@ -115,15 +219,78 @@ public sealed class InviteSignUpApiTests
                 ["Identity:Phone:AllowedCountries:0"] = "UZ",
                 ["Identity:Otp:HashKey"] = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
                 ["Identity:Otp:OriginRateLimitWindow"] = "00:00:00",
-            }),
+        };
+        if (withContacts)
+        {
+            settings["Identity:TrustedContacts:IsEnabled"] = "true";
+            settings["Identity:TrustedContacts:IsNewDeviceConfirmationRequired"] = "true";
+        }
+
+        var host = new WebApiTestHost<Program>
+        {
+            ConfigureConfigurationHook = configuration => configuration.AddInMemoryCollection(settings),
             ConfigureServicesHook = services =>
             {
                 services.RemoveAll<ITelegramBotClient>();
                 services.AddSingleton<ITelegramBotClient>(bot);
+                configure?.Invoke(services);
             },
         };
         host.Clock.SetUtcNow(DateTimeOffset.UtcNow);
         return host;
+    }
+
+    /// <summary>A person holding the sign-up's number confirmed, with the authenticator on, so a sign-in as them needs a code; <paramref name="preferred"/> names the method that code comes by.</summary>
+    private static async Task<Guid> SeedPersonWithTwoFactorAsync(WebApiTestHost<Program> host, string? preferred = null)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        var person = new IdentityUserEntity { UserName = Phone, DisplayName = "Maftuna", PhoneNumber = Phone, IsPhoneNumberConfirmed = true };
+        (await scope.ServiceProvider.GetRequiredService<UserAccountService>().CreateAsync(person)).IsSuccess.Should().BeTrue();
+        var twoFactor = scope.ServiceProvider.GetRequiredService<UserTwoFactorService>();
+        var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(person));
+        host.Clock.SetUtcNow(DateTimeOffset.UtcNow);
+        (await twoFactor.EnableAsync(person, new Totp(key).ComputeTotp(DateTime.UtcNow))).IsSuccess.Should().BeTrue();
+        if (preferred is not null)
+            (await scope.ServiceProvider.GetRequiredService<UserTwoFactorMethodService>().SetPreferredMethodAsync(person, preferred)).IsSuccess.Should().BeTrue();
+
+        return person.Id;
+    }
+
+    /// <summary>The instance admin, owner of Ocharo with their number linked to the bot, and an invitation naming them the trusted contact.</summary>
+    private static async Task<(Guid OwnerId, string Token)> InviteThroughContactAsync(WebApiTestHost<Program> host)
+    {
+        await using var scope = host.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var created = await ActivatorUtilities.CreateInstance<InstanceAdminService>(services)
+            .CreateAsync(new InstanceAdminRequest { DisplayName = "Sultonbek", PhoneNumber = OwnerPhone });
+        created.Status.Should().Be(InstanceAdminStatus.Created, created.Error);
+        var owner = (await services.GetRequiredService<UserAccountService>().FindByIdAsync(created.UserId!.Value))!;
+        var organization = new IdentityOrganizationEntity { Name = "Ocharo", Slug = "ocharo" };
+        (await services.GetRequiredService<OrganizationService>().CreateAsync(organization, owner)).IsSuccess.Should().BeTrue();
+        await services.GetRequiredService<ITelegramLinkRepository>().SaveLinkAsync(new IdentityTelegramLinkEntity
+        {
+            Id = Guid.CreateVersion7(),
+            BotUserName = "ocharo_e2e_bot",
+            PhoneNumber = OwnerPhone,
+            ChatId = OwnerChat,
+            TelegramUserId = OwnerChat,
+            LinkedAt = DateTimeOffset.UtcNow,
+        });
+        var invited = await services.GetRequiredService<InvitationService>().CreateAsync(organization, owner, "editor", phoneNumber: null, email: null, trustedContactUserId: owner.Id);
+        invited.IsSuccess.Should().BeTrue();
+        return (owner.Id, invited.Token!);
+    }
+
+    /// <summary>Keeps every code the delivery channel was asked to send instead of sending it.</summary>
+    private sealed class SentCodes : IOtpDeliveryHandler
+    {
+        public ConcurrentQueue<OtpDeliveryEnvelopeModel> Sent { get; } = new();
+
+        public Task<OtpDeliveryResult> SendAsync(OtpDeliveryEnvelopeModel envelope, CancellationToken cancellationToken = default)
+        {
+            Sent.Enqueue(envelope);
+            return Task.FromResult(new OtpDeliveryResult { IsSuccess = true });
+        }
     }
 
     private static HttpClient Client(WebApiTestHost<Program> host)
@@ -147,9 +314,11 @@ public sealed class InviteSignUpApiTests
         return (organization.Id, invited.Token!);
     }
 
-    private static async Task<HttpResponseMessage> StartAsync(HttpClient client, string token, string? name, byte[] picture)
+    private static async Task<HttpResponseMessage> StartAsync(HttpClient client, string token, string? name, byte[] picture, string? verification = null)
     {
         using var form = new MultipartFormDataContent();
+        if (verification is not null)
+            form.Add(new StringContent(verification), "verification");
         if (name is not null)
             form.Add(new StringContent(name), "displayName");
         var file = new ByteArrayContent(picture);
