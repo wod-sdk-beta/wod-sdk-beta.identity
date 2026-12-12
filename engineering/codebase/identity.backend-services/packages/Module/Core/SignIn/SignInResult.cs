@@ -23,9 +23,6 @@ public sealed record SignInResult
     /// <summary>The ticket that opens the password-change routes and nothing else; set for <see cref="SignInStatus.PasswordChangeRequired"/>.</summary>
     public string? PasswordChangeTicket { get; init; }
 
-    /// <summary>Whether the typed password matched its hash but breaks the current rules; set on a <see cref="SignInStatus.RequiresTwoFactor"/> result, so the sign-in finishes as <see cref="SignInStatus.PasswordChangeRequired"/> after the second factor.</summary>
-    public bool IsPasswordChangeRequired { get; init; }
-
     /// <summary>
     /// The precondition a <see cref="SignInStatus.NotAllowed"/> result missed, as a sign-in log reason:
     /// <see cref="SignInLog.SignInReasonConstants.UnconfirmedEmail"/> or <see cref="SignInLog.SignInReasonConstants.UnconfirmedPhone"/>;

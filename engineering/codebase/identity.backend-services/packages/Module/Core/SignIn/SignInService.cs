@@ -156,30 +156,11 @@ public sealed class SignInService
             && (first.Status is SignInStatus.Succeeded or SignInStatus.RequiresTwoFactor)
             && await _passwordChange.IsChangeRequiredAsync(user, password, cancellationToken);
         if (isChangeRequired && first.Status == SignInStatus.RequiresTwoFactor)
-            return await LogAsync(first with { IsPasswordChangeRequired = true }, method, user, subject, null, cancellationToken);
+            return await LogAsync(first with { TwoFactorTicket = _tokens?.Issue(user, UserTokenPurposeConstants.TwoFactorSignInPasswordChange) }, method, user, subject, null, cancellationToken);
         if (isChangeRequired)
             return await LogAsync(RequiredChange(user), method, user, subject, SignInReasonConstants.PasswordBreaksRules, cancellationToken);
 
         return await LogAsync(first, method, user, subject, null, cancellationToken);
-    }
-
-    /// <summary>
-    /// Finish a password sign-in whose second factor was completed in the same request: when the password matched but breaks
-    /// the current rules (<see cref="SignInResult.IsPasswordChangeRequired"/> on <paramref name="firstFactor"/>), the success
-    /// becomes <see cref="SignInStatus.PasswordChangeRequired"/> and no session or token follows.
-    /// </summary>
-    /// <param name="firstFactor">The result of <see cref="PasswordSignInAsync(string, string, CancellationToken)"/>, which asked for the second factor.</param>
-    /// <param name="completed">The result of the second-factor step that followed.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<SignInResult> FinishPasswordSignInAsync(SignInResult firstFactor, SignInResult completed, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(firstFactor);
-        ArgumentNullException.ThrowIfNull(completed);
-        if (!firstFactor.IsPasswordChangeRequired || !completed.IsSuccess || _passwordChange is null
-            || !Guid.TryParse(completed.UserId, out var userId) || await _accounts.FindByIdAsync(userId, cancellationToken) is not { } user)
-            return completed;
-
-        return await LogAsync(RequiredChange(user), SignInMethodConstants.Password, user, user.Email ?? user.UserName, SignInReasonConstants.PasswordBreaksRules, cancellationToken);
     }
 
     private SignInResult RequiredChange(IdentityUserEntity user)
@@ -314,10 +295,10 @@ public sealed class SignInService
     public async Task<TwoFactorCodeResult> SendTwoFactorCodeAsync(Guid userId, string ticket, string? method = null, CultureInfo? culture = null, CancellationToken cancellationToken = default)
     {
         var methods = _twoFactorMethods ?? throw new NotSupportedException("Delivered two-factor codes need the two-factor slice; call .AddTwoFactor().");
-        var tokens = _tokens ?? throw new NotSupportedException("Two-factor sign-in needs purpose tokens; call .AddUserTokens(...).");
+        _ = _tokens ?? throw new NotSupportedException("Two-factor sign-in needs purpose tokens; call .AddUserTokens(...).");
 
         var user = await _accounts.FindByIdAsync(userId, cancellationToken);
-        if (user is null || !tokens.Verify(user, UserTokenPurposeConstants.TwoFactorSignIn, ticket))
+        if (user is null || !VerifyTicket(user, ticket, out _))
             return new TwoFactorCodeResult { Status = TwoFactorCodeStatus.Unavailable, Method = method ?? string.Empty };
 
         method ??= await methods.GetPreferredMethodAsync(user, cancellationToken);
@@ -348,10 +329,11 @@ public sealed class SignInService
         CancellationToken cancellationToken)
     {
         var twoFactor = _twoFactor ?? throw new NotSupportedException("Two-factor sign-in needs the two-factor slice; call .AddTwoFactor().");
-        var tokens = _tokens ?? throw new NotSupportedException("Two-factor sign-in needs purpose tokens; call .AddUserTokens(...).");
+        _ = _tokens ?? throw new NotSupportedException("Two-factor sign-in needs purpose tokens; call .AddUserTokens(...).");
 
         var user = await _accounts.FindByIdAsync(userId, cancellationToken);
-        if (user is null || !tokens.Verify(user, UserTokenPurposeConstants.TwoFactorSignIn, ticket))
+        var isChangeRequired = false;
+        if (user is null || !VerifyTicket(user, ticket, out isChangeRequired))
             return await LogAsync(FailedResult, method, user, null, SignInReasonConstants.InvalidTicket, cancellationToken);
         if (_lockout?.IsLockedOut(user) == true)
             return await LogAsync(LockedOutResult, method, user, null, SignInReasonConstants.LockedOut, cancellationToken);
@@ -363,7 +345,26 @@ public sealed class SignInService
                 : await LogAsync(FailedResult, method, user, null, SignInReasonConstants.WrongCode, cancellationToken);
         }
 
+        if (isChangeRequired && _passwordChange is not null)
+        {
+            if (_lockout is not null)
+                await _lockout.ResetFailedAttemptsAsync(user, cancellationToken);
+
+            return await LogAsync(RequiredChange(user), method, user, null, SignInReasonConstants.PasswordBreaksRules, cancellationToken);
+        }
+
         return await LogAsync(await SucceedAsync(user, SecondFactorMethods, cancellationToken), method, user, null, null, cancellationToken);
+    }
+
+    /// <summary>Whether <paramref name="ticket"/> is the second-factor ticket of <paramref name="user"/>; <paramref name="isChangeRequired"/> says the password it follows breaks the current rules.</summary>
+    private bool VerifyTicket(IdentityUserEntity user, string ticket, out bool isChangeRequired)
+    {
+        isChangeRequired = false;
+        if (_tokens!.Verify(user, UserTokenPurposeConstants.TwoFactorSignIn, ticket))
+            return true;
+
+        isChangeRequired = _tokens.Verify(user, UserTokenPurposeConstants.TwoFactorSignInPasswordChange, ticket);
+        return isChangeRequired;
     }
 
     private async Task<SignInResult> CompleteFirstFactorAsync(IdentityUserEntity user, IReadOnlyCollection<string> methods, CancellationToken cancellationToken)

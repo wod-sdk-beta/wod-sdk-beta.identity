@@ -48,7 +48,7 @@ await signIn.TwoFactorSignInAsync(userId, ticket, code);          // or Recovery
   the breach check); one that fails them ends as `PasswordChangeRequired` with `PasswordChangeTicket`, no principal, and
   the sign-in log reason `PasswordBreaksRules`. The old hash stays until the person changes it (`../Passwords/passwords.md`).
 - A person with a second factor who also needs the change gets `RequiresTwoFactor` with `IsPasswordChangeRequired` set;
-  `FinishPasswordSignInAsync(firstFactor, completed)` turns the completed second factor into `PasswordChangeRequired`.
+  the first factor's ticket then carries the change (purpose `TwoFactorSignIn:PasswordChange`), so the completed second factor answers `PasswordChangeRequired` on `sign-in` and on `sign-in/two-factor` alike.
 - With `.AddSignInLog()`, every attempt it judges leaves a sign-in log row (`../SignInLog/sign-in-log.md`) and the result
   carries its id (`SignInLogEntryId`); `SignInAsync(user, methods, logMethod)` names the step the row records.
 - A cookie sign-in through the account API starts a session (`../Sessions/sessions.md`); the principal then carries `sid`.

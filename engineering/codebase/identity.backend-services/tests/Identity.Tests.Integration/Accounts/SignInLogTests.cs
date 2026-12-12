@@ -136,6 +136,37 @@ public sealed class SignInLogTests
         (await RowsAsync(host)).Should().ContainSingle().Which.OccurredAt.Should().Be(host.Time.GetUtcNow().AddDays(-179));
     }
 
+    [Fact]
+    public async Task SignInLog_ShouldRecordTheSecondFactorRowAsARequiredChange()
+    {
+        await using var host = AccountsHost.Create(
+            identity => identity
+                .AddArgon2Passwords()
+                .AddUserTokens(o => o.SigningKey = AccountsHost.SigningKey)
+                .AddLockout()
+                .AddTwoFactor(o => o.Issuer = "Tests")
+                .AddPasswordChange()
+                .AddSignIn()
+                .AddSignInLog(null),
+            options => options.Password.MinLength = 8);
+        await using var scope = host.Scope();
+        var services = scope.ServiceProvider;
+        var user = new IdentityUserEntity { UserName = "bree", Email = "bree@example.test" };
+        await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, "old-password!");
+        var twoFactor = services.GetRequiredService<UserTwoFactorService>();
+        var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(user));
+        await twoFactor.EnableAsync(user, TotpCodes.At(key, 0));
+        host.Provider.GetRequiredService<IdentityCoreOptions>().Password.MinLength = 15;
+        var signIn = services.GetRequiredService<SignInService>();
+
+        var first = await signIn.PasswordSignInAsync("bree", "old-password!");
+        (await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, TotpCodes.At(key, 1))).Status.Should().Be(SignInStatus.PasswordChangeRequired);
+
+        (await RowsAsync(host)).Select(row => (row.Method, row.Result, row.Reason)).Should().Equal(
+            (SignInMethodConstants.Password, SignInResultConstants.TwoFactorRequired, null),
+            ("2fa:authenticator", SignInResultConstants.PasswordChangeRequired, SignInReasonConstants.PasswordBreaksRules));
+    }
+
     private static async Task<List<IdentitySignInLogEntryEntity>> RowsAsync(AccountsHost host)
     {
         await using var scope = host.Scope();

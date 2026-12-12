@@ -388,6 +388,7 @@ public sealed partial class AccountEndpointTests
                 o.ServerDomain = "app.test";
                 o.Origins.Add("https://app.test");
             })
+            .AddPasswordChange()
             .AddSignIn()
             .AddAccountEndpoints(o => o.Mode = SignUpMode.Open);
         builder.Services.AddJwtBearerAuthentication(o => { o.Issuer = "tests"; o.Audience = "tests"; o.SymmetricKey = JwtKey; });

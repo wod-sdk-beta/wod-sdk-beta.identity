@@ -21,3 +21,4 @@ var valid = issuer.Verify(user, "Invite", token);
 - A purpose may be scoped as `{purpose}:{value}`; the lifetime comes from the bare purpose.
 - Built-in purposes (`UserTokenPurposeConstants`): email confirmation 3 days, password reset 2 hours, email change 1 day.
 - Tokens are URL-safe base64 (55 characters) and verified in constant time.
+- `TwoFactorSignIn:PasswordChange` is the second-factor ticket of a sign-in whose password matched but breaks the current rules (the lifetime of `TwoFactorSignIn`): the second factor then ends as a required change, on any route that reads the ticket. A ticket issued before it existed keeps the plain purpose.

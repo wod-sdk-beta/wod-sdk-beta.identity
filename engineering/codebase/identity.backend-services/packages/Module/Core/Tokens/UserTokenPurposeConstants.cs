@@ -12,6 +12,9 @@ public static class UserTokenPurposeConstants
     /// <summary>Carries a password-verified user into the two-factor step of a sign-in.</summary>
     public const string TwoFactorSignIn = "TwoFactorSignIn";
 
+    /// <summary>A second-factor ticket whose password matched but breaks the current rules: the sign-in ends as a required change.</summary>
+    public const string TwoFactorSignInPasswordChange = TwoFactorSignIn + ":PasswordChange";
+
     /// <summary>Carries a person whose password matched but breaks the current rules to the change form; no other route accepts it.</summary>
     public const string PasswordChangeRequired = "PasswordChangeRequired";
 

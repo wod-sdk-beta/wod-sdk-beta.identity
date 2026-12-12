@@ -49,19 +49,39 @@ public sealed class PasswordChangeSliceTests
         var first = await signIn.PasswordSignInAsync("rita", OldPassword);
 
         first.Status.Should().Be(SignInStatus.RequiresTwoFactor, "the second factor comes before anything about the password is revealed");
-        first.IsPasswordChangeRequired.Should().BeTrue();
+        first.TwoFactorTicket.Should().NotBeNullOrEmpty();
         first.PasswordChangeTicket.Should().BeNull();
-        var wrong = await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, "000000");
-        (await signIn.FinishPasswordSignInAsync(first, wrong)).Status.Should().Be(SignInStatus.Failed);
+        (await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, "000000")).Status.Should().Be(SignInStatus.Failed);
 
         var completed = await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, TotpCodes.At(key, 1));
-        completed.IsSuccess.Should().BeTrue();
-        var final = await signIn.FinishPasswordSignInAsync(first, completed);
 
-        final.Status.Should().Be(SignInStatus.PasswordChangeRequired);
-        final.Principal.Should().BeNull();
-        final.UserId.Should().Be(user.Id.ToString());
-        (await services.GetRequiredService<UserPasswordChangeService>().RedeemRequiredChangeTicketAsync(final.PasswordChangeTicket))!.Id.Should().Be(user.Id);
+        completed.Status.Should().Be(SignInStatus.PasswordChangeRequired);
+        completed.Principal.Should().BeNull();
+        completed.UserId.Should().Be(user.Id.ToString());
+        (await services.GetRequiredService<UserPasswordChangeService>().RedeemRequiredChangeTicketAsync(completed.PasswordChangeTicket))!.Id.Should().Be(user.Id);
+    }
+
+    [Fact]
+    public async Task RecoveryCodeSignIn_ShouldForceTheChange_WhenThePasswordBreaksTheRules()
+    {
+        await using var host = CreateHost(options => options.Password.MinLength = 8);
+        await using var scope = host.Scope();
+        var services = scope.ServiceProvider;
+        var twoFactor = services.GetRequiredService<UserTwoFactorService>();
+        var signIn = services.GetRequiredService<SignInService>();
+        var user = new IdentityUserEntity { UserName = "uma", Email = "uma@example.test" };
+        (await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, OldPassword)).IsSuccess.Should().BeTrue();
+        var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(user));
+        (await twoFactor.EnableAsync(user, TotpCodes.At(key, 0))).IsSuccess.Should().BeTrue();
+        var recovery = await twoFactor.GenerateRecoveryCodesAsync(user);
+        host.Provider.GetRequiredService<IdentityCoreOptions>().Password.MinLength = 15;
+
+        var first = await signIn.PasswordSignInAsync("uma", OldPassword);
+        var completed = await signIn.RecoveryCodeSignInAsync(user.Id, first.TwoFactorTicket!, recovery[0]);
+
+        completed.Status.Should().Be(SignInStatus.PasswordChangeRequired);
+        completed.Principal.Should().BeNull();
+        (await services.GetRequiredService<UserPasswordChangeService>().RedeemRequiredChangeTicketAsync(completed.PasswordChangeTicket))!.Id.Should().Be(user.Id);
     }
 
     [Fact]
@@ -76,8 +96,6 @@ public sealed class PasswordChangeSliceTests
         var result = await signIn.PasswordSignInAsync("sol", NewPassword);
 
         result.Status.Should().Be(SignInStatus.Succeeded);
-        result.IsPasswordChangeRequired.Should().BeFalse();
-        (await signIn.FinishPasswordSignInAsync(result, result)).Should().BeSameAs(result);
     }
 
     [Fact]

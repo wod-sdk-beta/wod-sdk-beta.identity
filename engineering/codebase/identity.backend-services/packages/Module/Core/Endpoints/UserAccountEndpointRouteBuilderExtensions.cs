@@ -179,8 +179,6 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
                 result = await signIn.RecoveryCodeSignInAsync(userId, ticket, request.RecoveryCode, cancellationToken);
             else
                 throw (await TwoFactorChallengeAsync(services, signIn, userId, ticket, method, request.TwoFactorMethod is not null, cancellationToken)).ToException();
-
-            result = await signIn.FinishPasswordSignInAsync(firstFactor, result, cancellationToken);
         }
 
         return result.Status == SignInStatus.PasswordChangeRequired
@@ -270,7 +268,9 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         else
             throw (await TwoFactorChallengeAsync(services, signIn, userId, request.Ticket, method, request.TwoFactorMethod is not null, cancellationToken, exposeTicket: true)).ToException();
 
-        return await SessionAsync(result, useCookies, request.IsPersistent, http, cancellationToken);
+        return result.Status == SignInStatus.PasswordChangeRequired
+            ? PasswordChangeRequired(result, http)
+            : await SessionAsync(result, useCookies, request.IsPersistent, http, cancellationToken);
     }
 
     /// <summary>
