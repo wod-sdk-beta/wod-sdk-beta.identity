@@ -74,6 +74,23 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
   `?useCookies=true`) and `refresh` answer `400` (`BearerSignInUnsupported`) before any credential is checked.
 - Every refusal carries `identityCode` in its problem, beside the message key translation uses; a validation problem carries its first field error's code (`errors[]` keeps every code). `IdentityErrors` builds them.
 
+## Route → class
+
+`MapUserAccountEndpoints` keeps the slice checks and calls one `internal static` class per slice; each has a `Map` method and handlers whose services arrive as `[FromServices]` parameters (nullable for an optional slice). A handler for the signed-in person takes `CurrentUser` (`CurrentUser.cs`), a minimal-API parameter whose `BindAsync` loads the live account once (`401` "The account no longer exists." when none) and carries the cookie session's `sid`; it is the only place the container is read for the person. `ReauthenticationProofs` (`../SignIn/`) holds the password, enrolment and second-factor proofs the sensitive routes ask for.
+
+| Routes | Class | File |
+|---|---|---|
+| `sign-up` · `sign-in` · `refresh` · `sign-out` · `confirm-email` · `resend-confirmation-email` · `forgot-password` · `reset-password` · `manage/info` | `AccountCoreEndpoints` | `Endpoints/AccountCoreEndpoints.cs` |
+| `manage/sessions` (list, revoke one, revoke all) | `SessionEndpoints` | `Sessions/SessionEndpoints.cs` |
+| `passkeys/sign-in/options` · `passkeys/sign-in` · `manage/passkeys` (list, options, add, remove) | `PasskeyEndpoints` | `Passkeys/PasskeyEndpoints.cs` |
+| `manage/personal-data` · `manage/delete-account` | `PersonalDataEndpoints` | `PersonalData/PersonalDataEndpoints.cs` |
+| `manage/2fa` routes · `sign-in/two-factor` · `email-sign-in/send` · `email-sign-in` | `UserAccountEndpointRouteBuilderExtensions` (moves in the next step) | `Endpoints/UserAccountEndpointRouteBuilderExtensions.cs` |
+| `manage/password/confirmation` · `manage/password` · `password/change` | `UserAccountEndpointRouteBuilderExtensions` (moves in the next step) | `….PasswordChange.cs` |
+| `invitations/{token}` · `invitations/{token}/accept` | `UserAccountEndpointRouteBuilderExtensions` (moves in the next step) | `….Invitations.cs` |
+| `pictures/{userId}` | `ProfilePictureEndpointRouteBuilderExtensions` | `../ProfilePictures/` |
+
+`AccountRouteMapTests` (Integration) pins the exact method and pattern set, each route's guard and its credential-limit policy, so a move between classes changes none of them.
+
 ## Password change
 
 - `manage/password/confirmation` takes `{ ticket? }` and answers `{ confirmation, isSent }` (`None`, `Code` or `Link`);

@@ -73,16 +73,21 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     /// The pending invitation <paramref name="token"/> names, checked against the identifier signing up; null without a token.
     /// A token naming none, or an invitation that is not pending or names another identifier, is refused.
     /// </summary>
-    internal static async Task<IdentityInvitationEntity?> InvitationOfAsync(IServiceProvider services, string? token, string? email, string? phoneNumber, CancellationToken cancellationToken)
+    internal static async Task<IdentityInvitationEntity?> InvitationOfAsync(InvitationService? invitations, string? token, string? email, string? phoneNumber, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(token))
             return null;
 
-        var invitations = services.GetService<InvitationService>()
-            ?? throw InvitationErrors.Of(InvitationService.NotFound()).ToException();
+        if (invitations is null)
+            throw InvitationErrors.Of(InvitationService.NotFound()).ToException();
+
         var lookup = await invitations.FindAsync(token, cancellationToken)
             ?? throw InvitationErrors.Of(InvitationService.NotFound()).ToException();
         var check = invitations.Check(lookup.Invitation, email, phoneNumber);
         return check.IsSuccess ? lookup.Invitation : throw InvitationErrors.Of(check).ToException();
     }
+
+    /// <summary>The same, for a caller that holds only the container; it goes with the phone sign-in's move.</summary>
+    internal static Task<IdentityInvitationEntity?> InvitationOfAsync(IServiceProvider services, string? token, string? email, string? phoneNumber, CancellationToken cancellationToken)
+        => InvitationOfAsync(services.GetService<InvitationService>(), token, email, phoneNumber, cancellationToken);
 }

@@ -332,6 +332,28 @@ public sealed partial class AccountEndpointTests
         }
     }
 
+    [Fact]
+    public async Task CurrentUser_ShouldAnswer401_WhenTheAccountIsGone()
+    {
+        await using var app = await StartAsync();
+        var client = await SignedInAsync(app, "gone@example.test");
+        (await client.GetAsync("/account/manage/info")).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
+            (await accounts.DeleteAsync((await accounts.FindByEmailAsync("gone@example.test"))!)).IsSuccess.Should().BeTrue();
+        }
+
+        // The token still verifies; only the person is gone, so the refusal comes from loading the current user.
+        using var info = await client.GetAsync("/account/manage/info");
+        info.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await Problem(info)).GetProperty("detail").GetString().Should().Be("The account no longer exists.");
+        (await client.GetAsync("/account/manage/sessions")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await client.GetAsync("/account/manage/passkeys")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await client.GetAsync("/account/manage/personal-data")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
     private static string CodeOf(EmailMessage message) => message.TextBody!.Split(' ')[0];
 
     [GeneratedRegex(@"https://app\.test/\S+")]

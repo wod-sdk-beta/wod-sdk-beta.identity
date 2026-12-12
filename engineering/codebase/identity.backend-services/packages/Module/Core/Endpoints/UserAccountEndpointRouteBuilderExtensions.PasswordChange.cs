@@ -98,8 +98,8 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         UserPasswordChangeService change,
         CancellationToken cancellationToken)
     {
-        if (principal.Identity?.IsAuthenticated == true)
-            return (await CurrentUserAsync(principal, http, cancellationToken), false);
+        if (await CurrentUser.TryReadAsync(http) is { } current)
+            return (current.User, false);
 
         if (!string.IsNullOrWhiteSpace(ticket) && await change.RedeemRequiredChangeTicketAsync(ticket, cancellationToken) is { } user)
             return (user, true);
