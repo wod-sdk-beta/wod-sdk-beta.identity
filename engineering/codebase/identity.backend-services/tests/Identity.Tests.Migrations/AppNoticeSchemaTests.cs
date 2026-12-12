@@ -50,7 +50,7 @@ public sealed class AppNoticeSchemaTests(MigratorPostgresFixture fixture) : IAsy
             }
         }
 
-        (await runner.RollbackAsync(targetOrdinal: 12)).ValueOrThrow().Should().Equal("013-app-notices");
+        (await runner.RollbackAsync(targetOrdinal: 12)).ValueOrThrow().Should().Equal("014-confirmed-phone-unique", "013-app-notices");
         foreach (var table in SchemaShape.AppNoticeTables)
             (await migrator.HasTableAsync(IdentitySchemaTests.Schema, table)).Should().BeFalse($"the rollback drops {table}");
         await using (var check = await migrator.OpenConnectionAsync())
@@ -63,7 +63,7 @@ public sealed class AppNoticeSchemaTests(MigratorPostgresFixture fixture) : IAsy
             ((string)(await nullable.ExecuteScalarAsync())!).Should().Be("NO", "the rollback restores delete_at's NOT NULL");
         }
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("013-app-notices");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("013-app-notices", "014-confirmed-phone-unique");
         foreach (var table in SchemaShape.AppNoticeTables)
             (await migrator.HasTableAsync(IdentitySchemaTests.Schema, table)).Should().BeTrue($"the second apply recreates {table}");
     }

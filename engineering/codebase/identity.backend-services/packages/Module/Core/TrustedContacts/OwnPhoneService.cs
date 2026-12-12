@@ -129,7 +129,7 @@ public sealed class OwnPhoneService(
         user.IsPhoneNumberConfirmed = true;
         var updated = await accounts.UpdateAsync(user, cancellationToken);
         if (!updated.IsSuccess)
-            return TelegramBotMessageKeyConstants.AddPhoneFailed;
+            return updated.Errors.Any(e => e.Code == IdentityErrorCodeConstants.DuplicatePhone) ? TelegramBotMessageKeyConstants.AddPhoneTaken : TelegramBotMessageKeyConstants.AddPhoneFailed;
 
         if (isChange)
         {

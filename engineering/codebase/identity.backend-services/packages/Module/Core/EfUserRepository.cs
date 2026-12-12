@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core;
 
@@ -20,6 +21,19 @@ public sealed class EfUserRepository : IUserRepository
         _time = time;
     }
 
+    private async Task SaveUniqueAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (DuplicatePhoneException.IsViolation(exception))
+        {
+            _context.ChangeTracker.Clear();
+            throw new DuplicatePhoneException();
+        }
+    }
+
     private DbSet<IdentityUserEntity> Users => _context.Set<IdentityUserEntity>();
 
     /// <inheritdoc />
@@ -27,7 +41,7 @@ public sealed class EfUserRepository : IUserRepository
     {
         ArgumentNullException.ThrowIfNull(user);
         Users.Add(user);
-        await _context.SaveChangesAsync(cancellationToken);
+        await SaveUniqueAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -56,7 +70,7 @@ public sealed class EfUserRepository : IUserRepository
 
         // Attach first: a detached user's loaded stamp becomes the original value the concurrency check compares.
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
-        await _context.SaveChangesAsync(cancellationToken);
+        await SaveUniqueAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -82,7 +96,7 @@ public sealed class EfUserRepository : IUserRepository
             Users.Attach(user);
         user.DeletedAt ??= _time.GetUtcNow();
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
-        await _context.SaveChangesAsync(cancellationToken);
+        await SaveUniqueAsync(cancellationToken);
         _context.Entry(user).State = EntityState.Detached;
     }
 

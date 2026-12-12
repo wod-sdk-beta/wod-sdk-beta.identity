@@ -182,7 +182,8 @@ public sealed class IdentityDbContext : AppDbContextBase
             user.Property(u => u.Id).ValueGeneratedNever();
             user.HasIndex(u => u.NormalizedUserName).IsUnique().HasFilter(LiveUserFilter);
             user.HasIndex(u => u.NormalizedEmail).HasFilter(LiveUserFilter);
-            user.HasIndex(u => u.PhoneNumber);
+            user.HasIndex(u => u.PhoneNumber, "phone_number").HasDatabaseName("ix_identity_users_phone_number");
+            user.HasIndex(u => u.PhoneNumber, "confirmed_phone_number").HasDatabaseName("ux_identity_users_confirmed_phone_number").IsUnique().HasFilter("is_phone_number_confirmed AND (deleted_at IS NULL)");
             user.Property(u => u.UserName).HasMaxLength(256);
             user.Property(u => u.DisplayName).HasMaxLength(DisplayNameMaxLength);
             user.Property(u => u.NormalizedUserName).HasMaxLength(256);

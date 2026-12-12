@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using WoD.Sdk.Beta.Be.Foundation.Naming;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core;
 
@@ -25,7 +26,8 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     /// Create a user: check the user name and email fit the store, assign a uuid v7 id when it has none, normalize keys,
     /// stamp security/concurrency, enforce unique user name (and email when required), then persist. A user name over
     /// <see cref="UserNameMaxLength"/> characters or an email that is no plain address of at most
-    /// <see cref="EmailMaxLength"/> characters is refused before anything persists.
+    /// <see cref="EmailMaxLength"/> characters is refused before anything persists. A phone number another live account
+    /// already holds confirmed (a parallel first sign-up won it) answers <see cref="IdentityErrorCodeConstants.DuplicatePhone"/>.
     /// </summary>
     /// <param name="user">The user to create.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -52,7 +54,15 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
         if (await IsEmailTakenAsync(user.NormalizedEmail, cancellationToken: cancellationToken))
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicateEmail, $"Email '{user.Email}' is already taken.", IdentityUserExtensions.Param("Email", user.Email));
 
-        await repository.CreateAsync(user, cancellationToken);
+        try
+        {
+            await repository.CreateAsync(user, cancellationToken);
+        }
+        catch (DuplicatePhoneException)
+        {
+            return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicatePhone, "The phone number belongs to another account.");
+        }
+
         return IdentityResult.Success;
     }
 
@@ -63,7 +73,15 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
     {
         ArgumentNullException.ThrowIfNull(user);
         ApplyNormalization(user);
-        await repository.UpdateAsync(user, cancellationToken);
+        try
+        {
+            await repository.UpdateAsync(user, cancellationToken);
+        }
+        catch (DuplicatePhoneException)
+        {
+            return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicatePhone, "The phone number belongs to another account.");
+        }
+
         return IdentityResult.Success;
     }
 

@@ -48,8 +48,21 @@ public sealed class UserPhoneService(IUserRepository repository, IOtpService otp
         if (!verification.IsSuccess)
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.InvalidPhoneCode, "The code is invalid or has expired.");
 
+        if (user.PhoneNumber is not null
+            && await repository.FindByConfirmedPhoneNumberAsync(user.PhoneNumber, cancellationToken) is { } holder
+            && holder.Id != user.Id)
+            return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicatePhone, "The phone number belongs to another account.");
+
         user.IsPhoneNumberConfirmed = true;
-        await repository.UpdateAsync(user, cancellationToken);
+        try
+        {
+            await repository.UpdateAsync(user, cancellationToken);
+        }
+        catch (DuplicatePhoneException)
+        {
+            return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.DuplicatePhone, "The phone number belongs to another account.");
+        }
+
         return IdentityResult.Success;
     }
 
