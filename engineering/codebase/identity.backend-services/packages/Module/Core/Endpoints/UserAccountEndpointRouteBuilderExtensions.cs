@@ -22,7 +22,6 @@ using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
 using WoD.Sdk.Beta.Be.Identity.Jwt.Issuance;
 using WoD.Sdk.Beta.Be.Web.Contracts;
-using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
@@ -136,7 +135,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         var services = http.RequestServices;
         var invitation = await InvitationOfAsync(services, request.InvitationToken, request.Email, phoneNumber: null, cancellationToken);
         if (invitation is null && services.GetService<IOptionsMonitor<SignUpOptions>>()?.CurrentValue.IsOpen != true)
-            throw CodedError(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
+            throw IdentityErrors.Of(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
 
         var user = new IdentityUserEntity { UserName = string.IsNullOrWhiteSpace(request.UserName) ? request.Email : request.UserName, Email = request.Email };
         var passwords = services.GetRequiredService<UserPasswordService>();
@@ -157,7 +156,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         }
 
         if (!created.IsSuccess)
-            throw created.ToValidationError().ToException();
+            throw IdentityErrors.Validation(created).ToException();
 
         var isConfirmationSent = await SendConfirmationAsync(services, user, request.ReturnUrl, cancellationToken);
         return Results.Ok(ApiResponse<SignedUpAccountDto>.Ok(new SignedUpAccountDto { UserId = IdOf(user), IsConfirmationSent = isConfirmationSent }));
@@ -199,7 +198,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         RequireSessionKind(services, useCookies);
         var result = await services.GetRequiredService<SignInService>().PasskeySignInAsync(request.State, request.Credential.GetRawText(), cancellationToken);
         if (result.Status == SignInStatus.Failed)
-            throw Unauthorized(IdentityErrorCodeConstants.InvalidPasskey, "The passkey could not be verified; try again.").ToException();
+            throw IdentityErrors.Of(AppErrorType.Unauthorized, "The passkey could not be verified; try again.", IdentityErrorCodeConstants.InvalidPasskey).ToException();
 
         return await SessionAsync(result, useCookies, request.IsPersistent, http, cancellationToken);
     }
@@ -236,7 +235,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         if (user is null)
         {
             await RecordRefusalAsync(services, logMethod, request.Email, SignInReasonConstants.InvalidLinkOrCode, cancellationToken);
-            throw Unauthorized(IdentityErrorCodeConstants.InvalidEmailSignIn, "The link or code is invalid or has expired.").ToException();
+            throw IdentityErrors.Of(AppErrorType.Unauthorized, "The link or code is invalid or has expired.", IdentityErrorCodeConstants.InvalidEmailSignIn).ToException();
         }
 
         var signIn = services.GetRequiredService<SignInService>();
@@ -259,7 +258,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         if (!TryParseKey(request.UserId, out var userId))
         {
             await RecordRefusalAsync(services, SignInMethodConstants.SecondFactor(method), null, SignInReasonConstants.InvalidTicket, cancellationToken);
-            throw Unauthorized(IdentityErrorCodeConstants.SignInFailed, "The sign-in has expired; start again.").ToException();
+            throw IdentityErrors.Of(AppErrorType.Unauthorized, "The sign-in has expired; start again.", IdentityErrorCodeConstants.SignInFailed).ToException();
         }
 
         var signIn = services.GetRequiredService<SignInService>();
@@ -317,7 +316,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             : throw BearerUnsupported("Refreshing is not enabled on this instance; sign in with ?useCookies=true.").ToException();
         var redeemed = await refresh.RedeemAsync(request.RefreshToken, cancellationToken);
         if (!redeemed.IsSuccess)
-            throw Unauthorized(IdentityErrorCodeConstants.InvalidRefreshToken, "The session has expired; sign in again.").ToException();
+            throw IdentityErrors.Of(AppErrorType.Unauthorized, "The session has expired; sign in again.", IdentityErrorCodeConstants.InvalidRefreshToken).ToException();
 
         var renewed = await services.GetRequiredService<SignInService>().RenewAsync(redeemed.User!, cancellationToken);
         if (!renewed.IsSuccess)
@@ -357,7 +356,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             ? IdentityResult.Failed(new IdentityError { Code = IdentityErrorCodeConstants.InvalidToken, Description = "The link is invalid or has expired." })
             : await services.GetRequiredService<UserEmailService>().ConfirmEmailAsync(user, token, cancellationToken);
         if (!confirmed.IsSuccess)
-            throw confirmed.ToValidationError().ToException();
+            throw IdentityErrors.Validation(confirmed).ToException();
 
         return Results.NoContent();
     }
@@ -393,7 +392,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             ? IdentityResult.Failed(new IdentityError { Code = IdentityErrorCodeConstants.InvalidToken, Description = "The reset link is invalid or has expired." })
             : await services.GetRequiredService<UserPasswordService>().ResetPasswordAsync(user, request.ResetToken, request.NewPassword, cancellationToken);
         if (!reset.IsSuccess)
-            throw reset.ToValidationError().ToException();
+            throw IdentityErrors.Validation(reset).ToException();
 
         return Results.NoContent();
     }
@@ -467,7 +466,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         }
 
         if (!enabled.IsSuccess)
-            throw enabled.ToValidationError().ToException();
+            throw IdentityErrors.Validation(enabled).ToException();
 
         var codes = await twoFactor.GenerateRecoveryCodesAsync(user, cancellationToken);
         return Results.Ok(ApiResponse<RecoveryCodesDto>.Ok(new RecoveryCodesDto { RecoveryCodes = codes }));
@@ -485,7 +484,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     {
         var (user, twoFactor) = await TwoFactorOfAsync(principal, http, cancellationToken);
         if (!user.IsTwoFactorEnabled)
-            throw AppError.Of(AppErrorType.Conflict, "Enable two-factor before generating recovery codes.", MessageKey(IdentityErrorCodeConstants.AuthenticatorNotConfigured)).ToException();
+            throw IdentityErrors.Of(AppErrorType.Conflict, "Enable two-factor before generating recovery codes.", IdentityErrorCodeConstants.AuthenticatorNotConfigured).ToException();
 
         await RequireSecondFactorProofAsync(user, request, http, cancellationToken);
 
@@ -498,7 +497,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         var (user, _) = await TwoFactorOfAsync(principal, http, cancellationToken);
         var chosen = await http.RequestServices.GetRequiredService<UserTwoFactorMethodService>().SetPreferredMethodAsync(user, request.Method, cancellationToken);
         if (!chosen.IsSuccess)
-            throw chosen.ToValidationError().ToException();
+            throw IdentityErrors.Validation(chosen).ToException();
 
         return Results.NoContent();
     }
@@ -531,7 +530,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             if (proof == ReauthenticationStatus.LockedOut)
                 throw LockedOutError().ToException();
             if (proof != ReauthenticationStatus.Succeeded)
-                throw AppError.Of(AppErrorType.Forbidden, "Confirm with the account's password to delete it.", MessageKey(IdentityErrorCodeConstants.PasswordMismatch)).ToException();
+                throw IdentityErrors.Of(AppErrorType.Forbidden, "Confirm with the account's password to delete it.", IdentityErrorCodeConstants.PasswordMismatch).ToException();
         }
         else if (!await reauthentication.IsFreshSessionAsync(user.Id, SessionOf(services, principal)?.SessionId, cancellationToken))
         {
@@ -662,7 +661,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         var (user, passkeys) = await PasskeysOfAsync(principal, http, cancellationToken);
         var registered = await passkeys.CompleteCreationAsync(user, request.State, request.Credential.GetRawText(), request.Name, cancellationToken);
         if (!registered.IsSuccess)
-            throw registered.ToValidationError().ToException();
+            throw IdentityErrors.Validation(registered).ToException();
 
         return Results.NoContent();
     }
@@ -725,16 +724,14 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             }
         }
 
-        var metadata = MessageKey(IdentityErrorCodeConstants.TwoFactorRequired);
-        metadata[AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = extensions;
-        return AppError.Of(AppErrorType.Unauthorized, "Enter your two-factor code.", metadata);
+        return IdentityErrors.Of(AppErrorType.Unauthorized, "Enter your two-factor code.", IdentityErrorCodeConstants.TwoFactorRequired, extensions);
     }
 
     private static AppError FailureOf(TwoFactorCodeResult result) => result.Status switch
     {
-        TwoFactorCodeStatus.RateLimited => AppError.Of(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", MessageKey(IdentityErrorCodeConstants.TwoFactorRequired)),
-        TwoFactorCodeStatus.DeliveryFailed => AppError.Of(AppErrorType.ExternalUnavailable, "The code could not be delivered; try another method.", MessageKey(IdentityErrorCodeConstants.TwoFactorMethodUnavailable)),
-        _ => AppError.Of(AppErrorType.Validation, $"The two-factor method '{result.Method}' is not available for this account.", MessageKey(IdentityErrorCodeConstants.TwoFactorMethodUnavailable)),
+        TwoFactorCodeStatus.RateLimited => IdentityErrors.Of(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", IdentityErrorCodeConstants.TwoFactorRequired),
+        TwoFactorCodeStatus.DeliveryFailed => IdentityErrors.Of(AppErrorType.ExternalUnavailable, "The code could not be delivered; try another method.", IdentityErrorCodeConstants.TwoFactorMethodUnavailable),
+        _ => IdentityErrors.Of(AppErrorType.Validation, $"The two-factor method '{result.Method}' is not available for this account.", IdentityErrorCodeConstants.TwoFactorMethodUnavailable),
     };
 
     private static async Task<(IdentityUserEntity User, UserTwoFactorService TwoFactor)> TwoFactorOfAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
@@ -778,9 +775,9 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             ? await services.GetRequiredService<UserAccountService>().FindByIdAsync(key, cancellationToken)
             : null;
 
-    private static AppError LockedOutError() => AppError.Of(AppErrorType.TooManyRequests, "The account is temporarily locked out.", MessageKey(IdentityErrorCodeConstants.LockedOut));
+    private static AppError LockedOutError() => IdentityErrors.Of(AppErrorType.TooManyRequests, "The account is temporarily locked out.", IdentityErrorCodeConstants.LockedOut);
 
-    private static AppError ReauthenticationRequiredError() => CodedError(AppErrorType.Forbidden, "Confirm it is you, with a two-factor code or by signing in again, to continue.", IdentityErrorCodeConstants.ReauthenticationRequired);
+    private static AppError ReauthenticationRequiredError() => IdentityErrors.Of(AppErrorType.Forbidden, "Confirm it is you, with a two-factor code or by signing in again, to continue.", IdentityErrorCodeConstants.ReauthenticationRequired);
 
     /// <summary>Turning two-factor on asks for the current password, or for a passwordless account a session signed in moments ago, judged against the lockout.</summary>
     private static async Task RequireEnrollmentProofAsync(IdentityUserEntity user, string? password, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
@@ -795,7 +792,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             default:
                 throw user.PasswordHash is null
                     ? ReauthenticationRequiredError().ToException()
-                    : CodedError(AppErrorType.Forbidden, "Confirm with the account's password to turn two-factor on.", IdentityErrorCodeConstants.PasswordMismatch).ToException();
+                    : IdentityErrors.Of(AppErrorType.Forbidden, "Confirm with the account's password to turn two-factor on.", IdentityErrorCodeConstants.PasswordMismatch).ToException();
         }
     }
 
@@ -815,7 +812,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             case ReauthenticationStatus.LockedOut:
                 throw LockedOutError().ToException();
             default:
-                throw CodedError(AppErrorType.Forbidden, "The code is invalid or already used.", string.IsNullOrWhiteSpace(proof.Code) ? IdentityErrorCodeConstants.InvalidRecoveryCode : IdentityErrorCodeConstants.InvalidAuthenticatorCode).ToException();
+                throw IdentityErrors.Of(AppErrorType.Forbidden, "The code is invalid or already used.", string.IsNullOrWhiteSpace(proof.Code) ? IdentityErrorCodeConstants.InvalidRecoveryCode : IdentityErrorCodeConstants.InvalidAuthenticatorCode).ToException();
         }
     }
 
@@ -823,9 +820,9 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     {
         SignInStatus.LockedOut => LockedOutError(),
         SignInStatus.NotAllowed => NotAllowedError(result.UnmetPrecondition),
-        SignInStatus.RequiresTwoFactor => Unauthorized(IdentityErrorCodeConstants.TwoFactorRequired, "Enter your two-factor code."),
-        SignInStatus.PasswordChangeRequired => CodedError(AppErrorType.Forbidden, "Change your password to sign in.", PasswordChangeErrorCodeConstants.ChangeRequired),
-        _ => Unauthorized(IdentityErrorCodeConstants.SignInFailed, "The user name, email or password is incorrect."),
+        SignInStatus.RequiresTwoFactor => IdentityErrors.Of(AppErrorType.Unauthorized, "Enter your two-factor code.", IdentityErrorCodeConstants.TwoFactorRequired),
+        SignInStatus.PasswordChangeRequired => IdentityErrors.Of(AppErrorType.Forbidden, "Change your password to sign in.", PasswordChangeErrorCodeConstants.ChangeRequired),
+        _ => IdentityErrors.Of(AppErrorType.Unauthorized, "The user name, email or password is incorrect.", IdentityErrorCodeConstants.SignInFailed),
     };
 
     /// <summary>
@@ -837,10 +834,10 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     internal static AppError NotAllowedError(string? unmetPrecondition) => unmetPrecondition switch
     {
         SignInReasonConstants.UnconfirmedEmail
-            => CodedError(AppErrorType.Forbidden, "Confirm your email to sign in: open the link we emailed you.", IdentityErrorCodeConstants.EmailConfirmationRequired),
+            => IdentityErrors.Of(AppErrorType.Forbidden, "Confirm your email to sign in: open the link we emailed you.", IdentityErrorCodeConstants.EmailConfirmationRequired),
         SignInReasonConstants.UnconfirmedPhone
-            => CodedError(AppErrorType.Forbidden, "Confirm your phone number to sign in.", IdentityErrorCodeConstants.PhoneConfirmationRequired),
-        _ => CodedError(AppErrorType.Forbidden, "Confirm your email or phone to sign in.", IdentityErrorCodeConstants.SignInNotAllowed),
+            => IdentityErrors.Of(AppErrorType.Forbidden, "Confirm your phone number to sign in.", IdentityErrorCodeConstants.PhoneConfirmationRequired),
+        _ => IdentityErrors.Of(AppErrorType.Forbidden, "Confirm your email or phone to sign in.", IdentityErrorCodeConstants.SignInNotAllowed),
     };
 
     /// <summary>Refuses, before any credential is checked, a bearer sign-in on a host that cannot issue bearer tokens.</summary>
@@ -851,20 +848,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     }
 
     private static AppError BearerUnsupported(string message)
-        => CodedError(AppErrorType.Validation, message, AccountApiErrorCodeConstants.BearerSignInUnsupported);
-
-    /// <summary>An error whose identity code a client can read from the problem's <c>identityCode</c> extension, beside the message key translation uses.</summary>
-    private static AppError CodedError(AppErrorType type, string message, string code)
-    {
-        var metadata = MessageKey(code);
-        metadata[AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["identityCode"] = code };
-        return AppError.Of(type, message, metadata);
-    }
-
-    private static AppError Unauthorized(string code, string message) => AppError.Of(AppErrorType.Unauthorized, message, MessageKey(code));
-
-    private static Dictionary<string, object?> MessageKey(string code)
-        => new(StringComparer.Ordinal) { ["messageKey"] = code, ["identityCode"] = code };
+        => IdentityErrors.Of(AppErrorType.Validation, message, AccountApiErrorCodeConstants.BearerSignInUnsupported);
 
     /// <summary>A JSON body when the request carries one, else null; malformed JSON answers <c>400</c>.</summary>
     private static async Task<T?> ReadOptionalBodyAsync<T>(HttpContext http, CancellationToken cancellationToken)

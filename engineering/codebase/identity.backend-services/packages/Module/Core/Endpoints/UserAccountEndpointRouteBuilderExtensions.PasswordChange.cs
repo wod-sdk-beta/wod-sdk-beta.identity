@@ -9,7 +9,6 @@ using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Web.Contracts;
-using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
@@ -46,10 +45,10 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
                     IsSent = sent.IsSent,
                 })),
             PasswordChangeConfirmationStatus.RateLimited
-                => throw CodedError(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", PasswordChangeErrorCodeConstants.RateLimited).ToException(),
+                => throw IdentityErrors.Of(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", PasswordChangeErrorCodeConstants.RateLimited).ToException(),
             PasswordChangeConfirmationStatus.NoVerifiedChannel
-                => throw CodedError(AppErrorType.BusinessRule, "Confirm an email address or link a messenger before changing the password.", PasswordChangeErrorCodeConstants.NoVerifiedChannel).ToException(),
-            _ => throw CodedError(AppErrorType.ExternalUnavailable, "The code could not be delivered; try again later.", PasswordChangeErrorCodeConstants.DeliveryFailed).ToException(),
+                => throw IdentityErrors.Of(AppErrorType.BusinessRule, "Confirm an email address or link a messenger before changing the password.", PasswordChangeErrorCodeConstants.NoVerifiedChannel).ToException(),
+            _ => throw IdentityErrors.Of(AppErrorType.ExternalUnavailable, "The code could not be delivered; try again later.", PasswordChangeErrorCodeConstants.DeliveryFailed).ToException(),
         };
     }
 
@@ -121,8 +120,8 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
 
     private static Exception ChangeFailure(PasswordChangeResult changed)
         => changed.Errors.Count > 0 && changed.Errors[0].Code == PasswordChangeErrorCodeConstants.LinkRequired
-            ? CodedError(AppErrorType.Forbidden, changed.Errors[0].Description, PasswordChangeErrorCodeConstants.LinkRequired).ToException()
-            : changed.ToIdentityResult().ToValidationError().ToException();
+            ? IdentityErrors.Of(AppErrorType.Forbidden, changed.Errors[0].Description, PasswordChangeErrorCodeConstants.LinkRequired).ToException()
+            : IdentityErrors.Validation(changed.ToIdentityResult()).ToException();
 
     private static async Task<bool> HasCookieSchemeAsync(IServiceProvider services)
         => await services.GetRequiredService<IAuthenticationSchemeProvider>().GetSchemeAsync(CookieAuthenticationDefaults.AuthenticationScheme) is not null;

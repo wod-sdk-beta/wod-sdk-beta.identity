@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
-using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 
@@ -21,7 +20,7 @@ internal static class SignInMethodEndpointConventionExtensions
         {
             var options = context.HttpContext.RequestServices.GetService<IOptionsMonitor<SignInMethodOptions>>()?.CurrentValue;
             if (options is not null && methods.FirstOrDefault(method => !options.IsOn(method)) is { } off)
-                throw InvitationErrors.Coded(AppErrorType.NotFound, $"Sign-in by {off} is off on this instance.", IdentityErrorCodeConstants.SignInMethodOff).ToException();
+                throw IdentityErrors.Of(AppErrorType.NotFound, $"Sign-in by {off} is off on this instance.", IdentityErrorCodeConstants.SignInMethodOff).ToException();
 
             return await next(context);
         });

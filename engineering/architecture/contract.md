@@ -36,7 +36,8 @@
   (`Validation:Translation:Messages`) still wins over them.
 - Codes only the account API raises sit beside the catalogue in the Module (`AccountApiErrorCodeConstants`,
   `PasswordChangeErrorCodeConstants`, `PhoneSignInErrorCodeConstants`); a problem carries them in its `identityCode`
-  extension next to the message key.
+  extension next to the message key; `IdentityErrors` (Module `Core/`) builds every coded error (`Of`) and every validation
+  problem (`Validation`, the first field error's code also in `identityCode`).
 - T4 moves failures to `Result` / `AppError` from an Identity catalogue; the codes stay, the carrier changes.
 
 ### Organization claims

@@ -1,5 +1,4 @@
 using WoD.Sdk.Beta.Be.Foundation.Errors;
-using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 
@@ -25,17 +24,6 @@ internal static class InvitationErrors
             IdentityErrorCodeConstants.InvitationIdentifierMismatch or IdentityErrorCodeConstants.OrganizationManagerRequired => AppErrorType.Forbidden,
             _ => AppErrorType.Validation,
         };
-        return Coded(type, hasError ? refusal.Errors[0].Description : "The invitation link is not valid.", code);
-    }
-
-    /// <summary>An error whose code a client reads from the problem's <c>identityCode</c> extension, beside the message key translation uses.</summary>
-    /// <param name="type">The error type.</param>
-    /// <param name="message">The message.</param>
-    /// <param name="code">The identity code.</param>
-    public static AppError Coded(AppErrorType type, string message, string code)
-    {
-        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal) { ["messageKey"] = code, ["identityCode"] = code };
-        metadata[AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["identityCode"] = code };
-        return AppError.Of(type, message, metadata);
+        return IdentityErrors.Of(type, hasError ? refusal.Errors[0].Description : "The invitation link is not valid.", code);
     }
 }

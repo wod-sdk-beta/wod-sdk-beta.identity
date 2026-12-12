@@ -137,7 +137,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
         => user.IsPhoneNumberConfirmed ? PhoneNumberPolicy.Normalize(user.PhoneNumber) : null;
 
     private static AppError TelegramChangeNotFound()
-        => InvitationErrors.Coded(AppErrorType.NotFound, "No Telegram account change of the person's phone number is waiting for approval.", IdentityErrorCodeConstants.TelegramChangeNotFound);
+        => IdentityErrors.Of(AppErrorType.NotFound, "No Telegram account change of the person's phone number is waiting for approval.", IdentityErrorCodeConstants.TelegramChangeNotFound);
 
     private static async Task<IResult> CreateInvitationAsync(Guid organizationId, InvitationApiRequest request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
@@ -196,9 +196,9 @@ public static class OrganizationEndpointRouteBuilderExtensions
         var organization = await organizations.FindByIdAsync(organizationId, cancellationToken);
         var role = organization is null ? null : await organizations.GetRoleAsync(organization, caller, cancellationToken);
         if (organization is null || role is null)
-            throw InvitationErrors.Coded(AppErrorType.NotFound, "No such organization.", IdentityErrorCodeConstants.OrganizationNotFound).ToException();
+            throw IdentityErrors.Of(AppErrorType.NotFound, "No such organization.", IdentityErrorCodeConstants.OrganizationNotFound).ToException();
         if (!organizations.IsManagerRole(role))
-            throw InvitationErrors.Coded(AppErrorType.Forbidden, "Only an owner or admin manages the organization's members.", IdentityErrorCodeConstants.OrganizationManagerRequired).ToException();
+            throw IdentityErrors.Of(AppErrorType.Forbidden, "Only an owner or admin manages the organization's members.", IdentityErrorCodeConstants.OrganizationManagerRequired).ToException();
 
         return new Manager(organizations, organization, caller);
     }
@@ -210,7 +210,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
         var role = user is null ? null : await manager.Organizations.GetRoleAsync(manager.Organization, user, cancellationToken);
         return user is not null && role is not null
             ? user
-            : throw InvitationErrors.Coded(AppErrorType.NotFound, "The person is not a member of the organization.", IdentityErrorCodeConstants.UserNotMember).ToException();
+            : throw IdentityErrors.Of(AppErrorType.NotFound, "The person is not a member of the organization.", IdentityErrorCodeConstants.UserNotMember).ToException();
     }
 
     private static InvitationDto ToDto(IdentityInvitationEntity invitation, InvitationService invitations) => new()
@@ -231,7 +231,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
     private static AppError TrustedContactErrorOf(IdentityResult refusal)
     {
         var error = refusal.Errors[0];
-        return InvitationErrors.Coded(
+        return IdentityErrors.Of(
             error.Code == TrustedContactErrorCodeConstants.TrustedContactsOff ? AppErrorType.NotFound : AppErrorType.Validation,
             error.Description,
             error.Code);

@@ -7,7 +7,6 @@ using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 using WoD.Sdk.Beta.Be.Mediator.Result;
 using WoD.Sdk.Beta.Be.Web.Contracts;
-using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 using IResult = Microsoft.AspNetCore.Http.IResult;
 
 namespace Identity.Api.Console;
@@ -125,7 +124,7 @@ internal sealed class ConsoleService(UserAccountService accounts, InstanceRoleSe
         var id = organizationId ?? Guid.Empty;
         if (id != Guid.Empty && await organizations.FindByIdAsync(id, cancellationToken) is { } holder)
         {
-            var conflict = Coded(AppErrorType.Conflict, $"Organization {id} already exists, with the handle '{holder.Slug}'.", DuplicateOrganizationId);
+            var conflict = IdentityErrors.Of(AppErrorType.Conflict, $"Organization {id} already exists, with the handle '{holder.Slug}'.", DuplicateOrganizationId);
             return AppResult<ConsoleOrganizationDto>.Fail(conflict);
         }
 
@@ -135,7 +134,7 @@ internal sealed class ConsoleService(UserAccountService accounts, InstanceRoleSe
         {
             var refusal = created.Errors[0];
             var type = refusal.Code == IdentityErrorCodeConstants.DuplicateOrganizationSlug ? AppErrorType.Conflict : AppErrorType.Validation;
-            return AppResult<ConsoleOrganizationDto>.Fail(Coded(type, refusal.Description, refusal.Code));
+            return AppResult<ConsoleOrganizationDto>.Fail(IdentityErrors.Of(type, refusal.Description, refusal.Code));
         }
 
         var role = await organizations.GetRoleAsync(organization, user, cancellationToken) ?? OrganizationRoleConstants.Owner;
@@ -144,11 +143,4 @@ internal sealed class ConsoleService(UserAccountService accounts, InstanceRoleSe
 
     private static ConsoleOrganizationDto ToDto(Guid id, string name, string slug, string role)
         => new() { Id = id.ToString("D"), Name = name, Slug = slug, Role = role };
-
-    private static AppError Coded(AppErrorType type, string message, string code)
-    {
-        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal) { ["messageKey"] = code, [IdentityErrorCodeConstants.ProblemCodeKey] = code };
-        metadata[AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = new Dictionary<string, object?> { [IdentityErrorCodeConstants.ProblemCodeKey] = code };
-        return AppError.Of(type, message, metadata);
-    }
 }

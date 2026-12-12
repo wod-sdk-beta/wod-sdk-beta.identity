@@ -1,6 +1,6 @@
 using System.Globalization;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
-using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
 namespace WoD.Sdk.Beta.Be.Identity.Notices;
 
@@ -29,17 +29,12 @@ internal static class AppNoticeErrors
 
     private static AppError Of(AppErrorType type, string message, string code, TimeSpan? retryAfter = null, string? reason = null)
     {
-        var extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { [AppNoticeConstants.CodeMetadataKey] = code };
-        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["messageKey"] = code,
-            [AppNoticeConstants.CodeMetadataKey] = code,
-            [AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = extensions,
-        };
+        var extensions = new Dictionary<string, object?>(StringComparer.Ordinal);
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (retryAfter is { } wait)
             metadata[AppNoticeConstants.RetryAfterMetadataKey] = Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
         if (reason is not null)
             metadata[AppNoticeConstants.ReasonMetadataKey] = extensions[AppNoticeConstants.ReasonMetadataKey] = reason;
-        return AppError.Of(type, message, metadata);
+        return IdentityErrors.Of(type, message, code, extensions, metadata);
     }
 }

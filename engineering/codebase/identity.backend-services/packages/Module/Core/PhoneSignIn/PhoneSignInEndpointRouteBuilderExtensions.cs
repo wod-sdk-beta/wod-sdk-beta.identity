@@ -19,7 +19,6 @@ using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
 using WoD.Sdk.Beta.Be.Identity.Jwt.Issuance;
 using WoD.Sdk.Beta.Be.Web.Contracts;
-using WoD.Sdk.Beta.Be.Web.ExceptionHandling.Factories;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 
@@ -95,12 +94,12 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         _ = ServiceOf(http);
         var services = http.RequestServices;
         if (useCookies != true && services.GetService<ITokenIssuer>() is null)
-            throw CodedError(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
+            throw IdentityErrors.Of(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
         if (!string.IsNullOrWhiteSpace(clientId) && services.GetService<SignInLogService>() is { } log)
             log.ClientId = clientId;
 
         var chosen = await services.GetRequiredService<TrustedContactService>().ChooseAsync(request.Token, request.UserId, cancellationToken)
-            ?? throw CodedError(AppErrorType.Unauthorized, "The account choice has expired or does not offer that account; sign in again.", TrustedContactErrorCodeConstants.InvalidAccountChoice).ToException();
+            ?? throw IdentityErrors.Of(AppErrorType.Unauthorized, "The account choice has expired or does not offer that account; sign in again.", TrustedContactErrorCodeConstants.InvalidAccountChoice).ToException();
         return await SignInPersonAsync(chosen.User, chosen.TrustedContactUserId, useCookies, request.IsPersistent, http, cancellationToken);
     }
 
@@ -109,7 +108,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         _ = ServiceOf(http);
         var services = http.RequestServices;
         if (useCookies != true && services.GetService<ITokenIssuer>() is null)
-            throw CodedError(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
+            throw IdentityErrors.Of(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
         if (!string.IsNullOrWhiteSpace(clientId) && services.GetService<SignInLogService>() is { } log)
             log.ClientId = clientId;
 
@@ -121,9 +120,9 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
             case DeviceConfirmationState.Approved:
                 return await SignInPersonAsync(poll.User!, trustedContactUserId: null, useCookies, request.IsPersistent, http, cancellationToken, isDeviceConfirmed: true);
             case DeviceConfirmationState.Denied:
-                throw CodedError(AppErrorType.Forbidden, "Your trusted contact did not confirm this device.", TrustedContactErrorCodeConstants.DeviceConfirmationDenied).ToException();
+                throw IdentityErrors.Of(AppErrorType.Forbidden, "Your trusted contact did not confirm this device.", TrustedContactErrorCodeConstants.DeviceConfirmationDenied).ToException();
             default:
-                throw CodedError(AppErrorType.Unauthorized, "The confirmation has expired; sign in again.", TrustedContactErrorCodeConstants.DeviceConfirmationExpired).ToException();
+                throw IdentityErrors.Of(AppErrorType.Unauthorized, "The confirmation has expired; sign in again.", TrustedContactErrorCodeConstants.DeviceConfirmationExpired).ToException();
         }
     }
 
@@ -138,7 +137,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         {
             PhoneSignInStatus.CodeSent => Results.Ok(ApiResponse<PhoneSignInSentDto>.Ok(new PhoneSignInSentDto { IsCodeSent = true })),
             PhoneSignInStatus.LinkRequired => Results.Ok(ApiResponse<PhoneSignInSentDto>.Ok(new PhoneSignInSentDto { IsCodeSent = false, TelegramLinkUrl = result.TelegramLinkUrl })),
-            PhoneSignInStatus.RateLimited => throw CodedError(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException(),
+            PhoneSignInStatus.RateLimited => throw IdentityErrors.Of(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException(),
             _ => throw NumberError(result.Status).ToException(),
         };
     }
@@ -146,14 +145,14 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     private static async Task<IResult> SendToContactAsync(PhoneSignInSendApiRequest request, HttpContext http, CancellationToken cancellationToken)
     {
         var trusted = http.RequestServices.GetService<TrustedContactService>()
-            ?? throw CodedError(AppErrorType.NotFound, "Trusted contacts are off on this instance.", TrustedContactErrorCodeConstants.TrustedContactsOff).ToException();
+            ?? throw IdentityErrors.Of(AppErrorType.NotFound, "Trusted contacts are off on this instance.", TrustedContactErrorCodeConstants.TrustedContactsOff).ToException();
         var status = await trusted.SendSignInCodeAsync(request.Phone, request.TargetId, http.Connection.RemoteIpAddress?.ToString(), cancellationToken);
         return status switch
         {
             TrustedContactSendStatus.CodeSent => Results.Ok(ApiResponse<PhoneSignInSentDto>.Ok(new PhoneSignInSentDto { IsCodeSent = true })),
-            TrustedContactSendStatus.RateLimited => throw CodedError(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException(),
-            TrustedContactSendStatus.NotFound => throw CodedError(AppErrorType.NotFound, "No such trusted contact for this number.", TrustedContactErrorCodeConstants.TrustedContactNotFound).ToException(),
-            TrustedContactSendStatus.Unavailable => throw CodedError(AppErrorType.Conflict, "The trusted contact cannot receive a code now; pick another or use your own phone.", TrustedContactErrorCodeConstants.TrustedContactUnavailable).ToException(),
+            TrustedContactSendStatus.RateLimited => throw IdentityErrors.Of(AppErrorType.TooManyRequests, "A code was sent moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException(),
+            TrustedContactSendStatus.NotFound => throw IdentityErrors.Of(AppErrorType.NotFound, "No such trusted contact for this number.", TrustedContactErrorCodeConstants.TrustedContactNotFound).ToException(),
+            TrustedContactSendStatus.Unavailable => throw IdentityErrors.Of(AppErrorType.Conflict, "The trusted contact cannot receive a code now; pick another or use your own phone.", TrustedContactErrorCodeConstants.TrustedContactUnavailable).ToException(),
             TrustedContactSendStatus.CountryNotAllowed => throw NumberError(PhoneSignInStatus.CountryNotAllowed).ToException(),
             _ => throw NumberError(PhoneSignInStatus.InvalidNumber).ToException(),
         };
@@ -164,7 +163,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         var services = http.RequestServices;
         var phoneSignIn = ServiceOf(http);
         if (useCookies != true && services.GetService<ITokenIssuer>() is null)
-            throw CodedError(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
+            throw IdentityErrors.Of(AppErrorType.Validation, "Bearer sign-in is not enabled on this instance; sign in with ?useCookies=true.", AccountApiErrorCodeConstants.BearerSignInUnsupported).ToException();
         if (!string.IsNullOrWhiteSpace(clientId) && services.GetService<SignInLogService>() is { } log)
             log.ClientId = clientId;
 
@@ -191,10 +190,10 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         {
             case PhoneSignInStatus.InvalidCode:
                 await RecordRefusalAsync(services, verified.PhoneNumber, SignInReasonConstants.WrongCode, cancellationToken);
-                throw CodedError(AppErrorType.Unauthorized, "The code is invalid or has expired.", IdentityErrorCodeConstants.InvalidPhoneCode).ToException();
+                throw IdentityErrors.Of(AppErrorType.Unauthorized, "The code is invalid or has expired.", IdentityErrorCodeConstants.InvalidPhoneCode).ToException();
             case PhoneSignInStatus.SignUpClosed:
                 await RecordRefusalAsync(services, verified.PhoneNumber, SignInReasonConstants.UnknownAccount, cancellationToken);
-                throw CodedError(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
+                throw IdentityErrors.Of(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
             case PhoneSignInStatus.LockedOut:
                 await RecordRefusalAsync(services, verified.PhoneNumber, SignInReasonConstants.LockedOut, cancellationToken, SignInResultConstants.LockedOut, verified.User?.Id);
                 throw LockedOut().ToException();
@@ -252,7 +251,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
                         DeviceConfirmation = new DeviceConfirmationDto { Token = check.Token!, ExpiresAt = check.ExpiresAt!.Value, Contacts = check.Contacts },
                     }));
                 case DeviceCheckStatus.Unavailable:
-                    throw CodedError(AppErrorType.Conflict, "Your trusted contacts cannot be reached now; try again later or sign in from a device you have used.", TrustedContactErrorCodeConstants.DeviceConfirmationUnavailable).ToException();
+                    throw IdentityErrors.Of(AppErrorType.Conflict, "Your trusted contacts cannot be reached now; try again later or sign in from a device you have used.", TrustedContactErrorCodeConstants.DeviceConfirmationUnavailable).ToException();
             }
         }
 
@@ -314,7 +313,7 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
         var phoneSignIn = http.RequestServices.GetRequiredService<UserPhoneSignInService>();
         return phoneSignIn.IsEnabled
             ? phoneSignIn
-            : throw CodedError(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException();
+            : throw IdentityErrors.Of(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException();
     }
 
     private static async Task RecordRefusalAsync(
@@ -325,41 +324,28 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     }
 
     private static AppError LockedOut()
-        => CodedError(AppErrorType.TooManyRequests, "The account is temporarily locked out.", IdentityErrorCodeConstants.LockedOut);
+        => IdentityErrors.Of(AppErrorType.TooManyRequests, "The account is temporarily locked out.", IdentityErrorCodeConstants.LockedOut);
 
     private static AppError NumberError(PhoneSignInStatus status) => status == PhoneSignInStatus.CountryNotAllowed
-        ? CodedError(AppErrorType.Validation, "Phone numbers from this country cannot sign in here.", PhoneSignInErrorCodeConstants.PhoneCountryNotAllowed)
-        : CodedError(AppErrorType.Validation, "Enter the phone number in international format, such as +998901234567.", PhoneSignInErrorCodeConstants.InvalidPhoneNumber);
+        ? IdentityErrors.Of(AppErrorType.Validation, "Phone numbers from this country cannot sign in here.", PhoneSignInErrorCodeConstants.PhoneCountryNotAllowed)
+        : IdentityErrors.Of(AppErrorType.Validation, "Enter the phone number in international format, such as +998901234567.", PhoneSignInErrorCodeConstants.InvalidPhoneNumber);
 
     /// <summary>The 401 a second factor answers with; the code cannot be repeated, so the ticket rides along for <c>sign-in/two-factor</c>.</summary>
     private static AppError TwoFactorChallenge(string? userId, string ticket, string method)
     {
-        var metadata = MessageKey(IdentityErrorCodeConstants.TwoFactorRequired);
-        metadata[AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = new Dictionary<string, object?>(StringComparer.Ordinal)
+        var extensions = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["identityCode"] = IdentityErrorCodeConstants.TwoFactorRequired,
             ["twoFactorMethod"] = method,
             ["userId"] = userId,
             ["twoFactorTicket"] = ticket,
         };
-        return AppError.Of(AppErrorType.Unauthorized, "Enter your two-factor code.", metadata);
+        return IdentityErrors.Of(AppErrorType.Unauthorized, "Enter your two-factor code.", IdentityErrorCodeConstants.TwoFactorRequired, extensions);
     }
 
     private static AppError FailureOf(SignInResult result) => result.Status switch
     {
         SignInStatus.LockedOut => LockedOut(),
         SignInStatus.NotAllowed => UserAccountEndpointRouteBuilderExtensions.NotAllowedError(result.UnmetPrecondition),
-        _ => CodedError(AppErrorType.Unauthorized, "The sign-in could not be completed.", IdentityErrorCodeConstants.SignInFailed),
+        _ => IdentityErrors.Of(AppErrorType.Unauthorized, "The sign-in could not be completed.", IdentityErrorCodeConstants.SignInFailed),
     };
-
-    /// <summary>An error whose code a client reads from the problem's <c>identityCode</c> extension, beside the message key translation uses.</summary>
-    private static AppError CodedError(AppErrorType type, string message, string code)
-    {
-        var metadata = MessageKey(code);
-        metadata[AppErrorProblemDetailsFactory.ExtensionsMetadataKey] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["identityCode"] = code };
-        return AppError.Of(type, message, metadata);
-    }
-
-    private static Dictionary<string, object?> MessageKey(string code)
-        => new(StringComparer.Ordinal) { ["messageKey"] = code, ["identityCode"] = code };
 }

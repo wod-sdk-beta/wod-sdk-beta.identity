@@ -86,7 +86,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
             }
             catch (Exception exception) when (exception is BadHttpRequestException or InvalidDataException)
             {
-                throw Coded(AppErrorType.Validation, $"The picture must be at most {rules.MaxUploadBytes / (1024 * 1024)} MB.", IdentityErrorCodeConstants.PictureTooLarge).ToException();
+                throw IdentityErrors.Of(AppErrorType.Validation, $"The picture must be at most {rules.MaxUploadBytes / (1024 * 1024)} MB.", IdentityErrorCodeConstants.PictureTooLarge).ToException();
             }
 
             displayName = form["displayName"].FirstOrDefault();
@@ -94,7 +94,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
             {
                 null or "" or "telegram" => InviteSignUpVerification.Telegram,
                 "trusted-contact" => InviteSignUpVerification.TrustedContact,
-                _ => throw Coded(AppErrorType.Validation, "Verify with 'telegram' or 'trusted-contact'.", InvalidVerificationCode).ToException(),
+                _ => throw IdentityErrors.Of(AppErrorType.Validation, "Verify with 'telegram' or 'trusted-contact'.", InvalidVerificationCode).ToException(),
             };
             if (form.Files.GetFile("picture") is { Length: > 0 } file)
                 picture = file.Length > rules.MaxUploadBytes ? new byte[rules.MaxUploadBytes + 1] : await ReadAsync(file, cancellationToken);
@@ -129,11 +129,11 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
             case InviteSignUpStartStatus.InvitationRefused:
                 throw InvitationErrors.Of(started.Refusal!).ToException();
             case InviteSignUpStartStatus.Invalid:
-                throw Coded(AppErrorType.Validation, started.Refusal!.Errors[0].Description, started.Refusal.Errors[0].Code).ToException();
+                throw IdentityErrors.Of(AppErrorType.Validation, started.Refusal!.Errors[0].Description, started.Refusal.Errors[0].Code).ToException();
             case InviteSignUpStartStatus.RateLimited:
-                throw Coded(AppErrorType.TooManyRequests, "A link went out moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException();
+                throw IdentityErrors.Of(AppErrorType.TooManyRequests, "A link went out moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException();
             default:
-                throw Coded(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException();
+                throw IdentityErrors.Of(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException();
         }
     }
 
@@ -177,12 +177,12 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         switch (verified.Status)
         {
             case InviteSignUpVerifyStatus.InvalidCode:
-                throw Coded(AppErrorType.Unauthorized, "The code is invalid or has expired.", IdentityErrorCodeConstants.InvalidPhoneCode).ToException();
+                throw IdentityErrors.Of(AppErrorType.Unauthorized, "The code is invalid or has expired.", IdentityErrorCodeConstants.InvalidPhoneCode).ToException();
             case InviteSignUpVerifyStatus.NotFound:
                 throw NotFound().ToException();
             case InviteSignUpVerifyStatus.Expired:
                 http.Response.Cookies.Delete(CookieName, new CookieOptions { Secure = true, Path = "/" });
-                throw Coded(AppErrorType.Conflict, "The sign-up has expired; start again from the invitation link.", IdentityErrorCodeConstants.SignUpVerificationNotFound).ToException();
+                throw IdentityErrors.Of(AppErrorType.Conflict, "The sign-up has expired; start again from the invitation link.", IdentityErrorCodeConstants.SignUpVerificationNotFound).ToException();
             case InviteSignUpVerifyStatus.Failed:
                 http.Response.Cookies.Delete(CookieName, new CookieOptions { Secure = true, Path = "/" });
                 throw InvitationErrors.Of(IdentityUserExtensions.Failure(verified.FailureCode ?? IdentityErrorCodeConstants.InvitationNotFound, "The invitation can no longer be used; ask for a new link.")).ToException();
@@ -199,7 +199,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
 
         return isSignedIn
             ? Results.NoContent()
-            : throw Coded(AppErrorType.Unauthorized, "The account was created; sign in to continue.", IdentityErrorCodeConstants.SignInFailed).ToException();
+            : throw IdentityErrors.Of(AppErrorType.Unauthorized, "The account was created; sign in to continue.", IdentityErrorCodeConstants.SignInFailed).ToException();
     }
 
     /// <summary>Whether <paramref name="person"/> has a contact who would have to answer for this browser.</summary>
@@ -252,7 +252,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
             TrustedContactErrorCodeConstants.NoTrustedContact => AppErrorType.Validation,
             _ => AppErrorType.Conflict,
         };
-        return Coded(type, error.Description, error.Code);
+        return IdentityErrors.Of(type, error.Description, error.Code);
     }
 
     private static bool TryReadCookie(HttpContext http, out Guid signUpId, out string secret)
@@ -279,7 +279,5 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         => Results.Ok(ApiResponse<InviteSignUpStatusDto>.Ok(new InviteSignUpStatusDto { Status = status, FailureCode = failureCode, IsSignedIn = isSignedIn }));
 
     private static AppError NotFound()
-        => Coded(AppErrorType.NotFound, "No sign-up is waiting in this browser; start again from the invitation link.", IdentityErrorCodeConstants.SignUpVerificationNotFound);
-
-    private static AppError Coded(AppErrorType type, string message, string code) => InvitationErrors.Coded(type, message, code);
+        => IdentityErrors.Of(AppErrorType.NotFound, "No sign-up is waiting in this browser; start again from the invitation link.", IdentityErrorCodeConstants.SignUpVerificationNotFound);
 }

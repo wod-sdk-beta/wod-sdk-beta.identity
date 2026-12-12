@@ -72,7 +72,7 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 - Without an `IEmailBroker` or a link template, emails are skipped and `isConfirmationSent` is false.
 - A host with no JWT issuance (`ITokenIssuer`) or refresh slice is cookie-only: a bearer sign-in (any sign-in route without
   `?useCookies=true`) and `refresh` answer `400` (`BearerSignInUnsupported`) before any credential is checked.
-- Failures that carry their own code put it in the problem's `identityCode` extension, beside the message key translation uses.
+- Every refusal carries `identityCode` in its problem, beside the message key translation uses; a validation problem carries its first field error's code (`errors[]` keeps every code). `IdentityErrors` builds them.
 
 ## Password change
 

@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Foundation.Results;
 using WoD.Sdk.Beta.Be.Identity.Core;
-using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 using WoD.Sdk.Beta.Be.Identity.Telegram;
@@ -31,12 +30,12 @@ public sealed class IdentityCoreMemberBroker(OrganizationService organizations, 
         string? only = null;
         if (!string.IsNullOrWhiteSpace(role) && (only = OrganizationRoleConstants.Find(role)) is null)
         {
-            return Result<IReadOnlyList<MemberModel>>.Fail(InvitationErrors.Coded(
+            return Result<IReadOnlyList<MemberModel>>.Fail(IdentityErrors.Of(
                 AppErrorType.Validation, $"'{role.Trim()}' is not an organization role.", IdentityErrorCodeConstants.UnknownOrganizationRole));
         }
 
         if (await organizations.FindByIdAsync(organizationId, cancellationToken) is not { } organization)
-            return Result<IReadOnlyList<MemberModel>>.Fail(InvitationErrors.Coded(AppErrorType.NotFound, "No such organization.", IdentityErrorCodeConstants.OrganizationNotFound));
+            return Result<IReadOnlyList<MemberModel>>.Fail(IdentityErrors.Of(AppErrorType.NotFound, "No such organization.", IdentityErrorCodeConstants.OrganizationNotFound));
 
         var found = new List<(IdentityMembershipEntity Membership, string? Phone)>();
         // Earliest joined first; people who joined at the same instant keep one order across calls.

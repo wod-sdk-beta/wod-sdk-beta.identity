@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
 using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
-using WoD.Sdk.Beta.Be.Identity.Core.Invitations;
 using WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 using WoD.Sdk.Beta.Be.Web.Contracts;
 
@@ -101,7 +100,7 @@ public static class TrustedContactEndpointRouteBuilderExtensions
         return await http.RequestServices.GetRequiredService<TrustedContactService>().LeaveAsync(user, userId, cancellationToken) switch
         {
             TrustedContactLeaveStatus.Left => Results.NoContent(),
-            TrustedContactLeaveStatus.LastContact => throw InvitationErrors.Coded(
+            TrustedContactLeaveStatus.LastContact => throw IdentityErrors.Of(
                 AppErrorType.Conflict,
                 "You are this account's last trusted contact and it has no phone of its own; it would lose its way in.",
                 TrustedContactErrorCodeConstants.LastTrustedContact).ToException(),
@@ -129,8 +128,8 @@ public static class TrustedContactEndpointRouteBuilderExtensions
         {
             OwnPhoneLinkStatus.Created => Results.Ok(ApiResponse<OwnPhoneLinkDto>.Ok(new OwnPhoneLinkDto { TelegramLinkUrl = link.TelegramLinkUrl! })),
             OwnPhoneLinkStatus.MainPhoneRequired => throw MainPhoneRequired().ToException(),
-            OwnPhoneLinkStatus.RateLimited => throw InvitationErrors.Coded(AppErrorType.TooManyRequests, "A link went out moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException(),
-            _ => throw InvitationErrors.Coded(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException(),
+            OwnPhoneLinkStatus.RateLimited => throw IdentityErrors.Of(AppErrorType.TooManyRequests, "A link went out moments ago; wait before asking again.", PhoneSignInErrorCodeConstants.PhoneCodeRateLimited).ToException(),
+            _ => throw IdentityErrors.Of(AppErrorType.NotFound, "Phone sign-in is off on this instance.", PhoneSignInErrorCodeConstants.PhoneSignInUnavailable).ToException(),
         };
     }
 
@@ -149,8 +148,8 @@ public static class TrustedContactEndpointRouteBuilderExtensions
     }
 
     private static AppError MainPhoneRequired()
-        => InvitationErrors.Coded(AppErrorType.Forbidden, "Sign in with your own phone number to do this.", TrustedContactErrorCodeConstants.MainPhoneRequired);
+        => IdentityErrors.Of(AppErrorType.Forbidden, "Sign in with your own phone number to do this.", TrustedContactErrorCodeConstants.MainPhoneRequired);
 
     private static AppError NotFound()
-        => InvitationErrors.Coded(AppErrorType.NotFound, "No such trusted contact.", TrustedContactErrorCodeConstants.TrustedContactNotFound);
+        => IdentityErrors.Of(AppErrorType.NotFound, "No such trusted contact.", TrustedContactErrorCodeConstants.TrustedContactNotFound);
 }
