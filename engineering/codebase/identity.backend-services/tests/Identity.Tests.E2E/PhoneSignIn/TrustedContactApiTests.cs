@@ -154,6 +154,32 @@ public sealed class TrustedContactApiTests
     }
 
     [Fact]
+    public async Task ContactCode_ShouldNameTheClientInTheAccountsNotice()
+    {
+        var connectionString = await PostgresTestServer.CreateDatabaseAsync();
+        try
+        {
+            var bot = new FakeTelegramBotClient();
+            await using var host = CreateHost(connectionString, bot);
+            var (_, ownerId) = await SeedOwnerAsync(host);
+            var maftunaId = await CreatePersonAsync(host, "Maftuna", MaftunaPhone, MaftunaChat);
+            await RecordAsync(host, maftunaId, ownerId);
+
+            using var client = Client(host);
+            (await DataAsync(await client.PostAsJsonAsync("/api/account/phone-sign-in/send", new { phone = OwnerPhone }))).GetProperty("isCodeSent").GetBoolean().Should().BeTrue();
+            var choice = (await DataAsync(await client.PostAsJsonAsync("/api/account/phone-sign-in?useCookies=true&clientId=hosted-app", new { phone = OwnerPhone, code = bot.LastCode(OwnerChat) }))).GetProperty("accountChoice");
+            (await client.PostAsJsonAsync("/api/account/phone-sign-in/choose?useCookies=true&clientId=hosted-app", new { token = choice.GetProperty("token").GetString(), userId = maftunaId }))
+                .StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            bot.To(MaftunaChat).Last().Text.Should().Contain("hosted-app", "the notice names the client the sign-in served");
+        }
+        finally
+        {
+            await PostgresTestServer.DropDatabaseAsync(connectionString);
+        }
+    }
+
+    [Fact]
     public async Task Invitation_ShouldTakeOnlyAQualifiedContact_AndASignUpThroughOneShouldBeOneTransaction()
     {
         var connectionString = await PostgresTestServer.CreateDatabaseAsync();

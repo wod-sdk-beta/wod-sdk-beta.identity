@@ -165,18 +165,18 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     private static async Task<IResult> SignInAsync(SignInApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
-        NameClient(services, clientId);
+        var context = new SignInContext { ClientId = clientId };
         RequireSessionKind(services, useCookies);
         var signIn = services.GetRequiredService<SignInService>();
-        var firstFactor = await signIn.PasswordSignInAsync(request.Identifier, request.Password, cancellationToken);
+        var firstFactor = await signIn.PasswordSignInAsync(request.Identifier, request.Password, context, cancellationToken);
         var result = firstFactor;
         if (firstFactor is { Status: SignInStatus.RequiresTwoFactor, TwoFactorTicket: { } ticket } && TryParseKey(firstFactor.UserId, out var userId))
         {
             var method = request.TwoFactorMethod ?? firstFactor.TwoFactorMethod ?? TwoFactorMethodNameConstants.Authenticator;
             if (!string.IsNullOrWhiteSpace(request.TwoFactorCode))
-                result = await signIn.TwoFactorSignInAsync(userId, ticket, method, request.TwoFactorCode, cancellationToken);
+                result = await signIn.TwoFactorSignInAsync(userId, ticket, method, request.TwoFactorCode, context, cancellationToken);
             else if (!string.IsNullOrWhiteSpace(request.RecoveryCode))
-                result = await signIn.RecoveryCodeSignInAsync(userId, ticket, request.RecoveryCode, cancellationToken);
+                result = await signIn.RecoveryCodeSignInAsync(userId, ticket, request.RecoveryCode, context, cancellationToken);
             else
                 throw (await TwoFactorChallengeAsync(services, signIn, userId, ticket, method, request.TwoFactorMethod is not null, cancellationToken)).ToException();
         }
@@ -192,9 +192,9 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     private static async Task<IResult> PasskeySignInAsync(PasskeySignInApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
-        NameClient(services, clientId);
+        var context = new SignInContext { ClientId = clientId };
         RequireSessionKind(services, useCookies);
-        var result = await services.GetRequiredService<SignInService>().PasskeySignInAsync(request.State, request.Credential.GetRawText(), cancellationToken);
+        var result = await services.GetRequiredService<SignInService>().PasskeySignInAsync(request.State, request.Credential.GetRawText(), context, cancellationToken);
         if (result.Status == SignInStatus.Failed)
             throw IdentityErrors.Of(AppErrorType.Unauthorized, "The passkey could not be verified; try again.", IdentityErrorCodeConstants.InvalidPasskey).ToException();
 
@@ -222,7 +222,7 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     private static async Task<IResult> EmailSignInAsync(EmailSignInApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
-        NameClient(services, clientId);
+        var context = new SignInContext { ClientId = clientId };
         RequireSessionKind(services, useCookies);
         var emailSignIn = services.GetRequiredService<UserEmailSignInService>();
         var byLink = !string.IsNullOrWhiteSpace(request.Token);
@@ -232,12 +232,12 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             : await emailSignIn.VerifyCodeAsync(request.Email, request.Code ?? string.Empty, cancellationToken);
         if (user is null)
         {
-            await RecordRefusalAsync(services, logMethod, request.Email, SignInReasonConstants.InvalidLinkOrCode, cancellationToken);
+            await RecordRefusalAsync(services, logMethod, request.Email, SignInReasonConstants.InvalidLinkOrCode, clientId, cancellationToken);
             throw IdentityErrors.Of(AppErrorType.Unauthorized, "The link or code is invalid or has expired.", IdentityErrorCodeConstants.InvalidEmailSignIn).ToException();
         }
 
         var signIn = services.GetRequiredService<SignInService>();
-        var result = await signIn.SignInAsync(user, [AuthenticationMethodConstants.OneTimePassword], logMethod, cancellationToken);
+        var result = await signIn.SignInAsync(user, [AuthenticationMethodConstants.OneTimePassword], logMethod, context, cancellationToken);
         if (result is { Status: SignInStatus.RequiresTwoFactor, TwoFactorTicket: { } ticket } && TryParseKey(result.UserId, out var userId))
         {
             var method = result.TwoFactorMethod ?? TwoFactorMethodNameConstants.Authenticator;
@@ -250,21 +250,21 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     private static async Task<IResult> SecondFactorSignInAsync(TwoFactorSignInApiRequest request, bool? useCookies, string? clientId, HttpContext http, CancellationToken cancellationToken)
     {
         var services = http.RequestServices;
-        NameClient(services, clientId);
+        var context = new SignInContext { ClientId = clientId };
         RequireSessionKind(services, useCookies);
         var method = request.TwoFactorMethod ?? TwoFactorMethodNameConstants.Authenticator;
         if (!TryParseKey(request.UserId, out var userId))
         {
-            await RecordRefusalAsync(services, SignInMethodConstants.SecondFactor(method), null, SignInReasonConstants.InvalidTicket, cancellationToken);
+            await RecordRefusalAsync(services, SignInMethodConstants.SecondFactor(method), null, SignInReasonConstants.InvalidTicket, clientId, cancellationToken);
             throw IdentityErrors.Of(AppErrorType.Unauthorized, "The sign-in has expired; start again.", IdentityErrorCodeConstants.SignInFailed).ToException();
         }
 
         var signIn = services.GetRequiredService<SignInService>();
         SignInResult result;
         if (!string.IsNullOrWhiteSpace(request.TwoFactorCode))
-            result = await signIn.TwoFactorSignInAsync(userId, request.Ticket, method, request.TwoFactorCode, cancellationToken);
+            result = await signIn.TwoFactorSignInAsync(userId, request.Ticket, method, request.TwoFactorCode, context, cancellationToken);
         else if (!string.IsNullOrWhiteSpace(request.RecoveryCode))
-            result = await signIn.RecoveryCodeSignInAsync(userId, request.Ticket, request.RecoveryCode, cancellationToken);
+            result = await signIn.RecoveryCodeSignInAsync(userId, request.Ticket, request.RecoveryCode, context, cancellationToken);
         else
             throw (await TwoFactorChallengeAsync(services, signIn, userId, request.Ticket, method, request.TwoFactorMethod is not null, cancellationToken, exposeTicket: true)).ToException();
 
@@ -623,18 +623,11 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
                 : null;
     }
 
-    /// <summary>Names the OIDC client this request's sign-in serves, for the sign-in log.</summary>
-    private static void NameClient(IServiceProvider services, string? clientId)
-    {
-        if (!string.IsNullOrWhiteSpace(clientId) && services.GetService<SignInLogService>() is { } log)
-            log.ClientId = clientId;
-    }
-
     /// <summary>Records an attempt refused before <see cref="SignInService"/> judged it, such as a spent email link.</summary>
-    private static async Task RecordRefusalAsync(IServiceProvider services, string method, string? subject, string reason, CancellationToken cancellationToken)
+    private static async Task RecordRefusalAsync(IServiceProvider services, string method, string? subject, string reason, string? clientId, CancellationToken cancellationToken)
     {
         if (services.GetService<SignInLogService>() is { } log)
-            await log.RecordAsync(new SignInAttempt { Method = method, Result = SignInResultConstants.Failed, Reason = reason, Subject = subject }, cancellationToken);
+            await log.RecordAsync(new SignInAttempt { Method = method, Result = SignInResultConstants.Failed, Reason = reason, Subject = subject, ClientId = clientId }, cancellationToken);
     }
 
     private static async Task<IResult> ListPasskeysAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)

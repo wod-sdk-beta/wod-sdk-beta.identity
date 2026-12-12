@@ -215,15 +215,9 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
         IdentityUserEntity person, string? clientId, HttpContext http, CancellationToken cancellationToken, Guid? trustedContactUserId = null, bool isPersistent = false)
     {
         var services = http.RequestServices;
-        if (services.GetService<SignInLogService>() is { } log)
-        {
-            if (!string.IsNullOrWhiteSpace(clientId))
-                log.ClientId = clientId;
-            log.TrustedContactUserId = trustedContactUserId;
-        }
-
+        var context = new SignInContext { ClientId = clientId, TrustedContactUserId = trustedContactUserId };
         var method = trustedContactUserId is null ? SignInMethodConstants.PhoneContact : SignInMethodConstants.TrustedContactCode;
-        var result = await services.GetRequiredService<SignInService>().SignInAsync(person, [AuthenticationMethodConstants.OneTimePassword], method, cancellationToken);
+        var result = await services.GetRequiredService<SignInService>().SignInAsync(person, [AuthenticationMethodConstants.OneTimePassword], method, context, cancellationToken);
         if (!result.IsSuccess || result.Principal is not { } principal)
             return false;
 

@@ -167,6 +167,21 @@ public sealed class SignInLogTests
             ("2fa:authenticator", SignInResultConstants.PasswordChangeRequired, SignInReasonConstants.PasswordBreaksRules));
     }
 
+    [Fact]
+    public async Task ClientId_ShouldNameOnlyTheAttemptItCameWith()
+    {
+        await using var host = CreateHost();
+        await using var scope = host.Scope();
+        var user = new IdentityUserEntity { UserName = "wade", Email = "wade@example.test" };
+        await scope.ServiceProvider.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, Password);
+        var signIn = scope.ServiceProvider.GetRequiredService<SignInService>();
+
+        (await signIn.PasswordSignInAsync("wade", Password, new SignInContext { ClientId = "app-a" })).Status.Should().Be(SignInStatus.Succeeded);
+        (await signIn.PasswordSignInAsync("wade", Password)).Status.Should().Be(SignInStatus.Succeeded);
+
+        (await RowsAsync(host)).Select(row => row.ClientId).Should().Equal("app-a", null);
+    }
+
     private static async Task<List<IdentitySignInLogEntryEntity>> RowsAsync(AccountsHost host)
     {
         await using var scope = host.Scope();

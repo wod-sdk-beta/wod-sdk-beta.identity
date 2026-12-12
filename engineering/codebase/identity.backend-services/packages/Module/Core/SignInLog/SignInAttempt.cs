@@ -24,6 +24,9 @@ public sealed record SignInAttempt
     /// </summary>
     public (string? IpMasked, string? UserAgent)? Origin { get; init; }
 
-    /// <summary>The trusted contact the attempt went through; null takes <see cref="SignInLogService.TrustedContactUserId"/>.</summary>
+    /// <summary>The OIDC client the attempt served; null when none named.</summary>
+    public string? ClientId { get; init; }
+
+    /// <summary>The trusted contact the attempt went through; null when the attempt went through no contact.</summary>
     public Guid? TrustedContactUserId { get; init; }
 }

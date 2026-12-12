@@ -50,6 +50,7 @@ await signIn.TwoFactorSignInAsync(userId, ticket, code);          // or Recovery
 - A person with a second factor who also needs the change gets `RequiresTwoFactor` with `IsPasswordChangeRequired` set;
   the first factor's ticket then carries the change (purpose `TwoFactorSignIn:PasswordChange`), so the completed second factor answers `PasswordChangeRequired` on `sign-in` and on `sign-in/two-factor` alike.
   A host without `.AddPasswordChange()` that receives such a ticket (mixed registration across hosts within its life) answers `Failed` (`invalid_ticket`) before the factor is spent: it never opens a session on a ticket that demands the change.
+- Every method that logs (`PasswordSignInAsync`, `SignInAsync(user, methods, logMethod)`, `PasskeySignInAsync`, `TwoFactorSignInAsync`, `RecoveryCodeSignInAsync`) takes an optional `SignInContext` before the cancellation token: `ClientId` (the hosted pages' `?clientId=`) and `TrustedContactUserId` (the contact whose code signs the person in). They are recorded with each attempt and never kept between calls; a positional token must now follow the context or be named.
 - With `.AddSignInLog()`, every attempt it judges leaves a sign-in log row (`../SignInLog/sign-in-log.md`) and the result
   carries its id (`SignInLogEntryId`); `SignInAsync(user, methods, logMethod)` names the step the row records.
 - A cookie sign-in through the account API starts a session (`../Sessions/sessions.md`); the principal then carries `sid`.

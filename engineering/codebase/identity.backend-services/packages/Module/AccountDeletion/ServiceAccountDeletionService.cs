@@ -53,9 +53,8 @@ public sealed class ServiceAccountDeletionService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(callerClientId);
         var (outcome, result, reason) = await DecideAsync(callerClientId, personId, cancellationToken);
-        signInLog.ClientId = callerClientId;
         await signInLog.RecordAsync(
-            new SignInAttempt { Method = ServiceDeletionAuditConstants.Method, Result = result, Reason = reason, UserId = personId },
+            new SignInAttempt { Method = ServiceDeletionAuditConstants.Method, Result = result, Reason = reason, UserId = personId, ClientId = callerClientId },
             cancellationToken);
         return outcome;
     }

@@ -24,12 +24,6 @@ public sealed partial class SignInLogService(
     /// <summary>The longest client id kept.</summary>
     private const int MaxClientIdLength = 100;
 
-    /// <summary>Gets or sets the OIDC client the current request's sign-in serves, as the hosted pages name it; recorded with each attempt of this scope.</summary>
-    public string? ClientId { get; set; }
-
-    /// <summary>Gets or sets the trusted contact the current request's sign-in goes through; recorded with each attempt of this scope.</summary>
-    public Guid? TrustedContactUserId { get; set; }
-
     /// <summary>Record one attempt.</summary>
     /// <param name="attempt">The attempt.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -44,13 +38,13 @@ public sealed partial class SignInLogService(
             UserId = attempt.UserId,
             SubjectMasked = PersonalDataMasks.MaskSubject(attempt.Subject),
             Method = attempt.Method,
-            ClientId = string.IsNullOrWhiteSpace(ClientId) ? null : ClientId.Length <= MaxClientIdLength ? ClientId : ClientId[..MaxClientIdLength],
+            ClientId = string.IsNullOrWhiteSpace(attempt.ClientId) ? null : attempt.ClientId.Length <= MaxClientIdLength ? attempt.ClientId : attempt.ClientId[..MaxClientIdLength],
             Result = attempt.Result,
             Reason = attempt.Reason,
             IpMasked = ipMasked,
             UserAgent = userAgent,
             TraceId = PersonalDataMasks.TraceId(),
-            TrustedContactUserId = attempt.TrustedContactUserId ?? TrustedContactUserId,
+            TrustedContactUserId = attempt.TrustedContactUserId,
         };
 
         try

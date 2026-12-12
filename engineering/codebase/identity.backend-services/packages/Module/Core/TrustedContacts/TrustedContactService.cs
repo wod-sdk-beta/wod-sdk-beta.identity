@@ -6,7 +6,6 @@ using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 using WoD.Sdk.Beta.Be.Identity.Core.ProfilePictures;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
-using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Otp;
 using WoD.Sdk.Beta.Be.Identity.Otp.Models;
 using WoD.Sdk.Beta.Be.Identity.Telegram;
@@ -48,7 +47,6 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
 /// <param name="organizations">The organizations, to check an invitation's contact is a member; null without them.</param>
 /// <param name="pictures">The pictures, for the account choice; null without them.</param>
 /// <param name="pictureOptions">The picture link template; null without pictures.</param>
-/// <param name="signInLog">The sign-in log, for the app a notice names; null without it.</param>
 public sealed partial class TrustedContactService(
     ITrustedContactRepository repository,
     IOptionsMonitor<TrustedContactOptions> options,
@@ -69,8 +67,7 @@ public sealed partial class TrustedContactService(
     UserSessionService? sessions = null,
     OrganizationService? organizations = null,
     IProfilePictureStore? pictures = null,
-    IOptionsMonitor<ProfilePictureOptions>? pictureOptions = null,
-    SignInLogService? signInLog = null)
+    IOptionsMonitor<ProfilePictureOptions>? pictureOptions = null)
 {
     /// <summary>The OTP scope of every code a trusted contact receives; the subject is the contact.</summary>
     public const string CodeScope = "identity.trusted-contact";
@@ -462,9 +459,10 @@ public sealed partial class TrustedContactService(
     /// </summary>
     /// <param name="account">The account signed in to.</param>
     /// <param name="contactUserId">The contact the sign-in went through.</param>
+    /// <param name="clientId">The OIDC client the sign-in served, which the notice names; null or blank names the app.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Whether a notice went out.</returns>
-    public async Task<bool> NotifySignInAsync(IdentityUserEntity account, Guid contactUserId, CancellationToken cancellationToken = default)
+    public async Task<bool> NotifySignInAsync(IdentityUserEntity account, Guid contactUserId, string? clientId = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(account);
         if (!OwnPhoneService.HasOwnPhone(account)
@@ -477,7 +475,7 @@ public sealed partial class TrustedContactService(
         var text = messages.Format(TelegramBotMessageKeyConstants.ContactSignInNotice, culture, new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["contact"] = AccountNameOf(contact),
-            ["app"] = string.IsNullOrWhiteSpace(signInLog?.ClientId) ? otpOptions.Messages.AppName : signInLog.ClientId,
+            ["app"] = string.IsNullOrWhiteSpace(clientId) ? otpOptions.Messages.AppName : clientId,
             ["time"] = now.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture),
         });
         var sent = await services.GetRequiredService<ITelegramNoticeSender>().SendAsync(
