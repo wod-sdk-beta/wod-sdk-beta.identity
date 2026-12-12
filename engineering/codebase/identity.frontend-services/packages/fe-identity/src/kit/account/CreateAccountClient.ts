@@ -5,7 +5,9 @@ import {
   PasswordChangeConfirmationType,
   type AccountInfoDto,
   type AccountPhoneDto,
+  type AuthenticatorSetupDto,
   type ConfirmEmailApiRequest,
+  type DeleteAccountApiRequest,
   type DeviceConfirmationDto,
   type EmailAddressApiRequest,
   type InvitationPreviewDto,
@@ -33,6 +35,7 @@ import {
   type PhoneTelegramLinkDto,
   ProfileFieldMode,
   type ProfilePictureRulesDto,
+  type RecoveryCodesDto,
   type ResetPasswordApiRequest,
   type SessionDto,
   type SignInApiRequest,
@@ -47,7 +50,10 @@ import {
   type TrustedByDto,
   type TrustedContactDto,
   type TrustedContactsDto,
+  type EnableTwoFactorApiRequest,
+  type TwoFactorProofApiRequest,
   type TwoFactorSignInApiRequest,
+  type TwoFactorStatusDto,
 } from '../../contracts';
 
 /** What a phone sign-in answers instead of a session: the account to pick, or a new device's confirmation to wait for. */
@@ -231,6 +237,48 @@ export interface AccountClient {
   leaveTrustedContact(userId: string, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Reads the signed-in account's live sessions; `404` while the instance keeps no session list. */
   getSessions(signal?: AbortSignal): Promise<Result<ReadonlyArray<SessionDto>, ApiFailure>>;
+  /** Reads the account's two-factor state; `404` while the instance has no two-factor slice. */
+  getTwoFactor(signal?: AbortSignal): Promise<Result<TwoFactorStatusDto, ApiFailure>>;
+  /**
+   * Stages a new authenticator key and answers it to show as text or a QR code. The key stays pending: the live one keeps
+   * working until `enableTwoFactor` verifies a code from the new key. With two-factor on, the call needs `proof`, a
+   * current authenticator code or a recovery code, and sends only that: `403` `ReauthenticationRequired` without it,
+   * `403` `InvalidAuthenticatorCode` or `InvalidRecoveryCode` for a wrong one, `429` `LockedOut` after too many wrong ones.
+   * With it off, `proof` may be left out.
+   */
+  resetAuthenticator(
+    proof?: TwoFactorProofApiRequest,
+    signal?: AbortSignal,
+  ): Promise<Result<AuthenticatorSetupDto, ApiFailure>>;
+  /**
+   * Turns two-factor on, or makes the pending key live, once `request.code` is a current code of that key, and answers
+   * fresh recovery codes, shown once. `403` `InvalidAuthenticatorCode` for a code that does not match; `409`
+   * `AuthenticatorNotConfigured` with no key staged, or one staged more than 15 minutes ago. While two-factor is off the
+   * call needs `request.password`: `403` `PasswordMismatch` without it or with a wrong one, `403`
+   * `ReauthenticationRequired` for an account with no password whose session is older than 10 minutes, `429` `LockedOut`
+   * after too many wrong ones.
+   */
+  enableTwoFactor(
+    request: EnableTwoFactorApiRequest,
+    signal?: AbortSignal,
+  ): Promise<Result<RecoveryCodesDto, ApiFailure>>;
+  /** Turns two-factor off and forgets its keys and recovery codes; needs `proof` as `resetAuthenticator` does. */
+  disableTwoFactor(proof: TwoFactorProofApiRequest, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
+  /**
+   * Replaces the recovery codes with fresh ones, shown once; needs `proof` as `resetAuthenticator` does. `409`
+   * `AuthenticatorNotConfigured` while two-factor is off.
+   */
+  regenerateRecoveryCodes(
+    proof: TwoFactorProofApiRequest,
+    signal?: AbortSignal,
+  ): Promise<Result<RecoveryCodesDto, ApiFailure>>;
+  /**
+   * Deletes the signed-in account and ends its session. An account with a password sends `password`; one without sends
+   * `code` or `recoveryCode` (only one is sent) when its second factor is on and its session is older than the service's
+   * fresh-session window. `403` `ReauthenticationRequired` when it has neither a second factor nor a fresh session: sign in
+   * again; `403` `PasswordMismatch` for a wrong password; `429` `LockedOut`.
+   */
+  deleteAccount(request: DeleteAccountApiRequest, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Ends the cookie's session. */
   signOut(signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
 }
@@ -542,6 +590,59 @@ function decodeSessions(value: unknown): Decoded<ReadonlyArray<SessionDto>> {
   return sessions ? ResultExtensions.ok(sessions) : protocolFailure();
 }
 
+function decodeTwoFactorStatus(value: unknown): Decoded<TwoFactorStatusDto> {
+  const body = record(value);
+  if (!body || typeof body.isEnabled !== 'boolean') return protocolFailure();
+  return ResultExtensions.ok({
+    isEnabled: body.isEnabled,
+    hasAuthenticator: body.hasAuthenticator === true,
+    recoveryCodesLeft: typeof body.recoveryCodesLeft === 'number' ? body.recoveryCodesLeft : 0,
+    methods: strings(body.methods) ?? [],
+    preferredMethod: filled(body.preferredMethod),
+  });
+}
+
+/** Whether `value` is an authenticator link the page may show: an `otpauth:` URI. */
+function isOtpAuthUri(value: unknown): value is string {
+  if (typeof value !== 'string' || value === '') return false;
+  try {
+    return new URL(value).protocol === 'otpauth:';
+  } catch {
+    return false;
+  }
+}
+
+function decodeAuthenticatorSetup(value: unknown): Decoded<AuthenticatorSetupDto> {
+  const body = record(value);
+  const sharedKey = filled(body?.sharedKey);
+  return body && sharedKey && isOtpAuthUri(body.authenticatorUri)
+    ? ResultExtensions.ok({ sharedKey, authenticatorUri: body.authenticatorUri })
+    : protocolFailure();
+}
+
+function decodeRecoveryCodes(value: unknown): Decoded<RecoveryCodesDto> {
+  const codes = strings(record(value)?.recoveryCodes);
+  return codes ? ResultExtensions.ok({ recoveryCodes: codes }) : protocolFailure();
+}
+
+/**
+ * Keeps the one proof a second-factor change sends: the authenticator `code` when it is filled, else the `recoveryCode`,
+ * as the service reads them, each trimmed. Anything else is left off the wire; no proof sends an empty body.
+ */
+function proofBody(
+  proof: Pick<TwoFactorProofApiRequest, 'code' | 'recoveryCode'> | undefined,
+): TwoFactorProofApiRequest {
+  const code = proof?.code?.trim();
+  if (code) return { code };
+  const recoveryCode = proof?.recoveryCode?.trim();
+  return recoveryCode ? { recoveryCode } : {};
+}
+
+/** Builds a delete-account body: the password, or else the one proof `proofBody` keeps. */
+function deleteAccountBody(request: DeleteAccountApiRequest): DeleteAccountApiRequest {
+  return request.password ? { password: request.password } : proofBody(request);
+}
+
 function decodeRule(value: unknown): SignInRuleDto | null {
   const body = record(value);
   const code = text(body?.code);
@@ -806,6 +907,34 @@ export function createAccountClient(options: AccountClientOptions = {}): Account
         signal,
       }),
     getSessions: (signal) => client.get(AccountRouteConstants.manageSessions, { signal, decode: decodeSessions }),
+    getTwoFactor: (signal) =>
+      client.get(AccountRouteConstants.manageTwoFactor, { signal, decode: decodeTwoFactorStatus }),
+    resetAuthenticator: (proof, signal) =>
+      client.post(AccountRouteConstants.manageTwoFactorAuthenticator, {
+        body: proofBody(proof),
+        signal,
+        decode: decodeAuthenticatorSetup,
+      }),
+    enableTwoFactor: (request, signal) =>
+      client.post(AccountRouteConstants.manageTwoFactorEnable, {
+        body: { code: request.code.trim(), ...(request.password ? { password: request.password } : {}) },
+        signal,
+        decode: decodeRecoveryCodes,
+      }),
+    disableTwoFactor: (proof, signal) =>
+      client.post(AccountRouteConstants.manageTwoFactorDisable, { body: proofBody(proof), response: 'empty', signal }),
+    regenerateRecoveryCodes: (proof, signal) =>
+      client.post(AccountRouteConstants.manageTwoFactorRecoveryCodes, {
+        body: proofBody(proof),
+        signal,
+        decode: decodeRecoveryCodes,
+      }),
+    deleteAccount: (request, signal) =>
+      client.post(AccountRouteConstants.manageDeleteAccount, {
+        body: deleteAccountBody(request),
+        response: 'empty',
+        signal,
+      }),
     signOut: (signal) => client.post(AccountRouteConstants.signOut, { response: 'empty', signal }),
   };
 }

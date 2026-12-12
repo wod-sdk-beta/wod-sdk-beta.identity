@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Otp;
 using WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
@@ -22,6 +23,7 @@ public static class PasswordIdentityBuilderExtensions
         builder.Services.TryAddSingleton<IPasswordHasher<IdentityUserEntity>, Argon2PasswordHasher<IdentityUserEntity>>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserPasswordValidator, PasswordRulesValidator>());
         builder.Services.TryAddScoped<UserPasswordService>();
+        builder.Services.TryAddScoped<ReauthenticationService>();
         return builder;
     }
 

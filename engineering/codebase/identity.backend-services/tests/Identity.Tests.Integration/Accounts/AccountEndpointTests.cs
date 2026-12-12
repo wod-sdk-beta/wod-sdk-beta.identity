@@ -22,6 +22,7 @@ using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Identity.Core.RefreshTokens;
+using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
@@ -127,7 +128,7 @@ public sealed partial class AccountEndpointTests
         var totp = app.Services.GetRequiredService<ITotpService>();
         var key = OtpNet.Base32Encoding.ToBytes(setup.GetProperty("sharedKey").GetString());
 
-        var enabled = await Data(await client.PostAsJsonAsync("/account/manage/2fa/enable", new { code = totp.ComputeCode(key) }));
+        var enabled = await Data(await client.PostAsJsonAsync("/account/manage/2fa/enable", new { code = TotpCodes.At(key, 0), password = Password }));
         enabled.GetProperty("recoveryCodes").GetArrayLength().Should().Be(10);
         var status = await Data(await client.GetAsync("/account/manage/2fa"));
         status.GetProperty("isEnabled").GetBoolean().Should().BeTrue();
@@ -137,7 +138,7 @@ public sealed partial class AccountEndpointTests
         withoutCode.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await Problem(withoutCode)).GetProperty("detail").GetString().Should().Be("Enter your two-factor code.");
 
-        using var withCode = await client.PostAsJsonAsync("/account/sign-in", new { identifier = "xia@example.test", password = Password, twoFactorCode = totp.ComputeCode(key) });
+        using var withCode = await client.PostAsJsonAsync("/account/sign-in", new { identifier = "xia@example.test", password = Password, twoFactorCode = TotpCodes.At(key, 1) });
         withCode.StatusCode.Should().Be(HttpStatusCode.OK);
         using var withRecovery = await client.PostAsJsonAsync("/account/sign-in", new { identifier = "xia@example.test", password = Password, recoveryCode = enabled.GetProperty("recoveryCodes")[0].GetString() });
         withRecovery.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -168,7 +169,7 @@ public sealed partial class AccountEndpointTests
         var setupCode = CodeOf(app.Mail.Sent.Last());
         app.Mail.Sent.Last().Subject.Should().Be("Your Tests verification code");
         setupCode.Should().MatchRegex("^[A-HJ-NP-Z2-9]{8}$");
-        (await Data(await client.PostAsJsonAsync("/account/manage/2fa/methods/email/enable", new { code = setupCode })))
+        (await Data(await client.PostAsJsonAsync("/account/manage/2fa/methods/email/enable", new { code = setupCode, password = Password })))
             .GetProperty("recoveryCodes").GetArrayLength().Should().Be(10);
         (await Data(await client.GetAsync("/account/manage/2fa"))).GetProperty("preferredMethod").GetString().Should().Be("email");
 
@@ -267,7 +268,7 @@ public sealed partial class AccountEndpointTests
         var setup = await Data(await client.PostAsync("/account/manage/2fa/authenticator", null));
         var totp = app.Services.GetRequiredService<ITotpService>();
         var key = OtpNet.Base32Encoding.ToBytes(setup.GetProperty("sharedKey").GetString());
-        await client.PostAsJsonAsync("/account/manage/2fa/enable", new { code = totp.ComputeCode(key) });
+        await client.PostAsJsonAsync("/account/manage/2fa/enable", new { code = TotpCodes.At(key, 0), password = Password });
         client.DefaultRequestHeaders.Authorization = null;
 
         await client.PostAsJsonAsync("/account/email-sign-in/send", new { email = "lea@example.test" });
@@ -279,7 +280,7 @@ public sealed partial class AccountEndpointTests
         var userId = problem.GetProperty("userId").GetString();
 
         (await client.PostAsJsonAsync("/account/sign-in/two-factor", new { userId, ticket, twoFactorCode = "000000" })).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        using var completed = await client.PostAsJsonAsync("/account/sign-in/two-factor", new { userId, ticket, twoFactorCode = totp.ComputeCode(key) });
+        using var completed = await client.PostAsJsonAsync("/account/sign-in/two-factor", new { userId, ticket, twoFactorCode = TotpCodes.At(key, 1) });
         (await Data(completed)).GetProperty("accessToken").GetString().Should().NotBeNullOrEmpty();
     }
 
@@ -377,6 +378,7 @@ public sealed partial class AccountEndpointTests
             .AddEmailConfirmation()
             .AddLockout()
             .AddRefreshTokens()
+            .AddSessions()
             .AddTwoFactor(o => o.Issuer = "Tests")
             .AddEmailSignIn()
             .AddRoles()

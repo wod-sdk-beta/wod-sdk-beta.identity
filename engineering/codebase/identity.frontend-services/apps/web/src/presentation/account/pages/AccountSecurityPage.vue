@@ -5,6 +5,7 @@ import {
   SessionList,
   TrustedByList,
   TrustedContactsList,
+  TwoFactorSettings,
 } from '@wod-sdk-beta/fe-identity/kit';
 import { ApiFailureExtensions } from '@wod-sdk-beta/fe/foundation/http';
 import { AlertSimple, Spinner } from '@wod-sdk-beta/fe/presentation/feedback';
@@ -15,7 +16,9 @@ import HostedPage from '../../common/layout/HostedPage.vue';
 
 /**
  * Shows the signed-in person's security settings: the password change, under the instance's confirmation, while the
- * instance signs in by password (a phone-only instance has no password to change); the own phone, added or changed
+ * instance signs in by password (a phone-only instance has no password to change); the authenticator, whose changes ask
+ * for a current code or recovery code first, and turning it on asks the password (an account without one is sent to a
+ * fresh sign-in); the own phone, added or changed
  * through the Telegram bot, a changed number sending the person to sign in again; the trusted contacts who receive the
  * person's sign-in codes, revoked from a session signed in with the own phone; the accounts that trust the person, which
  * they can leave; and the live sessions, naming the trusted contact one went through. A block whose route the service
@@ -26,6 +29,8 @@ defineOptions({ name: 'AccountSecurityPage' });
 const props = defineProps<{
   /** Sends a signed-out person to the sign-in, coming back here. */
   onSignInRequired: () => void;
+  /** Sends the person to a sign-in that must not reuse the standing session, coming back here. */
+  onFreshSignInRequired: () => void;
 }>();
 
 const { options } = useHostedOptions();
@@ -50,6 +55,7 @@ const isPasswordOn = computed(
       <p v-else class="text-sm text-muted-foreground">
         You sign in with your phone number; there is no password to change.
       </p>
+      <TwoFactorSettings @sign-in-required="onFreshSignInRequired()" />
       <PhoneSettings @signed-out="onSignInRequired()" />
       <TrustedContactsList :is-empty-shown="options?.isTrustedContactSignInEnabled === true" />
       <TrustedByList />

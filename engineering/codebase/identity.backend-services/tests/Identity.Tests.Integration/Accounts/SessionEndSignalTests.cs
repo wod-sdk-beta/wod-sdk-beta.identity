@@ -58,11 +58,6 @@ public sealed class SessionEndSignalTests
             }),
             ["a set email"] = (Nothing, (services, user) => services.GetRequiredService<UserEmailService>().SetEmailAsync(user, $"set-{user.Id:N}@example.test")),
             ["a set phone"] = (Nothing, (services, user) => services.GetRequiredService<UserPhoneService>().SetPhoneNumberAsync(user, "+998901234567")),
-            ["a reset authenticator"] = (Nothing, async (services, user) =>
-            {
-                await services.GetRequiredService<UserTwoFactorService>().ResetAuthenticatorKeyAsync(user);
-                return IdentityResult.Success;
-            }),
             ["two-factor enabled"] = (WithAuthenticator, (services, user) => EnableAuthenticatorAsync(services, user)),
             ["two-factor disabled"] = (WithTwoFactor, (services, user) => services.GetRequiredService<UserTwoFactorService>().DisableAsync(user)),
             ["two-factor enabled by a delivered code"] = (WithConfirmedPhone, async (services, user) =>
@@ -218,8 +213,8 @@ public sealed class SessionEndSignalTests
     private static async Task<IdentityResult> EnableAuthenticatorAsync(IServiceProvider services, IdentityUserEntity user)
     {
         var twoFactor = services.GetRequiredService<UserTwoFactorService>();
-        var key = Base32Encoding.ToBytes((await twoFactor.GetAuthenticatorKeyAsync(user))!);
-        return await twoFactor.EnableAsync(user, services.GetRequiredService<ITotpService>().ComputeCode(key));
+        var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(user));
+        return await twoFactor.EnableAsync(user, TotpCodes.At(key, 0));
     }
 
     /// <summary>Runs <paramref name="action"/> on the person, read in a fresh scope as a request would.</summary>

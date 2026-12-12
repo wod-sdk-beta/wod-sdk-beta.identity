@@ -164,6 +164,8 @@ function declarationWith(passwordRules: unknown) {
 }
 
 const authorize = '/connect/authorize?client_id=desk&response_type=code&state=s1';
+/** The sealed marker the server puts in the return URL of a step-up sign-in, in place of `prompt=login` and `max_age`. */
+const sealedMarker = 'CfDJ8NVIuVkEo0RHgvvOhS4pTT6_Zq8yKcHwMhuRVSPvqk1eE3d5LZ7Q4GhM-sxQc1nBwYhRrSYtJZ0';
 
 const organizationId = '0190a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a5b';
 const ocharo = { id: organizationId, name: 'Ocharo', slug: 'ocharo', role: 'owner' };
@@ -559,6 +561,7 @@ describe('sign-in route', () => {
     });
 
     it.each([
+      ['the fresh_sign_in marker the server sends', `&fresh_sign_in=${sealedMarker}`],
       ['prompt=login', '&prompt=login'],
       ['a prompt list with login', '&prompt=consent%20login'],
       ['max_age', '&max_age=0'],
@@ -574,6 +577,26 @@ describe('sign-in route', () => {
       expect(assign).not.toHaveBeenCalled();
       expect(received.map((request) => request.url.pathname)).not.toContain('/api/account/manage/info');
     });
+  });
+
+  it('breaks the step-up loop: a signed-in person sent with the fresh_sign_in marker signs in again, then continues to the same URL', async () => {
+    const returnUrl = `${authorize}&fresh_sign_in=${sealedMarker}`;
+    const received = stubApi({
+      'GET /api/account/manage/info': () => Response.json({ data: { userId: 'u1', email: 'ann@example.test' } }),
+      'POST /api/account/sign-in': noContent,
+    });
+    const assign = vi.spyOn(hostedNavigation, 'assign').mockImplementation(() => undefined);
+    const { wrapper } = await renderAt(`/sign-in?returnUrl=${encodeURIComponent(returnUrl)}`);
+
+    expect(wrapper.find('[aria-label="Loading"]').exists()).toBe(false);
+    expect(wrapper.get('h1').text()).toBe('Sign in');
+    expect(assign).not.toHaveBeenCalled();
+    expect(received.map((request) => request.url.pathname)).not.toContain('/api/account/manage/info');
+
+    await signInWithPassword(wrapper);
+
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith(returnUrl);
   });
 
   it('shows the methods to a signed-out browser', async () => {
@@ -1648,6 +1671,104 @@ describe('account security', () => {
     const sessions = wrapper.get('section[aria-label="Sessions"]').findAll('li');
     expect(sessions).toHaveLength(2);
     expect(sessions[1]?.text()).toContain('Signed in through Anvar');
+  });
+
+  describe('two-factor', () => {
+    const on = { isEnabled: true, hasAuthenticator: true, recoveryCodesLeft: 7, methods: ['authenticator'] };
+    const setup = {
+      sharedKey: 'JBSWY3DPEHPK3PXP',
+      authenticatorUri: 'otpauth://totp/Identity:ann?secret=JBSWY3DPEHPK3PXP',
+    };
+    const refused = (identityCode: string) => () =>
+      Response.json(
+        { status: 403, detail: 'Refused.', identityCode },
+        { status: 403, headers: { 'Content-Type': 'application/problem+json' } },
+      );
+    const press = async (wrapper: ReturnType<typeof mount>, text: string) => {
+      await wrapper
+        .findAll('button')
+        .find((button) => button.text() === text)
+        ?.trigger('click');
+      await flushPromises();
+    };
+
+    it('asks for the current code before it swaps the authenticator, and shows the new key as pending', async () => {
+      const received = stubApi(
+        account({
+          'GET /api/account/manage/2fa': () => Response.json({ data: on }),
+          'POST /api/account/manage/2fa/authenticator': () => Response.json({ data: setup }),
+        }),
+      );
+      const { wrapper } = await renderAt('/account/security');
+
+      expect(wrapper.findAll('h2').map((heading) => heading.text())).toContain('Two-factor authentication');
+      await press(wrapper, 'Replace the authenticator');
+      expect(received.filter((request) => request.method === 'POST')).toEqual([]);
+
+      await wrapper.get('input[name="code"]').setValue('123456');
+      await wrapper.get('section[aria-label="Two-factor authentication"] form').trigger('submit');
+      await flushPromises();
+
+      expect(received.filter((request) => request.method === 'POST').map((request) => request.body)).toEqual([
+        { code: '123456' },
+      ]);
+      expect(wrapper.text()).toContain(
+        'Your current authenticator keeps working until you enter a code from the new key',
+      );
+      expect(wrapper.get('code').text()).toBe(setup.sharedKey);
+    });
+
+    it('says a missing proof needs one, by its identityCode, and keeps what the person typed', async () => {
+      stubApi(
+        account({
+          'GET /api/account/manage/2fa': () => Response.json({ data: on }),
+          'POST /api/account/manage/2fa/disable': refused('ReauthenticationRequired'),
+        }),
+      );
+      const { wrapper } = await renderAt('/account/security');
+
+      await press(wrapper, 'Turn off');
+      await wrapper.get('input[name="code"]').setValue('123456');
+      await wrapper.get('section[aria-label="Two-factor authentication"] form').trigger('submit');
+      await flushPromises();
+
+      expect(wrapper.text()).toContain(
+        'Confirm it is you first: enter a code from your authenticator app, or a recovery code.',
+      );
+      expect((wrapper.get('input[name="code"]').element as HTMLInputElement).value).toBe('123456');
+    });
+
+    it('asks the password to turn two-factor on, and sends a passwordless account to a fresh sign-in', async () => {
+      const off = { isEnabled: false, hasAuthenticator: false, recoveryCodesLeft: 0, methods: [] };
+      const received = stubApi(
+        account({
+          'GET /api/account/manage/2fa': () => Response.json({ data: off }),
+          'POST /api/account/manage/2fa/authenticator': () => Response.json({ data: setup }),
+          'POST /api/account/manage/2fa/enable': refused('ReauthenticationRequired'),
+        }),
+      );
+      const { wrapper, router } = await renderAt('/account/security');
+
+      await press(wrapper, 'Set up an authenticator');
+      expect(wrapper.find('input[name="password"]').exists()).toBe(true);
+      await wrapper.get('input[name="code"]').setValue('654321');
+      await wrapper.get('section[aria-label="Two-factor authentication"] form').trigger('submit');
+      await flushPromises();
+
+      expect(
+        received.filter((request) => request.url.pathname.endsWith('/manage/2fa/enable')).map((r) => r.body),
+      ).toEqual([{ code: '654321' }]);
+      await press(wrapper, 'Sign in again');
+      expect(router.currentRoute.value.path).toBe('/sign-in');
+      expect(router.currentRoute.value.query).toEqual({ returnUrl: '/account/security?fresh_sign_in=1' });
+    });
+
+    it('offers no two-factor block while the instance has no two-factor slice', async () => {
+      stubApi(account());
+      const { wrapper } = await renderAt('/account/security');
+
+      expect(wrapper.find('section[aria-label="Two-factor authentication"]').exists()).toBe(false);
+    });
   });
 
   it('sends the person to the sign-in and back once a changed phone ended the session', async () => {

@@ -31,4 +31,11 @@ public interface ITotpService
     /// <param name="code">The code the user entered.</param>
     /// <returns><see langword="true"/> when the code matches a step inside the window.</returns>
     bool VerifyCode(byte[] secret, string code);
+
+    /// <summary>Verifies a code like <see cref="VerifyCode"/> and reports the time step it matched, so a caller can refuse a step it already accepted (RFC 6238 section 5.2).</summary>
+    /// <param name="secret">The shared secret to verify against.</param>
+    /// <param name="code">The code the user entered.</param>
+    /// <param name="timeStep">The matched time step; 0 when the code does not match.</param>
+    /// <returns><see langword="true"/> when the code matches a step inside the window.</returns>
+    bool TryVerifyCode(byte[] secret, string code, out long timeStep);
 }

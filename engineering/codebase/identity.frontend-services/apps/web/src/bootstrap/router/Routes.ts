@@ -168,6 +168,8 @@ export const routes: RouteConfig = [
           () => import('../../presentation/account/pages/AccountSecurityPage.vue'),
           (route, router) => ({
             onSignInRequired: () => void router.replace(hostedHref(pages.signIn, route.fullPath)),
+            onFreshSignInRequired: () =>
+              void router.replace(hostedHref(pages.signIn, `${route.path}?${pages.freshSignInParameter}=1`)),
           }),
         ),
       },

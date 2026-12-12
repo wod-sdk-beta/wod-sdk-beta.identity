@@ -1,4 +1,9 @@
-export { isIdentityCode, readIdentityCode, readTwoFactorChallenge } from './AccountProblems';
+export {
+  isIdentityCode,
+  isReauthenticationRequired,
+  readIdentityCode,
+  readTwoFactorChallenge,
+} from './AccountProblems';
 export {
   createAccountClient,
   type AccountClient,

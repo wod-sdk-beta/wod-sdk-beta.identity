@@ -78,6 +78,12 @@ public static class IdentityErrorCodeConstants
     /// <summary>The authenticator code does not verify against the user's key.</summary>
     public const string InvalidAuthenticatorCode = "InvalidAuthenticatorCode";
 
+    /// <summary>The action needs a current authenticator or recovery code, or a session signed in moments ago.</summary>
+    public const string ReauthenticationRequired = "ReauthenticationRequired";
+
+    /// <summary>The phone number already belongs to another account.</summary>
+    public const string DuplicatePhone = "DuplicatePhone";
+
     /// <summary>The recovery code is unknown or already redeemed.</summary>
     public const string InvalidRecoveryCode = "InvalidRecoveryCode";
 

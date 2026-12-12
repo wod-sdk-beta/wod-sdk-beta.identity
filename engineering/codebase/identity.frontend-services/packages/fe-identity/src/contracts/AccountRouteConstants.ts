@@ -69,6 +69,26 @@ export const AccountRouteConstants = {
   manageTrustedContacts: '/manage/trusted-contacts',
   /** `GET`: the accounts that trust the signed-in person; `DELETE /{userId}` stops being their contact. */
   manageTrustedBy: '/manage/trusted-by',
+  /** `GET`: the account's two-factor state; mapped only with the two-factor slice. */
+  manageTwoFactor: '/manage/2fa',
+  /**
+   * `POST`: stages a new authenticator key as pending and answers it; the live key keeps working until `manageTwoFactorEnable`
+   * verifies a code from the new one. With two-factor on, the body carries `code` or `recoveryCode`: `403` `ReauthenticationRequired`
+   * without one, `403` `InvalidAuthenticatorCode` or `InvalidRecoveryCode` for a wrong one, `429` `LockedOut` after too many.
+   */
+  manageTwoFactorAuthenticator: '/manage/2fa/authenticator',
+  /** `POST`: turns two-factor on, or makes the pending key live, with `code` from that key; answers fresh recovery codes. */
+  manageTwoFactorEnable: '/manage/2fa/enable',
+  /** `POST`: turns two-factor off and forgets its keys; the body carries `code` or `recoveryCode` as at the authenticator route; `204`. */
+  manageTwoFactorDisable: '/manage/2fa/disable',
+  /** `POST`: replaces the recovery codes, answered once; the body carries `code` or `recoveryCode` as at the authenticator route. */
+  manageTwoFactorRecoveryCodes: '/manage/2fa/recovery-codes',
+  /**
+   * `POST`: deletes the signed-in account, then ends its session; `204`. An account with a password sends `password`; one
+   * without sends `code` or `recoveryCode` when its second factor is on and its session is older than the service's
+   * fresh-session window, else `403` `ReauthenticationRequired` says to sign in again. Mapped only with the personal-data slice.
+   */
+  manageDeleteAccount: '/manage/delete-account',
   /** `POST`: ends the cookie's session. */
   signOut: '/sign-out',
   /** `GET`, anonymous: the sign-in declaration, the look and the enabled methods with their rules; `?clientId=`, `?locale=`. */

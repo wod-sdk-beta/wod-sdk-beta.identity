@@ -44,3 +44,11 @@ export function readTwoFactorChallenge(failure: AppError | null | undefined): Tw
     ? { twoFactorMethod, userId, twoFactorTicket }
     : { twoFactorMethod, userId: null, twoFactorTicket: null };
 }
+
+/**
+ * Whether a refused call asks for proof it did not carry: a second-factor change without a code, or a delete-account that
+ * needs a code or a fresh sign-in (`ReauthenticationRequired`).
+ */
+export function isReauthenticationRequired(failure: AppError | null | undefined): boolean {
+  return isIdentityCode(failure, IdentityErrorCodeConstants.reauthenticationRequired);
+}

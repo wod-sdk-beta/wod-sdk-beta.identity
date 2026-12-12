@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 
@@ -32,6 +33,35 @@ public sealed class EfUserTokenRepository(IdentityDbContext context) : IUserToke
 
         Tokens.Remove(token);
         await context.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> TryReplaceAsync(Guid userId, string provider, string name, string? expected, string value, CancellationToken cancellationToken = default)
+    {
+        if (expected is null)
+        {
+            Tokens.Add(new IdentityUserTokenEntity { UserId = userId, Provider = provider, Name = name, Value = value });
+            try
+            {
+                await context.SaveChangesAsync(cancellationToken);
+                return true;
+            }
+            catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                context.ChangeTracker.Clear();
+                return false;
+            }
+        }
+
+        var replaced = await Tokens
+            .Where(token => token.UserId == userId && token.Provider == provider && token.Name == name && token.Value == expected)
+            .ExecuteUpdateAsync(set => set.SetProperty(token => token.Value, value), cancellationToken);
+
+        // The bulk update bypasses the tracker, so a tracked copy would keep the old value.
+        foreach (var entry in context.ChangeTracker.Entries<IdentityUserTokenEntity>().Where(entry => entry.Entity.UserId == userId && entry.Entity.Provider == provider && entry.Entity.Name == name).ToList())
+            entry.State = EntityState.Detached;
+
+        return replaced == 1;
     }
 
     private async Task<IdentityUserTokenEntity?> FindAsync(Guid userId, string provider, string name, CancellationToken cancellationToken)

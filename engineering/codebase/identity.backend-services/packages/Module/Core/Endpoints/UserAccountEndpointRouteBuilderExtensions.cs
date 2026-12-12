@@ -86,20 +86,20 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         if (endpoints.ServiceProvider.GetService<IServiceProviderIsService>()?.IsService(typeof(UserTwoFactorService)) == true)
         {
             endpoints.MapGet("/manage/2fa", TwoFactorStatusAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/2fa/authenticator", ResetAuthenticatorAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/2fa/enable", EnableTwoFactorAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/2fa/disable", DisableTwoFactorAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/2fa/recovery-codes", RegenerateRecoveryCodesAsync).RequireAuthorization();
+            endpoints.MapPost("/manage/2fa/authenticator", ResetAuthenticatorAsync).RequireAuthorization().LimitCredentials(endpoints);
+            endpoints.MapPost("/manage/2fa/enable", EnableTwoFactorAsync).RequireAuthorization().LimitCredentials(endpoints);
+            endpoints.MapPost("/manage/2fa/disable", DisableTwoFactorAsync).RequireAuthorization().LimitCredentials(endpoints);
+            endpoints.MapPost("/manage/2fa/recovery-codes", RegenerateRecoveryCodesAsync).RequireAuthorization().LimitCredentials(endpoints);
             endpoints.MapPost("/manage/2fa/preferred", SetPreferredMethodAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/2fa/methods/{method}/send", SendMethodCodeAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/2fa/methods/{method}/enable", EnableMethodAsync).RequireAuthorization();
+            endpoints.MapPost("/manage/2fa/methods/{method}/send", SendMethodCodeAsync).RequireAuthorization().LimitCredentials(endpoints);
+            endpoints.MapPost("/manage/2fa/methods/{method}/enable", EnableMethodAsync).RequireAuthorization().LimitCredentials(endpoints);
             endpoints.MapPost("/sign-in/two-factor", SecondFactorSignInAsync).LimitCredentials(endpoints);
         }
 
         if (endpoints.ServiceProvider.GetService<IServiceProviderIsService>()?.IsService(typeof(UserPersonalDataService)) == true)
         {
             endpoints.MapGet("/manage/personal-data", ExportPersonalDataAsync).RequireAuthorization();
-            endpoints.MapPost("/manage/delete-account", DeleteAccountAsync).RequireAuthorization();
+            endpoints.MapPost("/manage/delete-account", DeleteAccountAsync).RequireAuthorization().LimitCredentials(endpoints);
         }
 
         if (endpoints.ServiceProvider.GetService<IServiceProviderIsService>()?.IsService(typeof(UserEmailSignInService)) == true)
@@ -429,18 +429,43 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         }));
     }
 
-    private static async Task<IResult> ResetAuthenticatorAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> ResetAuthenticatorAsync(TwoFactorProofApiRequest? request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var (user, twoFactor) = await TwoFactorOfAsync(principal, http, cancellationToken);
+        await RequireSecondFactorProofAsync(user, request, http, cancellationToken);
         var key = await twoFactor.ResetAuthenticatorKeyAsync(user, cancellationToken);
-        var uri = await twoFactor.GetAuthenticatorUriAsync(user, cancellationToken);
+        var uri = await twoFactor.GetAuthenticatorUriAsync(user, key, cancellationToken);
         return Results.Ok(ApiResponse<AuthenticatorSetupDto>.Ok(new AuthenticatorSetupDto { SharedKey = key, AuthenticatorUri = uri!.ToString() }));
     }
 
-    private static async Task<IResult> EnableTwoFactorAsync(TwoFactorCodeApiRequest request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static Task<IResult> EnableTwoFactorAsync(EnableTwoFactorApiRequest request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+        => EnableAsync(null, request, principal, http, cancellationToken);
+
+    private static Task<IResult> EnableMethodAsync(string method, EnableTwoFactorApiRequest request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+        => EnableAsync(method, request, principal, http, cancellationToken);
+
+    /// <summary>Turns two-factor on with the authenticator's pending key (<paramref name="method"/> null) or with a method's code, behind one proof: the password or a fresh sign-in while it is off, a code judged against the lockout while it is on.</summary>
+    private static async Task<IResult> EnableAsync(string? method, EnableTwoFactorApiRequest request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var (user, twoFactor) = await TwoFactorOfAsync(principal, http, cancellationToken);
-        var enabled = await twoFactor.EnableAsync(user, request.Code, cancellationToken);
+        IdentityResult enabled;
+        if (user.IsTwoFactorEnabled)
+        {
+            // Already on, so this swaps in the pending key or adds a method: its code is judged against the lockout like any second-factor proof.
+            var (status, result) = await http.RequestServices.GetRequiredService<ReauthenticationService>().EnableTwoFactorAsync(user, request.Code, method, cancellationToken);
+            if (status == ReauthenticationStatus.LockedOut)
+                throw LockedOutError().ToException();
+
+            enabled = result;
+        }
+        else
+        {
+            await RequireEnrollmentProofAsync(user, request.Password, principal, http, cancellationToken);
+            enabled = method is null
+                ? await twoFactor.EnableAsync(user, request.Code, cancellationToken)
+                : await http.RequestServices.GetRequiredService<UserTwoFactorMethodService>().EnableAsync(user, method, request.Code, cancellationToken);
+        }
+
         if (!enabled.IsSuccess)
             throw enabled.ToValidationError().ToException();
 
@@ -448,18 +473,21 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         return Results.Ok(ApiResponse<RecoveryCodesDto>.Ok(new RecoveryCodesDto { RecoveryCodes = codes }));
     }
 
-    private static async Task<IResult> DisableTwoFactorAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> DisableTwoFactorAsync(TwoFactorProofApiRequest? request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var (user, twoFactor) = await TwoFactorOfAsync(principal, http, cancellationToken);
+        await RequireSecondFactorProofAsync(user, request, http, cancellationToken);
         await twoFactor.DisableAsync(user, cancellationToken);
         return Results.NoContent();
     }
 
-    private static async Task<IResult> RegenerateRecoveryCodesAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> RegenerateRecoveryCodesAsync(TwoFactorProofApiRequest? request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var (user, twoFactor) = await TwoFactorOfAsync(principal, http, cancellationToken);
         if (!user.IsTwoFactorEnabled)
             throw AppError.Of(AppErrorType.Conflict, "Enable two-factor before generating recovery codes.", MessageKey(IdentityErrorCodeConstants.AuthenticatorNotConfigured)).ToException();
+
+        await RequireSecondFactorProofAsync(user, request, http, cancellationToken);
 
         var codes = await twoFactor.GenerateRecoveryCodesAsync(user, cancellationToken);
         return Results.Ok(ApiResponse<RecoveryCodesDto>.Ok(new RecoveryCodesDto { RecoveryCodes = codes }));
@@ -484,17 +512,6 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             : throw FailureOf(sent).ToException();
     }
 
-    private static async Task<IResult> EnableMethodAsync(string method, TwoFactorCodeApiRequest request, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
-    {
-        var (user, twoFactor) = await TwoFactorOfAsync(principal, http, cancellationToken);
-        var enabled = await http.RequestServices.GetRequiredService<UserTwoFactorMethodService>().EnableAsync(user, method, request.Code, cancellationToken);
-        if (!enabled.IsSuccess)
-            throw enabled.ToValidationError().ToException();
-
-        var codes = await twoFactor.GenerateRecoveryCodesAsync(user, cancellationToken);
-        return Results.Ok(ApiResponse<RecoveryCodesDto>.Ok(new RecoveryCodesDto { RecoveryCodes = codes }));
-    }
-
     private static async Task<IResult> ExportPersonalDataAsync(ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
     {
         var user = await CurrentUserAsync(principal, http, cancellationToken);
@@ -507,12 +524,22 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
     {
         var services = http.RequestServices;
         var user = await CurrentUserAsync(principal, http, cancellationToken);
-        if (user.PasswordHash is not null
-            && (string.IsNullOrEmpty(request?.Password)
-                || services.GetService<UserPasswordService>() is not { } passwords
-                || !await passwords.CheckPasswordAsync(user, request.Password, cancellationToken)))
+        var reauthentication = services.GetRequiredService<ReauthenticationService>();
+        if (user.PasswordHash is not null)
         {
-            throw AppError.Of(AppErrorType.Forbidden, "Confirm with the account's password to delete it.", MessageKey(IdentityErrorCodeConstants.PasswordMismatch)).ToException();
+            var proof = await reauthentication.CheckPasswordAsync(user, request?.Password, cancellationToken);
+            if (proof == ReauthenticationStatus.LockedOut)
+                throw LockedOutError().ToException();
+            if (proof != ReauthenticationStatus.Succeeded)
+                throw AppError.Of(AppErrorType.Forbidden, "Confirm with the account's password to delete it.", MessageKey(IdentityErrorCodeConstants.PasswordMismatch)).ToException();
+        }
+        else if (!await reauthentication.IsFreshSessionAsync(user.Id, SessionOf(services, principal)?.SessionId, cancellationToken))
+        {
+            // No password to ask for: a second-factor code, or a session signed in moments ago, stands in.
+            if (!user.IsTwoFactorEnabled)
+                throw ReauthenticationRequiredError().ToException();
+
+            await RequireSecondFactorProofAsync(user, request is null ? null : new TwoFactorProofApiRequest { Code = request.Code, RecoveryCode = request.RecoveryCode }, http, cancellationToken);
         }
 
         await services.GetRequiredService<UserPersonalDataService>().DeleteAsync(user, cancellationToken);
@@ -576,6 +603,11 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         var user = await CurrentUserAsync(principal, http, cancellationToken);
         var current = SessionOf(services, principal)?.SessionId;
         await services.GetRequiredService<UserSessionService>().RevokeAllAsync(user, keepCurrent == true ? current : null, cancellationToken);
+
+        // Bearer sign-ins have no session row: their refresh-token families end here too.
+        if (services.GetService<RefreshTokenService>() is { } refreshTokens)
+            await refreshTokens.RevokeAllAsync(user, cancellationToken);
+
         if (current is not null && keepCurrent != true)
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -746,9 +778,50 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             ? await services.GetRequiredService<UserAccountService>().FindByIdAsync(key, cancellationToken)
             : null;
 
+    private static AppError LockedOutError() => AppError.Of(AppErrorType.TooManyRequests, "The account is temporarily locked out.", MessageKey(IdentityErrorCodeConstants.LockedOut));
+
+    private static AppError ReauthenticationRequiredError() => CodedError(AppErrorType.Forbidden, "Confirm it is you, with a two-factor code or by signing in again, to continue.", IdentityErrorCodeConstants.ReauthenticationRequired);
+
+    /// <summary>Turning two-factor on asks for the current password, or for a passwordless account a session signed in moments ago, judged against the lockout.</summary>
+    private static async Task RequireEnrollmentProofAsync(IdentityUserEntity user, string? password, ClaimsPrincipal principal, HttpContext http, CancellationToken cancellationToken)
+    {
+        var services = http.RequestServices;
+        switch (await services.GetRequiredService<ReauthenticationService>().CheckEnrollmentAsync(user, password, SessionOf(services, principal)?.SessionId, cancellationToken))
+        {
+            case ReauthenticationStatus.Succeeded:
+                return;
+            case ReauthenticationStatus.LockedOut:
+                throw LockedOutError().ToException();
+            default:
+                throw user.PasswordHash is null
+                    ? ReauthenticationRequiredError().ToException()
+                    : CodedError(AppErrorType.Forbidden, "Confirm with the account's password to turn two-factor on.", IdentityErrorCodeConstants.PasswordMismatch).ToException();
+        }
+    }
+
+    /// <summary>With two-factor on, asks for a current authenticator code or a recovery code, judged against the lockout; with it off, asks for nothing.</summary>
+    private static async Task RequireSecondFactorProofAsync(IdentityUserEntity user, TwoFactorProofApiRequest? proof, HttpContext http, CancellationToken cancellationToken)
+    {
+        if (!user.IsTwoFactorEnabled)
+            return;
+
+        if (string.IsNullOrWhiteSpace(proof?.Code) && string.IsNullOrWhiteSpace(proof?.RecoveryCode))
+            throw ReauthenticationRequiredError().ToException();
+
+        switch (await http.RequestServices.GetRequiredService<ReauthenticationService>().CheckSecondFactorAsync(user, proof.Code, proof.RecoveryCode, cancellationToken))
+        {
+            case ReauthenticationStatus.Succeeded:
+                return;
+            case ReauthenticationStatus.LockedOut:
+                throw LockedOutError().ToException();
+            default:
+                throw CodedError(AppErrorType.Forbidden, "The code is invalid or already used.", string.IsNullOrWhiteSpace(proof.Code) ? IdentityErrorCodeConstants.InvalidRecoveryCode : IdentityErrorCodeConstants.InvalidAuthenticatorCode).ToException();
+        }
+    }
+
     private static AppError FailureOf(SignInResult result) => result.Status switch
     {
-        SignInStatus.LockedOut => AppError.Of(AppErrorType.TooManyRequests, "The account is temporarily locked out.", MessageKey(IdentityErrorCodeConstants.LockedOut)),
+        SignInStatus.LockedOut => LockedOutError(),
         SignInStatus.NotAllowed => NotAllowedError(result.UnmetPrecondition),
         SignInStatus.RequiresTwoFactor => Unauthorized(IdentityErrorCodeConstants.TwoFactorRequired, "Enter your two-factor code."),
         SignInStatus.PasswordChangeRequired => CodedError(AppErrorType.Forbidden, "Change your password to sign in.", PasswordChangeErrorCodeConstants.ChangeRequired),

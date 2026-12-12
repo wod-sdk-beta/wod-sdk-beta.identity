@@ -41,7 +41,7 @@ public sealed class PasswordChangeSliceTests
         var user = new IdentityUserEntity { UserName = "rita", Email = "rita@example.test" };
         (await services.GetRequiredService<UserPasswordService>().CreateWithPasswordAsync(user, OldPassword)).IsSuccess.Should().BeTrue();
         var key = Base32Encoding.ToBytes(await twoFactor.ResetAuthenticatorKeyAsync(user));
-        (await twoFactor.EnableAsync(user, totp.ComputeCode(key))).IsSuccess.Should().BeTrue();
+        (await twoFactor.EnableAsync(user, TotpCodes.At(key, 0))).IsSuccess.Should().BeTrue();
 
         // The rule tightens after the password was stored.
         host.Provider.GetRequiredService<IdentityCoreOptions>().Password.MinLength = 15;
@@ -54,7 +54,7 @@ public sealed class PasswordChangeSliceTests
         var wrong = await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, "000000");
         (await signIn.FinishPasswordSignInAsync(first, wrong)).Status.Should().Be(SignInStatus.Failed);
 
-        var completed = await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, totp.ComputeCode(key));
+        var completed = await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, TotpCodes.At(key, 1));
         completed.IsSuccess.Should().BeTrue();
         var final = await signIn.FinishPasswordSignInAsync(first, completed);
 

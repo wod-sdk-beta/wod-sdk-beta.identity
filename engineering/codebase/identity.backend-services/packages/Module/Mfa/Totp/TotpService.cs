@@ -52,17 +52,21 @@ public sealed class TotpService : ITotpService
     }
 
     /// <inheritdoc />
-    public bool VerifyCode(byte[] secret, string code)
+    public bool VerifyCode(byte[] secret, string code) => TryVerifyCode(secret, code, out _);
+
+    /// <inheritdoc />
+    public bool TryVerifyCode(byte[] secret, string code, out long timeStep)
     {
         ArgumentNullException.ThrowIfNull(secret);
 
+        timeStep = 0;
         if (string.IsNullOrWhiteSpace(code))
         {
             return false;
         }
 
         var window = new VerificationWindow(previous: _options.VerificationSteps, future: _options.VerificationSteps);
-        return Totp(secret).VerifyTotp(code, out _, window);
+        return Totp(secret).VerifyTotp(code, out timeStep, window);
     }
 
     private OtpNet.Totp Totp(byte[] secret) => new(secret, step: _options.StepSeconds, totpSize: _options.Digits);

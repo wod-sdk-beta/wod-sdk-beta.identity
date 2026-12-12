@@ -11,6 +11,19 @@ export const IdentityErrorCodeConstants = {
   signInNotAllowed: 'SignInNotAllowed',
   /** The first factor was right; a second-factor code or a recovery code completes the sign-in. */
   twoFactorRequired: 'TwoFactorRequired',
+  /**
+   * `403` of a sensitive account change: it needs proof the call did not carry, a current authenticator code or a recovery
+   * code, or, for an account with no password and no second factor, a session signed in moments ago.
+   */
+  reauthenticationRequired: 'ReauthenticationRequired',
+  /** `403`: the password is missing or wrong; the wrong try counted toward the lockout. */
+  passwordMismatch: 'PasswordMismatch',
+  /** `403`: the authenticator code is wrong or its time step was already used. */
+  invalidAuthenticatorCode: 'InvalidAuthenticatorCode',
+  /** `403`: the recovery code is wrong or already spent. */
+  invalidRecoveryCode: 'InvalidRecoveryCode',
+  /** `429`: too many wrong proofs; the account is locked out for a while. */
+  lockedOut: 'LockedOut',
   /** `404`: no organization has the id, or the signed-in person is outside it. */
   organizationNotFound: 'OrganizationNotFound',
   /** `403`: only an owner or admin of the organization manages its members and invitations. */

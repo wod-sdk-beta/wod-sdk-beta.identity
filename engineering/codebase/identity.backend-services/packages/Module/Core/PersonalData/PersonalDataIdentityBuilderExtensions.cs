@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 
@@ -17,6 +18,7 @@ public static class PersonalDataIdentityBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);
         builder.Services.TryAddSingleton(TimeProvider.System);
         builder.Services.TryAddScoped<UserPersonalDataService>();
+        builder.Services.TryAddScoped<ReauthenticationService>();
         return builder;
     }
 }

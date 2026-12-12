@@ -228,8 +228,8 @@ public sealed class RolesAndSignInTests
 
         (await twoFactor.EnableAsync(user, "000000")).Errors.Should().ContainSingle(e => e.Code == IdentityErrorCodeConstants.AuthenticatorNotConfigured);
         var key = await twoFactor.ResetAuthenticatorKeyAsync(user);
-        (await twoFactor.GetAuthenticatorUriAsync(user))!.ToString().Should().StartWith("otpauth://totp/").And.Contain("Tests");
-        (await twoFactor.EnableAsync(user, totp.ComputeCode(Base32Encoding.ToBytes(key)))).IsSuccess.Should().BeTrue();
+        (await twoFactor.GetAuthenticatorUriAsync(user, key))!.ToString().Should().StartWith("otpauth://totp/").And.Contain("Tests");
+        (await twoFactor.EnableAsync(user, TotpCodes.At(Base32Encoding.ToBytes(key), 0))).IsSuccess.Should().BeTrue();
         var recovery = await twoFactor.GenerateRecoveryCodesAsync(user);
         recovery.Should().HaveCount(10).And.OnlyContain(code => code.Length == 11 && code[5] == '-');
 
@@ -240,7 +240,7 @@ public sealed class RolesAndSignInTests
 
         (await signIn.TwoFactorSignInAsync(user.Id, "forged-ticket", totp.ComputeCode(Base32Encoding.ToBytes(key)))).Status.Should().Be(SignInStatus.Failed);
         (await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, "000000")).Status.Should().Be(SignInStatus.Failed);
-        (await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, totp.ComputeCode(Base32Encoding.ToBytes(key)))).IsSuccess.Should().BeTrue();
+        (await signIn.TwoFactorSignInAsync(user.Id, first.TwoFactorTicket!, TotpCodes.At(Base32Encoding.ToBytes(key), 1))).IsSuccess.Should().BeTrue();
 
         var second = await signIn.PasswordSignInAsync("rita", Password);
         (await signIn.RecoveryCodeSignInAsync(user.Id, second.TwoFactorTicket!, recovery[0].ToLowerInvariant())).IsSuccess.Should().BeTrue();

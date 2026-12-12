@@ -3,6 +3,7 @@ using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 using WoD.Sdk.Beta.Be.Identity.Mfa.Totp;
 using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
 
@@ -35,6 +36,7 @@ public static class TwoFactorIdentityBuilderExtensions
         builder.Services.AddOtpService();
         builder.AddStoredUserTokens();
         builder.Services.TryAddScoped<UserTwoFactorService>();
+        builder.Services.TryAddScoped<ReauthenticationService>();
         builder.Services.TryAddScoped<UserTwoFactorMethodService>();
         return builder;
     }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using WoD.Sdk.Beta.Be.Identity.Core.Channels;
 using WoD.Sdk.Beta.Be.Identity.Core.SecurityStamps;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
+using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 using WoD.Sdk.Beta.Be.Identity.Otp;
 using WoD.Sdk.Beta.Be.Identity.Otp.Models;
@@ -23,6 +24,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 ///     others at once, and rebinds the session the change was made in unless <see cref="PasswordChangeOptions.IsSignInAgainRequired"/>
 /// </remarks>
 /// <param name="passwords">The password slice.</param>
+/// <param name="reauthentication">Checks the current password, counting a wrong one against the lockout.</param>
 /// <param name="accounts">The core account service.</param>
 /// <param name="tokens">The purpose-token issuer, for the forced-change ticket.</param>
 /// <param name="otp">Creates and verifies the codes.</param>
@@ -36,6 +38,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 /// <param name="stamps">The stamp validator, whose cached stamp a change drops; null without the slice.</param>
 public sealed class UserPasswordChangeService(
     UserPasswordService passwords,
+    ReauthenticationService reauthentication,
     UserAccountService accounts,
     UserTokenIssuer tokens,
     IOtpService otp,
@@ -182,8 +185,14 @@ public sealed class UserPasswordChangeService(
         if (Change.Confirmation == PasswordChangeConfirmationType.Link)
             return PasswordChangeResult.Failed(PasswordChangeErrorCodeConstants.LinkRequired, "Change your password with the link sent to you.");
 
-        if (!isTicketed && (string.IsNullOrEmpty(currentPassword) || !await passwords.CheckPasswordAsync(user, currentPassword, cancellationToken)))
-            return PasswordChangeResult.Failed(IdentityErrorCodeConstants.PasswordMismatch, "The current password is incorrect.");
+        if (!isTicketed)
+        {
+            var proof = await reauthentication.CheckPasswordAsync(user, currentPassword, cancellationToken);
+            if (proof == ReauthenticationStatus.LockedOut)
+                return PasswordChangeResult.Failed(IdentityErrorCodeConstants.LockedOut, "The account is temporarily locked out.");
+            if (proof != ReauthenticationStatus.Succeeded)
+                return PasswordChangeResult.Failed(IdentityErrorCodeConstants.PasswordMismatch, "The current password is incorrect.");
+        }
 
         // The rules run before the code is spent, so a weak new password leaves the code usable for the next try.
         var rules = await passwords.ValidateAsync(user, newPassword, cancellationToken);
