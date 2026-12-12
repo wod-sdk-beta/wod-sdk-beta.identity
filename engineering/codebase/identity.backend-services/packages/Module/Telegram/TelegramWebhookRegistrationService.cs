@@ -25,10 +25,12 @@ namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 /// </remarks>
 /// <param name="services">The root provider: the bot client, resolved only when a registration is due, and the host environment and configuration that tell a local run from a deployed boot, when there is a host.</param>
 /// <param name="options">The bot.</param>
+/// <param name="status">Receives what the registration found, for the <c>identity-telegram</c> health check.</param>
 /// <param name="logger">Logs what was registered or why not.</param>
 internal sealed partial class TelegramWebhookRegistrationService(
     IServiceProvider services,
     IOptionsMonitor<TelegramBotOptions> options,
+    TelegramWebhookStatus status,
     ILogger<TelegramWebhookRegistrationService> logger) : BackgroundService
 {
     /// <summary>The update types the instance asks Telegram for.</summary>
@@ -49,6 +51,7 @@ internal sealed partial class TelegramWebhookRegistrationService(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
+            status.Fail("Registering the Telegram webhook failed; the log has the reason.");
             LogFailed(logger, exception.Message, exception);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -66,6 +69,7 @@ internal sealed partial class TelegramWebhookRegistrationService(
     {
         if (string.IsNullOrWhiteSpace(current.WebhookUrl))
         {
+            status.Fail("No public address for the Telegram webhook: set Identity:Server:Issuer or Identity:Telegram:WebhookUrl.");
             LogNoAddress(logger);
             return;
         }
@@ -74,11 +78,13 @@ internal sealed partial class TelegramWebhookRegistrationService(
         var info = await bot.GetWebhookInfo(cancellationToken);
         if (IsRegistered(info, current.WebhookUrl))
         {
+            status.Clear();
             LogCurrent(logger, current.WebhookUrl);
             return;
         }
 
         await bot.SetWebhook(current.WebhookUrl, secretToken: current.WebhookSecret, allowedUpdates: AllowedUpdates, cancellationToken: cancellationToken);
+        status.Clear();
         LogRegistered(logger, current.WebhookUrl);
     }
 

@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using WoD.Sdk.Beta.Be.Comms.Email;
 using WoD.Sdk.Beta.Be.Comms.Email.MailKit;
@@ -70,6 +71,26 @@ public sealed class EmailDeliveryTests
         var act = () => provider.GetRequiredService<IEmailBroker>();
 
         act.Should().Throw<OptionsValidationException>().WithMessage("*Identity:Email:From*");
+    }
+
+    [Fact]
+    public async Task HealthCheck_ShouldBeDegraded_OnlyWhileNoSmtpHostIsSet()
+    {
+        using var without = Build([]);
+        using var with = Build(new Dictionary<string, string?> { ["Identity:Email:Smtp:Host"] = "mailpit", ["Identity:Email:From"] = "no-reply@id.example.test" });
+
+        var missing = await CheckAsync(without);
+        var present = await CheckAsync(with);
+
+        missing.Status.Should().Be(HealthStatus.Degraded);
+        present.Status.Should().Be(HealthStatus.Healthy);
+    }
+
+    private static async Task<HealthCheckResult> CheckAsync(ServiceProvider provider)
+    {
+        var registration = provider.GetRequiredService<IOptions<HealthCheckServiceOptions>>().Value.Registrations.Single(entry => entry.Name == "identity-email");
+        registration.FailureStatus.Should().Be(HealthStatus.Degraded);
+        return await registration.Factory(provider).CheckHealthAsync(new HealthCheckContext { Registration = registration });
     }
 
     [Fact]

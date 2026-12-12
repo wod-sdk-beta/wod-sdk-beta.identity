@@ -1,5 +1,8 @@
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -104,6 +107,45 @@ public sealed class TelegramWebhookRegistrationServiceTests
 
         reading.Log.Entries.Should().ContainSingle(e => e.Level == LogLevel.Error).Which.Message.Should().Contain("no route to Telegram");
         setting.Log.Entries.Should().ContainSingle(e => e.Level == LogLevel.Error).Which.Message.Should().Contain("HTTPS url");
+    }
+
+    [Fact]
+    public async Task HealthCheck_ShouldBeDegraded_WhenTheWebhookCouldNotBeRegistered_AndHealthyOnceItIs()
+    {
+        using var unaddressed = Deployed(bot => bot.WebhookUrl = null);
+        using var refused = Deployed();
+        refused.Bot.SetWebhookFailure = new ApiRequestException("Bad Request: bad webhook: HTTPS url must be provided for webhook", 400);
+        using var registered = Deployed();
+        using var off = Deployed(bot => bot.IsEnabled = false);
+
+        foreach (var host in new[] { unaddressed, refused, registered, off })
+            await RunAsync(host);
+
+        (await HealthAsync(unaddressed)).Status.Should().Be(HealthStatus.Degraded);
+        var failed = await HealthAsync(refused);
+        failed.Status.Should().Be(HealthStatus.Degraded);
+        failed.Description.Should().NotContain("HTTPS url", "the reason stays in the log, not in the health answer");
+        (await HealthAsync(registered)).Status.Should().Be(HealthStatus.Healthy);
+        (await HealthAsync(off)).Status.Should().Be(HealthStatus.Healthy);
+    }
+
+    [Fact]
+    public void HealthCheck_ShouldBeRegisteredOnce_WhenSeveralSlicesAddTheBot()
+    {
+        var services = new ServiceCollection();
+        var builder = new WoD.Sdk.Beta.Be.Identity.Core.IdentityBuilder(services);
+
+        builder.AddTelegramLinks().AddTelegramLinks();
+
+        using var provider = services.BuildServiceProvider();
+        provider.GetRequiredService<IOptions<HealthCheckServiceOptions>>().Value.Registrations.Count(entry => entry.Name == "identity-telegram").Should().Be(1);
+    }
+
+    private static async Task<HealthCheckResult> HealthAsync(TelegramTestHost host)
+    {
+        var registration = host.Provider.GetRequiredService<IOptions<HealthCheckServiceOptions>>().Value.Registrations.Single(entry => entry.Name == "identity-telegram");
+        registration.FailureStatus.Should().Be(HealthStatus.Degraded);
+        return await registration.Factory(host.Provider).CheckHealthAsync(new HealthCheckContext { Registration = registration });
     }
 
     private static TelegramTestHost Deployed(Action<TelegramBotOptions>? bot = null, string environment = "Production")

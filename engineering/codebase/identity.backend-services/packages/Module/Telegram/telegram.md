@@ -103,6 +103,9 @@ await notices.SendAsync(new TelegramNotice                 // ITelegramNoticeSen
 
 ## Notes
 
+- `AddTelegramLinks` also registers the `identity-telegram` health check: Degraded (never Unhealthy) while a deployed bot in
+  webhook mode could not register its webhook, with no public address or refused by Telegram. It reads what the start's
+  registration found, makes no call, and leaves Telegram's error text in the log.
 - The bot is the person's way in, so a number links to a chat only from the sender's own shared contact; a forwarded contact
   card or another number is refused. The link lives in `identity_telegram_links`, unique per bot user name and number, so
   replacing the bot starts with no links.

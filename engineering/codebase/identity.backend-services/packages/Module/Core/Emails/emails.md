@@ -17,6 +17,8 @@ await emails.ChangeEmailAsync(user, "new@x.io", change);            // confirms 
 
 ## Notes
 
+- `AddSmtpEmail` also registers the `identity-email` health check: Degraded (never Unhealthy) while no `Identity:Email:Smtp:Host`
+  is set, since every email is then skipped; it makes no call to the relay.
 - A confirmation token dies when the address changes; a change token only moves to the address it names.
 - `SetEmailAsync` sets an unconfirmed address directly for administration or sign-up corrections.
 - Uniqueness follows `IdentityCoreOptions.User.IsUniqueEmailRequired`; the account's own address never counts as taken.

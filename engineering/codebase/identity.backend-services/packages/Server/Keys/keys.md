@@ -54,6 +54,14 @@ A boot refuses to start, naming each problem, when:
 An expired or staged certificate beside a valid one passes: the old one still verifies or decrypts what it sealed,
 the staged one takes over on its date.
 
+## Expiry check
+
+A certificate past its end keeps working until the next restart, which then refuses to boot. The `identity-keys` health check
+(`ServerKeysHealthCheck`, tag `ready`) turns that date into a warning: Unhealthy when a role (signing, encryption, and the
+Data Protection ring when it lists certificates) has none valid now, Degraded when the one that lasts longest ends within 30
+days. The job `identity-keys-warning` logs the same answer as a warning once a day. Details:
+[OIDC server](../OidcServer/oidc-server.md#health).
+
 ## Algorithms
 
 - Signing: RS256 with the active certificate; the JWKS publishes every listed signing certificate.

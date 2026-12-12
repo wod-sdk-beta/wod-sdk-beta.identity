@@ -2,6 +2,7 @@ using System.Net.Mail;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using WoD.Sdk.Beta.Be.Comms.Email;
 using WoD.Sdk.Beta.Be.Comms.Email.MailKit;
@@ -15,7 +16,8 @@ public static class EmailDeliveryIdentityBuilderExtensions
     /// <summary>
     /// Register the email broker from the host section <c>Identity:Email</c> (<see cref="EmailDeliverySettings"/>): an SMTP
     /// relay through MailKit once <c>Smtp:Host</c> is set, else a broker that skips and logs every send, so an instance
-    /// without a relay still boots. A broker the host registered earlier wins.
+    /// without a relay still boots, and the <c>identity-email</c> health check that reports Degraded while none is set. A broker
+    /// the host registered earlier wins.
     /// </summary>
     /// <param name="builder">The identity builder.</param>
     /// <param name="configuration">The configuration the section is read from, when the broker is first used.</param>
@@ -42,6 +44,12 @@ public static class EmailDeliveryIdentityBuilderExtensions
                     settings.Smtp,
                     new EmailOptions { DefaultFrom = new EmailAddress { Address = settings.From!, DisplayName = settings.FromName } });
         });
+        if (!builder.Services.Any(descriptor => descriptor.ServiceType == typeof(EmailDeliveryHealthCheck)))
+        {
+            builder.Services.AddTransient<EmailDeliveryHealthCheck>();
+            builder.Services.AddHealthChecks().AddCheck<EmailDeliveryHealthCheck>(EmailDeliveryHealthCheck.Name, HealthStatus.Degraded, tags: ["ready"]);
+        }
+
         return builder;
     }
 

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
@@ -26,7 +27,7 @@ public static class TelegramIdentityBuilderExtensions
     /// presses' <see cref="TelegramCallbackRouter"/>, and <see cref="TelegramMessageSweepService"/>, which cleans up due
     /// messages each minute while the bot is on; and the two update services, which each act only in their own
     /// <see cref="TelegramBotOptions.UpdateMode"/>: <see cref="TelegramPollingService"/> and, on a deployed boot,
-    /// <see cref="TelegramWebhookRegistrationService"/>; and people's mutes of app notices (<see cref="IAppNoticeRepository"/>),
+    /// <see cref="TelegramWebhookRegistrationService"/>, with the <c>identity-telegram</c> health check that reports Degraded when it could not register; and people's mutes of app notices (<see cref="IAppNoticeRepository"/>),
     /// set by <c>/stop</c> or a notice's mute button and lifted by a bare <c>/start</c>. Map the webhook with
     /// <c>MapTelegramWebhook</c>; register button actions with <see cref="AddTelegramCallbackHandler{THandler}"/>; send app
     /// notices with <see cref="AppNoticeIdentityBuilderExtensions.AddAppNotices"/>.
@@ -59,6 +60,12 @@ public static class TelegramIdentityBuilderExtensions
         services.TryAddScoped<TelegramMessageSweeper>();
         services.TryAddSingleton<TelegramMessageSweepSchedule>();
         services.TryAddSingleton<TelegramPollingSchedule>();
+        if (!services.Any(descriptor => descriptor.ServiceType == typeof(TelegramWebhookStatus)))
+        {
+            services.AddSingleton<TelegramWebhookStatus>();
+            services.AddHealthChecks().AddCheck<TelegramWebhookHealthCheck>(TelegramWebhookHealthCheck.Name, HealthStatus.Degraded, tags: ["ready"]);
+        }
+
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelegramPollingService>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelegramWebhookRegistrationService>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelegramMessageSweepService>());
