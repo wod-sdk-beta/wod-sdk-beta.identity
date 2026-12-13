@@ -784,7 +784,7 @@ describe('phone code sign-in on a new device', () => {
     expect(wrapper.emitted('signedIn')).toEqual([[]]);
   });
 
-  it('keeps polling after a poll that never reached the service', async () => {
+  it('keeps polling, at a growing gap, after a poll that never reached the service', async () => {
     const answers = [
       () => {
         throw new TypeError('Failed to fetch');
@@ -799,9 +799,11 @@ describe('phone code sign-in on a new device', () => {
 
     await vi.advanceTimersByTimeAsync(3000);
     expect(wrapper.text()).not.toContain('Start again');
-    await vi.advanceTimersByTimeAsync(3000);
+    await vi.advanceTimersByTimeAsync(5999);
+    expect(polls(received)).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
     expect(wrapper.text()).not.toContain('Try again in a minute.');
-    await vi.advanceTimersByTimeAsync(3000);
+    await vi.advanceTimersByTimeAsync(12_000);
 
     expect(polls(received)).toHaveLength(3);
     expect(wrapper.emitted('signedIn')).toEqual([[]]);

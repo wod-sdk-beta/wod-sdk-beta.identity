@@ -227,9 +227,9 @@ describe('invitation sign-up form fields', () => {
 
 describe('invitation sign-up polling', () => {
   /** Mounts a form with no profile, starts the attempt and leaves the page waiting for the bot. */
-  async function waiting(statuses: Array<() => Response>, expiresInMs = 600_000) {
+  async function waiting(statuses: Array<() => Response>) {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
-    const expiresAt = new Date(Date.now() + expiresInMs).toISOString();
+    const expiresAt = new Date(Date.now() + 600_000).toISOString();
     const api = fakeAccountApi({
       'POST /invitations/tok-1/sign-up': () => Response.json({ data: { telegramLinkUrl: link, expiresAt } }),
       'GET /invitations/sign-up/status': () => (statuses.length > 1 ? statuses.shift()! : statuses[0]!)(),
@@ -308,21 +308,7 @@ describe('invitation sign-up polling', () => {
     expect(wrapper.text()).toContain('The time to share your contact ran out.');
   });
 
-  it("stops at the attempt's end, checking once more as it comes", async () => {
-    const { wrapper, polls } = await waiting([status({ status: 'pending' })], 5000);
-
-    await vi.advanceTimersByTimeAsync(4999);
-    expect(polls()).toHaveLength(2);
-    expect(wrapper.text()).toContain('Waiting for your contact');
-    await vi.advanceTimersByTimeAsync(1);
-
-    expect(polls()).toHaveLength(3);
-    expect(wrapper.text()).toContain('The time to share your contact ran out.');
-    await vi.advanceTimersByTimeAsync(10_000);
-    expect(polls()).toHaveLength(3);
-  });
-
-  it('polls through a failing service, and ends once the attempt is gone', async () => {
+  it('polls through a failing service at a growing gap, and ends once the attempt is gone', async () => {
     const { wrapper, polls } = await waiting([
       () => problem(503, 'Unavailable'),
       () => problem(404, 'No sign-up is running.', { identityCode: 'SignUpVerificationNotFound' }),
@@ -330,6 +316,8 @@ describe('invitation sign-up polling', () => {
 
     await vi.advanceTimersByTimeAsync(2000);
     expect(wrapper.text()).toContain('Waiting for your contact');
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(polls()).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(polls()).toHaveLength(2);

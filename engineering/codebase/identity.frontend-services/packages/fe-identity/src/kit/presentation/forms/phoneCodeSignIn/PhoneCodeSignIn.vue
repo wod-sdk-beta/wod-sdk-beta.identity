@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { AppErrorFactory, ResultExtensions, type AppError } from '@wod-sdk-beta/fe/foundation/results';
+import type { Poller } from '@wod-sdk-beta/fe/foundation/net';
+import { AppErrorFactory, ResultExtensions, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { Avatar, InertPill } from '@wod-sdk-beta/fe/presentation/display';
 import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
@@ -13,7 +14,7 @@ import {
   TextInput,
 } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, onBeforeUnmount, shallowRef } from 'vue';
-import { ApiFailureCode, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import type {
   DeviceConfirmationDto,
   PhoneSignInAccountChoiceDto,
@@ -28,6 +29,7 @@ import { useAccountClient, useAccountForm, useAccountText } from '../../../accou
 import { codeRule, passwordRuleMessages } from '../../../account/validation';
 import { FailureAlert } from '../../feedback/failureAlert';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
+import { startSignInWait } from '../SignInWait';
 import { PhoneSignInStep } from './PhoneSignInStep';
 
 /**
@@ -43,7 +45,8 @@ import { PhoneSignInStep } from './PhoneSignInStep';
  * A browser new to the account first waits for a trusted contact's press in Telegram, after the code or the account
  * choice: the page polls the confirmation every 3 seconds until a contact approves, then fires `signedIn` or continues
  * to the second factor; a denial or the end of the request shows why and offers to start again. The service's answer alone
- * ends the wait, never the browser's clock; while the service can't be reached the page keeps asking.
+ * ends the wait, never the browser's clock. The poll is the fe sdk's: it rests while the tab is hidden or the browser
+ * offline, and while the service is busy or can't be reached it keeps asking at a growing gap.
  */
 defineOptions({ name: 'PhoneCodeSignIn' });
 
@@ -116,15 +119,14 @@ const choice = shallowRef<(PhoneSignInAccountChoiceDto & { isPersistent: boolean
 const choosing = shallowRef<string | null>(null);
 const chooseFailure = shallowRef<AppError | null>(null);
 /** How often a new device's confirmation is asked for, in milliseconds. */
-const pollInterval = 3000;
+const pollIntervalMs = 3000;
 /** The device confirmation being waited for and whether the earlier step asked to stay signed in. */
 type WaitingDevice = DeviceConfirmationDto & { isPersistent: boolean };
 const waiting = shallowRef<WaitingDevice | null>(null);
 /** Why the wait ended without a sign-in: a contact's denial, or the end of the request. */
 const waitFailure = shallowRef<AppError | null>(null);
 const isStartingAgain = shallowRef(false);
-let pollTimer: ReturnType<typeof setTimeout> | undefined;
-let pollAbort: AbortController | null = null;
+let poller: Poller | null = null;
 
 /** The id of the contact the picked destination names; none for the phone's own Telegram. */
 const targetId = computed(() =>
@@ -141,72 +143,48 @@ const waitingContacts = computed(
   () => waiting.value?.contacts.join(', ') || t('PhoneCodeSignIn.contactsFallback', 'your trusted contacts'),
 );
 
-/** Stops asking: clears the timer and cancels the request in flight. */
+/** Stops asking: ends the poll and cancels the request in flight. */
 function stopWaiting() {
-  clearTimeout(pollTimer);
-  pollTimer = undefined;
-  pollAbort?.abort();
-  pollAbort = null;
+  poller?.stop();
+  poller = null;
 }
 
 onBeforeUnmount(stopWaiting);
 
-/** Whether a failed poll leaves the wait open: the connection or the service hiccuped, no answer was given. */
-function isTransient(failure: ApiFailure) {
-  return (
-    failure.code === ApiFailureCode.Transport ||
-    failure.code === ApiFailureCode.Timeout ||
-    (failure.code === ApiFailureCode.Http && (failure.status >= 500 || failure.status === 429))
-  );
-}
-
-function schedulePoll(current: WaitingDevice) {
-  pollTimer = setTimeout(() => void poll(current), pollInterval);
-}
-
-/** Asks once where the confirmation stands, then asks again after `pollInterval` unless it ended; never two at a time. */
-async function poll(current: WaitingDevice) {
-  if (waiting.value !== current) return;
-  const abort = new AbortController();
-  pollAbort = abort;
-  const result = await client.confirmPhoneSignIn(
-    { token: current.token, isPersistent: current.isPersistent },
-    { clientId: props.clientId, signal: abort.signal },
-  );
-  if (waiting.value !== current || abort.signal.aborted) return;
-  pollAbort = null;
+/** Applies one answer of the confirmation; `true` once it ended the wait, `false` while the contact has not pressed. */
+function settleWait(current: WaitingDevice, result: Result<boolean, ApiFailure>) {
+  if (waiting.value !== current) return true;
   if (result.ok) {
-    if (!result.value) {
-      schedulePoll(current);
-      return;
-    }
-    stopWaiting();
+    if (!result.value) return false;
     emit('signedIn');
-    return;
+    return true;
   }
   const challenge = readTwoFactorChallenge(result.failure);
   if (challenge?.userId && challenge.twoFactorTicket) {
-    stopWaiting();
     pending.value = { challenge, isPersistent: current.isPersistent };
     step.value = PhoneSignInStep.SecondFactor;
-    return;
+    return true;
   }
-  if (isTransient(result.failure)) {
-    schedulePoll(current);
-    return;
-  }
-  stopWaiting();
   waitFailure.value = result.failure;
+  return true;
 }
 
-/** Waits for a trusted contact to confirm the new device, asking from now every `pollInterval` until the service answers. */
+/** Waits for a trusted contact to confirm the new device, asking from now every `pollIntervalMs` until the service answers. */
 function waitForDevice(confirmation: DeviceConfirmationDto, isPersistent: boolean) {
   stopWaiting();
   const current = { ...confirmation, isPersistent };
   waiting.value = current;
   waitFailure.value = null;
   step.value = PhoneSignInStep.DeviceConfirmation;
-  schedulePoll(current);
+  poller = startSignInWait({
+    intervalMs: pollIntervalMs,
+    ask: (signal) =>
+      client.confirmPhoneSignIn(
+        { token: current.token, isPersistent: current.isPersistent },
+        { clientId: props.clientId, signal },
+      ),
+    settle: (result) => settleWait(current, result),
+  });
 }
 
 /** Sends a code to the phone's own Telegram, or to the trusted contact `target` names. */

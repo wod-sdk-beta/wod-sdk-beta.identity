@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { fieldIssues, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
-import { ResultExtensions, type AppError } from '@wod-sdk-beta/fe/foundation/results';
+import type { Poller } from '@wod-sdk-beta/fe/foundation/net';
+import { ResultExtensions, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
 import { boolean, object, type FieldIssue } from '@wod-sdk-beta/fe/foundation/validators';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { Avatar } from '@wod-sdk-beta/fe/presentation/display';
@@ -20,6 +21,7 @@ import {
   InviteSignUpVerification,
   ProfileFieldMode,
   type InviteSignUpStartedDto,
+  type InviteSignUpStatusDto,
   type SignInRuleDto,
   type SignUpProfileDto,
 } from '../../../../contracts';
@@ -28,6 +30,7 @@ import { readIdentityCode } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { codeRule, inspectPicture, passwordRuleMessages } from '../../../account/validation';
 import { FailureAlert } from '../../feedback/failureAlert';
+import { startSignInWait } from '../SignInWait';
 import { inviteSignUpMessages } from './InviteSignUpMessages';
 import { inviteSignUpFieldOf, inviteSignUpSchema } from './InviteSignUpSchema';
 import { InviteSignUpStep } from './InviteSignUpStep';
@@ -36,7 +39,9 @@ import { InviteSignUpStep } from './InviteSignUpStep';
  * Signs a person up through an invitation link with no code typed: the name and picture the declaration's
  * `signUpProfile` asks for, then one "Verify phone in Telegram" action. It opens the bot, where sharing the contact
  * proves the phone and links the chat, and polls every 2 s until the service says the person joined, was refused or ran
- * out of time. A picture is checked before it is sent as the service checks it: its type, size and, where the browser
+ * out of time; the service's answer alone ends the wait, never the browser's clock, bar a 30 min cap counted from the
+ * start. The poll is the fe sdk's: it rests while the tab is hidden or the browser offline, and while the service is busy
+ * or can't be reached it keeps asking at a growing gap. A picture is checked before it is sent as the service checks it: its type, size and, where the browser
  * decodes pictures, its sides. A failure the client or the service finds in a field shows under that field.
  *
  * When the invitation names a trusted contact (`trustedContactHint`), the profile is followed by a choice: verify with
@@ -83,11 +88,8 @@ const emit = defineEmits<{
 
 /** How long the page waits between two polls of the attempt. */
 const pollIntervalMs = 2000;
-/** The failures the page outlives by polling again: the network, a busy or failing service. */
-const isTransient = (failure: ApiFailure) =>
-  failure.code === 'transport' ||
-  failure.code === 'timeout' ||
-  (failure.code === 'http' && (failure.status >= 500 || failure.status === 429));
+/** The most the page waits for one attempt, counted from the answer that started it: a runaway cap, the service ends it sooner. */
+const attemptCapMs = 30 * 60 * 1000;
 /** The outcomes another attempt cannot change. */
 const finalOutcomes: ReadonlySet<string> = new Set([
   IdentityErrorCodeConstants.invitationExpired,
@@ -115,8 +117,7 @@ const verification = shallowRef<InviteSignUpVerification>(InviteSignUpVerificati
 const isByContact = shallowRef(false);
 const isInspecting = shallowRef(false);
 const previewUrl = shallowRef<string | undefined>(undefined);
-let pollTimer: ReturnType<typeof setTimeout> | undefined;
-let polling: AbortController | null = null;
+let poller: Poller | null = null;
 let picks = 0;
 let isDisposed = false;
 
@@ -250,10 +251,8 @@ function removePicture() {
 }
 
 function stopPolling() {
-  clearTimeout(pollTimer);
-  pollTimer = undefined;
-  polling?.abort();
-  polling = null;
+  poller?.stop();
+  poller = null;
 }
 
 /** Opens the bot in a new tab where the browser allows it; the waiting step's link opens it anyway. */
@@ -280,30 +279,27 @@ function begin(started: InviteSignUpStartedDto) {
   }
   step.value = InviteSignUpStep.Telegram;
   openTelegram(started.telegramLinkUrl);
-  const deadline = Date.parse(started.expiresAt);
-  polling = new AbortController();
-  schedule(polling.signal, Number.isNaN(deadline) ? Number.POSITIVE_INFINITY : deadline);
+  poller = startSignInWait({
+    intervalMs: pollIntervalMs,
+    ask: (signal) => client.getInviteSignUpStatus({ clientId: props.clientId, signal }),
+    settle: settleAttempt,
+    cap: { ms: attemptCapMs, onReached: () => end(InviteSignUpStatus.Expired) },
+  });
 }
 
-/** Polls again in 2 s, or at the attempt's end when that comes sooner, so the last poll sees it. */
-function schedule(signal: AbortSignal, deadline: number) {
-  const wait = Math.max(0, Math.min(pollIntervalMs, deadline - Date.now()));
-  pollTimer = setTimeout(() => void poll(signal, deadline), wait);
-}
-
-async function poll(signal: AbortSignal, deadline: number) {
-  const result = await client.getInviteSignUpStatus({ clientId: props.clientId, signal });
-  if (signal.aborted || isDisposed) return;
+/** Applies one answer of the attempt; `true` once it ended the wait, `false` while the bot has not seen the contact. */
+function settleAttempt(result: Result<InviteSignUpStatusDto, ApiFailure>) {
+  if (isDisposed) return true;
   if (!result.ok) {
-    if (isTransient(result.failure) && Date.now() < deadline) schedule(signal, deadline);
-    else end(readIdentityCode(result.failure));
-    return;
+    end(readIdentityCode(result.failure));
+    return true;
   }
   const { status, failureCode } = result.value;
   if (status === InviteSignUpStatus.Completed) finish(result.value.isSignedIn);
   else if (status === InviteSignUpStatus.Failed) end(failureCode);
-  else if (status === InviteSignUpStatus.Expired || Date.now() >= deadline) end(InviteSignUpStatus.Expired);
-  else schedule(signal, deadline);
+  else if (status === InviteSignUpStatus.Expired) end(InviteSignUpStatus.Expired);
+  else return false;
+  return true;
 }
 
 function end(code: string | null) {

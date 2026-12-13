@@ -46,12 +46,14 @@ sources. Messages resolve through the fe sdk `LocaleProvider` under `IdentityKit
   the consumer's origin.
 - `PhoneCodeSignIn` shows an "Open Telegram" step when the phone has no linked chat; the bot sends the code once the
   person shares the contact. Its `codeRules`, the declared `code` field's rules, block a code of the wrong length
-  before it spends an attempt.
+  before it spends an attempt. On a new device it waits for a trusted contact's press by polling every 3 s.
+- Both waits run on the fe sdk poller: they rest while the tab is hidden or the browser offline, and a busy or
+  unreachable service (429, 5xx, no connection) stretches the gap to at most 30 s instead of ending the wait.
 - `InviteSignUpForm` signs a person up through an invitation link with no code typed: the name and picture the
   declaration's `signUpProfile` asks for, then "Verify phone in Telegram". Sharing the contact with the bot proves the
   phone; the form polls every 2 s and emits `signedUp` once the session is set, or `signInRequired` when the person must
-  sign in, such as with a second factor. A picture is checked before it is sent: type, size and, where the browser
-  decodes it, its sides.
+  sign in, such as with a second factor. The service's answer alone ends the wait; a 30 min cap guards a runaway one.
+  A picture is checked before it is sent: type, size and, where the browser decodes it, its sides.
 - `PasswordSignIn` and `PhoneCodeSignIn` continue to a second-factor step, a code or a recovery code, when the account
   has one (`TwoFactorRequired`), and emit `signedIn` after it.
 - `SignUpForm`, `ForgotPasswordForm` and `PasswordSignIn` (its confirmation resend) take a `returnUrl`, a local path the
