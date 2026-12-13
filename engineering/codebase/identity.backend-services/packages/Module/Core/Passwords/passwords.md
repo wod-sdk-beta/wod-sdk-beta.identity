@@ -37,6 +37,7 @@ await passwords.ResetPasswordAsync(user, token, newPassword);
   (`IsFailOpen = false` rejects the password when the corpus is unreachable).
 - `CheckPasswordAsync` counts no failures; lockout belongs to the sign-in slice.
 - Argon2id verifies with the cost recorded in each hash and re-hashes a match recorded with other parameters.
+- Every hash and verification waits at one async `PasswordHashGate` first (four at once, 64 queued, 5 s); a full queue or a wait that runs out answers `429` with `identityCode` `PasswordChecksBusy`. The decoy an unknown identifier is verified against is hashed at host start, under a gate slot like any hash; a refused warm-up is not remembered, the next request makes it. See `PasswordHashing/Argon2/argon2.md`.
 - `ValidateRulesAsync` runs only the structured rules (`PasswordRulesValidator`), never the breach check; sign-in uses it.
 
 ## Password change

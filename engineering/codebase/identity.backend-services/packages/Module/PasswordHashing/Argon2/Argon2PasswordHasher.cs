@@ -10,17 +10,19 @@ namespace WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
 /// <summary>Argon2id password hasher (OWASP-recommended); implements <see cref="IPasswordHasher{TUser}"/> so it slots into ASP.NET Core Identity.</summary>
 /// <typeparam name="TUser">User type (any class).</typeparam>
 /// <remarks>
-/// Each hash holds 19 MiB while it runs, so at most <see cref="DefaultMaxConcurrentHashes"/> run at once per hasher (one
-/// per process, as a singleton): the rest wait up to <see cref="DefaultQueueTimeout"/> for a slot, then fail with a
-/// <c>429</c> application error rather than let a burst of sign-ins run the process out of memory.
+/// Each hash holds 19 MiB while it runs, so at most <see cref="DefaultMaxConcurrentHashes"/> run at once per
+/// <see cref="PasswordHashGate"/> (one per process, as a singleton shared with the identity password flows): the rest wait
+/// up to <see cref="DefaultQueueTimeout"/> for a slot, then fail with a <c>429</c> application error rather than let a burst
+/// of sign-ins run the process out of memory. The hasher's contract is synchronous, so a direct caller's wait holds its
+/// thread; the identity flows enter the gate asynchronously first, and a flow that holds a slot is not asked for a second.
 /// </remarks>
 public sealed class Argon2PasswordHasher<TUser> : IPasswordHasher<TUser> where TUser : class
 {
     /// <summary>The hashes that run at once by default; four hold about 76 MiB.</summary>
-    public const int DefaultMaxConcurrentHashes = 4;
+    public const int DefaultMaxConcurrentHashes = PasswordHashGate.DefaultMaxConcurrentHashes;
 
     /// <summary>How long a hash waits for a free slot by default before it fails with a <c>429</c>.</summary>
-    public static readonly TimeSpan DefaultQueueTimeout = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan DefaultQueueTimeout = PasswordHashGate.DefaultQueueTimeout;
 
     private const int SaltSize = 16;
     private const int HashSize = 32;
@@ -28,24 +30,28 @@ public sealed class Argon2PasswordHasher<TUser> : IPasswordHasher<TUser> where T
     private const int MemoryKb = 19_456;     // 19 MiB
     private const int Parallelism = 1;
 
-    private readonly SemaphoreSlim _slots;
-    private readonly TimeSpan _queueTimeout;
+    private readonly PasswordHashGate _gate;
 
-    /// <summary>Create the hasher with <see cref="DefaultMaxConcurrentHashes"/> slots and <see cref="DefaultQueueTimeout"/>.</summary>
+    /// <summary>Create the hasher with a gate of its own: <see cref="DefaultMaxConcurrentHashes"/> slots and <see cref="DefaultQueueTimeout"/>.</summary>
     public Argon2PasswordHasher()
-        : this(DefaultMaxConcurrentHashes, DefaultQueueTimeout)
+        : this(new PasswordHashGate())
     {
+    }
+
+    /// <summary>Create the hasher over the process's gate, which the identity password flows share.</summary>
+    /// <param name="gate">The gate every hash takes a slot of.</param>
+    public Argon2PasswordHasher(PasswordHashGate gate)
+    {
+        ArgumentNullException.ThrowIfNull(gate);
+        _gate = gate;
     }
 
     /// <summary>Create the hasher with its own bound on concurrent hashes.</summary>
     /// <param name="maxConcurrentHashes">The hashes that run at once; at least 1.</param>
     /// <param name="queueTimeout">How long a hash waits for a free slot before it fails with a <c>429</c>; zero fails at once.</param>
     public Argon2PasswordHasher(int maxConcurrentHashes, TimeSpan queueTimeout)
+        : this(new PasswordHashGate(maxConcurrentHashes, PasswordHashGate.DefaultMaxQueuedHashes, queueTimeout))
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(maxConcurrentHashes, 1);
-        ArgumentOutOfRangeException.ThrowIfLessThan(queueTimeout, TimeSpan.Zero);
-        _slots = new SemaphoreSlim(maxConcurrentHashes, maxConcurrentHashes);
-        _queueTimeout = queueTimeout;
     }
 
     /// <inheritdoc />
@@ -100,30 +106,17 @@ public sealed class Argon2PasswordHasher<TUser> : IPasswordHasher<TUser> where T
 
     private byte[] HashCore(string password, byte[] salt, int memoryKb, int iterations, int parallelism, int hashSize)
     {
-        // The hasher's contract is synchronous, so the wait is too; it holds a thread, never the 19 MiB.
-        if (!_slots.Wait(_queueTimeout))
+        // The hasher's contract is synchronous, so a wait here holds a thread; a flow that already waited for a slot at the
+        // gate (the identity password flows and the decoy do) holds it and is not asked for a second one.
+        using var slot = PasswordHashGate.IsHeld ? null : _gate.Enter();
+        using var argon = new Argon2id(System.Text.Encoding.UTF8.GetBytes(password))
         {
-            throw AppError.Of(
-                AppErrorType.TooManyRequests,
-                "Too many passwords are being checked at once; try again in a moment.",
-                new Dictionary<string, object?>(StringComparer.Ordinal) { ["retryAfter"] = "5" }).ToException();
-        }
-
-        try
-        {
-            using var argon = new Argon2id(System.Text.Encoding.UTF8.GetBytes(password))
-            {
-                Salt = salt,
-                DegreeOfParallelism = parallelism,
-                MemorySize = memoryKb,
-                Iterations = iterations,
-            };
-            return argon.GetBytes(hashSize);
-        }
-        finally
-        {
-            _slots.Release();
-        }
+            Salt = salt,
+            DegreeOfParallelism = parallelism,
+            MemorySize = memoryKb,
+            Iterations = iterations,
+        };
+        return argon.GetBytes(hashSize);
     }
 
     /// <summary>Reads <c>m=…,t=…,p=…</c>, bounding each value so a stored hash cannot demand unbounded work.</summary>

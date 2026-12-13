@@ -7,6 +7,7 @@ using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 using WoD.Sdk.Beta.Be.Identity.Core.Tokens;
 using WoD.Sdk.Beta.Be.Identity.Core.TwoFactor;
+using WoD.Sdk.Beta.Be.Identity.PasswordHashing;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
@@ -44,7 +45,7 @@ public sealed class SignInService
     private readonly UserClaimsPrincipalFactory _principals;
     private readonly SignInOptions _options;
     private readonly UserPasswordService? _passwords;
-    private readonly IPasswordHasher<IdentityUserEntity>? _hasher;
+    private readonly PasswordDecoy? _decoy;
     private readonly UserLockoutService? _lockout;
     private readonly UserTokenIssuer? _tokens;
     private readonly UserTwoFactorService? _twoFactor;
@@ -52,14 +53,13 @@ public sealed class SignInService
     private readonly UserPasskeyService? _passkeys;
     private readonly SignInLogService? _signInLog;
     private readonly UserPasswordChangeService? _passwordChange;
-    private static string? s_decoyHash;
 
     /// <summary>Create the service over the registered slices.</summary>
     /// <param name="accounts">The core account service.</param>
     /// <param name="principals">The principal factory.</param>
     /// <param name="options">Identity options carrying the sign-in preconditions.</param>
     /// <param name="passwords">The password slice; null disables password sign-in.</param>
-    /// <param name="hasher">The password hasher, used to spend equal time on unknown identifiers.</param>
+    /// <param name="decoy">The decoy hash, verified against to spend equal time on unknown identifiers; null spends none.</param>
     /// <param name="lockout">The lockout slice; null skips lockout.</param>
     /// <param name="tokens">The purpose-token issuer; null omits two-factor tickets.</param>
     /// <param name="twoFactor">The two-factor slice; null disables the second-factor methods.</param>
@@ -72,7 +72,7 @@ public sealed class SignInService
         UserClaimsPrincipalFactory principals,
         IdentityCoreOptions options,
         UserPasswordService? passwords = null,
-        IPasswordHasher<IdentityUserEntity>? hasher = null,
+        PasswordDecoy? decoy = null,
         UserLockoutService? lockout = null,
         UserTokenIssuer? tokens = null,
         UserTwoFactorService? twoFactor = null,
@@ -86,7 +86,7 @@ public sealed class SignInService
         _principals = principals;
         _options = options.SignIn;
         _passwords = passwords;
-        _hasher = hasher;
+        _decoy = decoy;
         _lockout = lockout;
         _tokens = tokens;
         _twoFactor = twoFactor;
@@ -114,7 +114,7 @@ public sealed class SignInService
         if (user is not null)
             return await PasswordSignInCoreAsync(user, password, identifier, context, cancellationToken);
 
-        SpendDecoyVerification(password);
+        await SpendDecoyVerificationAsync(password, cancellationToken);
         return await LogAsync(FailedResult, SignInMethodConstants.Password, null, identifier, SignInReasonConstants.UnknownAccount, context, cancellationToken);
     }
 
@@ -138,7 +138,7 @@ public sealed class SignInService
         // No password to guess: answer as an unknown identifier, in the same time, and count nothing toward a lockout.
         if (!passwords.HasPassword(user))
         {
-            SpendDecoyVerification(password);
+            await SpendDecoyVerificationAsync(password, cancellationToken);
             return await LogAsync(FailedResult, method, user, subject, SignInReasonConstants.NoPassword, context, cancellationToken);
         }
 
@@ -469,15 +469,8 @@ public sealed class SignInService
     }
 
     /// <summary>Spends one hash verification on an unknown identifier so its timing matches a known one.</summary>
-    private void SpendDecoyVerification(string password)
-    {
-        if (_hasher is null)
-            return;
-
-        var decoy = new IdentityUserEntity();
-        s_decoyHash ??= _hasher.HashPassword(decoy, Guid.NewGuid().ToString("N"));
-        _hasher.VerifyHashedPassword(decoy, s_decoyHash, password);
-    }
+    private Task SpendDecoyVerificationAsync(string password, CancellationToken cancellationToken)
+        => _decoy?.VerifyAsync(password, cancellationToken) ?? Task.CompletedTask;
 
     private static string IdOf(IdentityUserEntity user) => user.Id.ToString();
 }

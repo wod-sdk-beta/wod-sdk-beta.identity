@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Otp;
+using WoD.Sdk.Beta.Be.Identity.PasswordHashing;
 using WoD.Sdk.Beta.Be.Identity.PasswordHashing.Argon2;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 
@@ -13,14 +15,17 @@ public static class PasswordIdentityBuilderExtensions
 {
     /// <summary>
     /// Register <see cref="UserPasswordService"/> with the <see cref="PasswordOptions"/> rules and an Argon2id
-    /// hasher. A hasher the host registered earlier wins.
+    /// hasher behind one <see cref="PasswordHashGate"/> and a decoy hash warmed at startup. A hasher the host registered earlier wins.
     /// </summary>
     /// <param name="builder">The identity builder.</param>
     public static IdentityBuilder AddArgon2Passwords(this IdentityBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        builder.Services.TryAddSingleton<PasswordHashGate>();
         builder.Services.TryAddSingleton<IPasswordHasher<IdentityUserEntity>, Argon2PasswordHasher<IdentityUserEntity>>();
+        builder.Services.TryAddSingleton<PasswordDecoy>();
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, PasswordDecoyWarmup>());
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserPasswordValidator, PasswordRulesValidator>());
         builder.Services.TryAddScoped<UserPasswordService>();
         builder.Services.TryAddScoped<ReauthenticationService>();

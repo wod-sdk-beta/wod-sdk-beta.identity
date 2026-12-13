@@ -51,6 +51,9 @@ public static class IdentityErrorCodeConstants
     /// <summary>A password was added to an account that already has one.</summary>
     public const string UserAlreadyHasPassword = "UserAlreadyHasPassword";
 
+    /// <summary>Too many passwords are being checked at once: the hash queue is full or the wait for a slot ran out; try again in a few seconds.</summary>
+    public const string PasswordChecksBusy = "PasswordChecksBusy";
+
     /// <summary>A purpose token is malformed, expired, for another purpose or user, or voided by a stamp rotation.</summary>
     public const string InvalidToken = "InvalidToken";
 

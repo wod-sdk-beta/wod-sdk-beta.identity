@@ -15,6 +15,7 @@ public static class Argon2ServiceCollectionExtensions
         where TUser : class
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.TryAddSingleton<PasswordHashGate>();
         services.RemoveAll<IPasswordHasher<TUser>>();
         services.AddSingleton<IPasswordHasher<TUser>, Argon2PasswordHasher<TUser>>();
         return services;
