@@ -26,7 +26,7 @@ Defer to `wod-ws/conventions/development/frontend/`.
   reads the instance's methods and its one look (brand, theme, background) from `GET /api/account/sign-in-options?clientId=`,
   the clientId taken from the authorize `returnUrl`; it feeds the sign-in log and will narrow the methods, never the look.
 - The kit's UI is form-agnostic: it calls the consumer's origin (Form 1) or the service's (`baseUrl`), never both.
-- A link's one-time token stays out of the query: the change-password page reads it from the URL fragment and clears it.
+- A link's one-time token stays out of the query: the confirm-email, reset-password and change-password pages read it from the URL fragment (`#token=`) and clear it with `router.replace`; the confirm and reset pages also accept the old query (`?token=`) for links already sent. The confirmation call is a `POST` with the token in the JSON body, never in the URL, so no service or proxy log records it.
 
 ## Commands
 

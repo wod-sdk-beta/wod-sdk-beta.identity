@@ -179,13 +179,16 @@ describe('account client', () => {
     });
   });
 
-  it('confirms an email through the query and leaves same-origin calls on the default credentials', async () => {
+  it('confirms an email by posting the token in the body, never in the URL, on the default credentials', async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response(null, { status: 204 }));
     const client = createAccountClient({ fetch });
 
     await client.confirmEmail({ userId: 'u1', token: 'a+b/c' });
 
-    expect(String(fetch.mock.calls[0]?.[0])).toBe('/api/account/confirm-email?userId=u1&token=a%2Bb%2Fc');
-    expect(fetch.mock.calls[0]?.[1]?.credentials).toBeUndefined();
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(String(url)).toBe('/api/account/confirm-email');
+    expect(init?.method).toBe('POST');
+    expect(JSON.parse(String(init?.body))).toEqual({ userId: 'u1', token: 'a+b/c' });
+    expect(init?.credentials).toBeUndefined();
   });
 });

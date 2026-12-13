@@ -1,3 +1,4 @@
+import { ReturnUrlExtensions } from '@wod-sdk-beta/fe/foundation/http';
 import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import type { SignInRequest } from '../../domain/account';
 
@@ -15,13 +16,9 @@ function filled(query: RouteQuery, name: string): string | null {
   return value ? value : null;
 }
 
-/**
- * Keeps a path on this origin: it starts with one `/`, never `//` or a backslash that a browser reads as another
- * host, and carries no control characters.
- */
+/** Keeps a path the fe sdk's return-URL rule accepts as local (`ReturnUrlExtensions.isLocal`); anything else is `null`. */
 export function readLocalPath(value: string | null): string | null {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
-  return [...value].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ? null : value;
+  return value !== null && ReturnUrlExtensions.isLocal(value) ? value : null;
 }
 
 /** Reads where a hosted page continues to and, when that is an authorization request, the app it serves. */
@@ -57,24 +54,45 @@ export function readInvitationToken(query: RouteQuery): string | null {
   return filled(query, HostedPageRouteConstants.invitationParameter);
 }
 
+/**
+ * Reads the one-time token an emailed link carries: in its fragment (`#token=`), which no server or proxy log sees, else
+ * in the query of a link sent before the token moved.
+ */
+function readLinkToken(query: RouteQuery, hash: string): string | null {
+  return readFragmentToken(hash) ?? filled(query, HostedPageRouteConstants.tokenParameter);
+}
+
 /** Reads the account and token an email confirmation link carries; `null` when either is missing. */
-export function readConfirmEmailRequest(query: RouteQuery) {
+export function readConfirmEmailRequest(query: RouteQuery, hash: string) {
   const userId = filled(query, HostedPageRouteConstants.userIdParameter);
-  const token = filled(query, HostedPageRouteConstants.tokenParameter);
+  const token = readLinkToken(query, hash);
   return userId && token ? { userId, token } : null;
 }
 
 /** Reads the email and token a password reset link carries; `null` when either is missing. */
-export function readResetPasswordRequest(query: RouteQuery) {
+export function readResetPasswordRequest(query: RouteQuery, hash: string) {
   const email = filled(query, HostedPageRouteConstants.emailParameter);
-  const token = filled(query, HostedPageRouteConstants.tokenParameter);
+  const token = readLinkToken(query, hash);
   return email && token ? { email, token } : null;
 }
 
-/** Reads the one-time token a password change link carries in its fragment (`#token=`). */
-export function readChangePasswordToken(hash: string): string | null {
-  const token = new URLSearchParams(hash.replace(/^#/, '')).get(HostedPageRouteConstants.tokenParameter)?.trim();
+/**
+ * Reads the one-time token a route's fragment carries (`#token=`); `null` without one. The router has decoded the
+ * fragment once, so the token is taken as it stands: a form decoder (`URLSearchParams`) would turn its `+` into a space.
+ */
+export function readFragmentToken(hash: string): string | null {
+  const prefix = `${HostedPageRouteConstants.tokenParameter}=`;
+  const entry = hash
+    .replace(/^#/, '')
+    .split('&')
+    .find((part) => part.startsWith(prefix));
+  const token = entry?.slice(prefix.length).trim();
   return token ? token : null;
+}
+
+/** Returns a query without the one-time token, for the route that replaces a link's address once the token is read. */
+export function withoutLinkToken<Value>(query: Readonly<Record<string, Value>>): Record<string, Value> {
+  return Object.fromEntries(Object.entries(query).filter(([name]) => name !== HostedPageRouteConstants.tokenParameter));
 }
 
 /** Returns the return URL an emailed link carries back: none for `/`, where the pages continue anyway. */

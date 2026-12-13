@@ -850,8 +850,7 @@ export function createAccountClient(options: AccountClientOptions = {}): Account
       });
       return answered.ok ? decodeSignedIn(answered.value) : answered;
     },
-    confirmEmail: (request, signal) =>
-      client.get(AccountRouteConstants.confirmEmail, { query: { ...request }, response: 'empty', signal }),
+    confirmEmail: (request, signal) => send(AccountRouteConstants.confirmEmail, request, signal),
     resendConfirmationEmail: (request, signal) => send(AccountRouteConstants.resendConfirmationEmail, request, signal),
     forgotPassword: (request, signal) => send(AccountRouteConstants.forgotPassword, request, signal),
     resetPassword: (request, signal) => send(AccountRouteConstants.resetPassword, request, signal),

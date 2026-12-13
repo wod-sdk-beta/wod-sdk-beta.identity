@@ -17,6 +17,7 @@ afterEach(() => {
   declarationRequests.splice(0);
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
 });
 
 type Answer = (body: unknown, url: URL) => Response;
@@ -104,6 +105,10 @@ const unauthorized = () =>
     { status: 401, detail: 'Sign in to continue.' },
     { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
   );
+
+/** A problem-details answer with the given status and text. */
+const problem = (status: number, detail: string) =>
+  Response.json({ status, detail }, { status, headers: { 'Content-Type': 'application/problem+json' } });
 
 /** Mounts the app at `path`, routed as in the browser but over memory history. */
 async function renderAt(path: string) {
@@ -947,6 +952,17 @@ describe('password pages', () => {
     expect(wrapper.text()).toContain('Your password is changed.');
   });
 
+  it('spends a change link token whose plus signs, slashes and padding the link encoded', async () => {
+    const received = stubApi({ 'POST /api/account/password/change': noContent });
+    const { wrapper } = await renderAt('/change-password#token=a%2Bb%2Fc%3D%3D');
+
+    await wrapper.get('input[name="newPassword"]').setValue('a-much-longer-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(received.at(-1)?.body).toEqual({ token: 'a+b/c==', newPassword: 'a-much-longer-password' });
+  });
+
   it('sends a signed-out person from the security page to the sign-in and back', async () => {
     stubApi({ 'GET /api/account/manage/info': unauthorized });
     const { router } = await renderAt('/account/security');
@@ -988,10 +1004,11 @@ describe('password pages', () => {
   });
 
   it('confirms an email from its link', async () => {
-    const received = stubApi({ 'GET /api/account/confirm-email': noContent });
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
     const { wrapper } = await renderAt('/confirm-email?userId=u1&token=t%2B1');
 
-    expect(received.at(-1)?.url.search).toBe('?userId=u1&token=t%2B1');
+    expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: 't+1' } });
+    expect(received.at(-1)?.url.search).toBe('');
     expect(wrapper.text()).toContain('Your email is confirmed.');
     expect(
       wrapper
@@ -1002,10 +1019,11 @@ describe('password pages', () => {
   });
 
   it("signs in from a confirmed email toward the link's return URL, not the console", async () => {
-    const received = stubApi({ 'GET /api/account/confirm-email': noContent });
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
     const { wrapper } = await renderAt(`/confirm-email?userId=u1&token=t1&returnUrl=${encodeURIComponent(authorize)}`);
 
-    expect(received.at(-1)?.url.search).toBe(`?userId=u1&token=t1`);
+    expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: 't1' } });
+    expect(received.at(-1)?.url.search).toBe('');
     expect(
       wrapper
         .findAll('a')
@@ -1082,11 +1100,315 @@ describe('password pages', () => {
     });
   });
 
+  it('the confirm page says a link without a token is incomplete', async () => {
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
+    const { wrapper } = await renderAt('/confirm-email?userId=u1');
+
+    expect(wrapper.text()).toContain('This link is incomplete.');
+    expect(wrapper.text()).not.toContain('Your email is confirmed.');
+    expect(received.filter((request) => request.url.pathname === '/api/account/confirm-email')).toEqual([]);
+  });
+
+  it.each([
+    ['/confirm-email?userId=u1#token='],
+    ['/confirm-email?userId=u1&token='],
+    ['/confirm-email?userId=u1&token=%20%20'],
+  ])('the confirm page treats the blank token of %s as missing', async (path) => {
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
+    const { wrapper } = await renderAt(path);
+
+    expect(wrapper.text()).toContain('This link is incomplete.');
+    expect(received.filter((request) => request.url.pathname === '/api/account/confirm-email')).toEqual([]);
+  });
+
   it('says an incomplete reset link is incomplete', async () => {
     stubApi();
     const { wrapper } = await renderAt('/reset-password?email=ann%40example.test');
 
     expect(wrapper.text()).toContain('This link is incomplete.');
+  });
+
+  it('takes the reset token from the fragment', async () => {
+    const received = stubApi({ 'POST /api/account/reset-password': noContent });
+    const { wrapper } = await renderAt('/reset-password?email=ann%40example.test#token=r%2B1');
+
+    await wrapper.get('input[name="newPassword"]').setValue('a-much-longer-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(received.at(-1)?.body).toEqual({
+      email: 'ann@example.test',
+      resetToken: 'r+1',
+      newPassword: 'a-much-longer-password',
+    });
+  });
+
+  it('the reset page drops the token from the address bar once read', async () => {
+    const received = stubApi({ 'POST /api/account/reset-password': noContent });
+    const { wrapper, router } = await renderAt('/reset-password?email=ann%40example.test#token=r1');
+
+    expect(router.currentRoute.value.query).toEqual({ email: 'ann@example.test' });
+    expect(router.currentRoute.value.hash).toBe('');
+    expect(wrapper.text()).not.toContain('This link is incomplete.');
+    await wrapper.get('input[name="newPassword"]').setValue('a-much-longer-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(received.at(-1)?.body).toEqual({
+      email: 'ann@example.test',
+      resetToken: 'r1',
+      newPassword: 'a-much-longer-password',
+    });
+  });
+
+  it('drops the token of a reset link sent before the change, too', async () => {
+    const received = stubApi({ 'POST /api/account/reset-password': noContent });
+    const { wrapper, router } = await renderAt('/reset-password?email=ann%40example.test&token=r1');
+
+    expect(router.currentRoute.value.query).toEqual({ email: 'ann@example.test' });
+    expect(router.currentRoute.value.hash).toBe('');
+    await wrapper.get('input[name="newPassword"]').setValue('a-much-longer-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(received.at(-1)?.body).toMatchObject({ resetToken: 'r1' });
+  });
+
+  it('drops the token of a reset link that names no email, though the page cannot spend it', async () => {
+    stubApi();
+    const { wrapper, router } = await renderAt('/reset-password#token=r1');
+
+    expect(wrapper.text()).toContain('This link is incomplete.');
+    expect(router.currentRoute.value.query).toEqual({});
+    expect(router.currentRoute.value.hash).toBe('');
+  });
+
+  it('the confirm page drops the token from the address bar once read', async () => {
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
+    const { wrapper, router } = await renderAt('/confirm-email?userId=u1#token=c%2B1');
+
+    expect(router.currentRoute.value.query).toEqual({ userId: 'u1' });
+    expect(router.currentRoute.value.hash).toBe('');
+    expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: 'c+1' } });
+    expect(received.at(-1)?.url.search).toBe('');
+    expect(wrapper.text()).toContain('Your email is confirmed.');
+    expect(wrapper.text()).not.toContain('This link is incomplete.');
+  });
+
+  it('drops the token of a confirmation link sent before the change, too', async () => {
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
+    const { wrapper, router } = await renderAt('/confirm-email?userId=u1&token=c1');
+
+    expect(router.currentRoute.value.query).toEqual({ userId: 'u1' });
+    expect(router.currentRoute.value.hash).toBe('');
+    expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: 'c1' } });
+    expect(received.at(-1)?.url.search).toBe('');
+    expect(wrapper.text()).toContain('Your email is confirmed.');
+  });
+
+  it('the confirm page posts a fragment token with plus, slash and padding intact, and none in the URL', async () => {
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
+    await renderAt('/confirm-email?userId=u1#token=a%2Bb%2Fc%3D%3D');
+
+    const call = received.find((request) => request.url.pathname === '/api/account/confirm-email');
+    expect(call).toMatchObject({ method: 'POST', body: { userId: 'u1', token: 'a+b/c==' } });
+    expect(call?.url.search).toBe('');
+    expect(call?.url.hash).toBe('');
+    expect(call?.url.href).not.toMatch(/token|a\+b|a%2Bb|a b/);
+  });
+
+  it.each([
+    ['the problem text', () => problem(400, 'This link has already been used.'), 'This link has already been used.'],
+    ['the fallback text', () => new Response(null, { status: 400 }), 'This link is invalid or has expired.'],
+  ])(
+    'a refused confirmation shows %s and no token in the alert, a link or the console',
+    async (_name, answer, text) => {
+      const secret = 'sEcReT+tok/en==';
+      const output = (['debug', 'error', 'info', 'log', 'warn'] as const).map((level) =>
+        vi.spyOn(console, level).mockImplementation(() => undefined),
+      );
+      const received = stubApi({ 'POST /api/account/confirm-email': answer });
+      const { wrapper, router } = await renderAt(`/confirm-email?userId=u1#token=${encodeURIComponent(secret)}`);
+
+      expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: secret } });
+      expect(wrapper.get('[role="alert"]').text()).toBe(text);
+      // The router's own dev-only warning about the `#token=` hash (the fe sdk's scroll behaviour reads it as a selector) is left
+      // out: the production build carries no such message, so it is not what a visitor's console shows.
+      const logged = output
+        .flatMap((spy) => spy.mock.calls)
+        .filter(([line]) => !String(line).startsWith('[Vue Router warn]'));
+      const shown = [
+        wrapper.html(),
+        ...wrapper.findAll('a').map((link) => link.attributes('href')),
+        router.currentRoute.value.fullPath,
+        JSON.stringify(logged),
+      ].join('\n');
+      expect(shown).not.toContain(secret);
+      expect(shown).not.toContain(encodeURIComponent(secret));
+      expect(shown).not.toContain('sEcReT');
+    },
+  );
+
+  it('shows the incomplete-link state on a reload after the token was dropped', async () => {
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
+    const first = await renderAt('/confirm-email?userId=u1#token=c1');
+    expect(first.wrapper.text()).toContain('Your email is confirmed.');
+    const reloadedAt = first.router.currentRoute.value.fullPath;
+    expect(reloadedAt).toBe('/confirm-email?userId=u1');
+    received.length = 0;
+
+    const reloaded = await renderAt(reloadedAt);
+
+    expect(reloaded.wrapper.text()).toContain('This link is incomplete.');
+    expect(received.filter((request) => request.url.pathname === '/api/account/confirm-email')).toEqual([]);
+  });
+
+  it("keeps a link's return URL for the sign-in once its token is dropped", async () => {
+    stubApi({ 'POST /api/account/confirm-email': noContent, 'POST /api/account/reset-password': noContent });
+    const hrefOf = (wrapper: ReturnType<typeof mount>, text: string) =>
+      wrapper
+        .findAll('a')
+        .find((link) => link.text() === text)
+        ?.attributes('href');
+    const returnUrl = encodeURIComponent(authorize);
+
+    const confirm = await renderAt(`/confirm-email?userId=u1&returnUrl=${returnUrl}#token=c1`);
+    expect(confirm.router.currentRoute.value.query).toEqual({ userId: 'u1', returnUrl: authorize });
+    expect(hrefOf(confirm.wrapper, 'Sign in')).toBe(`/sign-in?returnUrl=${returnUrl}`);
+
+    const reset = await renderAt(`/reset-password?email=ann%40example.test&returnUrl=${returnUrl}#token=r1`);
+    expect(reset.router.currentRoute.value.query).toEqual({ email: 'ann@example.test', returnUrl: authorize });
+    expect(hrefOf(reset.wrapper, 'Send a new reset link')).toBe(`/forgot-password?returnUrl=${returnUrl}`);
+  });
+
+  it.each([
+    ['/confirm-email?userId=u1&token=c1&returnUrl=%2F%2Fevil.test%2Fx'],
+    ['/confirm-email?userId=u1&token=c1&returnUrl=https%3A%2F%2Fevil.test%2Fx'],
+    ['/confirm-email?userId=u1&token=c1&returnUrl=%2Fa%7Fb'],
+    ['/confirm-email?userId=u1&token=c1&returnUrl=%2F%5Cevil.test'],
+  ])('falls back to the console for the unsafe return URL of %s', async (path) => {
+    stubApi({ 'POST /api/account/confirm-email': noContent });
+    const { wrapper } = await renderAt(path);
+
+    expect(
+      wrapper
+        .findAll('a')
+        .find((link) => link.text() === 'Sign in')
+        ?.attributes('href'),
+    ).toBe('/sign-in');
+  });
+});
+
+/**
+ * Opens the app over the browser's own history at an emailed link, as a click on it does, and keeps what the router and
+ * the history do from then on. Unlike `renderAt`, the address bar and the history entry are the real ones.
+ */
+async function openLink(path: string) {
+  window.history.replaceState(null, '', path);
+  const entries = window.history.length;
+  const pushes = vi.spyOn(window.history, 'pushState');
+  const replaces = vi.spyOn(window.history, 'replaceState');
+  const router = createWebRouter(RouterHistoryMode.Browser);
+  const navigations: string[] = [];
+  router.afterEach((to) => void navigations.push(to.fullPath));
+  const wrapper = mount(AppRoot, { global: { plugins: [router] }, attachTo: document.body });
+  wrappers.push(wrapper);
+  await router.isReady();
+  await flushPromises();
+  return { wrapper, router, navigations, pushes, replaces, entries };
+}
+
+describe('link tokens in the browser history', () => {
+  const secret = 'link-secret-9';
+  const links = [
+    {
+      name: 'a reset link with the token in the fragment',
+      path: `/reset-password?email=ann%40example.test#token=${secret}`,
+      clean: '/reset-password?email=ann@example.test',
+      spends: 'reset',
+    },
+    {
+      name: 'a reset link sent before, with the token in the query',
+      path: `/reset-password?email=ann%40example.test&token=${secret}`,
+      clean: '/reset-password?email=ann@example.test',
+      spends: 'reset',
+    },
+    {
+      name: 'a confirmation link with the token in the fragment',
+      path: `/confirm-email?userId=u1#token=${secret}`,
+      clean: '/confirm-email?userId=u1',
+      spends: 'confirm',
+    },
+    {
+      name: 'a confirmation link sent before, with the token in the query',
+      path: `/confirm-email?userId=u1&token=${secret}`,
+      clean: '/confirm-email?userId=u1',
+      spends: 'confirm',
+    },
+  ] as const;
+
+  /** Reads the path, query and fragment a `history.replaceState` call wrote. */
+  const written = (call: readonly unknown[] | undefined) => {
+    const url = new URL(String(call?.[2]), 'http://localhost');
+    return url.pathname + url.search + url.hash;
+  };
+
+  /** Spends the link's token and returns the token the service was sent. */
+  async function spend(
+    spends: 'reset' | 'confirm',
+    wrapper: ReturnType<typeof mount>,
+    received: { url: URL; body: unknown }[],
+  ) {
+    if (spends === 'confirm') {
+      const confirm = received.find((request) => request.url.pathname === '/api/account/confirm-email');
+      expect(confirm?.url.search, 'the confirmation call carries no query').toBe('');
+      return (confirm?.body as { token?: string } | undefined)?.token;
+    }
+    await wrapper.get('input[name="newPassword"]').setValue('a-much-longer-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    return (received.at(-1)?.body as { resetToken?: string } | undefined)?.resetToken;
+  }
+
+  const answers = { 'POST /api/account/confirm-email': noContent, 'POST /api/account/reset-password': noContent };
+  const selectorWarning = `[Vue Router warn]: The selector "#token=`;
+
+  describe.each(links)('$name', ({ path, clean, spends }) => {
+    it('is read, then removed from the address bar and the history entry', async () => {
+      const received = stubApi(answers);
+      const { wrapper, replaces, pushes, entries } = await openLink(path);
+
+      expect(window.location.pathname + window.location.search + window.location.hash).toBe(clean);
+      expect(written(replaces.mock.calls.at(-1))).toBe(clean);
+      expect(JSON.stringify(window.history.state)).not.toContain(secret);
+      expect(pushes).not.toHaveBeenCalled();
+      expect(window.history.length).toBe(entries);
+      expect(await spend(spends, wrapper, received)).toBe(secret);
+    });
+
+    it('never reaches a router log, a page link, the console or the URL a next page reads as its referrer', async () => {
+      const spies = ['debug', 'info', 'log', 'warn', 'error'].map((level) =>
+        vi.spyOn(console, level as 'log').mockImplementation(() => undefined),
+      );
+      const received = stubApi(answers);
+      const { wrapper, navigations, replaces } = await openLink(path);
+      await spend(spends, wrapper, received);
+
+      expect(navigations).toHaveLength(2);
+      expect(navigations.slice(1).map((fullPath) => fullPath.split('?')[0])).toEqual([clean.split('?')[0]]);
+      expect(navigations.slice(1).join()).not.toContain(secret);
+      expect(replaces.mock.calls.slice(-1).map(written)).toEqual([clean]);
+      expect(window.location.href).not.toContain(secret);
+      expect(wrapper.findAll('a').map((link) => link.attributes('href') ?? '')).not.toContainEqual(
+        expect.stringContaining(secret),
+      );
+      // Not counted: vue-router's dev build warns that the fragment is no CSS selector (the fe sdk's scroll restoration
+      // scrolls to `to.hash` on arrival); a production build has no such log.
+      const logged = spies
+        .flatMap((spy) => spy.mock.calls)
+        .filter(([message]) => !String(message).startsWith(selectorWarning));
+      expect(JSON.stringify(logged)).not.toContain(secret);
+    });
   });
 });
 

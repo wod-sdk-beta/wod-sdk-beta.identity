@@ -8,7 +8,7 @@ export const AccountRouteConstants = {
   signIn: '/sign-in',
   /** `POST`: completes a sign-in that answered `TwoFactorRequired` with a ticket, by a second-factor or recovery code. */
   signInTwoFactor: '/sign-in/two-factor',
-  /** `GET`: confirms an email with the emailed `userId` and `token`. */
+  /** `POST`: confirms an email with the emailed `userId` and `token` in the JSON body, so no log records the token (the `GET` form is deprecated). */
   confirmEmail: '/confirm-email',
   /** `POST`: sends the confirmation email again; always `204`. */
   resendConfirmationEmail: '/resend-confirmation-email',

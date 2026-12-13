@@ -4,11 +4,17 @@ export const HostedPageRouteConstants = {
   signIn: '/sign-in',
   /** Creates an account while sign-up is open, or from an invitation link (`invitation`). */
   signUp: '/sign-up',
-  /** Confirms an email from the emailed link (`userId`, `token`), then offers the sign-in that continues to `returnUrl`. */
+  /**
+   * Confirms an email from the emailed link (`userId` in the query, `#token=` in the fragment; a link sent before carries
+   * `token` in the query too), then offers the sign-in that continues to `returnUrl`.
+   */
   confirmEmail: '/confirm-email',
   /** Sends a password reset email. */
   forgotPassword: '/forgot-password',
-  /** Sets a new password from the emailed reset link (`email`, `token`), then offers the sign-in that continues to `returnUrl`. */
+  /**
+   * Sets a new password from the emailed reset link (`email` in the query, `#token=` in the fragment; a link sent before
+   * carries `token` in the query too), then offers the sign-in that continues to `returnUrl`.
+   */
   resetPassword: '/reset-password',
   /** Spends a password change link; the token travels in the URL fragment (`#token=`), `returnUrl` in the query. */
   changePassword: '/change-password',
@@ -27,7 +33,7 @@ export const HostedPageRouteConstants = {
   userIdParameter: 'userId',
   /** The query parameter that carries an email address. */
   emailParameter: 'email',
-  /** The query or fragment parameter that carries a one-time token. */
+  /** The fragment parameter that carries a link's one-time token; the pages still read it from the query of a link sent before. */
   tokenParameter: 'token',
   /** The query parameter of an invitation link that carries its token. */
   invitationParameter: 'invitation',

@@ -3,7 +3,7 @@ import type { ConfirmEmailApiRequest } from '@wod-sdk-beta/fe-identity/contracts
 import { onMounted, onScopeDispose, shallowRef } from 'vue';
 import { accountApi } from '../../integration/account';
 
-/** Confirms the email a confirmation link names, once, when the component mounts. */
+/** Confirms the email a confirmation link names, once, when the component mounts: a `POST` with the token in the body. */
 export function useEmailConfirmation(request: ConfirmEmailApiRequest | null) {
   const controller = new AbortController();
   const isConfirming = shallowRef(request !== null);

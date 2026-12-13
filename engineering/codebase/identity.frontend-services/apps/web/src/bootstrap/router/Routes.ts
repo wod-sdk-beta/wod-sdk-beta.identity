@@ -1,13 +1,15 @@
 import { createAppRouter, lazyPage, RouterHistoryMode, type RouteConfig } from '@wod-sdk-beta/fe/router';
 import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
+import type { RouteLocationNormalizedLoaded, Router } from 'vue-router';
 import {
   hostedHref,
   hostedNavigation,
-  readChangePasswordToken,
   readConfirmEmailRequest,
+  readFragmentToken,
   readInvitationToken,
   readResetPasswordRequest,
   readSignInRequest,
+  withoutLinkToken,
 } from '../../application/account';
 import { ConsolePaths } from '../../application/console';
 
@@ -16,6 +18,14 @@ const pages = HostedPageRouteConstants;
 /** Reads a path parameter as text: the value itself, or the first of a repeated one. */
 function param(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
+}
+
+/**
+ * Builds the callback a link page calls once it holds the link's one-time token: it replaces the address with the same
+ * page and query minus the token, and no fragment, so the token leaves the address bar and the history entry.
+ */
+function tokenReader(route: RouteLocationNormalizedLoaded, router: Router): () => void {
+  return () => void router.replace({ path: route.path, query: withoutLinkToken(route.query), hash: '' });
 }
 
 /**
@@ -120,9 +130,10 @@ export const routes: RouteConfig = [
         handle: { title: 'Confirm your email' },
         lazy: lazyPage(
           () => import('../../presentation/account/pages/ConfirmEmailPage.vue'),
-          (route) => ({
-            request: readConfirmEmailRequest(route.query),
+          (route, router) => ({
+            request: readConfirmEmailRequest(route.query, route.hash),
             returnUrl: readSignInRequest(route.query).returnUrl,
+            onTokenRead: tokenReader(route, router),
           }),
         ),
       },
@@ -141,9 +152,10 @@ export const routes: RouteConfig = [
         handle: { title: 'Choose a new password' },
         lazy: lazyPage(
           () => import('../../presentation/account/pages/ResetPasswordPage.vue'),
-          (route) => ({
-            request: readResetPasswordRequest(route.query),
+          (route, router) => ({
+            request: readResetPasswordRequest(route.query, route.hash),
             returnUrl: readSignInRequest(route.query).returnUrl,
+            onTokenRead: tokenReader(route, router),
           }),
         ),
       },
@@ -154,9 +166,9 @@ export const routes: RouteConfig = [
         lazy: lazyPage(
           () => import('../../presentation/account/pages/ChangePasswordPage.vue'),
           (route, router) => ({
-            token: readChangePasswordToken(route.hash),
+            token: readFragmentToken(route.hash),
             returnUrl: readSignInRequest(route.query).returnUrl,
-            onTokenRead: () => void router.replace({ path: route.path, query: route.query, hash: '' }),
+            onTokenRead: tokenReader(route, router),
           }),
         ),
       },

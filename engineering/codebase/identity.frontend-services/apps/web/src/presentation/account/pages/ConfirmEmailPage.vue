@@ -3,10 +3,14 @@ import { HostedPageRouteConstants, type ConfirmEmailApiRequest } from '@wod-sdk-
 import { ApiFailureExtensions } from '@wod-sdk-beta/fe/foundation/http';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { AlertSimple, Spinner } from '@wod-sdk-beta/fe/presentation/feedback';
+import { onMounted } from 'vue';
 import { hostedHref, useEmailConfirmation } from '../../../application/account';
 import HostedPage from '../../common/layout/HostedPage.vue';
 
-/** Confirms the email an emailed link names, then offers the sign-in, which continues to the link's return URL. */
+/**
+ * Confirms the email an emailed link names, then offers the sign-in, which continues to the link's return URL. The token
+ * comes from the URL fragment, or the query of a link sent before; the page clears it once read.
+ */
 defineOptions({ name: 'ConfirmEmailPage' });
 
 const props = defineProps<{
@@ -14,10 +18,16 @@ const props = defineProps<{
   request: ConfirmEmailApiRequest | null;
   /** Where the person continues once signed in, from the link's `returnUrl`; `/` without one. */
   returnUrl: string;
+  /** Clears the token from the address bar and the history, whichever part of the URL carried it. */
+  onTokenRead: () => void;
 }>();
 
-const { isConfirming, isConfirmed, failure } = useEmailConfirmation(props.request);
+/** Kept from the first render: clearing the token re-decodes the route without it. */
+const request = props.request;
+const { isConfirming, isConfirmed, failure } = useEmailConfirmation(request);
 const signInHref = hostedHref(HostedPageRouteConstants.signIn, props.returnUrl);
+
+onMounted(() => props.onTokenRead());
 </script>
 
 <template>
