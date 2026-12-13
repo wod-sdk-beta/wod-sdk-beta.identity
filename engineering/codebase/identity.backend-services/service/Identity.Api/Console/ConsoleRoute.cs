@@ -75,8 +75,6 @@ internal static class ConsoleRoute
 /// <summary>Reads the console's session and creates its organizations from the store.</summary>
 internal sealed class ConsoleService(UserAccountService accounts, InstanceRoleService instanceRoles, OrganizationService organizations)
 {
-    private const string DuplicateOrganizationId = "DuplicateOrganizationId";
-
     /// <summary>The signed-in person's instance roles now and the organizations they own or administer.</summary>
     public async Task<AppResult<ConsoleSessionDto>> GetSessionAsync(Guid? callerId, CancellationToken cancellationToken)
     {
@@ -106,7 +104,7 @@ internal sealed class ConsoleService(UserAccountService accounts, InstanceRoleSe
         var id = organizationId ?? Guid.Empty;
         if (id != Guid.Empty && await organizations.FindByIdAsync(id, cancellationToken) is { } holder)
         {
-            var conflict = IdentityErrors.Of(AppErrorType.Conflict, $"Organization {id} already exists, with the handle '{holder.Slug}'.", DuplicateOrganizationId);
+            var conflict = IdentityErrors.Of(AppErrorType.Conflict, $"Organization {id} already exists, with the handle '{holder.Slug}'.", IdentityErrorCodeConstants.DuplicateOrganizationId);
             return AppResult<ConsoleOrganizationDto>.Fail(conflict);
         }
 

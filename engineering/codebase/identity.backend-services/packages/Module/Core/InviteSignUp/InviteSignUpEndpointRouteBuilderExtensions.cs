@@ -28,9 +28,6 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
 
     private const int FormOverheadBytes = 64 * 1024;
 
-    /// <summary>The code of a <c>verification</c> other than <c>telegram</c> or <c>trusted-contact</c>.</summary>
-    private const string InvalidVerificationCode = "InvalidSignUpVerification";
-
     /// <summary>
     /// Maps <c>invitations/{token}/sign-up</c> and <c>invitations/sign-up/status</c> under <paramref name="endpoints"/>, the
     /// account API's group (<c>/api/account</c> in the service).
@@ -98,7 +95,7 @@ public static class InviteSignUpEndpointRouteBuilderExtensions
             {
                 null or "" or "telegram" => InviteSignUpVerification.Telegram,
                 "trusted-contact" => InviteSignUpVerification.TrustedContact,
-                _ => throw IdentityErrors.Of(AppErrorType.Validation, "Verify with 'telegram' or 'trusted-contact'.", InvalidVerificationCode).ToException(),
+                _ => throw IdentityErrors.Of(AppErrorType.Validation, "Verify with 'telegram' or 'trusted-contact'.", PhoneSignInErrorCodeConstants.InvalidSignUpVerification).ToException(),
             };
             if (form.Files.GetFile("picture") is { Length: > 0 } file)
                 picture = file.Length > rules.MaxUploadBytes ? new byte[rules.MaxUploadBytes + 1] : await ReadAsync(file, cancellationToken);

@@ -2,9 +2,10 @@
 import type { AppError, Result } from '@wod-sdk-beta/fe/foundation/results';
 import { object } from '@wod-sdk-beta/fe/foundation/validators';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { Field, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
-import { computed, shallowRef } from 'vue';
+import { Field, RadioField, RadioGroup, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
+import { computed, onScopeDispose, shallowRef } from 'vue';
 import type { TwoFactorChallengeDto } from '../../../../contracts';
+import { readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountForm, useAccountText } from '../../../account/hooks';
 import { requiredText } from '../../../account/validation';
 import { FailureAlert } from '../../feedback/failureAlert';
@@ -12,7 +13,9 @@ import type { SecondFactor } from './SecondFactor';
 
 /**
  * Takes the second factor a sign-in's `TwoFactorRequired` challenge asks for: a code, or a recovery code instead. The
- * sign-in form that met the challenge sends it, so this step stays the same for every first factor.
+ * sign-in form that met the challenge sends it, so this step stays the same for every first factor. A challenge that
+ * lists several methods offers each one: the authenticator and the method whose code is out need no send, any other
+ * delivered method is asked to send its code first, and the code then goes with the method picked.
  */
 defineOptions({ name: 'SecondFactorForm' });
 
@@ -29,19 +32,65 @@ const emit = defineEmits<{
 }>();
 
 const t = useAccountText();
+const authenticatorMethod = 'authenticator';
 const isRecoveryCode = shallowRef(false);
-const isAuthenticator = computed(
-  () => !props.challenge.twoFactorMethod || props.challenge.twoFactorMethod.toLowerCase() === 'authenticator',
-);
+/** The method the code is entered for: the challenge's own until the person picks another. */
+const method = shallowRef<string | null>(props.challenge.twoFactorMethod);
+/** The delivered method whose code is out; picking any other delivered method asks the service to send its code. */
+const sentMethod = shallowRef<string | null>(props.challenge.twoFactorMethod);
+const isPicking = shallowRef(false);
+const pickFailure = shallowRef<AppError | null>(null);
+const controller = new AbortController();
+const isAuthenticator = computed(() => isAuthenticatorName(method.value));
+const offeredMethods = computed(() => props.challenge.twoFactorMethods);
+const isChoiceOffered = computed(() => offeredMethods.value.length > 1);
+
+function isAuthenticatorName(name: string | null) {
+  return !name || name.toLowerCase() === authenticatorMethod;
+}
+
+/** Names a method for the choice: the authenticator app, or the method's own name capitalised. */
+function methodText(name: string) {
+  if (isAuthenticatorName(name)) return t('SecondFactorForm.methodAuthenticator', 'Authenticator app');
+  return t(`SecondFactorForm.method.${name}`, name.charAt(0).toUpperCase() + name.slice(1));
+}
 
 const form = useAccountForm({
   defaultValues: { code: '' },
   schema: object({ code: requiredText() }),
   onSubmit: (values, { signal }) => {
     const code = values.code.trim();
-    return props.complete(isRecoveryCode.value ? { recoveryCode: code } : { twoFactorCode: code }, signal);
+    if (isRecoveryCode.value) return props.complete({ recoveryCode: code }, signal);
+    const chosen = isChoiceOffered.value && method.value ? { twoFactorMethod: method.value } : {};
+    return props.complete({ twoFactorCode: code, ...chosen }, signal);
   },
 });
+
+/** Switches the code to the method picked; a delivered method not yet sent is asked to send its code first. */
+async function pickMethod(value: string | null) {
+  if (!value || value === method.value || isPicking.value) return;
+  pickFailure.value = null;
+  if (isAuthenticatorName(value) || value === sentMethod.value) {
+    method.value = value;
+    form.reset();
+    return;
+  }
+  isPicking.value = true;
+  const sent = await props.complete({ twoFactorMethod: value }, controller.signal);
+  isPicking.value = false;
+  if (controller.signal.aborted) return;
+  // The service answers the challenge again, with the code on its way: that is the success of a send.
+  const challenge = sent.ok ? null : readTwoFactorChallenge(sent.failure);
+  if (challenge) {
+    method.value = value;
+    sentMethod.value = challenge.twoFactorMethod ?? value;
+    form.reset();
+  } else if (!sent.ok) {
+    pickFailure.value = sent.failure;
+  }
+}
+
+onScopeDispose(() => controller.abort());
 
 function toggleRecoveryCode() {
   isRecoveryCode.value = !isRecoveryCode.value;
@@ -60,6 +109,16 @@ function toggleRecoveryCode() {
       </template>
       <template v-else>{{ t('SecondFactorForm.sentIntro', 'Enter the code we sent you.') }}</template>
     </p>
+    <RadioGroup
+      v-if="isChoiceOffered && !isRecoveryCode"
+      name="twoFactorMethod"
+      :model-value="method"
+      :legend="t('SecondFactorForm.method', 'How do you want to confirm?')"
+      @update:model-value="pickMethod"
+    >
+      <RadioField v-for="name in offeredMethods" :key="name" :value="name" :label="methodText(name)" />
+    </RadioGroup>
+    <FailureAlert :failure="pickFailure" />
     <Field
       v-slot="{ field }"
       :field="form.field('code')"

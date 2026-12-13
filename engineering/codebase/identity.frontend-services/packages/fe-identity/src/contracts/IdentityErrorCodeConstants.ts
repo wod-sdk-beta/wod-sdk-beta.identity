@@ -1,7 +1,8 @@
 /**
- * Mirrors every code of the service's `IdentityErrorCodeConstants`, and the phone and trusted-contact codes declared
- * beside their endpoints: the code a refused call carries in its problem's `identityCode` extension, beside the
- * message. `tests/ErrorCodeMirror.test.ts` fails when the service gains a code this object lacks.
+ * Mirrors every code of the service's account API: its `IdentityErrorCodeConstants` and the codes declared beside their
+ * endpoints (password change, phone sign-in, trusted contacts, bearer sign-in): the code a refused call carries in its problem's `identityCode` extension, beside the
+ * message. `tests/ErrorCodeMirror.test.ts` reads every `*ErrorCodeConstants.cs` of the service and fails when one gains a
+ * code this object lacks.
  */
 export const IdentityErrorCodeConstants = {
   /** The credentials were right but the email is not confirmed yet; a confirmation email can go out again. */
@@ -67,6 +68,8 @@ export const IdentityErrorCodeConstants = {
   phoneCodeRateLimited: 'PhoneCodeRateLimited',
   /** `404`: no invitation sign-up is bound to this browser, or it is gone. */
   signUpVerificationNotFound: 'SignUpVerificationNotFound',
+  /** `400`: an invitation sign-up's `verification` is neither `telegram` nor `trusted-contact`. */
+  invalidSignUpVerification: 'InvalidSignUpVerification',
   /** An invitation sign-up's `failureCode`: the shared phone number is outside the instance's allowed countries. */
   phoneCountryNotAllowed: 'PhoneCountryNotAllowed',
   /** `404`: no Telegram account change of the member's confirmed phone number waits for approval. */
@@ -168,6 +171,8 @@ export const IdentityErrorCodeConstants = {
   invalidOrganizationSlug: 'InvalidOrganizationSlug',
   /** Another organization holds the handle. */
   duplicateOrganizationSlug: 'DuplicateOrganizationSlug',
+  /** Another organization holds the id a console creation asked to keep. */
+  duplicateOrganizationId: 'DuplicateOrganizationId',
   /** The user is already a member of the organization. */
   userAlreadyMember: 'UserAlreadyMember',
   /** The route's sign-in method or channel is off on this instance (`Identity:Methods`). */
@@ -186,4 +191,38 @@ export const IdentityErrorCodeConstants = {
   personNotFound: 'PersonNotFound',
   /** The service account deletion refused a person who holds an organization role or a console permission. */
   personHoldsAccess: 'PersonHoldsAccess',
+  /** The host issues no bearer tokens, so the sign-in must ask for a cookie session (`useCookies=true`). */
+  bearerSignInUnsupported: 'BearerSignInUnsupported',
+  /** The password change code is wrong, spent or expired, or none was entered while confirmation is a code. */
+  invalidPasswordChangeCode: 'InvalidPasswordChangeCode',
+  /** The password change link's token is wrong, spent or expired, or links are not how this instance confirms a change. */
+  invalidPasswordChangeLink: 'InvalidPasswordChangeLink',
+  /** The password change must go through the link sent to the person, not the signed-in form. */
+  passwordChangeLinkRequired: 'PasswordChangeLinkRequired',
+  /** `429`: a password change code or link was sent moments ago; the person waits before asking again. */
+  passwordChangeRateLimited: 'PasswordChangeRateLimited',
+  /** The person has no verified channel to receive the password change code or link. */
+  noVerifiedChannel: 'NoVerifiedChannel',
+  /** The channel refused the password change code or link. */
+  passwordChangeDeliveryFailed: 'PasswordChangeDeliveryFailed',
+  /** The password breaks the current rules, so the person must change it before signing in. */
+  passwordChangeRequired: 'PasswordChangeRequired',
+  /** The phone is no E.164 number. */
+  invalidPhoneNumber: 'InvalidPhoneNumber',
+  /** No such trusted contact exists for the account. */
+  trustedContactNotFound: 'TrustedContactNotFound',
+  /** The trusted contact cannot be reached in Telegram now. */
+  trustedContactUnavailable: 'TrustedContactUnavailable',
+  /** The person cannot be added as a trusted contact. */
+  invalidTrustedContact: 'InvalidTrustedContact',
+  /** The instance has trusted contacts off. */
+  trustedContactsOff: 'TrustedContactsOff',
+  /** The phone has no trusted contact to send the code to. */
+  noTrustedContact: 'NoTrustedContact',
+  /** The account picked is not one the trusted contact may sign in as, or the choice has ended. */
+  invalidAccountChoice: 'InvalidAccountChoice',
+  /** The account already has the most trusted contacts the instance allows. */
+  tooManyTrustedContacts: 'TooManyTrustedContacts',
+  /** The person holds an instance role, which a trusted contact sign-in cannot take over. */
+  instanceRoleHolder: 'InstanceRoleHolder',
 } as const;

@@ -14,7 +14,14 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  Reflect.deleteProperty(document, 'visibilityState');
 });
+
+/** Hides or shows the tab the way the browser does: the state, then its change event. */
+function showTab(state: 'visible' | 'hidden') {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
 
 describe('phone settings', () => {
   /** Mounts the block over a phone answered in turn by `phones`, the last one repeating. */
@@ -129,6 +136,116 @@ describe('phone settings', () => {
     wrapper.unmount();
     await vi.advanceTimersByTimeAsync(10_000);
 
+    expect(reads(received)).toHaveLength(1);
+  });
+
+  it('pauses the wait in a hidden tab, and asks at once when the tab is back', async () => {
+    const { wrapper, received } = await mountPhone([{ isConfirmed: false, canChange: true }]);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    await button(wrapper, 'Add a phone').trigger('click');
+    await flushPromises();
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(reads(received)).toHaveLength(2);
+    showTab('hidden');
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(reads(received)).toHaveLength(2);
+
+    showTab('visible');
+    await flushPromises();
+    expect(reads(received)).toHaveLength(3);
+    Reflect.deleteProperty(document, 'visibilityState');
+  });
+
+  it('backs off while the service cannot be reached, and keeps waiting', async () => {
+    let isDown = false;
+    const { wrapper, received } = await mountPhone([{ isConfirmed: false, canChange: true }], {
+      'GET /manage/phone': () =>
+        isDown ? problem(503, 'The service is unavailable.') : phoneOf({ isConfirmed: false, canChange: true })(),
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    await button(wrapper, 'Add a phone').trigger('click');
+    await flushPromises();
+    isDown = true;
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(reads(received)).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(reads(received)).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(reads(received)).toHaveLength(3);
+    expect(wrapper.text()).toContain('Waiting for your contact');
+  });
+
+  it('aborts the poll in flight when the block goes away', async () => {
+    const { wrapper, fetch } = await mountPhone([{ isConfirmed: false, canChange: true }]);
+    const original = fetch.getMockImplementation()!;
+    const signals: AbortSignal[] = [];
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    await button(wrapper, 'Add a phone').trigger('click');
+    await flushPromises();
+    fetch.mockImplementation(async (input, init) => {
+      if (!new URL(String(input)).pathname.endsWith('/manage/phone')) return original(input, init);
+      if (init?.signal) signals.push(init.signal);
+      return new Promise<Response>(() => undefined);
+    });
+
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(signals).toHaveLength(1);
+    expect(signals[0]!.aborted).toBe(false);
+    wrapper.unmount();
+
+    expect(signals[0]!.aborted).toBe(true);
+  });
+
+  /** Holds every answer of a request whose path ends with `suffix` until the returned release is called. */
+  function holdAnswers(fetch: ReturnType<typeof fakeAccountApi>['fetch'], suffix: string) {
+    const original = fetch.getMockImplementation()!;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    fetch.mockImplementation(async (input, init) => {
+      if (new URL(String(input)).pathname.endsWith(suffix)) await held;
+      return original(input, init);
+    });
+    return release;
+  }
+
+  it.each([
+    ['a phone', () => phoneOf({ phoneHint: '+998*******45', isConfirmed: true, canChange: true })()],
+    ['no phone route', () => problem(404, 'Not found')],
+    ['a failure', () => problem(500, 'The phone could not be read.')],
+  ])('ignores a phone read that lands after the block went (%s)', async (_shape, answer) => {
+    const api = fakeAccountApi({ 'GET /manage/phone': answer });
+    const release = holdAnswers(api.fetch, '/manage/phone');
+    const wrapper = render(PhoneSettings, { props: { client: api.client } });
+    await flushPromises();
+    const state = wrapper.vm as unknown as { phone: unknown; isAbsent: boolean; failure: unknown };
+
+    wrapper.unmount();
+    release();
+    await flushPromises();
+
+    expect(api.received).toHaveLength(1);
+    expect(state.phone).toBeNull();
+    expect(state.isAbsent).toBe(false);
+    expect(state.failure).toBeNull();
+  });
+
+  it('starts no poll and opens no window for a link that lands after the block went', async () => {
+    const { wrapper, received, fetch } = await mountPhone([{ isConfirmed: false, canChange: true }]);
+    const release = holdAnswers(fetch, '/manage/phone/telegram-link');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    await button(wrapper, 'Add a phone').trigger('click');
+    await flushPromises();
+
+    wrapper.unmount();
+    release();
+    await flushPromises();
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    expect(window.open).not.toHaveBeenCalled();
     expect(reads(received)).toHaveLength(1);
   });
 

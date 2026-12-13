@@ -171,6 +171,30 @@ public sealed class InviteSignUpApiTests
     }
 
     [Fact]
+    public async Task InviteSignUp_ShouldRefuseAnUnknownVerification_AndSpendNothing()
+    {
+        var connectionString = await PostgresTestServer.CreateDatabaseAsync();
+        try
+        {
+            var bot = new FakeTelegramBotClient();
+            await using var host = CreateHost(connectionString, bot);
+            using var browser = Client(host);
+            var (_, token) = await InviteAsync(host);
+
+            using var refused = await StartAsync(browser, token, "Maftuna", Png(400, 300), verification: "carrier-pigeon");
+
+            refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await CodeOfAsync(refused)).Should().Be("InvalidSignUpVerification");
+            (await browser.GetAsync("/api/account/invitations/sign-up/status")).StatusCode.Should().Be(HttpStatusCode.NotFound, "no sign-up started, so no cookie was set");
+            (await DataAsync(await StartAsync(browser, token, "Maftuna", Png(400, 300)))).GetProperty("telegramLinkUrl").GetString().Should().StartWith("https://t.me/", "the invitation is still unspent");
+        }
+        finally
+        {
+            await PostgresTestServer.DropDatabaseAsync(connectionString);
+        }
+    }
+
+    [Fact]
     public async Task Verify_ShouldStartASessionNamingTheContact_AndRememberTheDevice()
     {
         var connectionString = await PostgresTestServer.CreateDatabaseAsync();

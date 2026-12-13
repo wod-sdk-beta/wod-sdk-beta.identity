@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import type { Poller } from '@wod-sdk-beta/fe/foundation/net';
+import type { AppError, Result } from '@wod-sdk-beta/fe/foundation/results';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { AlertSimple, InlineSpinner } from '@wod-sdk-beta/fe/presentation/feedback';
 import { onMounted, onScopeDispose, shallowRef } from 'vue';
@@ -8,11 +10,13 @@ import type { AccountClient } from '../../../account';
 import { isIdentityCode } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountText } from '../../../account/hooks';
 import { FailureAlert } from '../../feedback/failureAlert';
+import { startSignInWait } from '../../forms/SignInWait';
 
 /**
  * Shows the signed-in account's own phone and adds or changes it through the Telegram bot: the bot's `add-phone` link
  * opens, sharing the contact there confirms the number, and the block polls the account's phone every 2 s until it shows
- * the new number or 5 minutes pass. An account with no phone adds one from any session; changing one needs a session
+ * the new number or 5 minutes pass. The poll is the fe sdk's: it rests while the tab is hidden or the browser offline,
+ * stops with the block, and keeps asking at a growing gap while the service is busy or can't be reached. An account with no phone adds one from any session; changing one needs a session
  * signed in with the own phone (`canChange`), else the block says so. A changed number ends every session, this one's
  * included, so the wait ends there too: the block says to sign in again and fires `signedOut`. The block renders nothing
  * while the service has no phone route (`404`).
@@ -38,7 +42,7 @@ const emit = defineEmits<{
 
 /** How long the block waits between two polls of the phone. */
 const pollIntervalMs = 2000;
-/** How long the block waits for the contact before it gives up; the bot link carries no end of its own. */
+/** How long the block waits for the contact before it gives up, counted from the link; the bot link carries no end of its own. */
 const pollWindowMs = 5 * 60 * 1000;
 
 const client = useAccountClient(props);
@@ -53,13 +57,12 @@ const link = shallowRef<string | null>(null);
 const isSaved = shallowRef(false);
 const isTimedOut = shallowRef(false);
 const isSignedOut = shallowRef(false);
-const controller = new AbortController();
-let pollTimer: ReturnType<typeof setTimeout> | undefined;
+let poller: Poller | null = null;
 let isDisposed = false;
 
 async function load() {
-  const result = await client.getPhone(controller.signal);
-  if (controller.signal.aborted) return;
+  const result = await client.getPhone();
+  if (isDisposed) return;
   if (result.ok) phone.value = result.value;
   else if (result.failure.status === 404) isAbsent.value = true;
   else failure.value = result.failure;
@@ -67,9 +70,10 @@ async function load() {
 
 onMounted(() => void load());
 
+/** Stops the wait: ends the poll and cancels the request in flight. */
 function stopWaiting() {
-  clearTimeout(pollTimer);
-  pollTimer = undefined;
+  poller?.stop();
+  poller = null;
   link.value = null;
 }
 
@@ -89,21 +93,29 @@ async function start() {
   startFailure.value = null;
   isSaved.value = false;
   isTimedOut.value = false;
-  const result = await client.createPhoneTelegramLink(controller.signal);
+  const result = await client.createPhoneTelegramLink();
   isStarting.value = false;
-  if (controller.signal.aborted) return;
+  if (isDisposed) return;
   if (!result.ok) {
     startFailure.value = result.failure;
     return;
   }
   const before = phone.value;
+  stopWaiting();
   link.value = result.value.telegramLinkUrl;
   openTelegram(result.value.telegramLinkUrl);
-  schedule(before, Date.now() + pollWindowMs);
-}
-
-function schedule(before: AccountPhoneDto | null, deadline: number) {
-  pollTimer = setTimeout(() => void poll(before, deadline), pollIntervalMs);
+  poller = startSignInWait({
+    intervalMs: pollIntervalMs,
+    ask: (signal) => client.getPhone(signal),
+    settle: (answer) => settle(before, answer),
+    cap: {
+      ms: pollWindowMs,
+      onReached: () => {
+        stopWaiting();
+        isTimedOut.value = true;
+      },
+    },
+  });
 }
 
 /** Whether `now` shows a number that is not the one `before` showed: a first phone, or another number. */
@@ -111,28 +123,23 @@ function isNewPhone(before: AccountPhoneDto | null, now: AccountPhoneDto): boole
   return now.isConfirmed && (!before?.isConfirmed || now.phoneHint !== before.phoneHint);
 }
 
-async function poll(before: AccountPhoneDto | null, deadline: number) {
-  const result = await client.getPhone(controller.signal);
-  if (isDisposed || controller.signal.aborted) return;
+/** Applies one answer of the wait; `true` once it ended the wait, `false` while the number has not changed. */
+function settle(before: AccountPhoneDto | null, result: Result<AccountPhoneDto, ApiFailure>): boolean {
+  if (isDisposed) return true;
   if (result.ok && isNewPhone(before, result.value)) {
     stopWaiting();
     phone.value = result.value;
     isSaved.value = true;
     emit('changed', result.value);
-    return;
+    return true;
   }
   if (!result.ok && result.failure.status === 401) {
     stopWaiting();
     isSignedOut.value = true;
     emit('signedOut');
-    return;
+    return true;
   }
-  if (Date.now() >= deadline) {
-    stopWaiting();
-    isTimedOut.value = true;
-    return;
-  }
-  schedule(before, deadline);
+  return false;
 }
 
 function cancel() {
@@ -142,7 +149,6 @@ function cancel() {
 onScopeDispose(() => {
   isDisposed = true;
   stopWaiting();
-  controller.abort();
 });
 </script>
 

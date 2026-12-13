@@ -160,7 +160,7 @@ function settleWait(current: WaitingDevice, result: Result<boolean, ApiFailure>)
     return true;
   }
   const challenge = readTwoFactorChallenge(result.failure);
-  if (challenge?.userId && challenge.twoFactorTicket) {
+  if (challenge) {
     pending.value = { challenge, isPersistent: current.isPersistent };
     step.value = PhoneSignInStep.SecondFactor;
     return true;
@@ -262,7 +262,7 @@ const codeForm = useAccountForm(() => ({
     }
     // The code is spent once it checked out, so only a challenge with its ticket can finish the sign-in.
     const challenge = readTwoFactorChallenge(result.failure);
-    if (challenge?.userId && challenge.twoFactorTicket) {
+    if (challenge) {
       pending.value = { challenge, isPersistent };
       step.value = PhoneSignInStep.SecondFactor;
       return ResultExtensions.ok(undefined);
@@ -309,7 +309,7 @@ async function chooseAccount(account: PhoneSignInAccountDto) {
     return;
   }
   const challenge = readTwoFactorChallenge(result.failure);
-  if (challenge?.userId && challenge.twoFactorTicket) {
+  if (challenge) {
     pending.value = { challenge, isPersistent: current.isPersistent };
     step.value = PhoneSignInStep.SecondFactor;
     return;
@@ -320,8 +320,8 @@ async function chooseAccount(account: PhoneSignInAccountDto) {
 /** Completes the sign-in with the second factor and the challenge's ticket, keeping the code step's `isPersistent`. */
 async function completeSecondFactor(factor: SecondFactor, signal: AbortSignal) {
   const current = pending.value;
-  const { userId, twoFactorTicket, twoFactorMethod } = current?.challenge ?? {};
-  if (!current || !userId || !twoFactorTicket) return ResultExtensions.ok(undefined);
+  if (!current) return ResultExtensions.ok(undefined);
+  const { userId, twoFactorTicket, twoFactorMethod } = current.challenge;
   const result = await client.signInWithSecondFactor(
     {
       userId,

@@ -176,6 +176,30 @@ describe('sign-in waits', () => {
     expect(secondGap).toBeGreaterThan(firstGap);
   });
 
+  it.each(waits)('a 429 LockedOut ends the wait: final, no retry, the page says why (%s)', async (_name, start) => {
+    const { stamps, wrapper, waitingText } = await start(() =>
+      problem(429, 'The account is temporarily locked out.', { identityCode: 'LockedOut' }, { 'Retry-After': '30' }),
+    );
+
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+
+    expect(stamps).toHaveLength(1);
+    expect(wrapper.text()).toContain('locked out');
+    expect(wrapper.text()).not.toContain(waitingText);
+  });
+
+  it.each(waits)('any other coded 429 is final too, an uncoded one is retried (%s)', async (_name, start) => {
+    const coded = await start(() =>
+      problem(429, 'Wait before asking again.', { identityCode: 'PhoneCodeRateLimited' }),
+    );
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(coded.stamps).toHaveLength(1);
+
+    const uncoded = await start((poll) => (poll < 3 ? problem(429, 'Too many requests.') : pending()));
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(uncoded.stamps.length).toBeGreaterThan(2);
+  });
+
   it("the invite wait ends on the server's Expired status, not the browser clock", async () => {
     const answers = [pending, pending, () => inviteStatus({ status: 'expired' })];
     const { stamps, wrapper } = await waitOnInvite((poll) => answers[poll - 1]!(), { expiresInMs: -3_600_000 });

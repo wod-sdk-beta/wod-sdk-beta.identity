@@ -1,3 +1,5 @@
+import { IdentityErrorCodeConstants } from '@wod-sdk-beta/fe-identity/contracts';
+
 /** Names the instance roles the console reads: `admin` also creates organizations; `support` and `auditor` open the console. */
 export const InstanceRole = {
   admin: 'admin',
@@ -13,7 +15,7 @@ export const ConsoleErrorCode = {
   organizationNameRequired: 'OrganizationNameRequired',
   invalidOrganizationSlug: 'InvalidOrganizationSlug',
   duplicateOrganizationSlug: 'DuplicateOrganizationSlug',
-  duplicateOrganizationId: 'DuplicateOrganizationId',
+  duplicateOrganizationId: IdentityErrorCodeConstants.duplicateOrganizationId,
 } as const;
 
 /** Represents an organization the console's person manages as an owner or admin. */

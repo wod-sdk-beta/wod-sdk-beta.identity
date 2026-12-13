@@ -84,6 +84,8 @@ export function inviteSignUpMessages(t: AccountText, rules: () => ProfilePicture
         );
       case codes.phoneCountryNotAllowed:
         return t('InviteSignUpForm.phoneCountryNotAllowed', 'Phone numbers from your country cannot sign up here.');
+      case codes.lockedOut:
+        return t('InviteSignUpForm.lockedOut', 'The account is temporarily locked out. Try again later.');
       case codes.signUpVerificationNotFound:
         return t('InviteSignUpForm.verificationNotFound', 'This phone check is no longer running. Start again.');
       case InviteSignUpStatus.Expired:

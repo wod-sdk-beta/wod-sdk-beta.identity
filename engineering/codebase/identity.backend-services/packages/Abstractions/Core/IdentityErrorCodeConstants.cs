@@ -147,6 +147,9 @@ public static class IdentityErrorCodeConstants
     /// <summary>Another organization holds the handle.</summary>
     public const string DuplicateOrganizationSlug = "DuplicateOrganizationSlug";
 
+    /// <summary>Another organization holds the id a console creation asked to keep.</summary>
+    public const string DuplicateOrganizationId = "DuplicateOrganizationId";
+
     /// <summary>The role is not one the organizations slice is configured with.</summary>
     public const string UnknownOrganizationRole = "UnknownOrganizationRole";
 

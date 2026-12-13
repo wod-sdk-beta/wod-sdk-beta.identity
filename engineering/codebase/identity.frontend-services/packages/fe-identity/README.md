@@ -58,6 +58,7 @@ sources. Messages resolve through the fe sdk `LocaleProvider` under `IdentityKit
   has one (`TwoFactorRequired`), and emit `signedIn` after it. A challenge is `identityCode` `TwoFactorRequired` with its
   `userId` and `twoFactorTicket` (`readTwoFactorChallenge`); the step posts them to `sign-in/two-factor` and holds no
   password. An answer that names a method or a ticket without the code, or the code without a ticket, is a failed sign-in.
+  A challenge that lists several `twoFactorMethods` is offered as a choice on the second-factor step: the authenticator and the method whose code is out need no send, any other delivered method is asked to send its code first (a `SecondFactor` with a `twoFactorMethod` and no code), and the code goes with the method picked. `InviteSignUpForm` opens the same step when the contact's code meets a second factor, then emits `signedUp`; a coded `429` such as `LockedOut` ends a sign-in wait for good (an uncoded one backs off), and `PhoneSettings` waits on the same fe sdk poller.
 - `SignUpForm`, `ForgotPasswordForm` and `PasswordSignIn` (its confirmation resend) take a `returnUrl`, a local path the
   emailed link carries back to the pages.
 - `ChangePasswordForm` follows the instance's confirmation: the form at once (`None`), the form with a sent code

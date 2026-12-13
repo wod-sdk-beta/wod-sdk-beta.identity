@@ -14,4 +14,7 @@ public static class PhoneSignInErrorCodeConstants
 
     /// <summary>Phone sign-in is off: the instance's bot does not run.</summary>
     public const string PhoneSignInUnavailable = "PhoneSignInUnavailable";
+
+    /// <summary>An invitation sign-up's <c>verification</c> is neither <c>telegram</c> nor <c>trusted-contact</c> (<c>400</c>).</summary>
+    public const string InvalidSignUpVerification = "InvalidSignUpVerification";
 }

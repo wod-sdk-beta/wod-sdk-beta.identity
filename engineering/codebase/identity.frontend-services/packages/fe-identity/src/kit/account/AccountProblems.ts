@@ -32,8 +32,8 @@ export function isIdentityCode(failure: AppError | null | undefined, code: strin
 
 /**
  * Reads the second-factor challenge of a refused sign-in: a `401` problem whose `identityCode` is `TwoFactorRequired`
- * and that carries the `userId` and `twoFactorTicket` completing it; `null` for any other failure, a method or a ticket
- * without that code included.
+ * and that carries the `userId` and `twoFactorTicket` completing it, with the `twoFactorMethods` it lists; `null` for
+ * any other failure, a method or a ticket without that code included.
  */
 export function readTwoFactorChallenge(failure: AppError | null | undefined): TwoFactorChallengeDto | null {
   const problem = ProblemDetailsExtensions.of(failure);
@@ -42,7 +42,9 @@ export function readTwoFactorChallenge(failure: AppError | null | undefined): Tw
   const userId = filledText(problem.userId);
   const twoFactorTicket = filledText(problem.twoFactorTicket);
   if (!userId || !twoFactorTicket) return null;
-  return { twoFactorMethod: filledText(problem.twoFactorMethod), userId, twoFactorTicket };
+  const listed = Array.isArray(problem.twoFactorMethods) ? problem.twoFactorMethods : [];
+  const twoFactorMethods = listed.flatMap((method: unknown) => filledText(method) ?? []);
+  return { twoFactorMethod: filledText(problem.twoFactorMethod), twoFactorMethods, userId, twoFactorTicket };
 }
 
 /**

@@ -24,12 +24,14 @@ import {
   type InviteSignUpStatusDto,
   type SignInRuleDto,
   type SignUpProfileDto,
+  type TwoFactorChallengeDto,
 } from '../../../../contracts';
 import type { AccountClient } from '../../../account';
-import { readIdentityCode } from '../../../account/AccountProblems';
+import { readIdentityCode, readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { codeRule, inspectPicture, passwordRuleMessages } from '../../../account/validation';
 import { FailureAlert } from '../../feedback/failureAlert';
+import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
 import { startSignInWait } from '../SignInWait';
 import { inviteSignUpMessages } from './InviteSignUpMessages';
 import { inviteSignUpFieldOf, inviteSignUpSchema } from './InviteSignUpSchema';
@@ -46,7 +48,9 @@ import { InviteSignUpStep } from './InviteSignUpStep';
  *
  * When the invitation names a trusted contact (`trustedContactHint`), the profile is followed by a choice: verify with
  * the person's own Telegram, the default, or with the contact. The contact receives a code in Telegram; it is entered
- * on the page and finishes the sign-up with no phone on the new account.
+ * on the page and finishes the sign-up with no phone on the new account. When the new account has a second factor, the
+ * contact's code is followed by that step (`SecondFactorForm`) before `signedUp` fires; a locked-out account is refused for
+ * good, not retried.
  */
 defineOptions({ name: 'InviteSignUpForm' });
 
@@ -115,6 +119,8 @@ const isSignedIn = shallowRef(false);
 const verification = shallowRef<InviteSignUpVerification>(InviteSignUpVerification.Telegram);
 /** Whether the finished sign-up went through the trusted contact, which says so while the page moves on. */
 const isByContact = shallowRef(false);
+/** The second factor the contact's code met and whether the code step asked to stay signed in, never any password. */
+const pending = shallowRef<{ challenge: TwoFactorChallengeDto; isPersistent: boolean } | null>(null);
 const isInspecting = shallowRef(false);
 const previewUrl = shallowRef<string | undefined>(undefined);
 let poller: Poller | null = null;
@@ -138,7 +144,11 @@ const isContactChosen = computed(
 );
 /** What a finished sign-up says while the page moves on. */
 const completedText = computed(() => {
-  if (isByContact.value) return t('InviteSignUpForm.signedUpByContact', 'Your account is ready. Signing you in…');
+  if (isByContact.value) {
+    return isSignedIn.value
+      ? t('InviteSignUpForm.signedUpByContact', 'Your account is ready. Signing you in…')
+      : t('InviteSignUpForm.signInRequiredByContact', 'Your account is ready. Sign in to finish.');
+  }
   return isSignedIn.value
     ? t('InviteSignUpForm.signedUp', 'Your phone is verified. Signing you in…')
     : t('InviteSignUpForm.signInRequired', 'Your phone is verified. Sign in to finish.');
@@ -185,14 +195,22 @@ const codeForm = useAccountForm(() => ({
   schema: codeSchema.value,
   messages: passwordRuleMessages,
   onSubmit: async (values, { signal }) => {
+    const isPersistent = props.isPersistenceOffered && values.isPersistent;
     const result = await client.verifyInviteSignUp(
-      { code: values.code.trim(), isPersistent: props.isPersistenceOffered && values.isPersistent },
+      { code: values.code.trim(), isPersistent },
       { clientId: props.clientId, signal },
     );
     if (result.ok) {
       isByContact.value = true;
       finish(true);
       return result;
+    }
+    // The account exists and the sign-up cookie is gone: only the challenge's ticket can finish the sign-in.
+    const challenge = readTwoFactorChallenge(result.failure);
+    if (challenge) {
+      pending.value = { challenge, isPersistent };
+      step.value = InviteSignUpStep.SecondFactor;
+      return ResultExtensions.ok(undefined);
     }
     // A wrong code stays on its field; a refusal no code can fix ends the attempt.
     const code = readIdentityCode(result.failure);
@@ -203,6 +221,31 @@ const codeForm = useAccountForm(() => ({
     return result;
   },
 }));
+
+/** Completes the sign-in with the second factor and the challenge's ticket, keeping the code step's `isPersistent`. */
+async function completeSecondFactor(factor: SecondFactor, signal: AbortSignal) {
+  const current = pending.value;
+  if (!current) return ResultExtensions.ok(undefined);
+  const { challenge, isPersistent } = current;
+  const completed = await client.signInWithSecondFactor(
+    {
+      userId: challenge.userId,
+      ticket: challenge.twoFactorTicket,
+      ...(challenge.twoFactorMethod ? { twoFactorMethod: challenge.twoFactorMethod } : {}),
+      ...factor,
+      isPersistent,
+    },
+    { clientId: props.clientId, signal },
+  );
+  if (completed.ok && !isDisposed) finish(true);
+  return completed;
+}
+
+/** Leaves the second factor: the account exists, so the person signs in the usual way. */
+function restartSecondFactor() {
+  isByContact.value = true;
+  finish(false);
+}
 
 function pickVerification(value: string | null) {
   if (value === InviteSignUpVerification.Telegram || value === InviteSignUpVerification.TrustedContact) {
@@ -321,6 +364,7 @@ function startOver() {
   stopPolling();
   attempt.value = null;
   outcome.value = null;
+  pending.value = null;
   step.value = InviteSignUpStep.Profile;
 }
 
@@ -491,6 +535,13 @@ onScopeDispose(() => {
       {{ t('InviteSignUpForm.startOver', 'Start over') }}
     </Button>
   </div>
+
+  <SecondFactorForm
+    v-else-if="step === InviteSignUpStep.SecondFactor && pending"
+    :challenge="pending.challenge"
+    :complete="completeSecondFactor"
+    @restart="restartSecondFactor"
+  />
 
   <div v-else-if="step === InviteSignUpStep.Ended" class="flex flex-col gap-4">
     <AlertSimple :severity="outcome === InviteSignUpStatus.Expired ? 'warning' : 'danger'">

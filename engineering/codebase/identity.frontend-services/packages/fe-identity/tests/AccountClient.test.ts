@@ -117,6 +117,26 @@ describe('account client', () => {
     expect(result).toEqual({ ok: true, value: null });
   });
 
+  it('reads the methods a challenge lists, keeping only the named ones', async () => {
+    const answerWith = (methods: unknown) =>
+      problem(401, 'Enter your two-factor code.', {
+        identityCode: 'TwoFactorRequired',
+        twoFactorMethod: 'email',
+        twoFactorMethods: methods,
+        userId: 'u1',
+        twoFactorTicket: 'tk',
+      });
+    const answers = [answerWith(['authenticator', 'email', '', 7, null]), answerWith('email'), answerWith(undefined)];
+    const { client } = fakeAccountApi({ 'POST /sign-in': () => answers.shift()! });
+    const listed = [];
+    for (let index = 0; index < 3; index += 1) {
+      const result = await client.signIn({ identifier: 'ann', password: 'secret' });
+      listed.push(result.ok ? null : readTwoFactorChallenge(result.failure)?.twoFactorMethods);
+    }
+
+    expect(listed).toEqual([['authenticator', 'email'], [], []]);
+  });
+
   it("reads a refusal's identity code and second-factor challenge", async () => {
     const answers = [
       problem(403, 'Confirm your email to sign in.', { identityCode: 'EmailConfirmationRequired' }),
@@ -155,7 +175,7 @@ describe('account client', () => {
     expect(failures.map(readTwoFactorChallenge)).toEqual([
       null,
       null,
-      { twoFactorMethod: 'email', userId: 'u1', twoFactorTicket: 'tk' },
+      { twoFactorMethod: 'email', twoFactorMethods: [], userId: 'u1', twoFactorTicket: 'tk' },
       null,
       null,
       null,

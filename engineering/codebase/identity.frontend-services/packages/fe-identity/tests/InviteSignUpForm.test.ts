@@ -523,4 +523,113 @@ describe('invitation sign-up verified by a trusted contact', () => {
     expect(wrapper.find('input[name="displayName"]').exists()).toBe(true);
     expect(wrapper.find('input[name="code"]').exists()).toBe(false);
   });
+
+  const secondFactorChallenge = () =>
+    problem(401, 'Enter your two-factor code.', {
+      identityCode: 'TwoFactorRequired',
+      twoFactorMethod: 'authenticator',
+      userId: 'u1',
+      twoFactorTicket: 'tk-2fa',
+    });
+
+  /** Sends the contact's code and gets the contact's challenge for it back. */
+  async function reachSecondFactor(wrapper: VueWrapper) {
+    await sendCodeToContact(wrapper);
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await submit(wrapper);
+  }
+
+  it('a TwoFactorRequired answer to the code opens the second-factor step', async () => {
+    const { wrapper, received } = mountWithContact(
+      { 'POST /invitations/sign-up/verify': secondFactorChallenge, 'POST /sign-in/two-factor': noContentAnswer },
+      { isPersistenceOffered: true },
+    );
+
+    await sendCodeToContact(wrapper);
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    await submit(wrapper);
+
+    expect(wrapper.text()).toContain('Enter the code from your authenticator app.');
+    expect(wrapper.find('input[name="code"]').exists()).toBe(false);
+    expect(wrapper.emitted('signedUp')).toBeUndefined();
+    await wrapper.get('input[name="twoFactorCode"]').setValue('654321');
+    await submit(wrapper);
+
+    expect(received[2]?.url.pathname).toBe('/api/account/sign-in/two-factor');
+    expect(received[2]?.url.search).toBe('?useCookies=true&clientId=desk');
+    expect(received[2]?.body).toEqual({
+      userId: 'u1',
+      ticket: 'tk-2fa',
+      twoFactorMethod: 'authenticator',
+      twoFactorCode: '654321',
+      isPersistent: true,
+    });
+    expect(wrapper.emitted('signedUp')).toEqual([[]]);
+    expect(wrapper.emitted('signInRequired')).toBeUndefined();
+  });
+
+  it('keeps a wrong second-factor code on the step, so the right one can follow', async () => {
+    const answers = [
+      () => problem(401, 'The code is incorrect.', { identityCode: 'InvalidTwoFactorCode' }),
+      noContentAnswer,
+    ];
+    const { wrapper } = mountWithContact({
+      'POST /invitations/sign-up/verify': secondFactorChallenge,
+      'POST /sign-in/two-factor': () => answers.shift()!(),
+    });
+
+    await reachSecondFactor(wrapper);
+    await wrapper.get('input[name="twoFactorCode"]').setValue('000000');
+    await submit(wrapper);
+
+    expect(wrapper.text()).toContain('The code is incorrect.');
+    expect(wrapper.emitted('signedUp')).toBeUndefined();
+    await wrapper.get('input[name="twoFactorCode"]').setValue('654321');
+    await submit(wrapper);
+
+    expect(wrapper.emitted('signedUp')).toEqual([[]]);
+  });
+
+  it('asks the person to sign in when they start the second factor over: the account exists', async () => {
+    const { wrapper } = mountWithContact({ 'POST /invitations/sign-up/verify': secondFactorChallenge });
+
+    await reachSecondFactor(wrapper);
+    await button(wrapper, 'Start again').trigger('click');
+
+    expect(wrapper.emitted('signInRequired')).toEqual([[]]);
+    expect(wrapper.emitted('signedUp')).toBeUndefined();
+  });
+
+  // No button of the second-factor step starts over (its own one signs in), so only the form's `startOver` reaches it.
+  it('starting over after the second factor opened clears the challenge', async () => {
+    const { wrapper } = mountWithContact({ 'POST /invitations/sign-up/verify': secondFactorChallenge });
+    await reachSecondFactor(wrapper);
+    const state = wrapper.vm as unknown as { pending: unknown; startOver: () => void };
+    expect(state.pending).not.toBeNull();
+
+    state.startOver();
+    await flushPromises();
+
+    expect(state.pending).toBeNull();
+    expect(wrapper.find('input[name="displayName"]').exists()).toBe(true);
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+  });
+
+  it('a LockedOut answer is final, not retried', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const { wrapper, received } = mountWithContact({
+      'POST /invitations/sign-up/verify': () =>
+        problem(429, 'The account is temporarily locked out.', { identityCode: 'LockedOut' }),
+    });
+
+    await reachSecondFactor(wrapper);
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+
+    expect(received.filter((request) => request.url.pathname.endsWith('/verify'))).toHaveLength(1);
+    expect(received).toHaveLength(2);
+    expect(wrapper.text()).toContain('The account is temporarily locked out.');
+    expect(wrapper.text()).not.toContain('Enter the code from your authenticator app.');
+    expect(wrapper.emitted('signedUp')).toBeUndefined();
+  });
 });

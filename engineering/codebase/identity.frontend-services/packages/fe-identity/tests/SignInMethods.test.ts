@@ -217,7 +217,7 @@ describe('password sign-in', () => {
     expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(true);
     const kept = wrapper.vm as unknown as { pending: unknown };
     expect(kept.pending).toEqual({
-      challenge: { twoFactorMethod: 'authenticator', userId: 'u1', twoFactorTicket: 'tk-2fa' },
+      challenge: { twoFactorMethod: 'authenticator', twoFactorMethods: [], userId: 'u1', twoFactorTicket: 'tk-2fa' },
       isPersistent: false,
     });
     expect(JSON.stringify(kept.pending)).not.toContain('old-password');
@@ -558,6 +558,217 @@ describe('phone code sign-in', () => {
     expect(wrapper.emitted('signedIn')).toEqual([[]]);
   });
 
+  it('a phone challenge offers each method it lists', async () => {
+    const challenge = (method: string, extra: Record<string, unknown> = {}) =>
+      problem(401, 'Enter your two-factor code.', {
+        identityCode: 'TwoFactorRequired',
+        twoFactorMethod: method,
+        twoFactorMethods: ['authenticator', 'email', 'telegram'],
+        userId: 'u1',
+        twoFactorTicket: 'tk-2fa',
+        ...extra,
+      });
+    const { client, received } = fakeAccountApi({
+      'POST /phone-sign-in/send': () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } }),
+      'POST /phone-sign-in': () => challenge('authenticator'),
+      'POST /sign-in/two-factor': (request) => {
+        const body = request.body as { twoFactorCode?: string; twoFactorMethod?: string };
+        return body.twoFactorCode ? noContent() : challenge(body.twoFactorMethod ?? '', { isCodeSent: true });
+      },
+    });
+    const wrapper = render(PhoneCodeSignIn, { props: { client, countries: ['UZ'], clientId: 'desk' } });
+
+    await sendCode(wrapper);
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    const methods = () =>
+      wrapper.findAll('input[type="radio"]').map((radio) => ({
+        label: radio.element.closest('label')?.textContent?.trim() ?? '',
+        checked: (radio.element as HTMLInputElement).checked,
+      }));
+    expect(methods()).toEqual([
+      { label: 'Authenticator app', checked: true },
+      { label: 'Email', checked: false },
+      { label: 'Telegram', checked: false },
+    ]);
+    expect(wrapper.text()).toContain('Enter the code from your authenticator app.');
+
+    // Picking a delivered method asks the service to send its code; the code then goes with that method.
+    await wrapper.findAll('input[type="radio"]')[1]?.setValue(true);
+    await flushPromises();
+    expect(received[2]?.url.pathname).toBe('/api/account/sign-in/two-factor');
+    expect(received[2]?.body).toEqual({
+      userId: 'u1',
+      ticket: 'tk-2fa',
+      twoFactorMethod: 'email',
+      isPersistent: false,
+    });
+    expect(methods().map((method) => method.checked)).toEqual([false, true, false]);
+    expect(wrapper.text()).toContain('Enter the code we sent you.');
+    await wrapper.get('input[name="twoFactorCode"]').setValue('654321');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(received[3]?.body).toEqual({
+      userId: 'u1',
+      ticket: 'tk-2fa',
+      twoFactorMethod: 'email',
+      twoFactorCode: '654321',
+      isPersistent: false,
+    });
+    expect(wrapper.emitted('signedIn')).toEqual([[]]);
+  });
+
+  it('a challenge with one method, or none listed, offers no choice', async () => {
+    const { client } = fakeAccountApi({
+      'POST /phone-sign-in/send': () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } }),
+      'POST /phone-sign-in': () =>
+        problem(401, 'Enter your two-factor code.', {
+          identityCode: 'TwoFactorRequired',
+          twoFactorMethod: 'authenticator',
+          twoFactorMethods: ['authenticator'],
+          userId: 'u1',
+          twoFactorTicket: 'tk-2fa',
+        }),
+    });
+    const wrapper = render(PhoneCodeSignIn, { props: { client, countries: ['UZ'] } });
+
+    await sendCode(wrapper);
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Enter the code from your authenticator app.');
+    expect(wrapper.find('input[type="radio"]').exists()).toBe(false);
+  });
+
+  describe('with a choice of second-factor methods', () => {
+    const methods = ['authenticator', 'email', 'telegram'];
+    const challenge = (method: string) =>
+      problem(401, 'Enter your two-factor code.', {
+        identityCode: 'TwoFactorRequired',
+        twoFactorMethod: method,
+        twoFactorMethods: methods,
+        userId: 'u1',
+        twoFactorTicket: 'tk-2fa',
+      });
+
+    /** Signs in by the phone up to the second-factor step, the challenge naming `first` as its method. */
+    async function reachChoice(first: string, answers: Parameters<typeof fakeAccountApi>[0] = {}) {
+      const api = fakeAccountApi({
+        'POST /phone-sign-in/send': () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } }),
+        'POST /phone-sign-in': () => challenge(first),
+        ...answers,
+      });
+      const wrapper = render(PhoneCodeSignIn, { props: { client: api.client, countries: ['UZ'], clientId: 'desk' } });
+      await sendCode(wrapper);
+      await wrapper.get('input[name="code"]').setValue('123456');
+      await wrapper.get('form').trigger('submit');
+      await flushPromises();
+      return { ...api, wrapper };
+    }
+
+    const radios = (wrapper: ReturnType<typeof render>) => wrapper.findAll('input[type="radio"]');
+    const checked = (wrapper: ReturnType<typeof render>) =>
+      radios(wrapper).map((radio) => (radio.element as HTMLInputElement).checked);
+
+    it('picking the authenticator, or the method already sent, sends no request', async () => {
+      const { wrapper, received } = await reachChoice('email', {
+        'POST /sign-in/two-factor': (request) =>
+          (request.body as { twoFactorCode?: string }).twoFactorCode ? noContent() : challenge('authenticator'),
+      });
+
+      expect(checked(wrapper)).toEqual([false, true, false]);
+      expect(wrapper.text()).toContain('Enter the code we sent you.');
+      expect(received).toHaveLength(2);
+
+      await radios(wrapper)[0]?.setValue(true);
+      await flushPromises();
+      expect(received).toHaveLength(2);
+      expect(checked(wrapper)).toEqual([true, false, false]);
+      expect(wrapper.text()).toContain('Enter the code from your authenticator app.');
+
+      await radios(wrapper)[1]?.setValue(true);
+      await flushPromises();
+      expect(received).toHaveLength(2);
+      expect(checked(wrapper)).toEqual([false, true, false]);
+      expect(wrapper.text()).toContain('Enter the code we sent you.');
+
+      await radios(wrapper)[0]?.setValue(true);
+      await flushPromises();
+      await wrapper.get('input[name="twoFactorCode"]').setValue('654321');
+      await wrapper.get('form').trigger('submit');
+      await flushPromises();
+
+      expect(received).toHaveLength(3);
+      expect(received[2]?.body).toEqual({
+        userId: 'u1',
+        ticket: 'tk-2fa',
+        twoFactorMethod: 'authenticator',
+        twoFactorCode: '654321',
+        isPersistent: false,
+      });
+      expect(wrapper.emitted('signedIn')).toEqual([[]]);
+    });
+
+    it('a refused method send keeps the old method and shows the failure', async () => {
+      const { wrapper, received } = await reachChoice('authenticator', {
+        'POST /sign-in/two-factor': () =>
+          problem(400, 'That method is not available for this sign-in.', {
+            identityCode: 'TwoFactorMethodUnavailable',
+          }),
+      });
+
+      await radios(wrapper)[1]?.setValue(true);
+      await flushPromises();
+
+      expect(received[2]?.body).toMatchObject({ twoFactorMethod: 'email' });
+      expect(wrapper.text()).toContain('That method is not available for this sign-in.');
+      expect(checked(wrapper)).toEqual([true, false, false]);
+      expect(wrapper.text()).toContain('Enter the code from your authenticator app.');
+      expect(wrapper.emitted('signedIn')).toBeUndefined();
+    });
+
+    it('a send in flight is aborted when the step goes away', async () => {
+      const { wrapper, fetch } = await reachChoice('authenticator');
+      const original = fetch.getMockImplementation()!;
+      const signals: AbortSignal[] = [];
+      fetch.mockImplementation(async (input, init) => {
+        if (!new URL(String(input)).pathname.endsWith('/sign-in/two-factor')) return original(input, init);
+        if (init?.signal) signals.push(init.signal);
+        return new Promise<Response>(() => undefined);
+      });
+
+      await radios(wrapper)[1]?.setValue(true);
+      await flushPromises();
+      expect(signals).toHaveLength(1);
+      expect(signals[0]!.aborted).toBe(false);
+      wrapper.unmount();
+
+      expect(signals[0]!.aborted).toBe(true);
+    });
+  });
+
+  it('a challenge without a ticket after the code shows the failure, not the second-factor step', async () => {
+    const { client } = fakeAccountApi({
+      'POST /phone-sign-in/send': () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } }),
+      'POST /phone-sign-in': () =>
+        problem(401, 'Enter your two-factor code.', { identityCode: 'TwoFactorRequired', userId: 'u1' }),
+    });
+    const wrapper = render(PhoneCodeSignIn, { props: { client, countries: ['UZ'] } });
+
+    await sendCode(wrapper);
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Enter your two-factor code.');
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+    expect(wrapper.find('input[name="code"]').exists()).toBe(true);
+  });
+
   it('goes back to the phone on request', async () => {
     const { client } = fakeAccountApi({
       'POST /phone-sign-in/send': () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } }),
@@ -774,6 +985,27 @@ describe('phone code sign-in with trusted contacts', () => {
 
     expect(wrapper.find('input[type="tel"]').exists()).toBe(true);
     expect(wrapper.find('li').exists()).toBe(false);
+  });
+
+  it('a challenge without a ticket after the account choice shows the failure, not the second-factor step', async () => {
+    const { client } = fakeAccountApi({
+      'POST /phone-sign-in/send': sent,
+      'POST /phone-sign-in': () => Response.json({ data: { accountChoice: choice } }),
+      'POST /phone-sign-in/choose': () =>
+        problem(401, 'Enter your two-factor code.', { identityCode: 'TwoFactorRequired', userId: 'u2' }),
+    });
+    const wrapper = render(PhoneCodeSignIn, { props: { client, countries: ['UZ'] } });
+
+    await enterPhone(wrapper);
+    await wrapper.get('input[name="code"]').setValue('123456');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    await wrapper.findAll('li')[1]?.get('button').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Enter your two-factor code.');
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+    expect(wrapper.findAll('li')).toHaveLength(2);
   });
 
   it('asks for the second factor when the picked account has one', async () => {
@@ -1012,6 +1244,20 @@ describe('phone code sign-in on a new device', () => {
     expect(button(wrapper, 'Start again').exists()).toBe(true);
     await vi.advanceTimersByTimeAsync(30000);
     expect(polls(received)).toHaveLength(11);
+  });
+
+  it('a confirmation challenge without a ticket shows the failure, not the second-factor step', async () => {
+    const { wrapper } = await reachWait({
+      'POST /phone-sign-in': waiting(),
+      [confirmationPath]: () =>
+        problem(401, 'Enter your two-factor code.', { identityCode: 'TwoFactorRequired', userId: 'u1' }),
+    });
+
+    await vi.advanceTimersByTimeAsync(3000);
+
+    expect(wrapper.text()).toContain('Enter your two-factor code.');
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain('Start again');
   });
 
   it('goes to the second factor when the confirmed account has one', async () => {
