@@ -27,7 +27,8 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 | `POST sign-up` | creates the account and sends the confirmation email when configured, only while sign-up is on |
 | `POST sign-in[?useCookies=true]` | `{ identifier, password }` (the user name or email); bearer `{ accessToken, expiresIn, refreshToken }` or a cookie; `twoFactorCode` / `recoveryCode` / `twoFactorMethod` in the body; `200` with `{ isPasswordChangeRequired, confirmation, ticket }` and no session when the password breaks the current rules; a second factor answers the challenge below |
 | `POST refresh` · `POST sign-out` | rotate the refresh token · revoke it, end the cookie's session and clear the cookie |
-| `GET confirm-email?userId&token` | confirms the email |
+| `POST confirm-email` | `{ userId, token }`: confirms the email; the token rides the body, so no service or proxy log records it |
+| `GET confirm-email?userId&token` | deprecated, the same confirmation with the token in the query (it lands in logs); kept for one release for older fe-identity clients, remove after the next deploy |
 | `POST resend-confirmation-email` · `POST forgot-password` | always `204`, so they reveal no accounts |
 | `POST reset-password` | sets a new password with the emailed token |
 | `POST manage/password/confirmation` · `POST manage/password` | password change: ask how it is confirmed (sends a code or link), then change it; a signed-in person or a `ticket` holder; mapped only with `.AddPasswordChange()` |
@@ -76,7 +77,7 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 
 ## Route → class
 
-`MapUserAccountEndpoints` (a plain static class holding only the doc and the slice checks) calls one `internal static` class per slice, at the position the slice's routes always had; each has a `Map` method and handlers whose services arrive as `[FromServices]` parameters. A required service binds before the endpoint filters (`RequireMethods`), so a service from an optional slice, or one a method gate should refuse first, is nullable and checked inside the handler with the file's `Registered()` helper. A handler for the signed-in person takes `CurrentUser` (`CurrentUser.cs`), a minimal-API parameter whose `BindAsync` loads the live account once (`401` "The account no longer exists." when none) and carries the cookie session's `sid`; it is the only place the container is read for the person. `ReauthenticationProofs` (`../SignIn/`) holds the password, enrolment and second-factor proofs the sensitive routes ask for.
+`MapUserAccountEndpoints` (a plain static class holding only the doc and the slice checks) calls one `internal static` class per slice, at the position the slice's routes always had; each has a `Map` method and handlers whose services arrive as `[FromServices]` parameters. A required service binds before the endpoint filters (`RequireMethods`), so a service from an optional slice, or one a method gate should refuse first, is nullable and checked inside the handler with the file's `Registered()` helper. A handler for the signed-in person takes `CurrentUser` (`CurrentUser.cs`), a minimal-API parameter whose `BindAsync` loads the live account once (`401` `AccountNotFound` when none) and carries the cookie session's `sid`; it is the only place the container is read for the person. `ReauthenticationProofs` (`../SignIn/`) holds the password, enrolment and second-factor proofs the sensitive routes ask for.
 
 | Routes | Class | File |
 |---|---|---|
@@ -114,8 +115,9 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 ## Hosted page links
 
 - `UserAccounts:Emails:{ConfirmationLink,ResetLink}` are the templates the emails carry (`{userId}`, `{email}`, `{token}`).
-  `Identity.Api` fills a missing one from the origin of `Identity:Server:Issuer`: `/confirm-email?userId=…&token=…`,
-  `/reset-password?email=…&token=…`, and the change page `/change-password#token=…`; with no issuer there is no link.
+  `Identity.Api` fills a missing one from the origin of `Identity:Server:Issuer`: `/confirm-email?userId=…#token=…`,
+  `/reset-password?email=…#token=…` (the token rides the fragment, which no server or proxy log sees), and the change page
+  `/change-password#token=…`; with no issuer there is no link.
 
 ## Two-factor sign-in
 

@@ -33,7 +33,7 @@ public sealed class TokenKeyTests
             // A second instance of the same service, sharing the database and the key file, accepts the first one's token.
             await using var second = new AccountHost(settings, first.ConnectionString);
             using var other = second.CreateClient();
-            (await other.GetAsync("/api/account/confirm-email" + link.Query)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+            (await other.GetAsync(CapturingMail.ConfirmEmailCall(link))).StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
         finally
         {
@@ -75,7 +75,7 @@ public sealed class TokenKeyTests
         // A second instance holding the same key in standard base64 accepts the token the first one signed.
         await using var second = new AccountHost(new Dictionary<string, string?> { ["Identity:Tokens:SigningKey"] = standard }, first.ConnectionString);
         using var other = second.CreateClient();
-        (await other.GetAsync("/api/account/confirm-email" + link.Query)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await other.GetAsync(CapturingMail.ConfirmEmailCall(link))).StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
     [Fact]

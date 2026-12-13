@@ -157,7 +157,17 @@ file or a message.
   wod's dev mailboxes exist); `Identity:TestMode:*` is a retired key that `config check` refuses.
 - The emails' links (`/confirm-email`, `/reset-password`, `/change-password`) point at the hosted pages on the origin of
   `Identity:Server:Issuer`; `UserAccounts:Emails:{ConfirmationLink,ResetLink}` and `Identity:Password:Change:LinkTemplate`
-  override them.
+  override them. The default templates carry the token in the URL fragment, which no server or proxy log sees:
+
+  | Link | Default template (after the issuer's origin) |
+  |---|---|
+  | confirmation | `/confirm-email?userId={userId}#token={token}` |
+  | reset | `/reset-password?email={email}#token={token}` |
+  | change | `/change-password#token={token}` |
+
+  A host that sets its own `ConfirmationLink` or `ResetLink` keeps it as written, token in the query included; the hosted
+  pages read a token from the fragment first and from the query otherwise (that page change ships with I5 P4, in the same
+  image as these templates), so links sent before this shape still work.
 - The sign-up mode (`Identity:SignUp:Mode`) also gates the account a first phone sign-in creates; an invitation's token
   opens both in `Invite` mode, and the person joins its organization with its role.
 - `Identity:Phone:AllowedCountries:N` and the hosted pages' `Identity:Pages:{BrandName,Theme,BackgroundUrl}` are plain

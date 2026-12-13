@@ -142,7 +142,7 @@ public static class TrustedContactEndpointRouteBuilderExtensions
             ? await services.GetRequiredService<UserAccountService>().FindByIdAsync(userId, cancellationToken)
             : null;
         if (user is null)
-            throw AppErrorFactory.Unauthorized("The account no longer exists.").ToException();
+            throw IdentityErrors.AccountNotFound().ToException();
 
         return (user, Guid.TryParse(principal.FindFirst(claims.SessionIdClaimType)?.Value, out var sessionId) ? sessionId : null);
     }

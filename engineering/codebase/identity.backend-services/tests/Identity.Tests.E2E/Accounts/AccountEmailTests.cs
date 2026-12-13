@@ -44,13 +44,51 @@ public sealed class AccountEmailTests
         var query = HttpUtility.ParseQueryString(link.Query);
         query["userId"].Should().Be(data.GetProperty("userId").GetString());
 
-        // The hosted page calls the account API with the link's own parameters.
-        using var confirmed = await client.GetAsync("/api/account/confirm-email" + link.Query);
+        // The hosted page posts the link's own parameters, the token in the body.
+        using var confirmed = await client.PostAsJsonAsync("/api/account/confirm-email", CapturingMail.ConfirmEmailBody(link));
         confirmed.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await host.FindAsync(Guid.Parse(query["userId"]!))).IsEmailConfirmed.Should().BeTrue();
 
-        using var spent = await client.GetAsync("/api/account/confirm-email?userId=" + query["userId"] + "&token=wrong");
+        using var spent = await client.PostAsJsonAsync("/api/account/confirm-email", new { userId = query["userId"], token = "wrong" });
         spent.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ConfirmEmail_ShouldConfirm_WhenTheTokenIsPosted()
+    {
+        await using var host = new AccountHost();
+        using var client = host.CreateClient();
+        using var registered = await client.PostAsJsonAsync("/api/account/sign-up", new { email = "ida@example.test", password = AccountHost.StrongPassword });
+        var userId = (await AccountHost.DataAsync(registered)).GetProperty("userId").GetString()!;
+        var link = host.Mail.LinkOf("Confirm your email", "ida@example.test");
+
+        using var wrong = await client.PostAsJsonAsync("/api/account/confirm-email", new { userId, token = "wrong" });
+        using var inTheQuery = await client.PostAsync("/api/account/confirm-email?userId=" + userId + "&token=" + Uri.EscapeDataString(CapturingMail.TokenOf(link)!), content: null);
+        (await host.FindAsync(Guid.Parse(userId))).IsEmailConfirmed.Should().BeFalse("only a wrong token and a token in the query were sent so far");
+        using var confirmed = await client.PostAsJsonAsync("/api/account/confirm-email", CapturingMail.ConfirmEmailBody(link));
+
+        wrong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        inTheQuery.IsSuccessStatusCode.Should().BeFalse("the POST reads its token from the body, never the query");
+        confirmed.StatusCode.Should().Be(HttpStatusCode.NoContent, await confirmed.Content.ReadAsStringAsync());
+        (await host.FindAsync(Guid.Parse(userId))).IsEmailConfirmed.Should().BeTrue();
+    }
+
+    /// <summary>The query form is deprecated (its token lands in logs) and kept one release for older fe-identity clients.</summary>
+    [Fact]
+    public async Task ConfirmEmail_ShouldStillConfirm_WhenTheDeprecatedGetCarriesTheToken()
+    {
+        await using var host = new AccountHost();
+        using var client = host.CreateClient();
+        using var registered = await client.PostAsJsonAsync("/api/account/sign-up", new { email = "jan@example.test", password = AccountHost.StrongPassword });
+        var userId = (await AccountHost.DataAsync(registered)).GetProperty("userId").GetString()!;
+        var link = host.Mail.LinkOf("Confirm your email", "jan@example.test");
+
+        using var wrong = await client.GetAsync("/api/account/confirm-email?userId=" + userId + "&token=wrong");
+        using var confirmed = await client.GetAsync(CapturingMail.ConfirmEmailCall(link));
+
+        wrong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        confirmed.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await host.FindAsync(Guid.Parse(userId))).IsEmailConfirmed.Should().BeTrue();
     }
 
     [Fact]
@@ -70,11 +108,77 @@ public sealed class AccountEmailTests
         query["email"].Should().Be("ned@example.test");
 
         const string replacement = "a brand new passphrase";
-        using var reset = await client.PostAsJsonAsync("/api/account/reset-password", new { email = query["email"], resetToken = query["token"], newPassword = replacement });
+        using var reset = await client.PostAsJsonAsync("/api/account/reset-password", new { email = query["email"], resetToken = CapturingMail.TokenOf(link), newPassword = replacement });
         reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         (await AccountHost.SignInAsync(client, "ned@example.test", AccountHost.StrongPassword)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await AccountHost.SignInAsync(client, "ned@example.test", replacement)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task ConfirmationLink_ShouldCarryTheTokenInTheFragment()
+    {
+        await using var host = new AccountHost();
+        using var client = host.CreateClient();
+
+        using var registered = await client.PostAsJsonAsync("/api/account/sign-up", new { email = "fay@example.test", password = AccountHost.StrongPassword });
+
+        var data = await AccountHost.DataAsync(registered);
+        var link = host.Mail.LinkOf("Confirm your email", "fay@example.test");
+        CapturingMail.TokenOf(link).Should().NotBeNullOrEmpty("a fragment never reaches a server or a proxy log");
+        HttpUtility.ParseQueryString(link.Query).AllKeys.Should().BeEquivalentTo(["userId"], "the token is not a query parameter");
+        HttpUtility.ParseQueryString(link.Query)["userId"].Should().Be(data.GetProperty("userId").GetString());
+    }
+
+    [Fact]
+    public async Task ResetLink_ShouldCarryTheTokenInTheFragment()
+    {
+        await using var host = new AccountHost();
+        await host.CreateUserAsync("gus@example.test");
+        using var client = host.CreateClient();
+
+        (await client.PostAsJsonAsync("/api/account/forgot-password", new { email = "gus@example.test" })).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var link = host.Mail.LinkOf("Reset your password", "gus@example.test");
+        CapturingMail.TokenOf(link).Should().NotBeNullOrEmpty("a fragment never reaches a server or a proxy log");
+        HttpUtility.ParseQueryString(link.Query).AllKeys.Should().BeEquivalentTo(["email"], "the token is not a query parameter");
+        HttpUtility.ParseQueryString(link.Query)["email"].Should().Be("gus@example.test");
+    }
+
+    [Fact]
+    public async Task ConfirmationLink_ShouldKeepAHostSetTemplate()
+    {
+        await using var host = new AccountHost(new Dictionary<string, string?>
+        {
+            ["UserAccounts:Emails:ConfirmationLink"] = "https://app.test/confirm?userId={userId}&token={token}",
+        });
+        using var client = host.CreateClient();
+
+        using var registered = await client.PostAsJsonAsync("/api/account/sign-up", new { email = "hal@example.test", password = AccountHost.StrongPassword });
+
+        registered.StatusCode.Should().Be(HttpStatusCode.OK);
+        var link = host.Mail.LinkOf("Confirm your email", "hal@example.test");
+        link.GetLeftPart(UriPartial.Path).Should().Be("https://app.test/confirm", "a host's own template is not replaced by the instance's page link");
+        HttpUtility.ParseQueryString(link.Query)["token"].Should().NotBeNullOrEmpty("a host that names its own template keeps the token in the query as written");
+        link.Fragment.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ResetLink_ShouldKeepAHostSetTemplate()
+    {
+        await using var host = new AccountHost(new Dictionary<string, string?>
+        {
+            ["UserAccounts:Emails:ResetLink"] = "https://app.test/reset?email={email}&token={token}",
+        });
+        await host.CreateUserAsync("ivy@example.test");
+        using var client = host.CreateClient();
+
+        (await client.PostAsJsonAsync("/api/account/forgot-password", new { email = "ivy@example.test" })).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var link = host.Mail.LinkOf("Reset your password", "ivy@example.test");
+        link.GetLeftPart(UriPartial.Path).Should().Be("https://app.test/reset", "a host's own template is not replaced by the instance's page link");
+        HttpUtility.ParseQueryString(link.Query)["token"].Should().NotBeNullOrEmpty("a host that names its own template keeps the token in the query as written");
+        link.Fragment.Should().BeEmpty();
     }
 
     [Fact]

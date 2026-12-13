@@ -163,8 +163,9 @@ public static partial class HostConfiguration
 
     /// <summary>
     /// Points the links the account emails carry at the hosted pages on the instance's own origin (that of
-    /// <c>Identity:Server:Issuer</c>), unless a setting already names them: <c>/confirm-email</c> and <c>/reset-password</c>,
-    /// the change page <c>/change-password#token=…</c>, the invitation link <c>/sign-up?invitation=…</c> and the
+    /// <c>Identity:Server:Issuer</c>), unless a setting already names them: <c>/confirm-email?userId=…#token=…</c> and
+    /// <c>/reset-password?email=…#token=…</c> (the token rides the fragment, which no server or proxy log sees), the change
+    /// page <c>/change-password#token=…</c>, the invitation link <c>/sign-up?invitation=…</c> and the
     /// <c>picture</c> claim's <c>/api/account/pictures/{userId}?v={version}</c>. With no issuer there is no origin, and no
     /// link.
     /// </summary>
@@ -175,8 +176,8 @@ public static partial class HostConfiguration
             if (OriginOf(server) is not { } origin)
                 return;
 
-            settings.ConfirmationLink ??= origin + "/confirm-email?userId={userId}&token={token}";
-            settings.ResetLink ??= origin + "/reset-password?email={email}&token={token}";
+            settings.ConfirmationLink ??= origin + "/confirm-email?userId={userId}#token={token}";
+            settings.ResetLink ??= origin + "/reset-password?email={email}#token={token}";
         });
         services.AddOptions<IdentityCoreOptions>().PostConfigure<OidcServerOptions>((options, server) =>
         {

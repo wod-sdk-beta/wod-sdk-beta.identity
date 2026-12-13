@@ -205,6 +205,7 @@ public sealed class ConsoleAndMethodsApiTests
             ("/api/account/sign-up", new { email = "ann@example.test", password = AccountHost.StrongPassword }),
             ("/api/account/forgot-password", new { email = "lola@example.test" }),
             ("/api/account/resend-confirmation-email", new { email = "lola@example.test" }),
+            ("/api/account/confirm-email", new { userId = Guid.NewGuid().ToString(), token = "any" }),
         })
         {
             using var response = await client.PostAsJsonAsync(route, body);

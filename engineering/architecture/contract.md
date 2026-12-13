@@ -128,12 +128,12 @@ Namespaces are unchanged from the be sdk. Entities are not generic: one `Identit
 
 ### Account HTTP API (Module)
 
-Mounted by the host on a group such as `/account`; routes beyond the first nine appear only when their slice is
+Mounted by the host on a group such as `/account`; routes beyond the first ten appear only when their slice is
 registered. Sign-in by phone maps apart, with `MapPhoneSignInEndpoints`.
 
 | Slice | Routes |
 |---|---|
-| always | `POST sign-up` · `POST sign-in` · `POST refresh` · `POST sign-out` · `GET confirm-email` · `POST resend-confirmation-email` · `POST forgot-password` · `POST reset-password` · `GET manage/info` |
+| always | `POST sign-up` · `POST sign-in` · `POST refresh` · `POST sign-out` · `POST confirm-email` · `GET confirm-email` (deprecated) · `POST resend-confirmation-email` · `POST forgot-password` · `POST reset-password` · `GET manage/info` |
 | password change | `POST manage/password/confirmation` · `POST manage/password` · `POST password/change` |
 | phone sign-in | `POST phone-sign-in/send` · `POST phone-sign-in` |
 | two-factor | `GET manage/2fa` · `POST manage/2fa/{authenticator,enable,disable,recovery-codes,preferred}` · `POST manage/2fa/methods/{method}/{send,enable}` · `POST sign-in/two-factor` |
@@ -149,6 +149,7 @@ registered. Sign-in by phone maps apart, with `MapPhoneSignInEndpoints`.
   a ticket instead of a session; the ticket opens the password change routes only.
 - A host without `ITokenIssuer` (or refresh tokens) is cookie-only: bearer sign-in and `refresh` answer `400`
   (`BearerSignInUnsupported`) before any credential is checked.
+- The confirmation and reset links `service/Identity.Api` emails carry the token in the fragment (`/confirm-email?userId=…#token=…`, `/reset-password?email=…#token=…`), so no server or proxy log sees it; the pages read the fragment first and also accept the old query form for links already sent (that page change ships with I5 P4, in the same image as these links). The page confirms with `POST confirm-email` and `{ userId, token }` in the JSON body; `GET confirm-email?userId&token` is deprecated (its token lands in service and proxy logs), kept for one release for older fe-identity clients, to be removed after the next deploy. A route whose principal is gone answers `401` with `identityCode` `AccountNotFound` for a session-less principal (a cookie with a `sid` gets the session check's plain `401`).
 - `service/Identity.Api` hosts `AddUserAccounts` over its own PostgreSQL context with Argon2 passwords, the password
   change, sign-in, lockout, stamps, sessions, the sign-in log, organizations, SMTP email and phone sign-in, and maps the
   account API at `/api/account` for cookie sessions (the sign-in the OIDC authorize endpoint reads). It registers no

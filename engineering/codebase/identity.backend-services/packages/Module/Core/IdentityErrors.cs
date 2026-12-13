@@ -35,6 +35,10 @@ public static class IdentityErrors
         return AppError.Of(type, message, allMetadata);
     }
 
+    /// <summary>The 401 for a person whose cookie or token still verifies but whose account is gone; a client should sign out on its <c>AccountNotFound</c> code.</summary>
+    internal static AppError AccountNotFound()
+        => Of(AppErrorType.Unauthorized, "The account no longer exists.", IdentityErrorCodeConstants.AccountNotFound);
+
     /// <summary>The field errors of <paramref name="refusal"/>, its first error's code also in <c>identityCode</c>.</summary>
     /// <param name="refusal">A failed identity result.</param>
     public static ValidationError Validation(IdentityResult refusal)

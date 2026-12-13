@@ -191,7 +191,7 @@ public static class OrganizationEndpointRouteBuilderExtensions
             ? await services.GetRequiredService<UserAccountService>().FindByIdAsync(callerId, cancellationToken)
             : null;
         if (caller is null)
-            throw AppErrorFactory.Unauthorized("The account no longer exists.").ToException();
+            throw IdentityErrors.AccountNotFound().ToException();
 
         var organization = await organizations.FindByIdAsync(organizationId, cancellationToken);
         var role = organization is null ? null : await organizations.GetRoleAsync(organization, caller, cancellationToken);

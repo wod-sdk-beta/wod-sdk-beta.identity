@@ -10,7 +10,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 /// <param name="SessionId">The cookie session's id; null for a principal without <c>sid</c>, such as a bearer token.</param>
 internal sealed record CurrentUser(IdentityUserEntity User, Guid? SessionId)
 {
-    /// <summary>Loads the person the principal names; 401 "The account no longer exists." when none is live.</summary>
+    /// <summary>Loads the person the principal names; 401 <c>AccountNotFound</c> when none is live.</summary>
     /// <param name="http">The request.</param>
     public static async ValueTask<CurrentUser?> BindAsync(HttpContext http)
         => await LoadAsync(http) ?? throw Gone();
@@ -41,5 +41,5 @@ internal sealed record CurrentUser(IdentityUserEntity User, Guid? SessionId)
         return user is null ? null : new CurrentUser(user, SessionOf(http.User, claims)?.SessionId);
     }
 
-    private static Exception Gone() => AppErrorFactory.Unauthorized("The account no longer exists.").ToException();
+    private static Exception Gone() => IdentityErrors.AccountNotFound().ToException();
 }

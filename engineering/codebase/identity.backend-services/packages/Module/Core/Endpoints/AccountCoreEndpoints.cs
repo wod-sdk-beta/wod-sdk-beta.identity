@@ -37,7 +37,8 @@ internal static class AccountCoreEndpoints
         endpoints.MapPost("/sign-in", SignInAsync).RequireMethods(Password).LimitCredentials(endpoints);
         endpoints.MapPost("/refresh", RefreshAsync);
         endpoints.MapPost("/sign-out", SignOutAsync);
-        endpoints.MapGet("/confirm-email", ConfirmEmailAsync).RequireMethods(Email);
+        endpoints.MapPost("/confirm-email", ConfirmEmailAsync).RequireMethods(Email);
+        endpoints.MapGet("/confirm-email", ConfirmEmailFromQueryAsync).RequireMethods(Email);
         endpoints.MapPost("/resend-confirmation-email", ResendConfirmationAsync).RequireMethods(Email).LimitCredentials(endpoints);
         endpoints.MapPost("/forgot-password", ForgotPasswordAsync).RequireMethods(Password, Email).LimitCredentials(endpoints);
         endpoints.MapPost("/reset-password", ResetPasswordAsync).RequireMethods(Password, Email).LimitCredentials(endpoints);
@@ -182,12 +183,23 @@ internal static class AccountCoreEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> ConfirmEmailAsync(
+    private static Task<IResult> ConfirmEmailAsync(
+        ConfirmEmailApiRequest request,
+        [FromServices] UserAccountService accounts,
+        [FromServices] UserEmailService? emails,
+        CancellationToken cancellationToken)
+        => ConfirmAsync(request.UserId, request.Token, accounts, emails, cancellationToken);
+
+    /// <summary>Deprecated: the token in the query lands in service and proxy logs. Kept for one release for older fe-identity clients; remove after the next deploy.</summary>
+    private static Task<IResult> ConfirmEmailFromQueryAsync(
         string userId,
         string token,
         [FromServices] UserAccountService accounts,
         [FromServices] UserEmailService? emails,
         CancellationToken cancellationToken)
+        => ConfirmAsync(userId, token, accounts, emails, cancellationToken);
+
+    private static async Task<IResult> ConfirmAsync(string userId, string token, UserAccountService accounts, UserEmailService? emails, CancellationToken cancellationToken)
     {
         var user = Guid.TryParse(userId, out var key) ? await accounts.FindByIdAsync(key, cancellationToken) : null;
         var confirmed = user is null

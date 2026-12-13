@@ -51,6 +51,7 @@ public sealed class AccountRouteMapTests
         ("POST", "/account/refresh", Open, NoLimit),
         ("POST", "/account/sign-out", Open, NoLimit),
         ("GET", "/account/confirm-email", Open, NoLimit),
+        ("POST", "/account/confirm-email", Open, NoLimit),
         ("POST", "/account/resend-confirmation-email", Open, Credentials),
         ("POST", "/account/forgot-password", Open, Credentials),
         ("POST", "/account/reset-password", Open, Credentials),

@@ -92,7 +92,7 @@ public sealed class BffStorageCheckTests
 
         ring.Should().NotBeNull();
         ring!.GetType().FullName.Should().Be("WoD.Sdk.Beta.Be.Web.DataProtection.Postgres.PostgresXmlRepository", "the ring sits in the same database as the sessions, not in a directory");
-        provider.GetRequiredService<IDistributedCache>().GetType().FullName.Should().Contain("Postgres", "the sessions sit in the PostgreSQL distributed cache");
+        provider.GetRequiredService<IDistributedCache>().Should().BeOfType<PostgresDistributedCache>("the sessions sit in the PostgreSQL distributed cache");
     }
 
     [Fact]

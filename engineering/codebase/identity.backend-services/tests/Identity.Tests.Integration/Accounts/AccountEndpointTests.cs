@@ -348,7 +348,10 @@ public sealed partial class AccountEndpointTests
         // The token still verifies; only the person is gone, so the refusal comes from loading the current user.
         using var info = await client.GetAsync("/account/manage/info");
         info.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await Problem(info)).GetProperty("detail").GetString().Should().Be("The account no longer exists.");
+        var problem = await Problem(info);
+        problem.GetProperty("detail").GetString().Should().Be("The account no longer exists.");
+        // The literal, not the constant: fe-identity mirrors this wire string, so a rename must turn this red.
+        problem.GetProperty("identityCode").GetString().Should().Be("AccountNotFound");
         (await client.GetAsync("/account/manage/sessions")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await client.GetAsync("/account/manage/passkeys")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await client.GetAsync("/account/manage/personal-data")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);

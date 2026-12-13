@@ -219,6 +219,9 @@ public static class IdentityErrorCodeConstants
     /// <summary>No Telegram account change of the person's confirmed phone number is waiting for approval.</summary>
     public const string TelegramChangeNotFound = "TelegramChangeNotFound";
 
+    /// <summary>The signed-in person's account no longer exists: the cookie or token still verifies but names no live account, so the client should sign out.</summary>
+    public const string AccountNotFound = "AccountNotFound";
+
     /// <summary>The service account deletion found no such person for the caller's product: the person never authorized one of its clients, or does not exist.</summary>
     public const string PersonNotFound = "PersonNotFound";
 

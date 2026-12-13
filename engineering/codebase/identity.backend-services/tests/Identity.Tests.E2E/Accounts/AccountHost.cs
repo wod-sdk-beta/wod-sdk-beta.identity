@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -171,4 +172,16 @@ public sealed class CapturingMail : IEmailBroker
         var end = message.TextBody.IndexOfAny([' ', '\n', '\r'], start);
         return new Uri(message.TextBody[start..(end < 0 ? message.TextBody.Length : end)]);
     }
+
+    /// <summary>The <c>token</c> in the fragment of <paramref name="link"/>, decoded; null when the fragment holds none.</summary>
+    /// <param name="link">An emailed link.</param>
+    public static string? TokenOf(Uri link) => HttpUtility.ParseQueryString(link.Fragment.TrimStart('#'))["token"];
+
+    /// <summary>The deprecated <c>GET</c> confirmation call for <paramref name="link"/>: its query, then the fragment's token as a parameter.</summary>
+    /// <param name="link">An emailed confirmation link.</param>
+    public static string ConfirmEmailCall(Uri link) => "/api/account/confirm-email" + link.Query + "&token=" + Uri.EscapeDataString(TokenOf(link)!);
+
+    /// <summary>The body a hosted page posts to confirm for <paramref name="link"/>: the link's <c>userId</c> and the fragment's token.</summary>
+    /// <param name="link">An emailed confirmation link.</param>
+    public static object ConfirmEmailBody(Uri link) => new { userId = HttpUtility.ParseQueryString(link.Query)["userId"], token = TokenOf(link) };
 }

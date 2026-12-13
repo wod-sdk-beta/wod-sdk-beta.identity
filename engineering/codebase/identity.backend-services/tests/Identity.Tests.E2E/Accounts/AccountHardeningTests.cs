@@ -73,7 +73,7 @@ public sealed class AccountHardeningTests
         (await client.PostAsJsonAsync("/api/account/forgot-password", new { email = "ava@example.test", returnUrl })).StatusCode.Should().Be(HttpStatusCode.NoContent);
         var reset = host.Mail.LinkOf("Reset your password", "ava@example.test");
         ReturnUrlOf(reset).Should().Be(returnUrl);
-        HttpUtility.ParseQueryString(reset.Query)["token"].Should().NotBeNullOrEmpty("the token stays in the link beside it");
+        CapturingMail.TokenOf(reset).Should().NotBeNullOrEmpty("the token stays in the link beside it, in the fragment");
 
         (await client.PostAsJsonAsync("/api/account/forgot-password", new { email = "ava@example.test", returnUrl = "https://evil.example/" })).StatusCode.Should().Be(HttpStatusCode.NoContent);
         ReturnUrlOf(host.Mail.LinkOf("Reset your password", "ava@example.test")).Should().BeNull("only a local path rides along");

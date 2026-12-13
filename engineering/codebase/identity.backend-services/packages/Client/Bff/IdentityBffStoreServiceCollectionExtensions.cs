@@ -17,12 +17,12 @@ public static class IdentityBffStoreServiceCollectionExtensions
     ///   - both tables come from be sdk migration sets, <c>distributed_cache</c> and <c>data_protection_keys</c>: the host's migrate step creates them on deploy
     ///   - no volume holds a key; the ring is stored unencrypted, so restrict access to the table
     ///   - key files of an earlier deploy are not imported: the first deploy on this store signs every BFF session out once
-    ///   - <paramref name="applicationName"/> must be the same on every replica of the product; for another store, register
+    ///   - <paramref name="applicationName"/> must be the same on every replica of one product and differ between products that share a database; for another store, register
     ///     <c>AddDataProtection().PersistKeysTo…</c> and a shared <c>IDistributedCache</c> yourself instead
     /// </remarks>
     /// <param name="services">The service collection.</param>
     /// <param name="connectionString">The PostgreSQL connection string of the database that holds the cache table and the key table.</param>
-    /// <param name="applicationName">The Data Protection application name, shared by the replicas.</param>
+    /// <param name="applicationName">The Data Protection application name: one value for all replicas of a product, a different one for each product on the same database.</param>
     /// <returns>The same <see cref="IServiceCollection"/> for chaining.</returns>
     public static IServiceCollection AddIdentityBffStore(this IServiceCollection services, string connectionString, string applicationName)
     {

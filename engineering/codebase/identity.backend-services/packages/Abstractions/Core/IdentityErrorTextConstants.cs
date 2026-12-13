@@ -64,6 +64,7 @@ public static class IdentityErrorTextConstants
                 ["UserAlreadyMember"] = "Пользователь уже состоит в «{OrganizationName}».",
                 ["UserNotMember"] = "Пользователь не состоит в «{OrganizationName}».",
                 ["TelegramChangeNotFound"] = "Смена аккаунта Telegram не ожидает одобрения.",
+                ["AccountNotFound"] = "Учётная запись больше не существует.",
             }.ToFrozenDictionary(StringComparer.Ordinal),
             ["uz"] = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -117,6 +118,7 @@ public static class IdentityErrorTextConstants
                 ["UserAlreadyMember"] = "Foydalanuvchi allaqachon «{OrganizationName}» aʼzosi.",
                 ["UserNotMember"] = "Foydalanuvchi «{OrganizationName}» aʼzosi emas.",
                 ["TelegramChangeNotFound"] = "Telegram akkauntini almashtirish tasdiqni kutmayapti.",
+                ["AccountNotFound"] = "Hisob endi mavjud emas.",
             }.ToFrozenDictionary(StringComparer.Ordinal),
         }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 }
