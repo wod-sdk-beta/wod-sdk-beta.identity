@@ -372,7 +372,7 @@ public sealed class InviteSignUpApiTests
 
     private static string Update(string body) => $$"""
         {
-          "update_id": 1,
+          "update_id": {{TelegramUpdateIds.Next()}},
           "message": {
             "message_id": 1,
             "date": 1793520000,

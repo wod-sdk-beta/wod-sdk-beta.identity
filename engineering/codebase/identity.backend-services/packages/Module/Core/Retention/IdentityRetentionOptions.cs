@@ -30,4 +30,7 @@ public sealed record IdentityRetentionOptions
 
     /// <summary>How long a Telegram start link is kept past its expiry. Default 1 day.</summary>
     public TimeSpan TelegramLinkRequestRetention { get; set; } = TimeSpan.FromDays(1);
+
+    /// <summary>How long the id of a handled Telegram update is kept, which bounds how late a repeated delivery is still skipped. Default 2 days.</summary>
+    public TimeSpan TelegramUpdateRetention { get; set; } = TimeSpan.FromDays(2);
 }

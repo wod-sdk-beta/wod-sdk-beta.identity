@@ -93,6 +93,9 @@ public static class TelegramBotMessageKeyConstants
     /// <summary>Stands in for <c>{device}</c> or <c>{network}</c> when the request named none.</summary>
     public const string UnknownDevice = "unknown-device";
 
+    /// <summary>The reply to a private message whose handling failed and was rolled back: nothing was kept, so the person tries again.</summary>
+    public const string UpdateFailed = "update-failed";
+
     /// <summary>The label of the button on each app notice that mutes the app's notices.</summary>
     public const string MuteNoticesButton = "mute-notices-button";
 

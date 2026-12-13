@@ -46,10 +46,10 @@ public sealed class OidcSessionIndexSchemaTests(MigratorPostgresFixture fixture)
         (await migrator.ApplyAllAsync()).ValueOrThrow();
         var runner = migrator.RunnerFor(IdentityDatabaseOptions.MigrationSetName);
 
-        (await runner.RollbackAsync(targetOrdinal: 14)).ValueOrThrow().Should().Equal("016-retention-indexes", "015-oidc-authorization-session");
+        (await runner.RollbackAsync(targetOrdinal: 14)).ValueOrThrow().Should().Equal("017-telegram-updates", "016-retention-indexes", "015-oidc-authorization-session");
         (await IndexExistsAsync(migrator)).Should().BeFalse();
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("015-oidc-authorization-session", "016-retention-indexes");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("015-oidc-authorization-session", "016-retention-indexes", "017-telegram-updates");
         (await IndexExistsAsync(migrator)).Should().BeTrue();
     }
 
@@ -64,7 +64,7 @@ public sealed class OidcSessionIndexSchemaTests(MigratorPostgresFixture fixture)
         await InsertAsync(migrator, "person-1", "{}");
         await InsertAsync(migrator, "person-2", """{"sid":"S1"}""");
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("015-oidc-authorization-session", "016-retention-indexes");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("015-oidc-authorization-session", "016-retention-indexes", "017-telegram-updates");
 
         (await IndexIsValidAsync(migrator)).Should().BeTrue();
         await using var connection = await migrator.OpenConnectionAsync();
@@ -96,7 +96,7 @@ public sealed class OidcSessionIndexSchemaTests(MigratorPostgresFixture fixture)
             await connection.ExecuteAsync(repair.Groups[1].Value);
         }
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("015-oidc-authorization-session", "016-retention-indexes");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("015-oidc-authorization-session", "016-retention-indexes", "017-telegram-updates");
         (await IndexIsValidAsync(migrator)).Should().BeTrue();
         await using var after = await migrator.OpenConnectionAsync();
         (await after.ExecuteScalarAsync<int>($"select count(*) from {IdentitySchemaTests.Schema}.identity_oidc_authorizations")).Should().Be(1, "the printed statement removed only the unreadable rows");
@@ -106,7 +106,7 @@ public sealed class OidcSessionIndexSchemaTests(MigratorPostgresFixture fixture)
     {
         (await migrator.ApplyAllAsync()).ValueOrThrow();
         var runner = migrator.RunnerFor(IdentityDatabaseOptions.MigrationSetName);
-        (await runner.RollbackAsync(targetOrdinal: 14)).ValueOrThrow().Should().Equal("016-retention-indexes", "015-oidc-authorization-session");
+        (await runner.RollbackAsync(targetOrdinal: 14)).ValueOrThrow().Should().Equal("017-telegram-updates", "016-retention-indexes", "015-oidc-authorization-session");
     }
 
     private static async Task<Guid> InsertAsync(MigratorHarness migrator, string subject, string? properties)

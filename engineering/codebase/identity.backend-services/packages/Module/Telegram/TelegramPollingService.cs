@@ -6,20 +6,23 @@ using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using WoD.Sdk.Beta.Be.Jobs.Core.Leases;
 
 namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>
 /// Reads the bot's updates by long polling <c>getUpdates</c> for a local run, which has no public address for a webhook, and
-/// hands each to the <see cref="TelegramUpdateHandler"/> the webhook uses. It runs only while
+/// hands each to the <see cref="TelegramUpdateDispatcher"/> the webhook uses. It runs only while
 /// <see cref="TelegramBotOptions.UpdateMode"/> is <see cref="TelegramUpdateMode.Polling"/> at start, and polls only while
 /// <see cref="TelegramBotOptions.IsEnabled"/> is on.
 /// </summary>
 /// <remarks>
 ///   - it never calls <c>deleteWebhook</c>: a bot with a webhook set belongs to a hosted instance, so Telegram answers
 ///     <c>409</c>, which logs one error naming the cure (the local run's own dev bot) and backs off
-///   - an update that throws is logged and skipped, so one poisoned update cannot stop the bot; the webhook, by contrast, answers
-///     <c>500</c> and lets Telegram retry
+///   - an update that throws is rolled back, logged and answered with a try-again reply by the dispatcher, so one poisoned update cannot
+///     stop the bot; the webhook answers <c>200</c> for it too
+///   - when the host registered an <see cref="ISingleRunnerLease"/>, the poller asks it for <c>identity-telegram-polling</c> before every
+///     <c>getUpdates</c>; a host that does not hold it stands by (logged once) and asks again after the idle delay
 ///   - the bot client is resolved when polling starts, so an instance with the bot off never needs a token
 /// </remarks>
 /// <param name="services">The root provider, for the bot client and one scope per update.</param>
@@ -32,6 +35,8 @@ internal sealed partial class TelegramPollingService(
     TelegramPollingSchedule schedule,
     ILogger<TelegramPollingService> logger) : BackgroundService
 {
+    private const string LeaseName = "identity-telegram-polling";
+
     private static readonly UpdateType[] AllowedUpdates = TelegramUpdateHandler.AllowedUpdates;
 
     /// <inheritdoc />
@@ -43,6 +48,8 @@ internal sealed partial class TelegramPollingService(
         // Let the host finish starting before the first poll.
         await Task.Yield();
         ITelegramBotClient? bot = null;
+        var lease = services.GetService<ISingleRunnerLease>();
+        var isStandbyReported = false;
         int? offset = null;
         var failures = 0;
         var isRefusalReported = false;
@@ -56,6 +63,16 @@ internal sealed partial class TelegramPollingService(
                     continue;
                 }
 
+                if (lease is not null && !await lease.TryHoldAsync(LeaseName, stoppingToken))
+                {
+                    if (!isStandbyReported)
+                        LogStandby(logger, LeaseName);
+                    isStandbyReported = true;
+                    await Task.Delay(schedule.IdleDelay, stoppingToken);
+                    continue;
+                }
+
+                isStandbyReported = false;
                 if (bot is null)
                 {
                     bot = services.GetRequiredService<ITelegramBotClient>();
@@ -102,19 +119,9 @@ internal sealed partial class TelegramPollingService(
         }
     }
 
-    /// <summary>Hands one update to the handler in its own scope; a failure is logged and the update skipped.</summary>
-    private async Task DispatchAsync(Update update, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await using var scope = services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<TelegramUpdateHandler>().HandleAsync(update, cancellationToken);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            LogUpdateFailed(logger, update.Id, exception);
-        }
-    }
+    /// <summary>Hands one update to the dispatcher, which handles it once, in one unit, and logs and answers a failure itself.</summary>
+    private Task DispatchAsync(Update update, CancellationToken cancellationToken)
+        => services.GetRequiredService<TelegramUpdateDispatcher>().DispatchAsync(update, cancellationToken);
 
     private void ReportConflict(ApiRequestException conflict, TimeSpan delay)
     {
@@ -142,6 +149,6 @@ internal sealed partial class TelegramPollingService(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Polling the Telegram bot failed: {Reason}. Retrying in {Delay}.")]
     private static partial void LogPollFailed(ILogger logger, string reason, TimeSpan delay);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Telegram update {UpdateId} failed and was skipped.")]
-    private static partial void LogUpdateFailed(ILogger logger, int updateId, Exception exception);
+    [LoggerMessage(EventId = 7309, Level = LogLevel.Information, Message = "Another host holds the polling lease '{Lease}'; this host is standing by and does not call getUpdates.")]
+    private static partial void LogStandby(ILogger logger, string lease);
 }

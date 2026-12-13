@@ -74,6 +74,28 @@ internal sealed partial class IdentityRetentionSweeper(
         return DeleteInBatchesAsync(context.TelegramLinkRequests.Where(r => r.ExpiresAt < horizon), r => r.Id, cancellationToken);
     }
 
+    /// <summary>Deletes the ids of Telegram updates handled more than <see cref="IdentityRetentionOptions.TelegramUpdateRetention"/> ago.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task<int> DeleteTelegramUpdatesAsync(CancellationToken cancellationToken)
+    {
+        // The key is (bot, update id), which no single-column batch can name, so each batch ends at the BatchSize-th oldest handled_at.
+        var horizon = time.GetUtcNow() - options.TelegramUpdateRetention;
+        var total = 0;
+        for (var round = 0; round < options.MaxBatchesPerPass; round++)
+        {
+            var due = context.TelegramUpdates.Where(u => u.HandledAt < horizon);
+            var edge = await due.OrderBy(u => u.HandledAt).Skip(options.BatchSize - 1).Select(u => (DateTimeOffset?)u.HandledAt).FirstOrDefaultAsync(cancellationToken);
+            total += await (edge is { } at ? due.Where(u => u.HandledAt <= at) : due).ExecuteDeleteAsync(cancellationToken);
+            if (edge is null)
+                break;
+        }
+
+        if (total > 0)
+            LogDeleted(logger, "identity_telegram_updates", total);
+
+        return total;
+    }
+
     private async Task<int> DeleteInBatchesAsync<TEntity, TKey>(IQueryable<TEntity> due, Expression<Func<TEntity, TKey>> id, CancellationToken cancellationToken)
         where TEntity : class
     {

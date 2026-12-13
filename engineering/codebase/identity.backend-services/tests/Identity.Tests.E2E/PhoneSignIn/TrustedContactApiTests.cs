@@ -463,7 +463,7 @@ public sealed class TrustedContactApiTests
 
     private static string MessageUpdate(long chatId, string body) => $$"""
         {
-          "update_id": 1,
+          "update_id": {{TelegramUpdateIds.Next()}},
           "message": {
             "message_id": 1,
             "date": 1793520000,
@@ -476,7 +476,7 @@ public sealed class TrustedContactApiTests
 
     private static string CallbackUpdate(string data, long fromId) => $$"""
         {
-          "update_id": 2,
+          "update_id": {{TelegramUpdateIds.Next()}},
           "callback_query": {
             "id": "press-1",
             "from": { "id": {{fromId}}, "is_bot": false, "first_name": "Maftuna", "language_code": "en" },

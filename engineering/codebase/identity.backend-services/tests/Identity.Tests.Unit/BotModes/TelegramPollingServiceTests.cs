@@ -81,12 +81,12 @@ public sealed class TelegramPollingServiceTests
         var polling = host.Service<TelegramPollingService>();
 
         await polling.StartAsync(CancellationToken.None);
-        await TelegramTestHost.EventuallyAsync(() => host.Bot.Sent.Count == 1 && host.Bot.PendingCount == 0);
+        await TelegramTestHost.EventuallyAsync(() => host.Bot.Sent.Count == 2 && host.Bot.PendingCount == 0);
         await polling.StopAsync(CancellationToken.None);
 
-        host.Bot.Sent.Single().ChatId.Identifier.Should().Be(702, "the update behind the poisoned one was still handled");
+        host.Bot.Sent.Select(m => m.ChatId.Identifier).Should().BeEquivalentTo(new long?[] { 701, 702 }, "the poisoned update's sender was told to try again and the update behind it was still handled");
         host.Log.Entries.Should().Contain(e => e.Level == LogLevel.Warning && e.Message.Contains("network down"));
-        host.Log.Entries.Should().Contain(e => e.Level == LogLevel.Error && e.Message.Contains("update 30"));
+        host.Log.Entries.Should().Contain(e => e.Level == LogLevel.Error && e.Message.Contains("update 30 failed and was rolled back"));
     }
 
     [Fact]

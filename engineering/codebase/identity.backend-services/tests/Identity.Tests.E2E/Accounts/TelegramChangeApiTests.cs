@@ -265,7 +265,7 @@ public sealed class TelegramChangeApiTests
         {
             var update = $$"""
                 {
-                  "update_id": 1,
+                  "update_id": {{TelegramUpdateIds.Next()}},
                   "message": {
                     "message_id": 1,
                     "date": 1793520000,

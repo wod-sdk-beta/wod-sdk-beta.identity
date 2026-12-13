@@ -2,7 +2,7 @@
 
 The instance's own Telegram bot: it links a phone number to a chat through its start link and the person's shared contact,
 sends the chat its codes, links and notices, cleans its messages up, routes presses of its inline buttons, and reads the
-bot's updates by webhook or by polling. Sign-in by phone is built on it (`Core/PhoneSignIn/`); the delivery channel is
+bot's updates by webhook or by polling, both through one atomic, deduplicated dispatcher. Sign-in by phone is built on it (`Core/PhoneSignIn/`); the delivery channel is
 `Otp/Telegram/`.
 
 ## Quick start
@@ -33,7 +33,7 @@ app.MapTelegramWebhook();                     // POST /api/telegram/webhook
 | Mode | Where | Does |
 |---|---|---|
 | `Webhook` | every hosted instance | Telegram posts each update to `POST /api/telegram/webhook` with the secret header; a deployed boot registers the address itself |
-| `Polling` | a local run only | `TelegramPollingService` long-polls `getUpdates` and hands each update to the same `TelegramUpdateHandler` |
+| `Polling` | a local run only | `TelegramPollingService` long-polls `getUpdates` and hands each update to the same `TelegramUpdateDispatcher` |
 
 - A local run is Development without `DEPLOY_ENVIRONMENT`, the test the OIDC key refusal uses. A deployed boot refuses
   `Polling` at start, and the webhook answers `404` while the mode is `Polling`.
@@ -49,8 +49,31 @@ app.MapTelegramWebhook();                     // POST /api/telegram/webhook
   rejected deliveries; the next start re-registers. After rotating, restart once more or call `setWebhook` by hand.
 - Polling never calls `deleteWebhook`. A bot with a webhook set belongs to a hosted instance, so Telegram answers `409`:
   the service logs one error (once per episode) that says to give the local run its own dev bot, then retries with a doubling wait, 5 s up to 1 min. Another poller on the same bot is reported the same way.
-- An update whose handler throws is logged and skipped under polling, so one poisoned update cannot stop the bot; the
-  webhook answers `500` and lets Telegram retry. Updates are confirmed by `getUpdates` offset, after they are handled.
+- Updates are confirmed by `getUpdates` offset, after the dispatcher handled them.
+
+## One dispatcher per update
+
+The webhook and the polling service hand every update to `TelegramUpdateDispatcher` (a singleton, one scope per update), which
+runs `TelegramUpdateHandler` and never fails its transport:
+
+| Case | Does |
+|---|---|
+| first delivery | the unit (`InTransactionAsync`) opens with `INSERT INTO identity_telegram_updates (bot_user_name, update_id, handled_at) … ON CONFLICT DO NOTHING`, then the handler runs in the same unit: everything it writes commits together, and every reply, code, notice edit and button answer waits for the commit |
+| the same update id again | the insert adds no row, so the update is skipped and logged ("Telegram update {UpdateId} was already handled", event `7306`); `DispatchAsync` returns false |
+| the handler throws | the unit rolls back, the id with it, so the person's next try is handled; the fault is logged ("Telegram update {UpdateId} failed and was rolled back", event `7307`), and a private-message update is answered with `update-failed` outside the unit (its own failure is logged, event `7308`) |
+| the caller's token is cancelled | the cancellation is thrown, as before |
+
+- The webhook always answers `200` once the update was read (`400` stays for a body that is no update): a failed update is
+  rolled back and the person told, so Telegram never retries it for hours. A code sent by a handler that failed is dropped with the unit.
+- `update-failed` ("Something went wrong. Please share your contact again.", with `ru` and `uz`) is the try-again reply; it needs
+  the person to share the contact again because a failed share leaves the start link unspent.
+- The ids live in `identity_telegram_updates` (`017-telegram-updates`, key `(bot_user_name, update_id)`, index on `handled_at`).
+  The retention job `identity-retention-telegram-updates` deletes rows handled longer ago than
+  `Identity:Retention:TelegramUpdateRetention` (default 2 days; `../Core/Retention/retention.md`), which bounds how late a repeated delivery is still skipped.
+- A slice composed without the database (no `IdentityDbContext`) has no unit and no dedupe: the handler runs as it is.
+- Polling and a lease: when the host registered an `ISingleRunnerLease`, the poller asks it for `identity-telegram-polling` before
+  every `getUpdates`; a host that does not hold it stands by (logged once, event `7309`) and asks again after the idle delay
+  (5 s), so two instances sharing a bot never poll at once. With no lease registered the host polls on its own.
 
 ## Message cleanup
 
@@ -96,6 +119,7 @@ await notices.SendAsync(new TelegramNotice                 // ITelegramNoticeSen
   other than the allowed one (that press spends nothing), spends the button and every sibling on its notice, and
   dispatches to the `ITelegramCallbackHandler` keyed by the action (`AddTelegramCallbackHandler<T>(action)`). The handler
   returns `TelegramCallbackResult`: new text replaces the notice's, and its buttons drop either way.
+- The press runs in the dispatcher's unit, so the notice's edit and the answer go out after the commit (a rolled-back press edits and answers nothing).
 - Every callback query is answered with `answerCallbackQuery`: the handler's toast, or `button-expired`,
   `button-not-yours` or, when the handler throws (logged, never rethrown), `button-failed`. No action is registered here;
   trusted contacts registers `trusted-contacts.revoke` for its `contact-sign-in` notice
@@ -135,7 +159,7 @@ await notices.SendAsync(new TelegramNotice                 // ITelegramNoticeSen
 - `/stop` mutes every app's notices for the sender's people and a bare `/start` lifts the mutes
   (`../Notices/notices.md`); codes and the bot's own notices never read them.
 - The bot's own texts (welcome, share prompt, mismatch, expired, pending link change, the expired-message stub, the
-  button answers, the trusted contact codes, notice and `add-phone` replies, and the app notices' mute button and `/stop`
+  button answers, the try-again reply, the trusted contact codes, notice and `add-phone` replies, and the app notices' mute button and `/stop`
   and `/start` answers) come in `en`, `ru` and `uz`;
   `Identity:Telegram:Messages:{culture}:{key}` overrides them. `TelegramBotMessages.Format` fills `{name}` placeholders.
 - Start link purposes: `phone-sign-in`, `invite-sign-up` and `add-phone` (trusted contacts: the shared number becomes the

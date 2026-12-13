@@ -6,6 +6,8 @@ using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
+using WoD.Sdk.Beta.Be.Identity.Core;
 
 namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
@@ -28,6 +30,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 /// <param name="time">The clock a press is stamped with.</param>
 /// <param name="services">The scope's provider, for the handler keyed by the action.</param>
 /// <param name="logger">Logs presses no handler serves, failed handlers and refused edits or answers.</param>
+/// <param name="context">The identity context whose open unit the edit and the answer wait for (the dispatcher's unit); null (a slice composed without the database) sends at once.</param>
 public sealed partial class TelegramCallbackRouter(
     ITelegramBotClient bot,
     ITelegramMessageLedger ledger,
@@ -35,7 +38,8 @@ public sealed partial class TelegramCallbackRouter(
     IOptionsMonitor<TelegramBotOptions> options,
     TimeProvider time,
     IServiceProvider services,
-    ILogger<TelegramCallbackRouter> logger)
+    ILogger<TelegramCallbackRouter> logger,
+    IdentityDbContext? context = null)
 {
     /// <summary>Acts on one button press and answers it.</summary>
     /// <param name="query">The callback query Telegram posted.</param>
@@ -104,8 +108,11 @@ public sealed partial class TelegramCallbackRouter(
         return result.AnswerText;
     }
 
-    /// <summary>Drops the notice's buttons, replacing its text when <paramref name="newText"/> is given; a refusal is logged.</summary>
-    private async Task EditAsync(IdentityTelegramMessageEntity message, string? newText, CancellationToken cancellationToken)
+    /// <summary>Drops the notice's buttons, replacing its text when <paramref name="newText"/> is given, once the press's unit commits; a refusal is logged.</summary>
+    private Task EditAsync(IdentityTelegramMessageEntity message, string? newText, CancellationToken cancellationToken)
+        => AfterCommitAsync(token => SendEditAsync(message, newText, token), cancellationToken);
+
+    private async Task SendEditAsync(IdentityTelegramMessageEntity message, string? newText, CancellationToken cancellationToken)
     {
         try
         {
@@ -120,7 +127,22 @@ public sealed partial class TelegramCallbackRouter(
         }
     }
 
-    private async Task AnswerAsync(string queryId, string? text, CancellationToken cancellationToken)
+    private Task AnswerAsync(string queryId, string? text, CancellationToken cancellationToken)
+        => AfterCommitAsync(token => SendAnswerAsync(queryId, text, token), cancellationToken);
+
+    /// <summary>Runs a send at once, or, inside a data unit, once the unit commits: a rolled-back press edits and answers nothing.</summary>
+    private async Task AfterCommitAsync(Func<CancellationToken, Task> send, CancellationToken cancellationToken)
+    {
+        if (context is null)
+        {
+            await send(cancellationToken);
+            return;
+        }
+
+        await context.OnCommittedAsync(token => new ValueTask(send(token)));
+    }
+
+    private async Task SendAnswerAsync(string queryId, string? text, CancellationToken cancellationToken)
     {
         try
         {

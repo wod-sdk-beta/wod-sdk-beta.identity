@@ -23,7 +23,7 @@ public static class TelegramWebhookEndpointRouteBuilderExtensions
     /// <summary>
     /// Maps <c>POST {pattern}</c> for the bot's updates: <c>404</c> while <see cref="TelegramBotOptions.IsEnabled"/> is off or
     /// <see cref="TelegramBotOptions.UpdateMode"/> is <see cref="TelegramUpdateMode.Polling"/>, <c>401</c> unless <see cref="SecretHeaderName"/> equals <see cref="TelegramBotOptions.WebhookSecret"/>, <c>400</c> for
-    /// a body that is no update, else <c>200</c> once <see cref="TelegramUpdateHandler"/> acted on it. A deployed boot registers
+    /// a body that is no update, else <c>200</c> once <see cref="TelegramUpdateDispatcher"/> handled or skipped it, and <c>200</c> too when the handler failed (the dispatcher rolled it back and told the person), so Telegram never retries. A deployed boot registers
     /// the URL and the secret with Telegram's <c>setWebhook</c> itself (<see cref="TelegramWebhookRegistrationService"/>).
     /// </summary>
     /// <param name="endpoints">The route builder.</param>
@@ -55,7 +55,7 @@ public static class TelegramWebhookEndpointRouteBuilderExtensions
         }
 
         if (update is not null)
-            await services.GetRequiredService<TelegramUpdateHandler>().HandleAsync(update, cancellationToken);
+            await services.GetRequiredService<TelegramUpdateDispatcher>().DispatchAsync(update, cancellationToken);
 
         return Results.Ok();
     }

@@ -32,10 +32,10 @@ public sealed class RetentionIndexSchemaTests(MigratorPostgresFixture fixture) :
         (await ExistingAsync(migrator)).Should().BeEquivalentTo(Indexes, "the migration builds the three retention indexes");
         var runner = migrator.RunnerFor(IdentityDatabaseOptions.MigrationSetName);
 
-        (await runner.RollbackAsync(targetOrdinal: 15)).ValueOrThrow().Should().Equal("016-retention-indexes");
+        (await runner.RollbackAsync(targetOrdinal: 15)).ValueOrThrow().Should().Equal("017-telegram-updates", "016-retention-indexes");
         (await ExistingAsync(migrator)).Should().BeEmpty("the rollback drops every index the apply created");
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("016-retention-indexes");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("016-retention-indexes", "017-telegram-updates");
         (await ExistingAsync(migrator)).Should().BeEquivalentTo(Indexes);
     }
 

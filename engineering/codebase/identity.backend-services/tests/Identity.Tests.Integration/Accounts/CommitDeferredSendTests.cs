@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 using WoD.Sdk.Beta.Be.Caching.Core;
 using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
 using WoD.Sdk.Beta.Be.Identity.Core;
@@ -30,6 +33,7 @@ public sealed class CommitDeferredSendTests
 {
     private const string Phone = "+998901234567";
     private const long ChatId = 4242;
+    private const string RevokeAction = "test.revoke";
 
     [Fact]
     public async Task CodeSend_ShouldWaitForTheCommit_InsideAUnit()
@@ -144,6 +148,66 @@ public sealed class CommitDeferredSendTests
     }
 
     [Fact]
+    public async Task CallbackReply_ShouldWaitForTheCommit_AndNeverHappenOnRollback()
+    {
+        var bot = new FakeTelegramBotClient();
+        await using var host = CreateHost(new RecordingChannel(), bot);
+        var person = (await host.CreateUserAsync("subject")).Id;
+        var committed = await NoticeAsync(host, bot, person, "notice-committed");
+        var rolledBack = await NoticeAsync(host, bot, person, "notice-rolled-back");
+        var outside = await NoticeAsync(host, bot, person, "notice-outside");
+        await using var scope = host.Scope();
+        var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        var router = scope.ServiceProvider.GetRequiredService<TelegramCallbackRouter>();
+        int sentBeforeCommit = -1;
+
+        await context.InTransactionAsync(async token =>
+        {
+            await router.RouteAsync(Press(committed, "q1"), token);
+            sentBeforeCommit = bot.Answers.Count + bot.TextEdits.Count;
+        });
+        sentBeforeCommit.Should().Be(0, "the answer and the notice's edit go out only once the press's unit commits");
+        bot.Answers.Should().ContainSingle(answer => answer.CallbackQueryId == "q1");
+        bot.TextEdits.Should().ContainSingle();
+
+        var failing = () => context.InTransactionAsync(async token =>
+        {
+            await router.RouteAsync(Press(rolledBack, "q2"), token);
+            throw new InvalidOperationException("the step after the press failed");
+        });
+        await failing.Should().ThrowAsync<InvalidOperationException>();
+        bot.Answers.Should().ContainSingle("a rolled-back press answers nothing");
+        bot.TextEdits.Should().ContainSingle("a rolled-back press edits nothing");
+
+        await router.RouteAsync(Press(outside, "q3"));
+        bot.Answers.Should().HaveCount(2, "outside a unit the answer goes at once");
+        bot.TextEdits.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task CodeSend_ShouldLogAndLeaveTheCode_WhenTheHookSendThrows()
+    {
+        var channel = new RecordingChannel { Throws = true };
+        var log = new EventLog();
+        await using var host = CreateHost(channel, new FakeTelegramBotClient(), log);
+        await using var scope = host.Scope();
+        var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        var signIn = scope.ServiceProvider.GetRequiredService<UserPhoneSignInService>();
+        PhoneSignInResult? inside = null;
+
+        await context.InTransactionAsync(async token =>
+            inside = await signIn.SendCodeAsync(Phone, ChatId, origin: null, CultureInfo.InvariantCulture, isKeyboardRemoved: false, token));
+
+        inside!.Status.Should().Be(PhoneSignInStatus.CodeSent, "inside a unit the answer comes before the send");
+        channel.Sent.Should().ContainSingle("the hook tried the send after the commit");
+        log.EventIds.Should().Contain(3306, "the throwing send is logged as a failed commit hook");
+        await using var check = host.Scope();
+        var now = host.Time.GetUtcNow();
+        (await check.ServiceProvider.GetRequiredService<IdentityDbContext>().Set<IdentityOtpCodeEntity>().CountAsync(code => code.ConsumedAt == null && code.ExpiresAt > now))
+            .Should().Be(1, "a send that threw is not a refusal: the committed code is left for a new request to replace");
+    }
+
+    [Fact]
     public async Task CodeSend_ShouldNeverHappen_WhenAKeptInnerUnitsOuterUnitRollsBack()
     {
         var channel = new RecordingChannel();
@@ -233,12 +297,44 @@ public sealed class CommitDeferredSendTests
         cache.Evictions.Should().Be(0);
     }
 
+    /// <summary>Sends a notice of <paramref name="kind"/> with one revoke button to <see cref="ChatId"/>, returning the button's callback data.</summary>
+    private static async Task<string> NoticeAsync(AccountsHost host, FakeTelegramBotClient bot, Guid person, string kind)
+    {
+        await using var scope = host.Scope();
+        var result = await scope.ServiceProvider.GetRequiredService<ITelegramNoticeSender>().SendAsync(new TelegramNotice
+        {
+            Kind = kind,
+            UserId = person,
+            ChatId = ChatId,
+            Text = "A notice with a button.",
+            Buttons = [new TelegramNoticeButton { Label = "Revoke", Action = RevokeAction, Payload = kind, AllowedTelegramUserId = ChatId }],
+        });
+        result.IsSent.Should().BeTrue();
+        return ((InlineKeyboardMarkup)bot.Sent.Last().ReplyMarkup!).InlineKeyboard.Single().Single().CallbackData!;
+    }
+
+    private static CallbackQuery Press(string data, string queryId) => new()
+    {
+        Id = queryId,
+        From = new User { Id = ChatId, IsBot = false, FirstName = "Lola", LanguageCode = "en" },
+        ChatInstance = "chat-instance",
+        Data = data,
+    };
+
+    /// <summary>A stand-in for a button's action: it edits the notice's text.</summary>
+    private sealed class RevokeHandler : ITelegramCallbackHandler
+    {
+        public Task<TelegramCallbackResult> HandleAsync(TelegramCallback callback, CancellationToken cancellationToken = default)
+            => Task.FromResult(new TelegramCallbackResult { MessageText = "Revoked", AnswerText = "Done" });
+    }
+
     private static AccountsHost CreateHost(RecordingChannel channel, FakeTelegramBotClient bot, ILoggerProvider? log = null, ICacheRepository? cache = null) => AccountsHost.Create(
         identity => identity
             .AddSignIn()
             .AddRoles()
             .AddOrganizations(o => o.Roles["editor"] = ["content:edit"])
             .AddInvitations(o => o.LinkTemplate = "https://id.example.test/sign-up?invitation={token}")
+            .AddTelegramCallbackHandler<RevokeHandler>(RevokeAction)
             .AddPhoneSignIn(
                 telegram =>
                 {
@@ -308,9 +404,15 @@ public sealed class CommitDeferredSendTests
 
         public bool Refuses { get; init; }
 
+        /// <summary>Whether the send throws, as a channel does when its transport fails.</summary>
+        public bool Throws { get; init; }
+
         public Task<OtpDeliveryResult> SendAsync(OtpDeliveryEnvelopeModel envelope, CancellationToken cancellationToken = default)
         {
             Sent.Enqueue(envelope);
+            if (Throws)
+                throw new InvalidOperationException("the channel's transport failed");
+
             return Task.FromResult(new OtpDeliveryResult { IsSuccess = !Refuses, FailureReason = Refuses ? "chat refused" : null });
         }
     }

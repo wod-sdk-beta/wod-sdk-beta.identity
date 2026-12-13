@@ -14,7 +14,7 @@ public static class IdentityRetentionIdentityBuilderExtensions
 
     /// <summary>
     /// Registers <see cref="IdentityRetentionOptions"/> and one periodic job per growing table: refresh tokens, one-time codes,
-    /// sessions, device confirmations, sign-up requests and Telegram start links. <c>AddUserAccounts</c> calls it, so the jobs are
+    /// sessions, device confirmations, sign-up requests, Telegram start links and the handled Telegram update ids. <c>AddUserAccounts</c> calls it, so the jobs are
     /// on by default; a second call only adds its <paramref name="configure"/>.
     /// </summary>
     /// <param name="builder">The identity builder.</param>
@@ -34,7 +34,8 @@ public static class IdentityRetentionIdentityBuilderExtensions
                 .Validate(o => o.EndedSessionRetention > TimeSpan.Zero, "IdentityRetentionOptions.EndedSessionRetention must be positive.")
                 .Validate(o => o.DeviceConfirmationRetention > TimeSpan.Zero, "IdentityRetentionOptions.DeviceConfirmationRetention must be positive.")
                 .Validate(o => o.SignUpRequestRetention > TimeSpan.Zero, "IdentityRetentionOptions.SignUpRequestRetention must be positive.")
-                .Validate(o => o.TelegramLinkRequestRetention > TimeSpan.Zero, "IdentityRetentionOptions.TelegramLinkRequestRetention must be positive."));
+                .Validate(o => o.TelegramLinkRequestRetention > TimeSpan.Zero, "IdentityRetentionOptions.TelegramLinkRequestRetention must be positive.")
+                .Validate(o => o.TelegramUpdateRetention > TimeSpan.Zero, "IdentityRetentionOptions.TelegramUpdateRetention must be positive."));
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IdentityRetentionSweeper>();
 
@@ -44,6 +45,7 @@ public static class IdentityRetentionIdentityBuilderExtensions
         AddJob(services, "identity-retention-device-confirmations", (sweeper, token) => sweeper.DeleteDeviceConfirmationsAsync(token), interval => interval);
         AddJob(services, "identity-retention-sign-up-requests", (sweeper, token) => sweeper.DeleteSignUpRequestsAsync(token), interval => interval);
         AddJob(services, "identity-retention-telegram-link-requests", (sweeper, token) => sweeper.DeleteTelegramLinkRequestsAsync(token), interval => interval);
+        AddJob(services, "identity-retention-telegram-updates", (sweeper, token) => sweeper.DeleteTelegramUpdatesAsync(token), interval => interval);
         return builder;
     }
 

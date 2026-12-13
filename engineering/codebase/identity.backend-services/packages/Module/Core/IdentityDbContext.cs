@@ -115,6 +115,9 @@ public sealed class IdentityDbContext : AppDbContextBase
     /// <summary>The bot's sent codes and notices waiting for cleanup (<c>identity_telegram_messages</c>).</summary>
     public DbSet<IdentityTelegramMessageEntity> TelegramMessages => Set<IdentityTelegramMessageEntity>();
 
+    /// <summary>The Telegram updates the bot already handled (<c>017-telegram-updates</c>).</summary>
+    public DbSet<IdentityTelegramUpdateEntity> TelegramUpdates => Set<IdentityTelegramUpdateEntity>();
+
     /// <summary>The inline buttons on those messages, by token digest (<c>identity_telegram_callbacks</c>).</summary>
     public DbSet<IdentityTelegramCallbackEntity> TelegramCallbacks => Set<IdentityTelegramCallbackEntity>();
 
@@ -532,6 +535,15 @@ public sealed class IdentityDbContext : AppDbContextBase
             message.Property(m => m.BotUserName).HasMaxLength(64);
             message.Property(m => m.Kind).HasMaxLength(64);
             message.Property(m => m.Culture).HasMaxLength(16);
+        });
+
+        // 017-telegram-updates: the update ids the dispatcher handled; the retention job deletes by handled_at.
+        modelBuilder.Entity<IdentityTelegramUpdateEntity>(update =>
+        {
+            update.ToTable("identity_telegram_updates");
+            update.HasKey(u => new { u.BotUserName, u.UpdateId });
+            update.Property(u => u.BotUserName).HasMaxLength(64);
+            update.HasIndex(u => u.HandledAt);
         });
 
         modelBuilder.Entity<IdentityTelegramCallbackEntity>(callback =>

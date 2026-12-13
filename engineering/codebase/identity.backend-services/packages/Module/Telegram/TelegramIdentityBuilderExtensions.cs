@@ -55,6 +55,7 @@ public static class TelegramIdentityBuilderExtensions
         services.TryAddSingleton<TelegramBotMessages>();
         services.TryAddScoped<TelegramBotReplier>();
         services.TryAddScoped<TelegramUpdateHandler>();
+        services.TryAddSingleton<TelegramUpdateDispatcher>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IAccountDeletionHandler, TelegramLinkDeletionHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IUserVerifiedChannelSource, TelegramVerifiedChannelSource>());
         services.TryAddScoped<ITelegramMessageLedger, EfTelegramMessageLedger>();

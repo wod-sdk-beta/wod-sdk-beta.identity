@@ -13,6 +13,7 @@ registering a job again.
 | `identity-retention-device-confirmations` | `identity_device_confirmations` | `expires_at < now - DeviceConfirmationRetention` (1 day) | `ix_identity_device_confirmations_expires_at` (011) |
 | `identity-retention-sign-up-requests` | `identity_sign_up_requests` | `expires_at < now - SignUpRequestRetention` (7 days) | `ix_identity_sign_up_requests_expires_at` (007) |
 | `identity-retention-telegram-link-requests` | `identity_telegram_link_requests` | `expires_at < now - TelegramLinkRequestRetention` (1 day) | `ix_identity_telegram_link_requests_expires_at` (004) |
+| `identity-retention-telegram-updates` | `identity_telegram_updates` | `handled_at < now - TelegramUpdateRetention` (2 days) | `ix_identity_telegram_updates_handled_at` (017) |
 | `identity-sign-in-log-cleanup` | `identity_sign_in_log` | `occurred_at < now - SignInLogOptions.RetentionDays`; every `SignInLogOptions.CleanupInterval`, fixed rate | `ix_identity_sign_in_log_occurred_at` |
 | `identity-telegram-sweep` | `identity_telegram_messages` | the `TelegramMessageSweeper` pass; every `TelegramMessageSweepSchedule.Interval`, first pass after one interval, only while the bot is on | ledger index |
 
@@ -33,7 +34,7 @@ Section `Identity:Retention` (code: `.AddIdentityRetention(o => …)`; the secti
 | `Interval` | `01:00:00` | time between passes of each job; zero or less turns every retention job off (the OTP job runs at most every 15 minutes) |
 | `BatchSize` | 1000 | rows per delete statement |
 | `MaxBatchesPerPass` | 50 | statements per pass |
-| `RefreshTokenGrace`, `EndedSessionRetention`, `DeviceConfirmationRetention`, `SignUpRequestRetention`, `TelegramLinkRequestRetention` | 1 d, 30 d, 1 d, 7 d, 1 d | positive; a job's own window |
+| `RefreshTokenGrace`, `EndedSessionRetention`, `DeviceConfirmationRetention`, `SignUpRequestRetention`, `TelegramLinkRequestRetention`, `TelegramUpdateRetention` | 1 d, 30 d, 1 d, 7 d, 1 d, 2 d | positive; a job's own window |
 
 The sign-in log keeps `Identity:SignInLog` options (`RetentionDays`, `CleanupInterval`). To turn one job off, override its options by name: `services.Configure<PeriodicJobOptions>("identity-retention-sessions", o => o.Interval = TimeSpan.Zero)`.
 

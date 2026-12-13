@@ -302,7 +302,7 @@ public sealed class AppNoticeApiTests
 
     private static string MessageUpdate(long chatId, string text) => $$"""
         {
-          "update_id": 1,
+          "update_id": {{TelegramUpdateIds.Next()}},
           "message": {
             "message_id": 1,
             "date": 1793520000,
@@ -315,7 +315,7 @@ public sealed class AppNoticeApiTests
 
     private static string CallbackUpdate(string data, long fromId) => $$"""
         {
-          "update_id": 2,
+          "update_id": {{TelegramUpdateIds.Next()}},
           "callback_query": {
             "id": "press-1",
             "from": { "id": {{fromId}}, "is_bot": false, "first_name": "Owner", "language_code": "en" },

@@ -22,6 +22,7 @@ public sealed class RetentionRegistrationTests
         "identity-retention-device-confirmations",
         "identity-retention-sign-up-requests",
         "identity-retention-telegram-link-requests",
+        "identity-retention-telegram-updates",
     ];
 
     private static readonly string[] AllJobs = [.. CoreJobs, "identity-sign-in-log-cleanup", "identity-telegram-sweep"];
