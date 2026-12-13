@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 namespace Identity.Tests.E2E.Oidc;
 
@@ -171,6 +173,53 @@ public sealed class ServiceTokenTests : IAsyncLifetime
         (await client.Http.DeleteAsync($"/api/account/manage/sessions/{sid}")).StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         await ShouldFailAsync(await ExchangeAsync(client, tokens.AccessToken, Files, "files.read"), "invalid_grant");
+    }
+
+    [Fact]
+    public async Task TokenExchange_ShouldRefuseASubjectToken_AfterAPasswordResetEndsTheSession()
+    {
+        using var client = _server.CreateClient();
+        var email = $"exchange-reset-{Guid.NewGuid():N}@example.test";
+        var person = await client.SignUpAndSignInAsync(email, Password);
+        var tokens = await client.SignInToAppAsync();
+        (await ReadAsync(await ExchangeAsync(client, tokens.AccessToken, Files, "files.read"))).GetProperty("access_token").GetString().Should().NotBeNullOrEmpty();
+
+        // An access token never carries the stamp, so the stamp rule cannot close this path: the reset ends the session and the exchange reads it.
+        await using (var scope = _server.Host.Services.CreateAsyncScope())
+        {
+            var user = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(person))!;
+            var resetToken = scope.ServiceProvider.GetRequiredService<UserPasswordService>().IssuePasswordResetToken(user);
+            using var anonymous = _server.CreateClient();
+            using var reset = await anonymous.Http.PostAsJsonAsync("/api/account/reset-password", new { email, resetToken, newPassword = "e2e-a-brand-new-passphrase" });
+            reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        await ShouldFailAsync(await ExchangeAsync(client, tokens.AccessToken, Files, "files.read"), "invalid_grant");
+    }
+
+    [Fact]
+    public async Task TokenExchange_ShouldRefuseASubjectToken_WhoseSessionEndedWithoutRevokingItsGrant()
+    {
+        using var client = _server.CreateClient();
+        var person = await client.SignUpAndSignInAsync($"exchange-ended-{Guid.NewGuid():N}@example.test", Password);
+        var tokens = await client.SignInToAppAsync();
+        (await ReadAsync(await ExchangeAsync(client, tokens.AccessToken, Files, "files.read"))).GetProperty("access_token").GetString().Should().NotBeNullOrEmpty();
+
+        // Ending the session through the service also revokes the grant, and OpenIddict refuses the subject token before the exchange reads it.
+        // A session row ended alone leaves the token good in OpenIddict's eyes, so only the exchange's own session check refuses it.
+        await using (var scope = _server.Host.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions
+                .Where(session => session.UserId == person)
+                .ExecuteUpdateAsync(set => set.SetProperty(session => session.RevokedAt, _server.Host.Clock.GetUtcNow()));
+        }
+
+        using var refused = await ExchangeAsync(client, tokens.AccessToken, Files, "files.read");
+        var body = await refused.Content.ReadAsStringAsync();
+        refused.IsSuccessStatusCode.Should().BeFalse(body);
+        using var document = JsonDocument.Parse(body);
+        document.RootElement.GetProperty("error").GetString().Should().Be("invalid_grant", body);
+        document.RootElement.GetProperty("error_description").GetString().Should().Contain("session behind the subject token has ended", "the answer is the exchange's own, not OpenIddict's");
     }
 
     [Fact]

@@ -30,6 +30,7 @@ public static class OidcServerIdentityBuilderExtensions
     /// pass-through endpoints with <c>MapOidcServerEndpoints</c> behind <c>UseAuthentication</c>.
     /// </summary>
     /// <remarks>
+    ///   - the response modes are <c>query</c> and <c>fragment</c>; <c>form_post</c> is refused (<c>invalid_request</c>) and not advertised
     ///   - no implicit or password grant; access tokens are unencrypted JWTs that resource servers
     ///     verify offline against the JWKS, while codes and refresh tokens stay encrypted
     ///   - the authorization endpoint reads the cookie sign-in session (<c>MapUserAccountEndpoints</c> with
@@ -81,11 +82,10 @@ public static class OidcServerIdentityBuilderExtensions
                     .DisableAccessTokenEncryption();
 
                 server.RegisterScopes(Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.Phone, Scopes.OfflineAccess);
-                server.RegisterClaims(
-                    Claims.Subject, SessionClaimTypeConstants.SessionId, Claims.Name, Claims.Email, Claims.EmailVerified, Claims.PhoneNumber,
-                    Claims.PhoneNumberVerified, Claims.AuthenticationMethodReference,
-                    Claims.AuthenticationTime, OrganizationClaimTypeConstants.Id, OrganizationClaimTypeConstants.Role,
-                    OrganizationClaimTypeConstants.Permission, ServiceClaimTypeConstants.Actor);
+                server.RegisterClaims([.. OidcClaimMapper.IssuedClaimTypes]);
+
+                // The default content policy's form-action 'self' blocks the auto-posted form, so the mode would only fail; the BFF uses query.
+                server.Configure(options => options.ResponseModes.Remove(ResponseModes.FormPost));
 
                 server.AddEventHandler(ActiveKeySelectionHandler.Descriptor);
                 server.AddEventHandler(OidcServiceTokenEntryHandler.Descriptor);

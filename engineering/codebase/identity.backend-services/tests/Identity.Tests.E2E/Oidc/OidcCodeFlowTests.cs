@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Abstractions;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
+using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 
 namespace Identity.Tests.E2E.Oidc;
 
@@ -140,6 +142,97 @@ public sealed class OidcCodeFlowTests(OidcHostFixture fixture)
     }
 
     [Fact]
+    public async Task Refresh_ShouldBeRefused_WhenTheGrantHasNoStampAndTheAccountNowHasOne()
+    {
+        using var client = fixture.Server.CreateClient();
+        var email = $"nostamp-{Guid.NewGuid():N}@example.test";
+        var userId = await client.SignUpAndSignInAsync(email, Password);
+        await SetStampAsync(userId, null);
+
+        // Signed in again with no stamp, so the cookie, the code and every refresh token it seals carry none.
+        await client.SignInAsync(email, Password);
+        var tokens = await client.SignInToAppAsync();
+        var refreshed = await TokenSet.ReadAsync(await client.RefreshAsync(tokens.RefreshToken));
+
+        await SetStampAsync(userId, "stamp-given-later");
+
+        using var refused = await client.RefreshAsync(refreshed.RefreshToken);
+        refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await refused.Content.ReadAsStringAsync()).Should().Contain("invalid_grant");
+    }
+
+    [Fact]
+    public async Task Code_ShouldBeRefused_WhenTheGrantHasNoStampAndTheAccountNowHasOne()
+    {
+        using var client = fixture.Server.CreateClient();
+        var email = $"nostamp-code-{Guid.NewGuid():N}@example.test";
+        var userId = await client.SignUpAndSignInAsync(email, Password);
+        await SetStampAsync(userId, null);
+
+        // Signed in again with no stamp, so the cookie and the code it seals carry none; the code is not redeemed yet.
+        await client.SignInAsync(email, Password);
+        var (verifier, challenge) = OidcTestClient.CreatePkce();
+        using var authorized = await client.AuthorizeAsync(challenge);
+        var code = OidcTestClient.QueryOf(authorized)["code"].ToString();
+        code.Should().NotBeNullOrEmpty($"the authorization redirect carries a code ({authorized.Headers.Location})");
+
+        await SetStampAsync(userId, "stamp-given-later");
+
+        using var refused = await client.TokenAsync(new()
+        {
+            ["grant_type"] = "authorization_code",
+            ["code"] = code,
+            ["redirect_uri"] = OidcHost.RedirectUri,
+            ["code_verifier"] = verifier,
+        });
+        refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var body = await refused.Content.ReadAsStringAsync();
+        body.Should().Contain("invalid_grant");
+        body.Should().Contain("no longer valid", "the stamp rule refused it, not the ended-session check, which the session's own stamp keeps live");
+    }
+
+    [Fact]
+    public async Task UserInfo_ShouldRefuseAnAccessToken_AfterAPasswordResetEndsTheSession()
+    {
+        using var client = fixture.Server.CreateClient();
+        var email = $"userinfo-reset-{Guid.NewGuid():N}@example.test";
+        var userId = await client.SignUpAndSignInAsync(email, Password);
+        var tokens = await client.SignInToAppAsync();
+        using (var before = await UserInfoAsync(client, tokens.AccessToken))
+            before.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // An access token never carries the stamp, so the stamp rule cannot close this path: the reset ends the session and userinfo reads it.
+        await ResetPasswordAsync(userId, email);
+
+        using var refused = await UserInfoAsync(client, tokens.AccessToken);
+        refused.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        refused.Headers.WwwAuthenticate.ToString().Should().Contain("invalid_token");
+    }
+
+    [Fact]
+    public async Task UserInfo_ShouldRefuseAnAccessToken_WhoseSessionEndedWithoutRevokingItsGrant()
+    {
+        using var client = fixture.Server.CreateClient();
+        var userId = await client.SignUpAndSignInAsync($"userinfo-ended-{Guid.NewGuid():N}@example.test", Password);
+        var tokens = await client.SignInToAppAsync();
+        using (var before = await UserInfoAsync(client, tokens.AccessToken))
+            before.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Ending the session through the service also revokes the grant, and OpenIddict refuses the token before userinfo reads it.
+        // A session row ended alone leaves the token good in OpenIddict's eyes, so only userinfo's own session check refuses it.
+        await using (var scope = fixture.Server.Host.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions
+                .Where(session => session.UserId == userId)
+                .ExecuteUpdateAsync(set => set.SetProperty(session => session.RevokedAt, fixture.Server.Host.Clock.GetUtcNow()));
+        }
+
+        using var refused = await UserInfoAsync(client, tokens.AccessToken);
+        refused.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        refused.Headers.WwwAuthenticate.ToString().Should().Contain("no longer names a person", "the answer is userinfo's own, not OpenIddict's");
+    }
+
+    [Fact]
     public async Task Discovery_ShouldAdvertiseOnlyTheCodeFlowWithS256()
     {
         using var client = fixture.Server.CreateClient();
@@ -154,6 +247,36 @@ public sealed class OidcCodeFlowTests(OidcHostFixture fixture)
         discovery.GetProperty("end_session_endpoint").GetString().Should().EndWith("/connect/endsession");
         discovery.GetProperty("userinfo_endpoint").GetString().Should().EndWith("/connect/userinfo");
         (await client.GetKeysAsync()).Keys.Should().ContainSingle().Which.Kty.Should().Be("RSA");
+    }
+
+    private static async Task<HttpResponseMessage> UserInfoAsync(OidcTestClient client, string accessToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/connect/userinfo");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return await client.Http.SendAsync(request);
+    }
+
+    private async Task ResetPasswordAsync(Guid userId, string email)
+    {
+        await using var scope = fixture.Server.Host.Services.CreateAsyncScope();
+        var user = (await scope.ServiceProvider.GetRequiredService<UserAccountService>().FindByIdAsync(userId))!;
+        var resetToken = scope.ServiceProvider.GetRequiredService<UserPasswordService>().IssuePasswordResetToken(user);
+        using var anonymous = fixture.Server.CreateClient();
+        using var reset = await anonymous.Http.PostAsJsonAsync("/api/account/reset-password", new { email, resetToken, newPassword = "e2e-a-brand-new-passphrase" });
+        reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    private async Task SetStampAsync(Guid userId, string? stamp)
+    {
+        await using var scope = fixture.Server.Host.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Users
+            .Where(user => user.Id == userId)
+            .ExecuteUpdateAsync(set => set.SetProperty(user => user.SecurityStamp, stamp));
+
+        // A session holds the stamp it signed in under and ends when it differs, which would refuse the refresh before the grant is read.
+        await scope.ServiceProvider.GetRequiredService<IdentityDbContext>().Sessions
+            .Where(session => session.UserId == userId)
+            .ExecuteUpdateAsync(set => set.SetProperty(session => session.SecurityStamp, stamp));
     }
 
     private async Task<Guid> CreateOrganizationAsync(Guid userId)

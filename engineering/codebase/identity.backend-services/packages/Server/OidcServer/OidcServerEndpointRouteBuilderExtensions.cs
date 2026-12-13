@@ -127,7 +127,7 @@ public static class OidcServerEndpointRouteBuilderExtensions
         // The principal sealed in the code or refresh token: its scopes, audience, methods, authorization and stamp.
         var time = services.GetService<TimeProvider>() ?? TimeProvider.System;
         var grant = await http.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-        var user = grant.Principal is { } sealedPrincipal ? await FindPersonAsync(services, sealedPrincipal, sessionClaims: false, cancellationToken) : null;
+        var user = grant.Principal is { } sealedPrincipal ? await FindPersonAsync(services, sealedPrincipal, sessionClaims: false, cancellationToken, requiresStamp: true) : null;
         if (user is null || client is null)
             return Forbid(Errors.InvalidGrant, "The sign-in behind this grant is no longer valid.");
         var (isLive, session) = await SessionOfAsync(services, grant.Principal!, user, cancellationToken);
@@ -234,7 +234,12 @@ public static class OidcServerEndpointRouteBuilderExtensions
     /// to end it: it refuses new credential attempts only, so failed guesses by someone else never sign the person out of
     /// their apps; ending sessions takes a stamp rotation or a session revocation.
     /// </summary>
-    internal static async Task<IdentityUserEntity?> FindPersonAsync(IServiceProvider services, ClaimsPrincipal principal, bool sessionClaims, CancellationToken cancellationToken)
+    /// <param name="services">The request services.</param>
+    /// <param name="principal">The session's or the token's principal.</param>
+    /// <param name="sessionClaims">Whether the principal is a cookie session rather than a token.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="requiresStamp">Whether the principal is a code or refresh grant, which carries the stamp whenever the account has one.</param>
+    internal static async Task<IdentityUserEntity?> FindPersonAsync(IServiceProvider services, ClaimsPrincipal principal, bool sessionClaims, CancellationToken cancellationToken, bool requiresStamp = false)
     {
         var claims = services.GetRequiredService<IdentityCoreOptions>().Claims;
         var id = principal.FindFirst(sessionClaims ? claims.UserIdClaimType : Claims.Subject)?.Value;
@@ -243,7 +248,23 @@ public static class OidcServerEndpointRouteBuilderExtensions
             return null;
 
         var stamp = principal.FindFirst(claims.SecurityStampClaimType)?.Value;
-        return stamp is null || string.Equals(stamp, user.SecurityStamp, StringComparison.Ordinal) ? user : null;
+        return IsStampCurrent(stamp, user.SecurityStamp, requiresStamp) ? user : null;
+    }
+
+    /// <summary>
+    /// Whether a token's stamp still matches the account's. A codes-and-refresh-tokens grant must carry one while the account
+    /// has one (<paramref name="requiresStamp"/>); a missing stamp passes only for an account without any, and for an access
+    /// token, which never holds a stamp.
+    /// </summary>
+    /// <param name="grantStamp">The stamp claim the token carries, or null.</param>
+    /// <param name="accountStamp">The account's current stamp.</param>
+    /// <param name="requiresStamp">Whether the token is one that carries the stamp whenever the account has one.</param>
+    internal static bool IsStampCurrent(string? grantStamp, string? accountStamp, bool requiresStamp)
+    {
+        if (grantStamp is null)
+            return !requiresStamp || string.IsNullOrEmpty(accountStamp);
+
+        return string.Equals(grantStamp, accountStamp, StringComparison.Ordinal);
     }
 
     /// <summary>

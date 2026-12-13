@@ -39,6 +39,18 @@ internal sealed class OidcClaimMapper(
     IProfilePictureStore? pictures = null,
     IOptionsMonitor<ProfilePictureOptions>? pictureOptions = null)
 {
+    /// <summary>
+    /// The claim types the server issues: everything the mapper writes, and <c>act</c> from the service-token grants. Discovery
+    /// lists exactly these, so a claim added to the mapper reaches <c>claims_supported</c> through this list.
+    /// </summary>
+    internal static IReadOnlyList<string> IssuedClaimTypes { get; } =
+    [
+        Claims.Subject, SessionClaimTypeConstants.SessionId, Claims.Name, Claims.Picture, Claims.Email, Claims.EmailVerified,
+        Claims.PhoneNumber, Claims.PhoneNumberVerified, Claims.AuthenticationMethodReference, Claims.AuthenticationTime,
+        OrganizationClaimTypeConstants.Id, OrganizationClaimTypeConstants.Name, OrganizationClaimTypeConstants.Slug,
+        OrganizationClaimTypeConstants.Role, OrganizationClaimTypeConstants.Permission, ServiceClaimTypeConstants.Actor,
+    ];
+
     /// <summary>The claim types this mapper owns; a refresh replaces every one of them.</summary>
     private static readonly string[] PersonClaimTypes =
     [

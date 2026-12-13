@@ -48,9 +48,9 @@ app.MapOidcServerEndpoints();
 
 | Path | Served by | Does |
 |---|---|---|
-| `/.well-known/openid-configuration` · `/.well-known/jwks` | OpenIddict | discovery (code flow, S256, the claims below) and the signing keys |
+| `/.well-known/openid-configuration` · `/.well-known/jwks` | OpenIddict | discovery (code flow, S256, response modes `query` and `fragment`, the claims below) and the signing keys |
 | `/connect/authorize` | pass-through | reads the cookie session; none, `prompt=login` or an exceeded `max_age` redirects to `SignInPath?returnUrl=…`, where the return URL trades `prompt` and `max_age` for `fresh_sign_in`, the request's instant sealed with Data Protection: back from the sign-in page, the request passes only for a session signed in after it (a missing or forged marker asks again). `prompt=none` answers `login_required`; ties the grant to the session's `sid` |
-| `/connect/token` | pass-through | code and refresh grants re-check the person (exists, same stamp) and the session behind the grant, and write fresh claims; a lockout does not end a grant. Client credentials and token exchange issue a service token (below) |
+| `/connect/token` | pass-through | code and refresh grants re-check the person (exists, same stamp; a grant with no stamp is refused once the account has one) and the session behind the grant, and write fresh claims; a lockout does not end a grant. Client credentials and token exchange issue a service token (below) |
 | `/connect/introspect` | OpenIddict, with `OidcLiveTokenCheckHandler` | RFC 7662 for a client with `CanIntrospect`, for an access token only: `active: false` for a refresh token, for an access token that names neither the asking client (as presenter) nor an audience it answers for (its `Audience` or a URI in its `Resources`), once the person is gone, their session ended, or their membership or role in the token's organization differs. A service that introspects names the resource it answers for in its client's `Resources` |
 | `/connect/userinfo` | pass-through | the current profile and organization claims for the access token, while its session lives |
 | `/connect/endsession` | pass-through | with a valid `id_token_hint`, ends the cookie and its session (when they are the hint's person) and revokes the grants under the hint's `sid` only, so the same person's other devices keep their sessions; a hint without `sid` (issued before sessions) revokes no grants; a `POST` from this origin (`Sec-Fetch-Site: same-origin`, or a matching `Origin`) ends the cookie and its session without a hint; anything else, such as a bare `GET` another site sends, ends nothing; every case returns to the validated `post_logout_redirect_uri` |
@@ -64,17 +64,26 @@ app.MapOidcServerEndpoints();
 | `sub` | ✓ | ✓ | the user id |
 | `sid` | ✓ | ✓ | the sign-in session the grant came from (`SessionClaimTypeConstants.SessionId`); set at authorization, kept by refreshes |
 | `name` | with `profile` | with `profile` | the user name |
+| `picture` | with `profile` | with `profile` | a versioned link to the person's kept picture; none without one |
 | `email`, `email_verified` | with `email` | with `email` | the account |
 | `amr` | ✓ | ✓ | how the session signed in (`pwd`, `hwk`, `otp`, `mfa`; `AuthenticationMethodConstants`), an array |
 | `auth_time` | ✓ | — | when the session signed in: the session row's start, which a sliding reissue of the cookie never moves (the cookie's issue time on a host without sessions) |
 | `org_id` | ✓ | ✓ | the active organization |
+| `org_name`, `org_slug` | ✓ | ✓ | the active organization's name and slug |
 | `org_role` | ✓ | ✓ | `{org}:{role}` in the active organization |
 | `org_permission` | ✓ | ✓ | `{org}:{permission}` per permission of that role, kept to the client's namespace, an array |
 
+- Discovery's `claims_supported` is `OidcClaimMapper.IssuedClaimTypes`: every claim the mapper writes, plus `act` from the
+  service tokens; a claim added to the mapper reaches discovery through that one list.
+- Response modes are `query` and `fragment`: `form_post` is removed, so discovery does not list it and an authorize request
+  with `response_mode=form_post` fails `invalid_request`. The default content policy's `form-action 'self'` blocks the
+  auto-posted form, and the BFF asks for query mode.
 - Active organization: the one the grant already carries while the person still belongs to it, else the earliest
   membership (ties by organization id); a person without memberships gets no organization claims.
 - The security stamp rides inside codes and refresh tokens only; a rotated stamp makes the next refresh fail
-  `invalid_grant`.
+  `invalid_grant`, and so does a code or refresh token with no stamp once the account has one (`IsStampCurrent`; an
+  account with no stamp keeps the pass). Userinfo and token exchange read access tokens, which never hold a stamp, so
+  they require none.
 - Userinfo answers neither `amr`, `auth_time` nor `sid`.
 
 ## Sessions

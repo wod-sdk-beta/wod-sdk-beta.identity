@@ -22,6 +22,9 @@ public static partial class HostConfiguration
             options.ServiceName = "identity";
             options.EnableOtlpExporters = false;
             options.EnableHttpsRedirection = !builder.Environment.IsDevelopment();
+
+            // A hosted page may show a cross-origin HTTPS background (HostedPageLookRules), which require-corp would block.
+            options.EnableCrossOriginEmbedderPolicy = false;
             options.SpaHosting = _ => { };
             options.TrustProxiesFrom(builder.Configuration.GetSection("Deployment"));
         });
