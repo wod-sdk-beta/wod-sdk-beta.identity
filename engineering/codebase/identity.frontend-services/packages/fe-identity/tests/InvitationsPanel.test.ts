@@ -108,6 +108,24 @@ describe('invitations panel', () => {
     expect(wrapper.find('code').exists()).toBe(false);
   });
 
+  it('shows the phone’s message when a half-typed phone is left, before any submit', async () => {
+    const { wrapper, received } = await mountPanel({});
+    const phone = wrapper.get('input[type="tel"]');
+    const errorId = () =>
+      phone
+        .attributes('aria-describedby')
+        ?.split(' ')
+        .find((id) => id.endsWith('-error'));
+
+    await phone.setValue('9012');
+    expect(errorId()).toBeUndefined();
+    await phone.trigger('focusout');
+    await flushPromises();
+
+    expect(wrapper.get(`[id="${errorId()}"]`).text()).not.toBe('');
+    expect(invitationCalls(received)).toHaveLength(1);
+  });
+
   it('invites an owner like any other role', async () => {
     const made = invitation('i3', 'owner');
     const { wrapper, received } = await mountPanel({

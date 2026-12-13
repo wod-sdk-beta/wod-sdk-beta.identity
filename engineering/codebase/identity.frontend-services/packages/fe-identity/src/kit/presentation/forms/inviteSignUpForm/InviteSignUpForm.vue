@@ -14,7 +14,7 @@ import {
   RadioGroup,
   TextInput,
 } from '@wod-sdk-beta/fe/presentation/forms';
-import { computed, onScopeDispose, shallowRef, watch } from 'vue';
+import { computed, onScopeDispose, shallowRef, useTemplateRef, watch, type ShallowRef } from 'vue';
 import {
   IdentityErrorCodeConstants,
   InviteSignUpStatus,
@@ -33,6 +33,7 @@ import { codeRule, inspectPicture, passwordRuleMessages } from '../../../account
 import { FailureAlert } from '../../feedback/failureAlert';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
 import { startSignInWait } from '../SignInWait';
+import { useStepFocus } from '../UseStepFocus';
 import { inviteSignUpMessages } from './InviteSignUpMessages';
 import { inviteSignUpFieldOf, inviteSignUpSchema } from './InviteSignUpSchema';
 import { InviteSignUpStep } from './InviteSignUpStep';
@@ -110,6 +111,18 @@ const client = useAccountClient(props);
 const t = useAccountText();
 const messages = inviteSignUpMessages(t, () => props.profile.pictureRules);
 const step = shallowRef<InviteSignUpStep>(InviteSignUpStep.Profile);
+/** Each step's heading, which takes the focus when the step opens; the finished step has none, its alert speaks. */
+const headings: Partial<Record<InviteSignUpStep, Readonly<ShallowRef<HTMLElement | null>>>> = {
+  [InviteSignUpStep.Profile]: useTemplateRef<HTMLElement>('profileHeading'),
+  [InviteSignUpStep.Telegram]: useTemplateRef<HTMLElement>('telegramHeading'),
+  [InviteSignUpStep.Code]: useTemplateRef<HTMLElement>('codeHeading'),
+  [InviteSignUpStep.SecondFactor]: useTemplateRef<HTMLElement>('secondFactorHeading'),
+  [InviteSignUpStep.Ended]: useTemplateRef<HTMLElement>('endedHeading'),
+};
+useStepFocus(
+  () => step.value,
+  (current) => headings[current]?.value,
+);
 /** The running or last attempt: the bot's link and the attempt's end. */
 const attempt = shallowRef<InviteSignUpStartedDto | null>(null);
 /** Why the last attempt ended, by its code. */
@@ -377,6 +390,7 @@ onScopeDispose(() => {
 
 <template>
   <form v-if="step === InviteSignUpStep.Profile" class="flex flex-col gap-4" novalidate @submit="form.handleSubmit">
+    <h2 ref="profileHeading" tabindex="-1" class="sr-only">{{ t('InviteSignUpForm.profileTitle', 'Sign up') }}</h2>
     <Field
       v-if="isPictureAsked"
       v-slot="{ field }"
@@ -480,6 +494,7 @@ onScopeDispose(() => {
     novalidate
     @submit="codeForm.handleSubmit"
   >
+    <h2 ref="codeHeading" tabindex="-1" class="sr-only">{{ t('InviteSignUpForm.codeTitle', 'Enter the code') }}</h2>
     <p class="text-sm text-muted-foreground">
       {{
         t('InviteSignUpForm.codeIntro', 'We sent a code to {contact} in Telegram. Ask them for it and enter it here.', {
@@ -513,6 +528,9 @@ onScopeDispose(() => {
   </form>
 
   <div v-else-if="step === InviteSignUpStep.Telegram && attempt" class="flex flex-col gap-4">
+    <h2 ref="telegramHeading" tabindex="-1" class="sr-only">
+      {{ t('InviteSignUpForm.telegramTitle', 'Verify your phone in Telegram') }}
+    </h2>
     <p class="text-sm text-muted-foreground">
       {{
         t(
@@ -536,14 +554,17 @@ onScopeDispose(() => {
     </Button>
   </div>
 
-  <SecondFactorForm
-    v-else-if="step === InviteSignUpStep.SecondFactor && pending"
-    :challenge="pending.challenge"
-    :complete="completeSecondFactor"
-    @restart="restartSecondFactor"
-  />
+  <div v-else-if="step === InviteSignUpStep.SecondFactor && pending" class="flex flex-col gap-4">
+    <h2 ref="secondFactorHeading" tabindex="-1" class="sr-only">
+      {{ t('InviteSignUpForm.secondFactorTitle', 'Two-factor sign-in') }}
+    </h2>
+    <SecondFactorForm :challenge="pending.challenge" :complete="completeSecondFactor" @restart="restartSecondFactor" />
+  </div>
 
   <div v-else-if="step === InviteSignUpStep.Ended" class="flex flex-col gap-4">
+    <h2 ref="endedHeading" tabindex="-1" class="sr-only">
+      {{ t('InviteSignUpForm.endedTitle', 'The sign-up stopped') }}
+    </h2>
     <AlertSimple :severity="outcome === InviteSignUpStatus.Expired ? 'warning' : 'danger'">
       {{ messages.outcome(outcome) }}
     </AlertSimple>

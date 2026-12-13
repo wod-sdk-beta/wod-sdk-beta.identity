@@ -601,6 +601,19 @@ describe('invitation sign-up verified by a trusted contact', () => {
     expect(wrapper.emitted('signedUp')).toBeUndefined();
   });
 
+  it('the invite second-factor step offers only the sign-in way out', async () => {
+    const { wrapper } = mountWithContact({ 'POST /invitations/sign-up/verify': secondFactorChallenge });
+
+    await reachSecondFactor(wrapper);
+
+    const labels = wrapper.findAll('button').map((found) => found.text());
+    expect(labels).toContain('Start again');
+    expect(labels).not.toContain('Start over');
+    await button(wrapper, 'Start again').trigger('click');
+    expect(wrapper.emitted('signInRequired')).toEqual([[]]);
+    expect(wrapper.emitted('signedUp')).toBeUndefined();
+  });
+
   // No button of the second-factor step starts over (its own one signs in), so only the form's `startOver` reaches it.
   it('starting over after the second factor opened clears the challenge', async () => {
     const { wrapper } = mountWithContact({ 'POST /invitations/sign-up/verify': secondFactorChallenge });

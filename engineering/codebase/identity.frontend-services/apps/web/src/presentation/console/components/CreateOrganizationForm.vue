@@ -43,6 +43,7 @@ const fieldOfCode: Readonly<Record<string, string>> = {
 
 const form = useAppForm({
   defaultValues: { name: '', slug: '', id: '' },
+  validateOn: 'blur',
   schema: object({
     name: string().pattern(/\S/, 'Enter the organization’s name.').max(120, 'Use at most 120 characters.'),
     slug: string()

@@ -4,7 +4,7 @@ import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { CheckboxField, Field, PasswordInput, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
-import { shallowRef } from 'vue';
+import { computed, shallowRef, useTemplateRef } from 'vue';
 import {
   IdentityErrorCodeConstants,
   type PasswordChangeRequiredDto,
@@ -15,6 +15,7 @@ import { readIdentityCode, readTwoFactorChallenge } from '../../../account/Accou
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { FailureAlert } from '../../feedback/failureAlert';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
+import { useStepFocus } from '../UseStepFocus';
 
 /**
  * Signs a person in with an identifier and password, by cookie session — on the hosted page or embedded in a product.
@@ -65,6 +66,17 @@ const isResent = shallowRef(false);
 const isResending = shallowRef(false);
 /** The sign-in a second factor completes: the challenge's ticket and the stay-signed-in choice, never the password. */
 const pending = shallowRef<{ challenge: TwoFactorChallengeDto; isPersistent: boolean } | null>(null);
+
+/** Where the sign-in stands, for the focus: the first factor's form, or the second factor's step. */
+const step = computed(() => (pending.value ? 'secondFactor' : 'signIn'));
+const headings = {
+  signIn: useTemplateRef<HTMLElement>('signInHeading'),
+  secondFactor: useTemplateRef<HTMLElement>('secondFactorHeading'),
+};
+useStepFocus(
+  () => step.value,
+  (current) => headings[current].value,
+);
 
 function signedIn(answer: PasswordChangeRequiredDto | null) {
   if (answer) emit('passwordChangeRequired', answer);
@@ -128,13 +140,14 @@ async function resendConfirmation() {
 </script>
 
 <template>
-  <SecondFactorForm
-    v-if="pending"
-    :challenge="pending.challenge"
-    :complete="completeSecondFactor"
-    @restart="pending = null"
-  />
+  <div v-if="pending" class="flex flex-col gap-4">
+    <h2 ref="secondFactorHeading" tabindex="-1" class="sr-only">
+      {{ t('PasswordSignIn.secondFactorTitle', 'Two-factor sign-in') }}
+    </h2>
+    <SecondFactorForm :challenge="pending.challenge" :complete="completeSecondFactor" @restart="pending = null" />
+  </div>
   <form v-else class="flex flex-col gap-4" novalidate @submit="form.handleSubmit">
+    <h2 ref="signInHeading" tabindex="-1" class="sr-only">{{ t('PasswordSignIn.title', 'Sign in') }}</h2>
     <Field
       v-slot="{ field }"
       :field="form.field('identifier')"

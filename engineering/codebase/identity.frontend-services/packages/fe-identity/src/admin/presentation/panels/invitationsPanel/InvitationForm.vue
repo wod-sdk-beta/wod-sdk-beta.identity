@@ -80,6 +80,7 @@ const isContactPicked = computed(() => trustedContact.value !== noContact);
 
 const form = useAccountForm({
   defaultValues: { role: OrganizationRoleConstants.viewer as string, phoneNumber: '' },
+  validateOn: 'blur',
   schema: object({
     role: oneOf(organizationRoles),
     phoneNumber: phoneRule({ countries: props.countries, isOptional: true }),

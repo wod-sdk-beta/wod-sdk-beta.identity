@@ -13,7 +13,7 @@ import {
   RadioGroup,
   TextInput,
 } from '@wod-sdk-beta/fe/presentation/forms';
-import { computed, onBeforeUnmount, shallowRef } from 'vue';
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef, type ShallowRef } from 'vue';
 import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import type {
   DeviceConfirmationDto,
@@ -28,6 +28,7 @@ import { readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { codeRule, passwordRuleMessages } from '../../../account/validation';
 import { FailureAlert } from '../../feedback/failureAlert';
+import { useStepFocus } from '../UseStepFocus';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
 import { startSignInWait } from '../SignInWait';
 import { PhoneSignInStep } from './PhoneSignInStep';
@@ -95,6 +96,19 @@ const emit = defineEmits<{
 const client = useAccountClient(props);
 const t = useAccountText();
 const step = shallowRef<PhoneSignInStep>(PhoneSignInStep.Phone);
+const headings: Record<PhoneSignInStep, Readonly<ShallowRef<HTMLElement | null>>> = {
+  [PhoneSignInStep.Phone]: useTemplateRef<HTMLElement>('phoneHeading'),
+  [PhoneSignInStep.Target]: useTemplateRef<HTMLElement>('targetHeading'),
+  [PhoneSignInStep.Telegram]: useTemplateRef<HTMLElement>('telegramHeading'),
+  [PhoneSignInStep.Code]: useTemplateRef<HTMLElement>('codeHeading'),
+  [PhoneSignInStep.SecondFactor]: useTemplateRef<HTMLElement>('secondFactorHeading'),
+  [PhoneSignInStep.Account]: useTemplateRef<HTMLElement>('accountHeading'),
+  [PhoneSignInStep.DeviceConfirmation]: useTemplateRef<HTMLElement>('deviceHeading'),
+};
+useStepFocus(
+  () => step.value,
+  (current) => headings[current].value,
+);
 /** The phone the current code was sent to. */
 const phone = shallowRef('');
 const telegramLinkUrl = shallowRef<string | null>(null);
@@ -382,6 +396,9 @@ function useAnotherPhone() {
 
 <template>
   <form v-if="step === PhoneSignInStep.Phone" class="flex flex-col gap-4" novalidate @submit="phoneForm.handleSubmit">
+    <h2 ref="phoneHeading" tabindex="-1" class="sr-only">
+      {{ t('PhoneCodeSignIn.phoneTitle', 'Sign in with your phone') }}
+    </h2>
     <Field
       v-slot="{ field }"
       :field="phoneForm.field('phone')"
@@ -409,6 +426,9 @@ function useAnotherPhone() {
     novalidate
     @submit.prevent="sendToDestination"
   >
+    <h2 ref="targetHeading" tabindex="-1" class="sr-only">
+      {{ t('PhoneCodeSignIn.targetTitle', 'Choose where to send the code') }}
+    </h2>
     <RadioGroup
       name="destination"
       :model-value="destination"
@@ -434,6 +454,9 @@ function useAnotherPhone() {
   </form>
 
   <div v-else-if="step === PhoneSignInStep.Telegram" class="flex flex-col gap-4">
+    <h2 ref="telegramHeading" tabindex="-1" class="sr-only">
+      {{ t('PhoneCodeSignIn.telegramTitle', 'Open the Telegram bot') }}
+    </h2>
     <p class="text-sm text-muted-foreground">
       {{
         t(
@@ -461,14 +484,17 @@ function useAnotherPhone() {
     </Button>
   </div>
 
-  <SecondFactorForm
-    v-else-if="step === PhoneSignInStep.SecondFactor && pending"
-    :challenge="pending.challenge"
-    :complete="completeSecondFactor"
-    @restart="useAnotherPhone"
-  />
+  <div v-else-if="step === PhoneSignInStep.SecondFactor && pending" class="flex flex-col gap-4">
+    <h2 ref="secondFactorHeading" tabindex="-1" class="sr-only">
+      {{ t('PhoneCodeSignIn.secondFactorTitle', 'Two-factor sign-in') }}
+    </h2>
+    <SecondFactorForm :challenge="pending.challenge" :complete="completeSecondFactor" @restart="useAnotherPhone" />
+  </div>
 
   <div v-else-if="step === PhoneSignInStep.Account && choice" class="flex flex-col gap-4">
+    <h2 ref="accountHeading" tabindex="-1" class="sr-only">
+      {{ t('PhoneCodeSignIn.accountTitle', 'Choose an account') }}
+    </h2>
     <p class="text-sm text-muted-foreground">
       {{ t('PhoneCodeSignIn.chooseAccount', 'Choose the account to sign in to.') }}
     </p>
@@ -506,6 +532,9 @@ function useAnotherPhone() {
   </div>
 
   <div v-else-if="step === PhoneSignInStep.DeviceConfirmation && waiting" class="flex flex-col gap-4">
+    <h2 ref="deviceHeading" tabindex="-1" class="sr-only">
+      {{ t('PhoneCodeSignIn.deviceTitle', 'Confirm this device') }}
+    </h2>
     <p v-if="!waitFailure" class="text-sm text-muted-foreground" role="status">
       {{
         t(
@@ -525,6 +554,7 @@ function useAnotherPhone() {
   </div>
 
   <form v-else class="flex flex-col gap-4" novalidate @submit="codeForm.handleSubmit">
+    <h2 ref="codeHeading" tabindex="-1" class="sr-only">{{ t('PhoneCodeSignIn.codeTitle', 'Enter the code') }}</h2>
     <p class="text-sm text-muted-foreground">
       <template v-if="telegramLinkUrl">
         {{ t('PhoneCodeSignIn.codeFromTelegram', 'Enter the code the bot sent you in Telegram.') }}
