@@ -1,4 +1,5 @@
 using System.Globalization;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
 using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
 using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 using WoD.Sdk.Beta.Be.Identity.Core.TrustedContacts;
@@ -22,6 +23,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 ///   - a locked-out person's code is refused before it is checked, so it stays unspent for after the lockout
 ///   - wrong codes share the number's failure budget (<c>Identity:Otp:MaxSubjectFailures</c>) across every code sent
 /// </remarks>
+/// <param name="context">The identity context; a code sent inside its open unit waits for the commit.</param>
 /// <param name="users">Finds the person holding a confirmed number.</param>
 /// <param name="accounts">Creates a person on the first sign-in.</param>
 /// <param name="otp">Creates and spends the codes.</param>
@@ -33,6 +35,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.PhoneSignIn;
 /// <param name="lockout">The lockout slice; null skips the check before the code is spent.</param>
 /// <param name="trustedContacts">The trusted contacts slice; null leaves a code only to the number's own chat.</param>
 public sealed class UserPhoneSignInService(
+    IdentityDbContext context,
     IUserRepository users,
     UserAccountService accounts,
     IOtpService otp,
@@ -108,21 +111,37 @@ public sealed class UserPhoneSignInService(
         var channel = channels.Create(OtpChannelNameConstants.Telegram)
             ?? throw new InvalidOperationException("Phone sign-in needs the telegram OTP channel; call .AddTelegramLinks().");
         var message = formatter.Format(MessagePurpose, OtpChannelNameConstants.Telegram, created.Code!, otpOptions.CodeLifetime, culture);
-        var delivered = await channel.SendAsync(
-            new OtpDeliveryEnvelopeModel
-            {
-                DeliveryAddress = chatId.ToString(CultureInfo.InvariantCulture),
-                Code = created.Code!,
-                Scope = CodeScope,
-                Text = message.Text,
-                Subject = message.Subject,
-                Lifetime = otpOptions.CodeLifetime,
-                Culture = culture.Name,
-                Metadata = isKeyboardRemoved
-                    ? new Dictionary<string, string>(StringComparer.Ordinal) { [TelegramOtpMetadataConstants.RemoveKeyboard] = "true" }
-                    : null,
-            },
-            cancellationToken);
+        var envelope = new OtpDeliveryEnvelopeModel
+        {
+            DeliveryAddress = chatId.ToString(CultureInfo.InvariantCulture),
+            Code = created.Code!,
+            Scope = CodeScope,
+            Text = message.Text,
+            Subject = message.Subject,
+            Lifetime = otpOptions.CodeLifetime,
+            Culture = culture.Name,
+            Metadata = isKeyboardRemoved
+                ? new Dictionary<string, string>(StringComparer.Ordinal) { [TelegramOtpMetadataConstants.RemoveKeyboard] = "true" }
+                : null,
+        };
+
+        // Inside a data unit the code is not committed yet: it goes out after the commit, and never when the unit rolls back. A
+        // chat that refuses it then has the code discarded by its own small write, and the answer was CodeSent already.
+        if (context.Database.CurrentTransaction is not null)
+        {
+            var heldCodeId = created.CodeId;
+            await context.OnCommittedAsync(
+                async token =>
+                {
+                    var sent = await channel.SendAsync(envelope, token);
+                    if (!sent.IsSuccess && heldCodeId is { } id)
+                        await otp.DiscardAsync(id, token);
+                },
+                dedupKey: "phone-sign-in-code:" + heldCodeId);
+            return PhoneSignInResult.Of(PhoneSignInStatus.CodeSent, phoneNumber);
+        }
+
+        var delivered = await channel.SendAsync(envelope, cancellationToken);
 
         if (delivered.IsSuccess)
             return PhoneSignInResult.Of(PhoneSignInStatus.CodeSent, phoneNumber);

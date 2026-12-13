@@ -158,4 +158,21 @@ a repository the host registered first wins.
 ## See also
 
 - Architecture + build order: [`engineering/research/identity/identity-architecture.md`](../../../../../research/identity/identity-architecture.md)
+- Identity's units are the be sdk's `InTransactionAsync` (`Data/EntityFrameworkCore/Transactions/transactions.md`), never a
+  hand-begun transaction: invitation redemption (`InvitationService.RedeemWithAsync`), organization deletion, account
+  erasure and a code's replace-the-pending write each run as one unit, which joins the caller's transaction as a savepoint
+  or begins its own. A unit that owns its transaction refuses a context with unsaved changes (save first). A send inside a
+  unit waits for its commit through `OnCommittedAsync` (it runs at once when no unit is open): the bot's replies
+  (`TelegramBotReplier`), the phone sign-in code (`UserPhoneSignInService.SendCodeAsync`, which then answers `CodeSent` and
+  discards the code after the commit when the chat refuses it) and the principal cache's local eviction
+  (`PrincipalCacheInvalidator`). A rolled-back step therefore never sends a code or a reply. A transaction a host begins by
+  hand cannot be observed, so those sends throw inside it; open it with `InTransactionAsync` or `IDataSession`.
+- `EfUserRepository` saves a user (`CreateAsync`, `UpdateAsync`) one way idle and another inside a unit. Idle it saves and, on
+  the user-name or confirmed-phone index refusing it, clears the tracker and throws `DuplicateUserNameException` or
+  `DuplicatePhoneException`. Inside a unit it never clears the tracker (that would detach the rows the outer unit tracks) and
+  never relies on the host's EF savepoints: it saves through the be sdk's `TrySaveChangesUniqueAsync(user, constraintName: null)`,
+  which takes its own savepoint, detaches only the refused user, and on a refusal finds the holder (user name first, then
+  confirmed phone) to pick the exception. A host that sets `AutoSavepointsEnabled = false` therefore still reads its winner.
+- A Telegram reply slower than the be sdk's 5 s hook budget is cancelled, dropped and logged (event 3306), inside a unit or
+  outside it: the reply's send never receives the caller's token and its time is bounded; the budget is not configurable.
 - Data layer this persists through: the be sdk `Data/` (`AppDbContextBase`, `AddEntityFrameworkCore`, audit interceptor) and its migrator (`Data/Migrations/Bespoke/bespoke.md` § Migration sets).

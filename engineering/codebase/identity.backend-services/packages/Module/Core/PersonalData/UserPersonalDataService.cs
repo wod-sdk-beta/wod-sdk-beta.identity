@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
 using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.Signals;
@@ -89,20 +90,20 @@ public sealed class UserPersonalDataService(
             await sessions.RevokeAllAsync(user, keep: null, SessionRevokeReasonConstants.AccountDeleted, cancellationToken);
 
         var organizations = await context.Set<IdentityMembershipEntity>().AsNoTracking().Where(row => row.UserId == user.Id).Select(row => row.OrganizationId).ToListAsync(cancellationToken);
-        await using var transaction = context.Database.CurrentTransaction is null && context.Database.IsRelational()
-            ? await context.Database.BeginTransactionAsync(cancellationToken)
-            : null;
-        await DeleteRowsAsync<IdentityUserRoleEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityUserClaimEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityExternalAccountEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityUserTokenEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityRefreshTokenEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentitySessionEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityPasskeyEntity>(row => row.UserId == user.Id, cancellationToken);
-        await DeleteRowsAsync<IdentityMembershipEntity>(row => row.UserId == user.Id, cancellationToken);
-        await ScrubAsync(user.Id, cancellationToken);
-        if (transaction is not null)
-            await transaction.CommitAsync(cancellationToken);
+        await context.InTransactionAsync(
+            async token =>
+            {
+                await DeleteRowsAsync<IdentityUserRoleEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentityUserClaimEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentityExternalAccountEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentityUserTokenEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentityRefreshTokenEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentitySessionEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentityPasskeyEntity>(row => row.UserId == user.Id, token);
+                await DeleteRowsAsync<IdentityMembershipEntity>(row => row.UserId == user.Id, token);
+                await ScrubAsync(user.Id, token);
+            },
+            cancellationToken);
 
         // A tracked copy would still carry the erased values; the next read goes to the scrubbed row.
         if (context.ChangeTracker.Entries<IdentityUserEntity>().FirstOrDefault(entry => entry.Entity.Id == user.Id) is { } tracked)

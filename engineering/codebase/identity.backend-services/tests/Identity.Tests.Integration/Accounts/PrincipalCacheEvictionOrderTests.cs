@@ -3,6 +3,7 @@ using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using WoD.Sdk.Beta.Be.Caching.Core;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 using WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
@@ -57,6 +58,51 @@ public sealed class PrincipalCacheEvictionOrderTests
         after.Should().NotBe(before, $"{writer} changed what the tables hold");
         cache.Observed.Should().NotBeEmpty($"{writer} evicts");
         cache.Observed.Should().OnlyContain(seen => seen == after, $"{writer} evicts after its change is committed, never before");
+    }
+
+    [Fact]
+    public async Task Writer_ShouldEvictOnlyWhenItsUnitCommits_AndNothingWhenItRollsBack()
+    {
+        string? connection = null;
+        var cache = new CommitObservingCache(() => connection!);
+        await using var host = AccountsHost.Create(slices => slices.AddRoles(), services: services => services.AddSingleton<ICacheRepository>(cache));
+        connection = host.ConnectionString;
+        var subject = await host.CreateUserAsync("subject");
+        await using (var scope = host.Scope())
+            (await scope.ServiceProvider.GetRequiredService<RoleService>().CreateAsync(new IdentityRoleEntity { Name = "editor" })).IsSuccess.Should().BeTrue();
+        cache.Observed.Clear();
+
+        // A unit that rolls back evicts nothing: the write never happened.
+        await using (var scope = host.Scope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+            var roles = scope.ServiceProvider.GetRequiredService<UserRoleService>();
+            var failing = () => context.InTransactionAsync(async token =>
+            {
+                (await roles.AddToRoleAsync(subject, "editor", token)).IsSuccess.Should().BeTrue();
+                throw new InvalidOperationException("the step after the write failed");
+            });
+            await failing.Should().ThrowAsync<InvalidOperationException>();
+        }
+
+        cache.Observed.Should().BeEmpty("a rolled-back write evicts nothing");
+
+        // A unit that commits evicts after the commit, never inside it.
+        var evictedInside = -1;
+        await using (var scope = host.Scope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+            var roles = scope.ServiceProvider.GetRequiredService<UserRoleService>();
+            await context.InTransactionAsync(async token =>
+            {
+                (await roles.AddToRoleAsync(subject, "editor", token)).IsSuccess.Should().BeTrue();
+                evictedInside = cache.Observed.Count;
+            });
+        }
+
+        var after = await cache.SnapshotAsync();
+        evictedInside.Should().Be(0, "the eviction waits for the unit's commit");
+        cache.Observed.Should().NotBeEmpty().And.OnlyContain(seen => seen == after, "the eviction saw the committed rows");
     }
 
     /// <summary>A cache that stores nothing and, at each eviction by tag, notes what the tables hold as another connection sees them.</summary>

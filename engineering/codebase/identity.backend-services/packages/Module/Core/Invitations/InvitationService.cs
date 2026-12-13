@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
 using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
@@ -203,8 +204,8 @@ public sealed class InvitationService(
 
     /// <summary>
     /// Run a sign-up <paramref name="step"/> and redeem <paramref name="invitation"/> for the person it signs up, in one
-    /// transaction: a refused redemption undoes the step's writes too. A step that signs nobody up keeps its writes (a
-    /// failed code attempt stays counted) and redeems nothing.
+    /// transaction: a refused redemption undoes the step's writes too, whether it ran its own transaction or joined the
+    /// caller's as a savepoint. A step that signs nobody up keeps its writes (a failed code attempt stays counted) and redeems nothing.
     /// </summary>
     /// <typeparam name="T">The step's outcome.</typeparam>
     /// <param name="invitation">The invitation.</param>
@@ -252,29 +253,20 @@ public sealed class InvitationService(
         ArgumentNullException.ThrowIfNull(invitation);
         ArgumentNullException.ThrowIfNull(step);
         ArgumentNullException.ThrowIfNull(personOf);
-        await using var transaction = context.Database.CurrentTransaction is null && context.Database.IsRelational()
-            ? await context.Database.BeginTransactionAsync(cancellationToken)
-            : null;
-        var outcome = await step(cancellationToken);
-        if (personOf(outcome) is not { } person)
-        {
-            if (transaction is not null)
-                await transaction.CommitAsync(cancellationToken);
-            return (outcome, null);
-        }
 
-        var redemption = await RedeemCoreAsync(invitation, person, isIdentifierChecked, cancellationToken);
-        if (transaction is not null)
-        {
-            if (redemption.IsSuccess)
-                await transaction.CommitAsync(cancellationToken);
-            else
-                await transaction.RollbackAsync(cancellationToken);
-        }
+        // One library data unit: its own transaction, or a savepoint of the caller's. A refused redemption rolls the step back to it
+        // and still answers, and a step that signed nobody up keeps its writes (a failed code attempt stays counted).
+        return await context.InTransactionAsync<(T Step, IdentityResult? Redemption)>(
+            async token =>
+            {
+                var outcome = await step(token);
+                if (personOf(outcome) is not { } person)
+                    return (outcome, null);
 
-        if (!redemption.IsSuccess)
-            context.ChangeTracker.Clear();
-        return (outcome, redemption);
+                return (outcome, await RedeemCoreAsync(invitation, person, isIdentifierChecked, token));
+            },
+            keep: result => result.Redemption is null || result.Redemption.IsSuccess,
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>The refusal of an invitation that does not stand at <paramref name="status"/>.</summary>

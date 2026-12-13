@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Uniqueness.Extensions;
 using WoD.Sdk.Beta.Be.Identity.Core.Phones;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core;
@@ -17,8 +18,20 @@ public sealed class EfUserRepository : IUserRepository
         _context = context;
     }
 
-    private async Task SaveUniqueAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Saves <paramref name="user"/> and turns a refusal by the user-name or the confirmed-phone index into its exception. Idle, the
+    /// whole tracker is cleared on a refusal; inside a unit it never is, because that would detach the rows the outer unit tracks
+    /// (and a refusal outside a savepoint would abort the transaction), so the save runs under the be sdk's savepoint and only
+    /// <paramref name="user"/> is detached.
+    /// </summary>
+    private async Task SaveUniqueAsync(IdentityUserEntity user, CancellationToken cancellationToken)
     {
+        if (_context.Database.CurrentTransaction is not null)
+        {
+            await SaveUniqueInUnitAsync(user, cancellationToken);
+            return;
+        }
+
         try
         {
             await _context.SaveChangesAsync(cancellationToken);
@@ -35,6 +48,35 @@ public sealed class EfUserRepository : IUserRepository
         }
     }
 
+    private async Task SaveUniqueInUnitAsync(IdentityUserEntity user, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // An inserted user the index refused comes back as false, detached; the savepoint keeps the transaction usable either way.
+            if (await _context.TrySaveChangesUniqueAsync(user, constraintName: null, cancellationToken))
+                return;
+        }
+        catch (DbUpdateException exception) when (DuplicatePhoneException.IsViolation(exception))
+        {
+            // An updated user is rethrown by the helper after the savepoint rolled back: let it go, as an inserted one does.
+            _context.Entry(user).State = EntityState.Detached;
+            throw new DuplicatePhoneException();
+        }
+        catch (DbUpdateException exception) when (DuplicateUserNameException.IsViolation(exception))
+        {
+            _context.Entry(user).State = EntityState.Detached;
+            throw new DuplicateUserNameException();
+        }
+
+        // The helper does not say which index refused: the holder of the value does.
+        if (user.NormalizedUserName is { } userName && await FindByNormalizedUserNameAsync(userName, cancellationToken) is not null)
+            throw new DuplicateUserNameException();
+        if (user.PhoneNumber is { } phoneNumber && await FindByConfirmedPhoneNumberAsync(phoneNumber, cancellationToken) is not null)
+            throw new DuplicatePhoneException();
+
+        throw new InvalidOperationException("A unique index refused the user, yet no live account holds its user name or its confirmed phone number.");
+    }
+
     private DbSet<IdentityUserEntity> Users => _context.Set<IdentityUserEntity>();
 
     /// <inheritdoc />
@@ -42,7 +84,7 @@ public sealed class EfUserRepository : IUserRepository
     {
         ArgumentNullException.ThrowIfNull(user);
         Users.Add(user);
-        await SaveUniqueAsync(cancellationToken);
+        await SaveUniqueAsync(user, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -71,7 +113,7 @@ public sealed class EfUserRepository : IUserRepository
 
         // Attach first: a detached user's loaded stamp becomes the original value the concurrency check compares.
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
-        await SaveUniqueAsync(cancellationToken);
+        await SaveUniqueAsync(user, cancellationToken);
     }
 
     /// <inheritdoc />

@@ -58,8 +58,20 @@ internal sealed partial class FakeTelegramBotClient : ITelegramBotClient
     public string LastCode(long chatId)
         => To(chatId).Select(m => CodePattern().Match(m.Text)).Last(match => match.Success).Value;
 
+    /// <summary>Held by every message before it is kept, as a slow Telegram would hold it; null sends at once.</summary>
+    public Func<CancellationToken, Task>? Stall { get; set; }
+
     /// <inheritdoc />
     public Task<TResponse> SendRequest<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+        => Stall is { } stall && request is SendMessageRequest ? StallThenSendAsync(request, stall, cancellationToken) : SendNow(request);
+
+    private async Task<TResponse> StallThenSendAsync<TResponse>(IRequest<TResponse> request, Func<CancellationToken, Task> stall, CancellationToken cancellationToken)
+    {
+        await stall(cancellationToken);
+        return await SendNow(request);
+    }
+
+    private Task<TResponse> SendNow<TResponse>(IRequest<TResponse> request)
     {
         switch (request)
         {

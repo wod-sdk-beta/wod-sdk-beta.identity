@@ -155,7 +155,7 @@ public sealed class PhoneAndOtpHardeningTests
             UseRacingRepository(services, race);
         });
 
-    private static void UseRacingRepository(IServiceCollection services, Race race)
+    internal static void UseRacingRepository(IServiceCollection services, Race race)
         => services.Replace(ServiceDescriptor.Scoped<IUserRepository>(provider => new RacingUserRepository(
             new EfUserRepository(provider.GetRequiredService<IdentityDbContext>()),
             race,
@@ -189,14 +189,14 @@ public sealed class PhoneAndOtpHardeningTests
     }
 
     /// <summary>Which person-store lookup of the loser the winner commits right after.</summary>
-    private enum RaceAt
+    internal enum RaceAt
     {
         ConfirmedPhoneLookup,
         UserNameLookup,
     }
 
     /// <summary>One competing create, run in a second scope after the loser's first lookup of <paramref name="at"/> and never twice.</summary>
-    private sealed class Race(RaceAt at, Func<IServiceProvider, Task> winner)
+    internal sealed class Race(RaceAt at, Func<IServiceProvider, Task> winner)
     {
         private int _isRun;
 
@@ -211,7 +211,7 @@ public sealed class PhoneAndOtpHardeningTests
     }
 
     /// <summary>The Postgres store with a <see cref="Race"/> hooked after one lookup: the lookup answers what it saw before the winner committed.</summary>
-    private sealed class RacingUserRepository(IUserRepository inner, Race race, IServiceScopeFactory scopes) : IUserRepository
+    internal sealed class RacingUserRepository(IUserRepository inner, Race race, IServiceScopeFactory scopes) : IUserRepository
     {
         public Task CreateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => inner.CreateAsync(user, cancellationToken);
 

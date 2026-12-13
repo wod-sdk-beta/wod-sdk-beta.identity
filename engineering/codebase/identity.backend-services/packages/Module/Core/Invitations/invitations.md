@@ -41,7 +41,11 @@ app.MapGroup("/api/organizations").MapOrganizationEndpoints();    // {organizati
   and spends it.
 - A link naming a phone number redeems only for that confirmed number; one naming an email only for that email, which
   the instance's sign-in rules may still ask the person to confirm. A link naming neither takes anyone holding it.
-- A refused redemption undoes the sign-up's writes (`RedeemWithAsync`); a failed code attempt stays counted.
+- Redemption is one data unit (`RedeemWithAsync` over `InTransactionAsync`): its own transaction, or, called inside a host's
+  unit or transaction, a savepoint nested in it. A refused redemption rolls back the sign-up's writes to that savepoint and
+  keeps the outer unit's own; a failed code attempt (a step that signed nobody up) stays counted. The step and the
+  redemption send nothing themselves: the Telegram completion's bot reply and sign-in code wait for the outer commit
+  (`../core.md`).
 - Refusals: `404` `InvitationNotFound`; `409` `InvitationExpired`, `InvitationAccepted`, `InvitationRevoked`; `403`
   `InvitationIdentifierMismatch`; `400` `UnknownOrganizationRole`, `InvalidInvitationIdentifier`. Each carries
   `identityCode`.

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 
@@ -30,16 +31,14 @@ public sealed class EfOrganizationRepository(IdentityDbContext context) : IOrgan
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(Guid organizationId, CancellationToken cancellationToken = default)
-    {
-        await using var transaction = context.Database.CurrentTransaction is null && context.Database.IsRelational()
-            ? await context.Database.BeginTransactionAsync(cancellationToken)
-            : null;
-        await Memberships.Where(m => m.OrganizationId == organizationId).ExecuteDeleteAsync(cancellationToken);
-        await Organizations.Where(o => o.Id == organizationId).ExecuteDeleteAsync(cancellationToken);
-        if (transaction is not null)
-            await transaction.CommitAsync(cancellationToken);
-    }
+    public Task DeleteAsync(Guid organizationId, CancellationToken cancellationToken = default)
+        => context.InTransactionAsync(
+            async token =>
+            {
+                await Memberships.Where(m => m.OrganizationId == organizationId).ExecuteDeleteAsync(token);
+                await Organizations.Where(o => o.Id == organizationId).ExecuteDeleteAsync(token);
+            },
+            cancellationToken);
 
     /// <inheritdoc />
     public Task<IdentityOrganizationEntity?> FindByIdAsync(Guid organizationId, CancellationToken cancellationToken = default)
