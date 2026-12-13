@@ -110,6 +110,24 @@ describe('sign-up form', () => {
     expect(wrapper.emitted('signedUp')).toBeUndefined();
   });
 
+  it('shows the password rules under the field as the person leaves it, before any submit', async () => {
+    const { client, received } = fakeAccountApi({});
+    const wrapper = render(SignUpForm, { props: { client, passwordRules } });
+
+    await wrapper.get('input[name="password"]').setValue('short');
+    await flushPromises();
+    expect(errorUnder(wrapper, 'password')).toBeNull();
+
+    await wrapper.get('input[name="password"]').trigger('blur');
+    await flushPromises();
+
+    expect(errorUnder(wrapper, 'password')).toBe(
+      'Пароль должен содержать не менее 15 символов.Пароль должен содержать цифру.',
+    );
+    expect(wrapper.get('input[name="password"]').attributes('aria-invalid')).toBe('true');
+    expect(received).toHaveLength(0);
+  });
+
   it('requires an email and a password even with no rules declared', async () => {
     const { client, received } = fakeAccountApi({});
     const wrapper = render(SignUpForm, { props: { client } });
@@ -260,6 +278,34 @@ describe('reset password form', () => {
     await flushPromises();
 
     expect(errorUnder(wrapper, 'newPassword')).toBe('is required');
+    expect(received).toHaveLength(0);
+  });
+
+  it('marks the new password as required on its input', async () => {
+    const { client } = fakeAccountApi({ 'POST /reset-password': noContent });
+    const wrapper = render(ResetPasswordForm, { props: { client, email: 'ann@example.test', token: 't0k' } });
+    const input = wrapper.get('input[name="newPassword"]');
+
+    expect(input.attributes('required') !== undefined || input.attributes('aria-required') === 'true').toBe(true);
+    expect(wrapper.get('label').text()).toContain('*');
+  });
+
+  it('shows the new password rules under the field as the person leaves it, before any submit', async () => {
+    const { client, received } = fakeAccountApi({ 'POST /reset-password': noContent });
+    const wrapper = render(ResetPasswordForm, {
+      props: { client, email: 'ann@example.test', token: 't0k', passwordRules },
+    });
+
+    await wrapper.get('input[name="newPassword"]').setValue('short');
+    await flushPromises();
+    expect(errorUnder(wrapper, 'newPassword')).toBeNull();
+
+    await wrapper.get('input[name="newPassword"]').trigger('blur');
+    await flushPromises();
+
+    expect(errorUnder(wrapper, 'newPassword')).toBe(
+      'Пароль должен содержать не менее 15 символов.Пароль должен содержать цифру.',
+    );
     expect(received).toHaveLength(0);
   });
 

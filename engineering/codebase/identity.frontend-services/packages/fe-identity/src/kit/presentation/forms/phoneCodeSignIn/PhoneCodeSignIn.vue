@@ -404,18 +404,21 @@ function useAnotherPhone() {
 
 <template>
   <form v-if="step === PhoneSignInStep.Phone" class="flex flex-col gap-4" novalidate @submit="phoneForm.handleSubmit">
-    <phoneForm.Field v-slot="field" name="phone" is-required>
-      <Field :label="t('PhoneCodeSignIn.phone', 'Phone number')">
-        <PhoneInput
-          v-model="field.value"
-          name="phone"
-          class="w-full [&>span]:shrink-0 [&>span]:whitespace-nowrap"
-          :countries="countries"
-          :default-country="defaultCountry"
-          @blur="field.onBlur"
-        />
-      </Field>
-    </phoneForm.Field>
+    <Field
+      v-slot="{ field }"
+      :field="phoneForm.field('phone')"
+      is-required
+      :label="t('PhoneCodeSignIn.phone', 'Phone number')"
+    >
+      <PhoneInput
+        v-model="field.value"
+        name="phone"
+        class="w-full [&>span]:shrink-0 [&>span]:whitespace-nowrap"
+        :countries="countries"
+        :default-country="defaultCountry"
+        @blur="field.onBlur"
+      />
+    </Field>
     <FailureAlert :failure="phoneForm.state.submitError" />
     <Button type="submit" is-full-width :is-loading="phoneForm.state.isSubmitting">
       {{ t('PhoneCodeSignIn.send', 'Send a code') }}
@@ -565,24 +568,22 @@ function useAnotherPhone() {
       </template>
       <template v-else>{{ t('PhoneCodeSignIn.codeSent', 'We sent a code to {phone}.', { phone }) }}</template>
     </p>
-    <codeForm.Field v-slot="field" name="code" is-required>
-      <Field :label="t('PhoneCodeSignIn.code', 'Code')">
-        <TextInput
-          v-model="field.value"
-          name="code"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          @blur="field.onBlur"
-        />
-      </Field>
-    </codeForm.Field>
-    <codeForm.Field v-if="isPersistenceOffered" v-slot="field" name="isPersistent">
+    <Field v-slot="{ field }" :field="codeForm.field('code')" is-required :label="t('PhoneCodeSignIn.code', 'Code')">
+      <TextInput
+        v-model="field.value"
+        name="code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        @blur="field.onBlur"
+      />
+    </Field>
+    <Field v-if="isPersistenceOffered" v-slot="{ field }" :field="codeForm.field('isPersistent')">
       <CheckboxField
         v-model="field.value"
         :label="t('PhoneCodeSignIn.keepSignedIn', 'Keep me signed in')"
         @blur="field.onBlur"
       />
-    </codeForm.Field>
+    </Field>
     <FailureAlert :failure="codeForm.state.submitError" />
     <FailureAlert :failure="resendFailure" />
     <AlertSimple v-if="isResent" severity="success">

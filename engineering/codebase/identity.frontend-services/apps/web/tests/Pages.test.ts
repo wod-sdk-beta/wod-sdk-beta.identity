@@ -637,6 +637,25 @@ describe('sign-in route', () => {
     expect(assign).toHaveBeenCalledWith('/');
   });
 
+  it('a refused sign-in is announced as an alert', async () => {
+    stubApi({
+      'POST /api/account/sign-in': () =>
+        Response.json(
+          { status: 401, detail: 'The user name or password is wrong.' },
+          { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+    });
+    const assign = vi.spyOn(hostedNavigation, 'assign').mockImplementation(() => undefined);
+    const { wrapper } = await renderAt(`/sign-in?returnUrl=${encodeURIComponent(authorize)}`);
+
+    await signInWithPassword(wrapper);
+
+    const alert = wrapper.get('[role="alert"]');
+    expect(alert.text()).toContain('The user name or password is wrong.');
+    expect(wrapper.find('[role="status"]').exists()).toBe(false);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
   it('changes a password the rules refuse with the ticket, then signs in anew before continuing', async () => {
     const answers = [
       () => Response.json({ data: { isPasswordChangeRequired: true, confirmation: 'None', ticket: 'tk' } }),

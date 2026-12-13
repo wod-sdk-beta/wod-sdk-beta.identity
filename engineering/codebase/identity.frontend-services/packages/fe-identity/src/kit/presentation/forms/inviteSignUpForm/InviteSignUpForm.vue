@@ -337,46 +337,55 @@ onScopeDispose(() => {
 
 <template>
   <form v-if="step === InviteSignUpStep.Profile" class="flex flex-col gap-4" novalidate @submit="form.handleSubmit">
-    <form.Field v-if="isPictureAsked" v-slot="field" name="picture" :is-required="isPictureRequired">
-      <Field :label="t('InviteSignUpForm.picture', 'Profile picture')" :helper="messages.pictureHint()">
-        <div class="flex items-center gap-4">
-          <Avatar
-            :src="previewUrl"
-            :name="form.values.displayName.trim() || undefined"
-            :alt="t('InviteSignUpForm.picturePreview', 'Your picture')"
-            shape="circle"
-            size="2xl"
-            class="shrink-0"
+    <Field
+      v-if="isPictureAsked"
+      v-slot="{ field }"
+      :field="form.field('picture')"
+      :is-required="isPictureRequired"
+      :label="t('InviteSignUpForm.picture', 'Profile picture')"
+      :helper="messages.pictureHint()"
+    >
+      <div class="flex items-center gap-4">
+        <Avatar
+          :src="previewUrl"
+          :name="form.values.displayName.trim() || undefined"
+          :alt="t('InviteSignUpForm.picturePreview', 'Your picture')"
+          shape="circle"
+          size="2xl"
+          class="shrink-0"
+        />
+        <div class="flex flex-col items-start gap-1">
+          <FilePicker
+            v-bind="pictureInput"
+            :label="
+              field.value
+                ? t('InviteSignUpForm.otherPicture', 'Choose another picture')
+                : t('InviteSignUpForm.choosePicture', 'Choose a picture')
+            "
+            @files-change="pickPicture"
           />
-          <div class="flex flex-col items-start gap-1">
-            <FilePicker
-              v-bind="pictureInput"
-              :label="
-                field.value
-                  ? t('InviteSignUpForm.otherPicture', 'Choose another picture')
-                  : t('InviteSignUpForm.choosePicture', 'Choose a picture')
-              "
-              @files-change="pickPicture"
-            />
-            <Button
-              v-if="field.value && !isPictureRequired"
-              type="button"
-              variant="ghost"
-              tone="neutral"
-              size="sm"
-              @click="removePicture"
-            >
-              {{ t('InviteSignUpForm.removePicture', 'Remove the picture') }}
-            </Button>
-          </div>
+          <Button
+            v-if="field.value && !isPictureRequired"
+            type="button"
+            variant="ghost"
+            tone="neutral"
+            size="sm"
+            @click="removePicture"
+          >
+            {{ t('InviteSignUpForm.removePicture', 'Remove the picture') }}
+          </Button>
         </div>
-      </Field>
-    </form.Field>
-    <form.Field v-if="isNameAsked" v-slot="field" name="displayName" :is-required="isNameRequired">
-      <Field :label="t('InviteSignUpForm.displayName', 'Your name')">
-        <TextInput v-model="field.value" name="displayName" autocomplete="name" @blur="field.onBlur" />
-      </Field>
-    </form.Field>
+      </div>
+    </Field>
+    <Field
+      v-if="isNameAsked"
+      v-slot="{ field }"
+      :field="form.field('displayName')"
+      :is-required="isNameRequired"
+      :label="t('InviteSignUpForm.displayName', 'Your name')"
+    >
+      <TextInput v-model="field.value" name="displayName" autocomplete="name" @blur="field.onBlur" />
+    </Field>
     <RadioGroup
       v-if="trustedContactHint"
       name="verification"
@@ -438,24 +447,22 @@ onScopeDispose(() => {
         })
       }}
     </p>
-    <codeForm.Field v-slot="field" name="code" is-required>
-      <Field :label="t('InviteSignUpForm.code', 'Code')">
-        <TextInput
-          v-model="field.value"
-          name="code"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          @blur="field.onBlur"
-        />
-      </Field>
-    </codeForm.Field>
-    <codeForm.Field v-if="isPersistenceOffered" v-slot="field" name="isPersistent">
+    <Field v-slot="{ field }" :field="codeForm.field('code')" is-required :label="t('InviteSignUpForm.code', 'Code')">
+      <TextInput
+        v-model="field.value"
+        name="code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        @blur="field.onBlur"
+      />
+    </Field>
+    <Field v-if="isPersistenceOffered" v-slot="{ field }" :field="codeForm.field('isPersistent')">
       <CheckboxField
         v-model="field.value"
         :label="t('InviteSignUpForm.keepSignedIn', 'Keep me signed in')"
         @blur="field.onBlur"
       />
-    </codeForm.Field>
+    </Field>
     <FailureAlert :failure="codeForm.state.submitError" />
     <Button type="submit" is-full-width :is-loading="codeForm.state.isSubmitting">
       {{ t('InviteSignUpForm.finish', 'Finish signing up') }}

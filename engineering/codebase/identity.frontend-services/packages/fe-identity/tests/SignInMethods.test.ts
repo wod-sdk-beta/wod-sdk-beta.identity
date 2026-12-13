@@ -2,7 +2,7 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PasswordSignIn, PhoneCodeSignIn } from '../src/kit';
 import { fakeAccountApi, noContent, problem } from './FakeAccountApi';
-import { button, render } from './Mounting';
+import { button, labelledControl, render } from './Mounting';
 
 describe('password sign-in', () => {
   it('signs in by cookie, naming the client', async () => {
@@ -231,6 +231,22 @@ describe('password sign-in', () => {
 
     expect(wrapper.get<HTMLInputElement>('input[name="identifier"]').element.value).toBe('ann@example.test');
     expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+  });
+});
+
+describe('sign-in labels', () => {
+  it('names the phone input with the phone label', () => {
+    const { client } = fakeAccountApi({});
+    const wrapper = render(PhoneCodeSignIn, { props: { client, countries: ['UZ'] } });
+
+    expect(labelledControl(wrapper, 'Phone number')).toBe(wrapper.get('input[type="tel"]').element);
+  });
+
+  it('names the keep-signed-in checkbox with its label', () => {
+    const { client } = fakeAccountApi({});
+    const wrapper = render(PasswordSignIn, { props: { client, isPersistenceOffered: true } });
+
+    expect(labelledControl(wrapper, 'Keep me signed in')).toBe(wrapper.get('input[type="checkbox"]').element);
   });
 });
 

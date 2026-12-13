@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { InvitationsPanel } from '../src/admin';
 import { noContent, problem } from './FakeAccountApi';
 import { fakeOrganizationApi, invitation, member, organizationId } from './FakeOrganizationApi';
-import { button, pickOption, render } from './Mounting';
+import { button, labelledControl, pickOption, render } from './Mounting';
 
 const pending = invitation('i2', 'editor', { phoneNumber: '+998901234567' });
 const accepted = invitation('i1', 'viewer', {
@@ -164,6 +164,20 @@ describe('invitations panel', () => {
     expect(rows(wrapper)[0]?.text()).toContain('The invitation link is not valid.');
     expect(rows(wrapper)[0]?.text()).toContain('Pending');
     expect(wrapper.emitted('revoked')).toBeUndefined();
+  });
+});
+
+describe('invitation form labels', () => {
+  it('names the role picker with the role label', async () => {
+    const { wrapper } = await mountPanel({});
+
+    expect(labelledControl(wrapper, 'Role')).toBe(wrapper.get('button[aria-label="Role"]').element);
+  });
+
+  it('names the phone input with the phone label', async () => {
+    const { wrapper } = await mountPanel({});
+
+    expect(labelledControl(wrapper, 'Phone number')).toBe(wrapper.get('input[type="tel"]').element);
   });
 });
 

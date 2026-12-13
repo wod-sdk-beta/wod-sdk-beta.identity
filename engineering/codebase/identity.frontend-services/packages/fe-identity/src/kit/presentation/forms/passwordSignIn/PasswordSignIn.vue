@@ -150,27 +150,33 @@ async function resendConfirmation() {
     @restart="pending = null"
   />
   <form v-else class="flex flex-col gap-4" novalidate @submit="form.handleSubmit">
-    <form.Field v-slot="field" name="identifier" is-required>
-      <Field :label="t('PasswordSignIn.identifier', 'Email or user name')">
-        <TextInput v-model="field.value" name="identifier" autocomplete="username" @blur="field.onBlur" />
-      </Field>
-    </form.Field>
-    <form.Field v-slot="field" name="password" is-required>
-      <Field :label="t('PasswordSignIn.password', 'Password')">
-        <PasswordInput v-model="field.value" name="password" autocomplete="current-password" @blur="field.onBlur" />
-      </Field>
-    </form.Field>
+    <Field
+      v-slot="{ field }"
+      :field="form.field('identifier')"
+      is-required
+      :label="t('PasswordSignIn.identifier', 'Email or user name')"
+    >
+      <TextInput v-model="field.value" name="identifier" autocomplete="username" @blur="field.onBlur" />
+    </Field>
+    <Field
+      v-slot="{ field }"
+      :field="form.field('password')"
+      is-required
+      :label="t('PasswordSignIn.password', 'Password')"
+    >
+      <PasswordInput v-model="field.value" name="password" autocomplete="current-password" @blur="field.onBlur" />
+    </Field>
     <div
       v-if="isPersistenceOffered || forgotPasswordHref"
       class="-mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
     >
-      <form.Field v-if="isPersistenceOffered" v-slot="field" name="isPersistent">
+      <Field v-if="isPersistenceOffered" v-slot="{ field }" :field="form.field('isPersistent')">
         <CheckboxField
           v-model="field.value"
           :label="t('PasswordSignIn.keepSignedIn', 'Keep me signed in')"
           @blur="field.onBlur"
         />
-      </form.Field>
+      </Field>
       <a
         v-if="forgotPasswordHref"
         :href="forgotPasswordHref"

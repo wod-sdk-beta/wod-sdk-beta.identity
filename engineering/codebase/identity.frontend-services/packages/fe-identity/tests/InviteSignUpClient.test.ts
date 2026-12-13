@@ -25,6 +25,22 @@ describe('invitation sign-up client', () => {
     expect(fetch.mock.calls[0]?.[1]?.credentials).toBe('include');
   });
 
+  it('leaves the Content-Type to the browser, whatever parts the profile carries', async () => {
+    const { client, fetch } = fakeAccountApi({
+      'POST /invitations/tok-1/sign-up': () => Response.json({ data: started }),
+    });
+    const picture = new File([new Uint8Array(8)], 'me.png', { type: 'image/png' });
+
+    await client.startInviteSignUp('tok-1', {});
+    await client.startInviteSignUp('tok-1', { displayName: 'Lola', picture, verification: 'trusted-contact' });
+
+    expect(fetch.mock.calls).toHaveLength(2);
+    for (const [, init] of fetch.mock.calls) {
+      expect(init?.body).toBeInstanceOf(FormData);
+      expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
+    }
+  });
+
   it('sends only the parts given, and no query without a client', async () => {
     const { client, received } = fakeAccountApi({
       'POST /invitations/tok-1/sign-up': () => Response.json({ data: started }),

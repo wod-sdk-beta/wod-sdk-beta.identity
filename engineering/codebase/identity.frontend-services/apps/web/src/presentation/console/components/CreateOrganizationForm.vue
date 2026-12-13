@@ -78,25 +78,30 @@ const reason = computed(() => {
 <template>
   <form class="flex flex-col gap-4" novalidate aria-label="Create organization" @submit="form.handleSubmit">
     <div class="grid gap-4 sm:grid-cols-2">
-      <form.Field v-slot="field" name="name" is-required>
-        <Field label="Name">
-          <TextInput v-model="field.value" name="name" autocomplete="off" @blur="field.onBlur" />
-        </Field>
-      </form.Field>
-      <form.Field v-slot="field" name="slug" is-required>
-        <Field label="Handle" helper="Lowercase letters, digits and single hyphens.">
-          <TextInput v-model="field.value" name="slug" autocomplete="off" @blur="field.onBlur" />
-        </Field>
-      </form.Field>
+      <Field v-slot="{ field }" :field="form.field('name')" is-required label="Name">
+        <TextInput v-model="field.value" name="name" autocomplete="off" @blur="field.onBlur" />
+      </Field>
+      <Field
+        v-slot="{ field }"
+        :field="form.field('slug')"
+        is-required
+        label="Handle"
+        helper="Lowercase letters, digits and single hyphens."
+      >
+        <TextInput v-model="field.value" name="slug" autocomplete="off" @blur="field.onBlur" />
+      </Field>
     </div>
     <details class="text-sm">
       <summary class="cursor-pointer text-muted-foreground">Advanced</summary>
       <div class="mt-3">
-        <form.Field v-slot="field" name="id">
-          <Field label="Id" helper="Optional: keep a product's existing organization key; empty assigns one.">
-            <TextInput v-model="field.value" name="id" autocomplete="off" @blur="field.onBlur" />
-          </Field>
-        </form.Field>
+        <Field
+          v-slot="{ field }"
+          :field="form.field('id')"
+          label="Id"
+          helper="Optional: keep a product's existing organization key; empty assigns one."
+        >
+          <TextInput v-model="field.value" name="id" autocomplete="off" @blur="field.onBlur" />
+        </Field>
       </div>
     </details>
     <AlertSimple v-if="reason" severity="danger">{{ reason }}</AlertSimple>

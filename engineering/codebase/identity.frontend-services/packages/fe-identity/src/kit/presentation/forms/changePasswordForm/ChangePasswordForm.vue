@@ -162,32 +162,43 @@ onMounted(() => {
           {{ t('ChangePasswordForm.codeNotSent', 'We could not send a code. Try again in a minute.') }}
         </AlertSimple>
       </template>
-      <form.Field v-if="!token && !ticket" v-slot="field" name="currentPassword" is-required>
-        <Field :label="t('ChangePasswordForm.currentPassword', 'Current password')">
-          <PasswordInput
-            v-model="field.value"
-            name="currentPassword"
-            autocomplete="current-password"
-            @blur="field.onBlur"
-          />
-        </Field>
-      </form.Field>
-      <form.Field v-slot="field" name="newPassword" is-required>
-        <Field :label="t('ChangePasswordForm.newPassword', 'New password')">
-          <PasswordInput v-model="field.value" name="newPassword" autocomplete="new-password" @blur="field.onBlur" />
-        </Field>
-      </form.Field>
-      <form.Field v-if="isCodeRequired" v-slot="field" name="code" is-required>
-        <Field :label="t('ChangePasswordForm.code', 'Code')">
-          <TextInput
-            v-model="field.value"
-            name="code"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            @blur="field.onBlur"
-          />
-        </Field>
-      </form.Field>
+      <Field
+        v-if="!token && !ticket"
+        v-slot="{ field }"
+        :field="form.field('currentPassword')"
+        is-required
+        :label="t('ChangePasswordForm.currentPassword', 'Current password')"
+      >
+        <PasswordInput
+          v-model="field.value"
+          name="currentPassword"
+          autocomplete="current-password"
+          @blur="field.onBlur"
+        />
+      </Field>
+      <Field
+        v-slot="{ field }"
+        :field="form.field('newPassword')"
+        is-required
+        :label="t('ChangePasswordForm.newPassword', 'New password')"
+      >
+        <PasswordInput v-model="field.value" name="newPassword" autocomplete="new-password" @blur="field.onBlur" />
+      </Field>
+      <Field
+        v-if="isCodeRequired"
+        v-slot="{ field }"
+        :field="form.field('code')"
+        is-required
+        :label="t('ChangePasswordForm.code', 'Code')"
+      >
+        <TextInput
+          v-model="field.value"
+          name="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          @blur="field.onBlur"
+        />
+      </Field>
       <FailureAlert :failure="form.state.submitError" />
       <FailureAlert :failure="startFailure" />
       <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">

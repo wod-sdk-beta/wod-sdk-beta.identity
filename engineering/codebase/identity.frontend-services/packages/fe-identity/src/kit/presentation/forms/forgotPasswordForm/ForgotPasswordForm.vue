@@ -58,11 +58,9 @@ const form = useAccountForm({
     }}
   </AlertSimple>
   <form v-else class="flex flex-col gap-4" novalidate @submit="form.handleSubmit">
-    <form.Field v-slot="field" name="email" is-required>
-      <Field :label="t('ForgotPasswordForm.email', 'Email')">
-        <EmailInput v-model="field.value" name="email" autocomplete="email" @blur="field.onBlur" />
-      </Field>
-    </form.Field>
+    <Field v-slot="{ field }" :field="form.field('email')" is-required :label="t('ForgotPasswordForm.email', 'Email')">
+      <EmailInput v-model="field.value" name="email" autocomplete="email" @blur="field.onBlur" />
+    </Field>
     <FailureAlert :failure="form.state.submitError" />
     <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
       {{ t('ForgotPasswordForm.submit', 'Send the reset link') }}

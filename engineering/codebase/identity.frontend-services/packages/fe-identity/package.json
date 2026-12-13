@@ -45,14 +45,14 @@
     "check:package": "node scripts/check-package.mjs"
   },
   "peerDependencies": {
-    "@wod-sdk-beta/fe": ">=0.0.89 <0.1.0",
+    "@wod-sdk-beta/fe": ">=0.0.114 <0.1.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/test-utils": "^2.4.6",
-    "@wod-sdk-beta/fe": "0.0.89",
+    "@wod-sdk-beta/fe": "0.0.114",
     "eslint": "^9.14.0",
     "eslint-plugin-vue": "^9.32.0",
     "globals": "^16.0.0",

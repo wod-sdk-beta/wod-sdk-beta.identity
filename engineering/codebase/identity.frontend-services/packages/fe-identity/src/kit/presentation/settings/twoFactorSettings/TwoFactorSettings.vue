@@ -318,17 +318,20 @@ function finish() {
             {{ t('TwoFactorSettings.openApp', 'Open in your authenticator app') }}
           </a>
         </p>
-        <verifyForm.Field v-slot="field" name="code" is-required>
-          <Field :label="t('TwoFactorSettings.newCode', 'Code from the new key')">
-            <TextInput
-              v-model="field.value"
-              name="code"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              @blur="field.onBlur"
-            />
-          </Field>
-        </verifyForm.Field>
+        <Field
+          v-slot="{ field }"
+          :field="verifyForm.field('code')"
+          is-required
+          :label="t('TwoFactorSettings.newCode', 'Code from the new key')"
+        >
+          <TextInput
+            v-model="field.value"
+            name="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            @blur="field.onBlur"
+          />
+        </Field>
         <Field v-if="!isEnabled" :label="t('TwoFactorSettings.password', 'Current password')">
           <PasswordInput v-model="password" name="password" autocomplete="current-password" />
         </Field>
@@ -369,23 +372,22 @@ function finish() {
             {{ t('TwoFactorSettings.proofIntro', 'Enter the code from your authenticator app to continue.') }}
           </template>
         </p>
-        <proofForm.Field v-slot="field" name="code" is-required>
-          <Field
-            :label="
-              isRecoveryCode
-                ? t('TwoFactorSettings.recoveryCode', 'Recovery code')
-                : t('TwoFactorSettings.code', 'Code')
-            "
-          >
-            <TextInput
-              v-model="field.value"
-              :name="isRecoveryCode ? 'recoveryCode' : 'code'"
-              :inputmode="isRecoveryCode ? 'text' : 'numeric'"
-              autocomplete="one-time-code"
-              @blur="field.onBlur"
-            />
-          </Field>
-        </proofForm.Field>
+        <Field
+          v-slot="{ field }"
+          :field="proofForm.field('code')"
+          is-required
+          :label="
+            isRecoveryCode ? t('TwoFactorSettings.recoveryCode', 'Recovery code') : t('TwoFactorSettings.code', 'Code')
+          "
+        >
+          <TextInput
+            v-model="field.value"
+            :name="isRecoveryCode ? 'recoveryCode' : 'code'"
+            :inputmode="isRecoveryCode ? 'text' : 'numeric'"
+            autocomplete="one-time-code"
+            @blur="field.onBlur"
+          />
+        </Field>
         <AlertSimple v-if="proofMessage" severity="warning">{{ proofMessage }}</AlertSimple>
         <FailureAlert v-else :failure="proofForm.state.submitError" />
         <div class="flex flex-wrap gap-2">

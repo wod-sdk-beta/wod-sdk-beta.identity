@@ -60,21 +60,20 @@ function toggleRecoveryCode() {
       </template>
       <template v-else>{{ t('SecondFactorForm.sentIntro', 'Enter the code we sent you.') }}</template>
     </p>
-    <form.Field v-slot="field" name="code" is-required>
-      <Field
-        :label="
-          isRecoveryCode ? t('SecondFactorForm.recoveryCode', 'Recovery code') : t('SecondFactorForm.code', 'Code')
-        "
-      >
-        <TextInput
-          v-model="field.value"
-          :name="isRecoveryCode ? 'recoveryCode' : 'twoFactorCode'"
-          :inputmode="isRecoveryCode ? 'text' : 'numeric'"
-          autocomplete="one-time-code"
-          @blur="field.onBlur"
-        />
-      </Field>
-    </form.Field>
+    <Field
+      v-slot="{ field }"
+      :field="form.field('code')"
+      is-required
+      :label="isRecoveryCode ? t('SecondFactorForm.recoveryCode', 'Recovery code') : t('SecondFactorForm.code', 'Code')"
+    >
+      <TextInput
+        v-model="field.value"
+        :name="isRecoveryCode ? 'recoveryCode' : 'twoFactorCode'"
+        :inputmode="isRecoveryCode ? 'text' : 'numeric'"
+        autocomplete="one-time-code"
+        @blur="field.onBlur"
+      />
+    </Field>
     <FailureAlert :failure="form.state.submitError" />
     <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
       {{ t('SecondFactorForm.submit', 'Sign in') }}

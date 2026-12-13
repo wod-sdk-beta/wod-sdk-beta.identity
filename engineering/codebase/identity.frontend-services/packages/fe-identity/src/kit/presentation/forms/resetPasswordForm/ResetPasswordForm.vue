@@ -73,11 +73,14 @@ const form = useAccountForm(() => ({
     <p class="text-sm text-muted-foreground">
       {{ t('ResetPasswordForm.intro', 'Choose a new password for {email}.', { email }) }}
     </p>
-    <form.Field v-slot="field" name="newPassword" is-required>
-      <Field :label="t('ResetPasswordForm.newPassword', 'New password')">
-        <PasswordInput v-model="field.value" name="newPassword" autocomplete="new-password" @blur="field.onBlur" />
-      </Field>
-    </form.Field>
+    <Field
+      v-slot="{ field }"
+      :field="form.field('newPassword')"
+      is-required
+      :label="t('ResetPasswordForm.newPassword', 'New password')"
+    >
+      <PasswordInput v-model="field.value" name="newPassword" autocomplete="new-password" @blur="field.onBlur" />
+    </Field>
     <FailureAlert :failure="form.state.submitError" />
     <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
       {{ t('ResetPasswordForm.submit', 'Set the password') }}

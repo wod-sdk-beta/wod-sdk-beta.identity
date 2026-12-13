@@ -191,6 +191,17 @@ describe('email rule', () => {
   it('fails an empty value as required', () => {
     expect(issues(emailRule(), '')).toEqual(['required: is required']);
   });
+
+  it.each([
+    ['a domain that starts with a dot', 'a@.b'],
+    ['a domain that ends with a dot', 'a@b.'],
+  ])('refuses %s', (_case, value) => {
+    expect(issues(emailRule(), value)).toEqual(['email: must be a valid email address']);
+  });
+
+  it('accepts dots, a tag and sub domains', () => {
+    expect(issues(emailRule(), 'first.last+tag@sub.example.co.uk')).toEqual([]);
+  });
 });
 
 describe('code rule from the declaration', () => {

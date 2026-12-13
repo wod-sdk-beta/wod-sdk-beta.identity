@@ -11,8 +11,8 @@ importers:
   apps/web:
     dependencies:
       '@wod-sdk-beta/fe':
-        specifier: 0.0.89
-        version: 0.0.89(@tanstack/vue-form@1.33.6(vue@3.5.44(typescript@5.9.3)))(@tanstack/vue-query@5.108.7(vue@3.5.44(typescript@5.9.3)))(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
+        specifier: 0.0.114
+        version: 0.0.114(@tanstack/vue-form@1.33.6(vue@3.5.44(typescript@5.9.3)))(@tanstack/vue-query@5.108.7(vue@3.5.44(typescript@5.9.3)))(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       '@wod-sdk-beta/fe-identity':
         specifier: workspace:*
         version: link:../../packages/fe-identity
@@ -93,8 +93,8 @@ importers:
         specifier: ^2.4.6
         version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3))
       '@wod-sdk-beta/fe':
-        specifier: 0.0.89
-        version: 0.0.89(@tanstack/vue-form@1.33.6(vue@3.5.44(typescript@5.9.3)))(@tanstack/vue-query@5.108.7(vue@3.5.44(typescript@5.9.3)))(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
+        specifier: 0.0.114
+        version: 0.0.114(@tanstack/vue-form@1.33.6(vue@3.5.44(typescript@5.9.3)))(@tanstack/vue-query@5.108.7(vue@3.5.44(typescript@5.9.3)))(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))
       eslint:
         specifier: ^9.14.0
         version: 9.39.5(jiti@2.7.0)
@@ -858,8 +858,8 @@ packages:
       '@vue/server-renderer':
         optional: true
 
-  '@wod-sdk-beta/fe@0.0.89':
-    resolution: {integrity: sha512-DSCyEgbvVkNhurk60o7Ji+QlRRD+9XkBb+54zwKEgOrgtfyhaQN4wd3GKC5mZL8H+jKCMU2FjmdMPqVuvgICPg==, tarball: https://npm.pkg.github.com/download/@wod-sdk-beta/fe/0.0.89/179701d704652d4e777b83195334553ae01b8bbd}
+  '@wod-sdk-beta/fe@0.0.114':
+    resolution: {integrity: sha512-k7Cg2gG2br6BvuZKFPULDkeFIvhLqqT1DjlGM9zrSfRVfIL5m0OZ5he7uW8Zzuv0TzKlB1uhnWAu0AhkCj15OA==, tarball: https://npm.pkg.github.com/download/@wod-sdk-beta/fe/0.0.114/3c8de889c1f8765fc5c27269feb43bdb036c06c3}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@tanstack/vue-form': ^1.0.0
@@ -2367,7 +2367,7 @@ snapshots:
     optionalDependencies:
       '@vue/server-renderer': 3.5.44
 
-  '@wod-sdk-beta/fe@0.0.89(@tanstack/vue-form@1.33.6(vue@3.5.44(typescript@5.9.3)))(@tanstack/vue-query@5.108.7(vue@3.5.44(typescript@5.9.3)))(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
+  '@wod-sdk-beta/fe@0.0.114(@tanstack/vue-form@1.33.6(vue@3.5.44(typescript@5.9.3)))(@tanstack/vue-query@5.108.7(vue@3.5.44(typescript@5.9.3)))(@vue/test-utils@2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3)))(tailwindcss@4.3.3)(vue-router@4.6.4(vue@3.5.44(typescript@5.9.3)))(vue@3.5.44(typescript@5.9.3))':
     dependencies:
       '@floating-ui/vue': 1.1.11(vue@3.5.44(typescript@5.9.3))
       '@tanstack/vue-form': 1.33.6(vue@3.5.44(typescript@5.9.3))

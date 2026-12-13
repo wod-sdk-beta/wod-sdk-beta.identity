@@ -107,31 +107,29 @@ const form = useAccountForm({
 <template>
   <form class="flex flex-col gap-4" novalidate @submit="form.handleSubmit">
     <div class="grid gap-4 sm:grid-cols-[10rem_1fr]">
-      <form.Field v-slot="field" name="role" is-required>
-        <Field :label="t('InvitationsPanel.role', 'Role')">
-          <RoleSelect
-            v-model="field.value"
-            name="role"
-            :label="t('InvitationsPanel.role', 'Role')"
-            :is-disabled="form.state.isSubmitting"
-          />
-        </Field>
-      </form.Field>
-      <form.Field v-slot="field" name="phoneNumber">
-        <Field
-          :label="t('InvitationsPanel.phone', 'Phone number')"
-          :helper="t('InvitationsPanel.phoneHelper', 'Optional: only this number may redeem the link.')"
-        >
-          <PhoneInput
-            v-model="field.value"
-            name="phoneNumber"
-            class="w-full [&>span]:shrink-0 [&>span]:whitespace-nowrap"
-            :countries="countries"
-            :default-country="defaultCountry"
-            @blur="field.onBlur"
-          />
-        </Field>
-      </form.Field>
+      <Field v-slot="{ field }" :field="form.field('role')" is-required :label="t('InvitationsPanel.role', 'Role')">
+        <RoleSelect
+          v-model="field.value"
+          name="role"
+          :label="t('InvitationsPanel.role', 'Role')"
+          :is-disabled="form.state.isSubmitting"
+        />
+      </Field>
+      <Field
+        v-slot="{ field }"
+        :field="form.field('phoneNumber')"
+        :label="t('InvitationsPanel.phone', 'Phone number')"
+        :helper="t('InvitationsPanel.phoneHelper', 'Optional: only this number may redeem the link.')"
+      >
+        <PhoneInput
+          v-model="field.value"
+          name="phoneNumber"
+          class="w-full [&>span]:shrink-0 [&>span]:whitespace-nowrap"
+          :countries="countries"
+          :default-country="defaultCountry"
+          @blur="field.onBlur"
+        />
+      </Field>
     </div>
     <Field
       v-if="contactOptions.length"
