@@ -58,7 +58,7 @@ app.MapTelegramWebhook();                     // POST /api/telegram/webhook
   (`009-telegram-messages`): bot, chat, message id, kind, account (notices only), culture, sent at and delete at. A code
   is due when it expires (the envelope's lifetime, else `Identity:Otp:CodeLifetime`); a notice after `NoticeLifetime`.
   Replies such as share prompts are not recorded.
-- `TelegramMessageSweepService` runs `TelegramMessageSweeper` each minute while the bot is on, in either mode, taking up
+- The periodic job `identity-telegram-sweep` (a be sdk `AddPeriodicJob`; single runner when the host registered a lease) runs `TelegramMessageSweeper` each minute while the bot is on, in either mode, taking up
   to 500 due rows, longest due first:
 
   | Due row | Does |
@@ -143,5 +143,5 @@ await notices.SendAsync(new TelegramNotice                 // ITelegramNoticeSen
 - Boot check, failing closed while the bot is on: a token of `{bot id}:{secret}`, a user name Telegram allows, a known mode,
   the secret in Webhook mode, an absolute HTTPS `WebhookUrl` when set, a positive link lifetime, a `NoticeLifetime` that is
   positive and below 48 hours, and on a deployed boot `Identity:Otp:HashKey`.
-- The three background services are registered either way: the two update services act only in their own mode, the sweep
+- The two update services and the sweep job are registered either way: the two update services act only in their own mode, the sweep
   only while the bot is on; an instance with the bot off needs no token.

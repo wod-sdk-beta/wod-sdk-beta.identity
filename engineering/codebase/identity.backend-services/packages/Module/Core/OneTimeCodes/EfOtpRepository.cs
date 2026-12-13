@@ -5,20 +5,21 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
 
 /// <summary>
 /// Accesses one-time codes in <c>identity_otp_codes</c> through <see cref="IdentityDbContext"/>, so every instance on the
-/// schema shares them. Counting an attempt and consuming are single conditional updates; saving prunes rows an hour past
-/// their expiry, or past <see cref="OtpOptions.SubjectFailureWindow"/> when that is longer, so the failure budget still
-/// counts them.
+/// schema shares them. Counting an attempt and consuming are single conditional updates; saving is one insert: rows past
+/// <see cref="RetentionOf"/> are deleted by the <c>identity-retention-otp-codes</c> job, not on the hot path.
 /// </summary>
 /// <param name="context">The identity context.</param>
-/// <param name="time">The clock pruning measures against.</param>
-/// <param name="options">The OTP options whose failure window pruning keeps; null keeps the hour.</param>
-public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time, OtpOptions? options = null) : IOtpRepository
+/// <param name="time">The clock the rate checks measure against.</param>
+public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time) : IOtpRepository
 {
     private static readonly TimeSpan PruneGrace = TimeSpan.FromHours(1);
 
     private DbSet<IdentityOtpCodeEntity> Codes => context.Set<IdentityOtpCodeEntity>();
 
-    private TimeSpan Retention => options?.SubjectFailureWindow is { } window && window > PruneGrace ? window : PruneGrace;
+    /// <summary>How long past its expiry a code is kept: an hour, or <see cref="OtpOptions.SubjectFailureWindow"/> when that is longer, so the failure budget still counts it.</summary>
+    /// <param name="options">The OTP options; null keeps the hour.</param>
+    internal static TimeSpan RetentionOf(OtpOptions? options)
+        => options?.SubjectFailureWindow is { } window && window > PruneGrace ? window : PruneGrace;
 
     /// <inheritdoc />
     public Task<bool> HasRecentAsync(string subjectHash, string scope, string? originHash, TimeSpan window, CancellationToken cancellationToken = default)
@@ -37,9 +38,6 @@ public sealed class EfOtpRepository(IdentityDbContext context, TimeProvider time
     public async Task SaveAsync(OtpRecord record, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(record);
-
-        var horizon = time.GetUtcNow() - Retention;
-        await Codes.Where(c => c.ExpiresAt < horizon).ExecuteDeleteAsync(cancellationToken);
 
         var row = new IdentityOtpCodeEntity
         {

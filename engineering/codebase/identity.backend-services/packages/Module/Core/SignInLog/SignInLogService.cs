@@ -72,11 +72,36 @@ public sealed partial class SignInLogService(
     public Task<IReadOnlyList<IdentitySignInLogEntryEntity>> ListForUserAsync(Guid userId, int take = 50, CancellationToken cancellationToken = default)
         => repository.ListForUserAsync(userId, take, cancellationToken);
 
-    /// <summary>Delete the entries older than <see cref="SignInLogOptions.RetentionDays"/>; safe to run on several replicas at once.</summary>
+    /// <summary>Delete the entries older than <see cref="SignInLogOptions.RetentionDays"/> in batches; safe to run on several replicas at once.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>How many entries were deleted.</returns>
     public Task<int> DeleteExpiredAsync(CancellationToken cancellationToken = default)
         => repository.DeleteBeforeAsync(time.GetUtcNow() - TimeSpan.FromDays(options.RetentionDays), cancellationToken);
+
+    /// <summary>One pass of the cleanup job: <see cref="DeleteExpiredAsync"/>, logging the count, or the failure before it goes on to the job's backoff.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    internal async Task<int> CleanupPassAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var deleted = await DeleteExpiredAsync(cancellationToken);
+            if (deleted > 0)
+                LogDeleted(logger, deleted, options.RetentionDays);
+
+            return deleted;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogCleanupFailed(logger, exception);
+            throw;
+        }
+    }
+
+    [LoggerMessage(EventId = 7302, Level = LogLevel.Information, Message = "Sign-in log cleanup deleted {Count} row(s) older than {RetentionDays} days")]
+    private static partial void LogDeleted(ILogger logger, int count, int retentionDays);
+
+    [LoggerMessage(EventId = 7303, Level = LogLevel.Warning, Message = "Sign-in log cleanup failed; the next run retries")]
+    private static partial void LogCleanupFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(EventId = 7301, Level = LogLevel.Error, Message = "The sign-in log could not record a {Method} attempt ({Result})")]
     private static partial void LogWriteFailed(ILogger logger, Exception exception, string method, string result);

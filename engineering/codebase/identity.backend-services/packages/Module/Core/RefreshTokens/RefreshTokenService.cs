@@ -94,11 +94,6 @@ public sealed class RefreshTokenService(
         return tokens.RevokeUserAsync(user.Id, timeProvider.GetUtcNow(), cancellationToken);
     }
 
-    /// <summary>Delete tokens that expired before now; schedule it from a recurring job.</summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    public Task<int> PurgeExpiredAsync(CancellationToken cancellationToken = default)
-        => tokens.DeleteExpiredAsync(timeProvider.GetUtcNow(), cancellationToken);
-
     /// <summary>The end of a rotated token: the family's while sessions are fixed, a new window otherwise.</summary>
     private DateTimeOffset NextEnd(IdentityRefreshTokenEntity spent, DateTimeOffset now) => sessions switch
     {

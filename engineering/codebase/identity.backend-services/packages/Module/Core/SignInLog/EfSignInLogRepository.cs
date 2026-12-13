@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using WoD.Sdk.Beta.Be.Identity.Core.Retention;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
 
-/// <summary>Accesses the sign-in log through <see cref="IdentityDbContext"/>; the deletion is one statement, idempotent across replicas.</summary>
+/// <summary>Accesses the sign-in log through <see cref="IdentityDbContext"/>; the deletion runs in batches of ids, idempotent across replicas.</summary>
 /// <param name="context">The identity context.</param>
-public sealed class EfSignInLogRepository(IdentityDbContext context) : ISignInLogRepository
+/// <param name="retention">The batch limits of the deletion; null keeps the defaults.</param>
+public sealed class EfSignInLogRepository(IdentityDbContext context, IdentityRetentionOptions? retention = null) : ISignInLogRepository
 {
     private DbSet<IdentitySignInLogEntryEntity> Entries => context.Set<IdentitySignInLogEntryEntity>();
 
@@ -35,5 +37,8 @@ public sealed class EfSignInLogRepository(IdentityDbContext context) : ISignInLo
 
     /// <inheritdoc />
     public Task<int> DeleteBeforeAsync(DateTimeOffset before, CancellationToken cancellationToken = default)
-        => Entries.Where(e => e.OccurredAt < before).ExecuteDeleteAsync(cancellationToken);
+    {
+        var limits = retention ?? new IdentityRetentionOptions();
+        return RetentionBatches.DeleteAsync(context, Entries.Where(e => e.OccurredAt < before), e => e.Id, limits.BatchSize, limits.MaxBatchesPerPass, cancellationToken);
+    }
 }

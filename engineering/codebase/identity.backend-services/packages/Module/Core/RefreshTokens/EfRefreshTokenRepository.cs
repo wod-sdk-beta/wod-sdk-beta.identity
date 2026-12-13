@@ -37,8 +37,4 @@ public sealed class EfRefreshTokenRepository(IdentityDbContext context) : IRefre
         => Tokens
             .Where(t => t.UserId == userId && t.RevokedAt == null)
             .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, at), cancellationToken);
-
-    /// <inheritdoc />
-    public Task<int> DeleteExpiredAsync(DateTimeOffset before, CancellationToken cancellationToken = default)
-        => Tokens.Where(t => t.ExpiresAt <= before).ExecuteDeleteAsync(cancellationToken);
 }

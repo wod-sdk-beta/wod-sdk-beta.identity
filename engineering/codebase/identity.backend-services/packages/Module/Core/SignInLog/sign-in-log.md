@@ -13,7 +13,7 @@ identity.AddArgon2Passwords().AddLockout().AddSignIn().AddSignInLog(o => o.Reten
 "Identity": {
   "SignInLog": {
     "RetentionDays": 180,                // rows older than this are deleted
-    "CleanupInterval": "01:00:00"        // the cleanup runs at startup, then this often
+    "CleanupInterval": "01:00:00"        // the periodic job identity-sign-in-log-cleanup runs at startup, then this often (fixed rate)
   }
 }
 ```
@@ -43,7 +43,7 @@ identity.AddArgon2Passwords().AddLockout().AddSignIn().AddSignInLog(o => o.Reten
 - A contact's denial of a new device (`device_denied`) is recorded at the press, with the network and device the waiting request
   kept, and no client: the press comes through Telegram, not from the browser that asked.
 - A failed write is logged and swallowed: the log never blocks a sign-in.
-- The cleanup is one `DELETE … WHERE occurred_at < cut-off`, idempotent, so every replica may run it; no lock needed.
+- The cleanup is the periodic job `identity-sign-in-log-cleanup` (the hosted loop is gone): batches of `DELETE … WHERE id IN (SELECT id … WHERE occurred_at < cut-off ORDER BY id LIMIT n)`, idempotent, so every replica may run it, or one when the host registered an `ISingleRunnerLease`. Events `7302` (rows deleted) and `7303` (a failed pass) are kept; see `Core/Retention/retention.md`.
 - A plain table for now; monthly partitions (T10 row 21) wait until the volume asks for them. `country` waits for a
   geo source, `organization_id` for a sign-in that picks one.
 - Account deletion leaves the rows to their retention; the personal-data export lists them.

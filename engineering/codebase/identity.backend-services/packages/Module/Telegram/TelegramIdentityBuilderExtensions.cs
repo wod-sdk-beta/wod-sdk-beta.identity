@@ -8,14 +8,18 @@ using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Channels;
 using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
+using WoD.Sdk.Beta.Be.Identity.Core.Retention;
 using WoD.Sdk.Beta.Be.Identity.Notices;
 using WoD.Sdk.Beta.Be.Identity.Otp.Telegram;
+using WoD.Sdk.Beta.Be.Jobs.Core;
 
 namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 
 /// <summary>Opts the instance's own Telegram bot into an identity registration.</summary>
 public static class TelegramIdentityBuilderExtensions
 {
+    private const string SweepJobName = "identity-telegram-sweep";
+
     /// <summary>
     /// Registers the bot: <see cref="TelegramBotOptions"/> from <paramref name="configure"/>, then the host section
     /// <c>Identity:Telegram</c>, checked at boot; the bot client over <see cref="TelegramBotOptions.BotToken"/> unless one is
@@ -24,7 +28,7 @@ public static class TelegramIdentityBuilderExtensions
     /// update modes feed; the linked chat as a verified channel
     /// (<see cref="TelegramVerifiedChannelSource"/>); the message ledger (<see cref="ITelegramMessageLedger"/>), which records
     /// every code the <c>telegram</c> channel sends and every notice of <see cref="ITelegramNoticeSender"/>, the button
-    /// presses' <see cref="TelegramCallbackRouter"/>, and <see cref="TelegramMessageSweepService"/>, which cleans up due
+    /// presses' <see cref="TelegramCallbackRouter"/>, and the periodic job <c>identity-telegram-sweep</c>, which cleans up due
     /// messages each minute while the bot is on; and the two update services, which each act only in their own
     /// <see cref="TelegramBotOptions.UpdateMode"/>: <see cref="TelegramPollingService"/> and, on a deployed boot,
     /// <see cref="TelegramWebhookRegistrationService"/>, with the <c>identity-telegram</c> health check that reports Degraded when it could not register; and people's mutes of app notices (<see cref="IAppNoticeRepository"/>),
@@ -68,7 +72,22 @@ public static class TelegramIdentityBuilderExtensions
 
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelegramPollingService>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelegramWebhookRegistrationService>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelegramMessageSweepService>());
+        if (RetentionJobMarker.TryMark(services, SweepJobName))
+        {
+            services.AddPeriodicJob<TelegramMessageSweeper>(
+                SweepJobName,
+                (sweeper, token) => sweeper.SweepPassAsync(token),
+                (job, provider) =>
+                {
+                    // Let the host finish starting; the first sweep waits one interval, and only while the bot is on, in either update mode.
+                    var interval = provider.GetRequiredService<TelegramMessageSweepSchedule>().Interval;
+                    job.Interval = interval;
+                    job.InitialDelay = interval;
+                    job.RunWhen = pass => pass.GetRequiredService<IOptionsMonitor<TelegramBotOptions>>().CurrentValue.IsEnabled;
+                    IdentityRetentionIdentityBuilderExtensions.UseSingleRunnerWhenLeased(job, provider);
+                });
+        }
+
         services.TryAddScoped<IAppNoticeRepository, EfAppNoticeRepository>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IAccountDeletionHandler, AppNoticeDeletionHandler>());
         if (!services.Any(descriptor => descriptor.IsKeyedService && Equals(descriptor.ServiceKey, AppNoticeService.MuteAction)))

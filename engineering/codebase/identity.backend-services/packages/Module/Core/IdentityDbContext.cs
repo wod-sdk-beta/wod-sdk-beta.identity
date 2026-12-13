@@ -253,6 +253,7 @@ public sealed class IdentityDbContext : AppDbContextBase
             refresh.Property(r => r.Id).ValueGeneratedNever();
             refresh.HasIndex(r => r.UserId);
             refresh.HasIndex(r => r.FamilyId);
+            refresh.HasIndex(r => r.ExpiresAt);
             refresh.Property(r => r.TokenHash).HasMaxLength(64);
             refresh.Property(r => r.SecurityStamp).HasMaxLength(64);
         });
@@ -428,6 +429,8 @@ public sealed class IdentityDbContext : AppDbContextBase
             session.HasKey(s => s.Id);
             session.Property(s => s.Id).ValueGeneratedNever();
             session.HasIndex(s => s.UserId);
+            session.HasIndex(s => s.ExpiresAt);
+            session.HasIndex(s => s.RevokedAt);
             session.Property(s => s.SecurityStamp).HasMaxLength(64);
             session.Property(s => s.RevokeReason).HasMaxLength(32);
             session.Property(s => s.IpMasked).HasMaxLength(64);

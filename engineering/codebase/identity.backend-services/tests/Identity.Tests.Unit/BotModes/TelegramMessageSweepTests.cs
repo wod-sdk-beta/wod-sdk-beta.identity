@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Telegram.Bot.Exceptions;
@@ -142,38 +143,55 @@ public sealed class TelegramMessageSweepTests
     }
 
     [Fact]
-    public async Task SweepService_ShouldRunEachInterval_AndKeepGoingAfterAFailedSweep()
+    public async Task SweepJob_ShouldRunEachInterval_AndKeepGoingAfterAFailedSweep()
     {
-        using var host = Create(services: services => services.AddSingleton(new TelegramMessageSweepSchedule { Interval = TimeSpan.FromMilliseconds(10) }));
+        var time = new FakeTimeProvider(Now);
+        using var host = TelegramTestHost.Create(time: time, services: services => services.AddSingleton(new TelegramMessageSweepSchedule { Interval = TimeSpan.FromMilliseconds(10) }));
         host.Ledger.FindDueFailures.Enqueue(new InvalidOperationException("database down"));
         host.Ledger.Seed(chatId: 501, messageId: 1, sentAt: Now.AddMinutes(-6), deleteAt: Now.AddMinutes(-1));
-        var service = host.Service<TelegramMessageSweepService>();
+        var service = SweepJob(host);
 
         await service.StartAsync(CancellationToken.None);
-        await TelegramTestHost.EventuallyAsync(() => host.Ledger.Messages.Count == 0);
+        await TelegramTestHost.EventuallyAsync(() =>
+        {
+            time.Advance(TimeSpan.FromMilliseconds(100));
+            return host.Ledger.Messages.Count == 0;
+        });
         await service.StopAsync(CancellationToken.None);
 
-        host.Log.Entries.Should().ContainSingle(e => e.Level == LogLevel.Error).Which.Message.Should().Contain("database down");
+        host.Log.Entries.Should().Contain(e => e.Level == LogLevel.Error && e.Message.Contains("database down"));
         host.Bot.Deletions.Should().ContainSingle("the sweep after the failed one cleaned up");
         service.ExecuteTask!.IsFaulted.Should().BeFalse("a failed sweep never stops the host");
     }
 
     [Fact]
-    public async Task SweepService_ShouldLookAtNothing_WhileTheBotIsOff()
+    public async Task SweepJob_ShouldLookAtNothing_WhileTheBotIsOff()
     {
-        using var host = Create(
+        var time = new FakeTimeProvider(Now);
+        using var host = TelegramTestHost.Create(
             bot => bot.IsEnabled = false,
+            time: time,
             services: services => services.AddSingleton(new TelegramMessageSweepSchedule { Interval = TimeSpan.FromMilliseconds(5) }));
         host.Ledger.Seed(chatId: 501, messageId: 1, sentAt: Now.AddMinutes(-6), deleteAt: Now.AddMinutes(-1));
-        var service = host.Service<TelegramMessageSweepService>();
+        var service = SweepJob(host);
 
         await service.StartAsync(CancellationToken.None);
-        await Task.Delay(TimeSpan.FromMilliseconds(60));
+        for (var tick = 0; tick < 12; tick++)
+        {
+            time.Advance(TimeSpan.FromMilliseconds(5));
+            await Task.Delay(TimeSpan.FromMilliseconds(5));
+        }
+
         await service.StopAsync(CancellationToken.None);
 
         host.Ledger.FindDueCount.Should().Be(0);
         host.Bot.Methods.Should().BeEmpty();
     }
+
+    /// <summary>The periodic job <c>AddTelegramLinks</c> registered for the sweep: the only periodic job in this host.</summary>
+    private static BackgroundService SweepJob(TelegramTestHost host)
+        => host.Provider.GetServices<IHostedService>().Single(service => service.GetType().Name == "PeriodicJobBackgroundService") as BackgroundService
+            ?? throw new InvalidOperationException("The sweep job is not a background service.");
 
     private static TelegramTestHost Create(Action<TelegramBotOptions>? bot = null, Action<IServiceCollection>? services = null)
         => TelegramTestHost.Create(bot, time: new FakeTimeProvider(Now), services: services);

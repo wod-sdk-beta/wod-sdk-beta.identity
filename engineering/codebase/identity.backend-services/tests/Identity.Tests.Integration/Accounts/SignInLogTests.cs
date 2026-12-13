@@ -127,11 +127,14 @@ public sealed class SignInLogTests
             await context.SaveChangesAsync();
         }
 
-        var job = host.Provider.GetServices<IHostedService>().OfType<BackgroundService>().Single();
-        await job.StartAsync(CancellationToken.None);
+        // Every retention job starts too; their first pass waits a minute of the host's fake clock, so only the sign-in log's runs.
+        var jobs = host.Provider.GetServices<IHostedService>().Where(service => service.GetType().Name == "PeriodicJobBackgroundService").ToList();
+        foreach (var job in jobs)
+            await job.StartAsync(CancellationToken.None);
         for (var wait = 0; wait < 100 && (await RowsAsync(host)).Count > 1; wait++)
             await Task.Delay(50);
-        await job.StopAsync(CancellationToken.None);
+        foreach (var job in jobs)
+            await job.StopAsync(CancellationToken.None);
 
         (await RowsAsync(host)).Should().ContainSingle().Which.OccurredAt.Should().Be(host.Time.GetUtcNow().AddDays(-179));
     }

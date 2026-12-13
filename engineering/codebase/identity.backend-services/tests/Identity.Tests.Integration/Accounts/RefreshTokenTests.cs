@@ -50,7 +50,6 @@ public sealed class RefreshTokenTests
         var live = (await refresh.IssueAsync(user)).Token;
         await accounts.RotateSecurityStampAsync((await accounts.FindByIdAsync(user.Id))!);
         (await refresh.RedeemAsync(live)).Status.Should().Be(RefreshTokenStatus.Invalid);
-        (await refresh.PurgeExpiredAsync()).Should().Be(1);
     }
 
     [Fact]

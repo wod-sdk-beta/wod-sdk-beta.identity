@@ -40,7 +40,7 @@ public sealed class ConfirmedPhoneUniqueSchemaTests(MigratorPostgresFixture fixt
         var other = await InsertUserAsync(migrator, 5, "+998907654321", confirmed: true);
         var noNumber = await InsertUserAsync(migrator, 6, null, confirmed: false);
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("014-confirmed-phone-unique", "015-oidc-authorization-session");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("014-confirmed-phone-unique", "015-oidc-authorization-session", "016-retention-indexes");
 
         var confirmed = await ReadConfirmedAsync(migrator);
         confirmed[oldest].Should().BeTrue("the oldest live holder stays confirmed");
@@ -63,7 +63,7 @@ public sealed class ConfirmedPhoneUniqueSchemaTests(MigratorPostgresFixture fixt
         await LeaveAnInvalidIndexAsync(migrator);
         (await IndexIsValidAsync(migrator)).Should().BeFalse("an interrupted build leaves the index invalid");
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("014-confirmed-phone-unique", "015-oidc-authorization-session");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("014-confirmed-phone-unique", "015-oidc-authorization-session", "016-retention-indexes");
 
         (await IndexIsValidAsync(migrator)).Should().BeTrue("a rerun builds the index again instead of keeping the invalid one");
         var confirmed = await ReadConfirmedAsync(migrator);
@@ -86,7 +86,7 @@ public sealed class ConfirmedPhoneUniqueSchemaTests(MigratorPostgresFixture fixt
 
         var before = await IndexOidAsync(migrator);
 
-        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("014-confirmed-phone-unique", "015-oidc-authorization-session");
+        (await migrator.ApplyAllAsync()).ValueOrThrow().Single().Applied.Should().Equal("014-confirmed-phone-unique", "015-oidc-authorization-session", "016-retention-indexes");
 
         (await IndexOidAsync(migrator)).Should().Be(before, "a finished index is not rebuilt");
         (await IndexIsValidAsync(migrator)).Should().BeTrue();
@@ -97,7 +97,7 @@ public sealed class ConfirmedPhoneUniqueSchemaTests(MigratorPostgresFixture fixt
     {
         (await migrator.ApplyAllAsync()).ValueOrThrow();
         var runner = migrator.RunnerFor(IdentityDatabaseOptions.MigrationSetName);
-        (await runner.RollbackAsync(targetOrdinal: 13)).ValueOrThrow().Should().Equal("015-oidc-authorization-session", "014-confirmed-phone-unique");
+        (await runner.RollbackAsync(targetOrdinal: 13)).ValueOrThrow().Should().Equal("016-retention-indexes", "015-oidc-authorization-session", "014-confirmed-phone-unique");
         (await IndexExistsAsync(migrator)).Should().BeFalse("the rollback drops the index");
     }
 

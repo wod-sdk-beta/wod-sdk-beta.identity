@@ -7,6 +7,7 @@ using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Web.ErrorTranslation;
 using WoD.Sdk.Beta.Be.Identity.Core.OneTimeCodes;
+using WoD.Sdk.Beta.Be.Identity.Core.Retention;
 using WoD.Sdk.Beta.Be.Identity.Otp;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core;
@@ -18,7 +19,8 @@ public static class IdentityCoreServiceCollectionExtensions
     /// Register identity core: options, the <see cref="UserAccountService"/> facade, the principal factory, the ru and uz
     /// texts of <see cref="IdentityErrorCodeConstants"/> for error translation, and the Module's own database —
     /// <see cref="IdentityDbContext"/> with its user store, and the embedded SQL as the be sdk migration set
-    /// <see cref="IdentityDatabaseOptions.MigrationSetName"/>. Chain further slices on the returned builder.
+    /// <see cref="IdentityDatabaseOptions.MigrationSetName"/>. It also starts the retention jobs of <see cref="IdentityRetentionIdentityBuilderExtensions.AddIdentityRetention"/>.
+    /// Chain further slices on the returned builder.
     /// </summary>
     /// <remarks>
     ///   - the rules come from <paramref name="configure"/>, then the host sections <c>Identity:Password</c>,
@@ -79,6 +81,7 @@ public static class IdentityCoreServiceCollectionExtensions
         foreach (var (culture, messages) in IdentityErrorTextConstants.Messages)
             services.AddErrorTexts(culture, messages);
 
-        return new IdentityBuilder(services);
+        // Rows that only grow leave on schedule unless the host turns the jobs off (Identity:Retention:Interval).
+        return new IdentityBuilder(services).AddIdentityRetention();
     }
 }

@@ -10,7 +10,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Telegram;
 /// Cleans up the bot's due messages once: those sent under 48 hours ago are deleted with <c>deleteMessages</c>, per chat and
 /// at most 100 ids a call; those 48 hours or older, which Telegram no longer lets the bot delete, are edited to the one-line
 /// <see cref="TelegramBotMessageKeyConstants.MessageExpired"/> stub with no buttons, in the message's culture. A cleaned-up
-/// row leaves the ledger with its buttons. <see cref="TelegramMessageSweepService"/> runs it each minute.
+/// row leaves the ledger with its buttons. The periodic job <c>identity-telegram-sweep</c> runs it each minute.
 /// </summary>
 /// <remarks>
 ///   - a message Telegram no longer finds, or that already reads as the stub, counts as done
@@ -63,6 +63,21 @@ public sealed partial class TelegramMessageSweeper(
 
         await ledger.RemoveAsync(done, cancellationToken);
         return done.Count;
+    }
+
+    /// <summary>One pass of the sweep job: <see cref="SweepAsync"/>, logging a failure before it goes on to the job's backoff; the next pass runs on time.</summary>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    internal async Task<int> SweepPassAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await SweepAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogSweepFailed(logger, exception.Message, exception);
+            throw;
+        }
     }
 
     private async Task DeleteAsync(ITelegramBotClient bot, long chatId, IdentityTelegramMessageEntity[] chunk, List<Guid> done, List<IdentityTelegramMessageEntity> stubs, CancellationToken cancellationToken)
@@ -131,6 +146,9 @@ public sealed partial class TelegramMessageSweeper(
     /// <summary>Whether Telegram reports the message or its chat gone, so there is nothing left to clean up.</summary>
     private static bool IsGone(ApiRequestException exception)
         => exception.ErrorCode == 400 && exception.Message.Contains("not found", StringComparison.OrdinalIgnoreCase);
+
+    [LoggerMessage(EventId = 7304, Level = LogLevel.Error, Message = "Sweeping the Telegram bot's messages failed: {Reason}. The next sweep runs on time.")]
+    private static partial void LogSweepFailed(ILogger logger, string reason, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Deleting {Count} Telegram messages failed: {Reason}. They stay due for the next sweep.")]
     private static partial void LogDeleteFailed(ILogger logger, int count, string reason);
