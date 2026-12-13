@@ -46,12 +46,16 @@ public sealed class BffHost : IAsyncDisposable
     /// <param name="time">The BFF's clock; null keeps the system clock.</param>
     /// <param name="services">More of the BFF's services.</param>
     /// <param name="routes">More of the BFF's routes.</param>
+    /// <param name="store">Registers the BFF's session store and key ring (<c>AddIdentityBffStore</c>) in place of the in-memory defaults.</param>
+    /// <param name="prepare">Runs on the built BFF's services before it starts, such as applying the migration sets of its store.</param>
     public static async Task<BffHost> StartAsync(
         OidcHost identity,
         Action<IdentityBffOptions>? configure = null,
         TimeProvider? time = null,
         Action<IServiceCollection>? services = null,
-        Action<WebApplication>? routes = null)
+        Action<WebApplication>? routes = null,
+        Action<IServiceCollection>? store = null,
+        Func<IServiceProvider, Task>? prepare = null)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
@@ -64,7 +68,10 @@ public sealed class BffHost : IAsyncDisposable
         });
         if (time is not null)
             builder.Services.AddSingleton(time);
-        builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        if (store is null)
+            builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        else
+            store(builder.Services);
         builder.Services.AddProblemDetails();
         builder.Services.AddIdentityBff(configure);
         builder.Services.Configure<OpenIdConnectOptions>(
@@ -74,6 +81,8 @@ public sealed class BffHost : IAsyncDisposable
         services?.Invoke(builder.Services);
 
         var app = builder.Build();
+        if (prepare is not null)
+            await prepare(app.Services);
         app.UseIdentityBff();
         app.MapIdentityBffEndpoints();
         routes?.Invoke(app);

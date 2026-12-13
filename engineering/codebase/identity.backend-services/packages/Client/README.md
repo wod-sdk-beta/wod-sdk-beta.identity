@@ -117,23 +117,30 @@ builder.Services.AddDataProtection()
 builder.Services.AddIdentityBff();
 ```
 
-Or, with PostgreSQL for the sessions and a mounted volume for the ring, one call:
+Or, with PostgreSQL for both the sessions and the ring, one call and one database, no volume:
 
 ```csharp
-builder.Services.AddIdentityBffStore(connectionString, new DirectoryInfo("/var/lib/ocharo/keys"), "ocharo");   // before AddIdentityBff
+builder.Services.AddIdentityBffStore(connectionString, "ocharo");   // before AddIdentityBff
 builder.Services.AddIdentityBff();
 ```
 
-`AddIdentityBffStore` registers the be sdk PostgreSQL distributed cache (its table comes from the `cache` migration set, so
-run the host's migrate step on deploy) and `AddDataProtection().SetApplicationName(name).PersistKeysToFileSystem(dir)`. The
-directory must survive a deploy and be shared by every replica; for another ring store use the manual form above.
+`AddIdentityBffStore` registers the be sdk PostgreSQL distributed cache, the Data Protection application name and the be sdk
+PostgreSQL key store (`AddPostgresDistributedCache`, `AddPersistentDataProtection`, `AddPostgresDataProtectionKeys`), all on
+`connectionString`. Their tables come from two be sdk migration sets, `distributed_cache` and `data_protection_keys`, so
+run the host's migrate step on deploy. Every replica of the product shares the sessions and the ring, so a cookie signed in
+on one works on another; for another ring store use the manual form above.
 
+- A key file ring of an earlier deploy is not imported: the first deploy on this store signs every BFF session out once.
+- The application name must be the same on every replica of one product, and differ between products that share a database: the
+  key table and the cache table are shared whatever the name, and the name is what makes a cookie readable only by the hosts that
+  carry it. A replica with another name answers a cookie from the others as signed out (it does not fail), so a typo in one
+  replica's name looks like a sign-out on every request that lands on it.
+- The ring is stored unencrypted in `data_protection.data_protection_keys`: restrict access to that table, or protect it at rest (`ProtectKeysWithCertificate`).
 - Sessions are keyed by client id (`identity-bff:{ClientId}:session:{sid}`), so two BFF products on one shared cache keep their own
   sessions although the instance hands both the same `sid`; a deploy of this version signs everyone in again once.
 - A boot that is not a local run (any environment but `Development`, or `DEPLOY_ENVIRONMENT` set) with either one still on its default refuses to start, naming `AddIdentityBffStore`; set
   `Identity:Client:AllowSingleInstanceBffStore` to `true` to say the host runs one replica, and it boots with a warning for each (a restart still
   signs everyone out).
-- Protect the persisted ring at rest (`ProtectKeysWithCertificate`) where the store is shared.
 - API requests answer 401, 403 and 404 RFC 7807 problems with a `code`; page requests are redirected to sign in.
 
 Namespaces: `WoD.Sdk.Beta.Be.Identity.Bff`, `WoD.Sdk.Beta.Be.Identity.Notices`.
