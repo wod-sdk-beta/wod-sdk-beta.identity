@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
 
@@ -8,7 +9,8 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
 /// </summary>
 /// <param name="repository">The claim repository.</param>
 /// <param name="accounts">The core account service, for stamp rotation.</param>
-public sealed class UserClaimService(IUserClaimRepository repository, UserAccountService accounts)
+/// <param name="invalidator">Evicts the person's cached principal after a change; required, since a writer built without it would skip every eviction in silence.</param>
+public sealed class UserClaimService(IUserClaimRepository repository, UserAccountService accounts, PrincipalCacheInvalidator invalidator)
 {
     /// <summary>The user's claims.</summary>
     /// <param name="user">The user.</param>
@@ -27,6 +29,7 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     {
         ArgumentNullException.ThrowIfNull(user);
         await repository.AddAsync(user.Id, claims, cancellationToken);
+        await InvalidateAsync(user, cancellationToken);
         return IdentityResult.Success;
     }
 
@@ -37,9 +40,11 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     public async Task<IdentityResult> RemoveClaimAsync(IdentityUserEntity user, Claim claim, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
-        return await repository.RemoveAsync(user.Id, claim, cancellationToken) > 0
-            ? await accounts.RotateSecurityStampAsync(user, cancellationToken)
-            : IdentityResult.Success;
+        if (await repository.RemoveAsync(user.Id, claim, cancellationToken) <= 0)
+            return IdentityResult.Success;
+
+        await InvalidateAsync(user, cancellationToken);
+        return await accounts.RotateSecurityStampAsync(user, cancellationToken);
     }
 
     /// <summary>Replace a claim and rotate the security stamp when one was replaced.</summary>
@@ -50,8 +55,13 @@ public sealed class UserClaimService(IUserClaimRepository repository, UserAccoun
     public async Task<IdentityResult> ReplaceClaimAsync(IdentityUserEntity user, Claim claim, Claim replacement, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
-        return await repository.ReplaceAsync(user.Id, claim, replacement, cancellationToken) > 0
-            ? await accounts.RotateSecurityStampAsync(user, cancellationToken)
-            : IdentityResult.Success;
+        if (await repository.ReplaceAsync(user.Id, claim, replacement, cancellationToken) <= 0)
+            return IdentityResult.Success;
+
+        await InvalidateAsync(user, cancellationToken);
+        return await accounts.RotateSecurityStampAsync(user, cancellationToken);
     }
+
+    private Task InvalidateAsync(IdentityUserEntity user, CancellationToken cancellationToken)
+        => invalidator.InvalidateUserAsync(user.Id, cancellationToken);
 }

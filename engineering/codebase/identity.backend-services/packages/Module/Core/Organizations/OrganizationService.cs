@@ -18,11 +18,13 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 /// <param name="options">The roles and their permissions; <c>Identity:Organizations</c> reloads live.</param>
 /// <param name="time">The clock creations and memberships are stamped with.</param>
 /// <param name="accessChanges">Who hears of a change of access.</param>
+/// <param name="principals">Evicts the creator's cached principal, which no change of access tells of; required, since a writer built without it would skip every eviction in silence.</param>
 public sealed partial class OrganizationService(
     IOrganizationRepository organizations,
     IOptionsMonitor<OrganizationOptions> options,
     TimeProvider time,
-    IEnumerable<IAccessChangeHandler> accessChanges)
+    IEnumerable<IAccessChangeHandler> accessChanges,
+    PrincipalCacheInvalidator principals)
 {
     private const int NameMaxLength = 120;
     private const int SlugMaxLength = 64;
@@ -50,6 +52,10 @@ public sealed partial class OrganizationService(
         organization.CreatedAt = now;
         var membership = new IdentityMembershipEntity { OrganizationId = organization.Id, UserId = owner.Id, Role = options.CurrentValue.OwnerRole, CreatedAt = now };
         await organizations.CreateAsync(organization, membership, cancellationToken);
+
+        // Creating tells no handler (the creator's next sign-in shows it), but a cached principal would hide the new membership.
+        await principals.InvalidateUserAsync(owner.Id, cancellationToken);
+
         return IdentityResult.Success;
     }
 

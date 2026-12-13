@@ -20,6 +20,8 @@ internal sealed class AccountsHost : IAsyncDisposable
 
     public ServiceProvider Provider { get; }
 
+    public string ConnectionString => _database.ConnectionString;
+
     public FakeTimeProvider Time { get; }
 
     public static AccountsHost Create(

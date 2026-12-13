@@ -77,3 +77,5 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();  // sign-in?useCookies=t
 - Account deletion removes the person's sessions with the rest of the account.
 - A sign-in through a trusted contact names it in `trusted_contact_user_id` (`010-trusted-contacts`); revoking the contact
   ends those sessions (`RevokeThroughContactAsync`, reason `trusted_contact_revoked`). See `../TrustedContacts/trusted-contacts.md`.
+
+- `UserSessionService.FindLiveWithUserAsync` is `FindLiveAsync` returning the session with the user the check loaded (`LiveSession`); the cookie hook hands that user to the request's claims transformation, so the person is read once per request (see `../AccessChanges/access-changes.md`)

@@ -3,6 +3,7 @@ using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using WoD.Sdk.Beta.Be.Caching.Core;
 using WoD.Sdk.Beta.Be.Foundation.Options;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
 using WoD.Sdk.Beta.Be.Web.ErrorTranslation;
@@ -75,6 +76,13 @@ public static class IdentityCoreServiceCollectionExtensions
         services.TryAddScoped<IOtpRepository, EfOtpRepository>();
         services.TryAddScoped<UserClaimsPrincipalFactory>();
         services.AddScoped<IClaimsTransformation, CurrentAccessClaimsTransformation>();
+
+        // The cookie principal is cached only where the host registered an ICacheRepository (AddHybridCaching): a library imposes none.
+        services.AddHttpContextAccessor();
+        services.TryAddScoped<RequestUser>();
+        services.TryAddSingleton(provider => new PrincipalCache(provider.GetService<ICacheRepository>()));
+        services.TryAddScoped(provider => new PrincipalCacheInvalidator(provider.GetRequiredService<IdentityDbContext>(), provider.GetService<ICacheRepository>()));
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IAccessChangeHandler, PrincipalCacheAccessChangeHandler>());
         services.AddIdentityDatabase(configureDatabase);
 
         // The texts left core with Identity; the contract carries them and the module contributes them, once per culture.

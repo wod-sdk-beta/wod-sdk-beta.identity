@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using WoD.Sdk.Beta.Be.Foundation.Naming;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>Provides role administration: create, rename, delete and find roles, and manage the claims a role grants.</summary>
 /// <param name="repository">The role repository.</param>
 /// <param name="time">The clock new ids take their instant from.</param>
-public sealed class RoleService(IRoleRepository repository, TimeProvider time)
+/// <param name="invalidator">Evicts the cached principals of a role's holders after a change; required, since a writer built without it would skip every eviction in silence.</param>
+public sealed class RoleService(IRoleRepository repository, TimeProvider time, PrincipalCacheInvalidator invalidator)
 {
     /// <summary>Create a role with a unique case-insensitive name, assigning a uuid v7 id when it has none.</summary>
     /// <param name="role">The role.</param>
@@ -36,9 +38,13 @@ public sealed class RoleService(IRoleRepository repository, TimeProvider time)
         if (!check.IsSuccess)
             return check;
 
+        var previous = role.Name;
         role.Name = name;
         role.NormalizedName = name.ToCanonical();
         await repository.UpdateAsync(role, cancellationToken);
+
+        // The holders' entries carry the old name's tag.
+        await InvalidateAsync(previous, cancellationToken);
         return IdentityResult.Success;
     }
 
@@ -48,6 +54,7 @@ public sealed class RoleService(IRoleRepository repository, TimeProvider time)
     public async Task<IdentityResult> DeleteAsync(IdentityRoleEntity role, CancellationToken cancellationToken = default)
     {
         await repository.DeleteAsync(role, cancellationToken);
+        await InvalidateAsync(role.Name, cancellationToken);
         return IdentityResult.Success;
     }
 
@@ -80,6 +87,7 @@ public sealed class RoleService(IRoleRepository repository, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(role);
         await repository.AddClaimAsync(role.Id, claim, cancellationToken);
+        await InvalidateAsync(role.Name, cancellationToken);
         return IdentityResult.Success;
     }
 
@@ -91,8 +99,12 @@ public sealed class RoleService(IRoleRepository repository, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(role);
         await repository.RemoveClaimAsync(role.Id, claim, cancellationToken);
+        await InvalidateAsync(role.Name, cancellationToken);
         return IdentityResult.Success;
     }
+
+    private Task InvalidateAsync(string? roleName, CancellationToken cancellationToken)
+        => !string.IsNullOrWhiteSpace(roleName) ? invalidator.InvalidateRoleAsync(roleName, cancellationToken) : Task.CompletedTask;
 
     private async Task<IdentityResult> CheckNameAsync(IdentityRoleEntity role, string? name, CancellationToken cancellationToken)
     {

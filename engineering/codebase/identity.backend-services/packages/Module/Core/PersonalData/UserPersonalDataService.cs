@@ -15,6 +15,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 /// <param name="exporters">The product's sections, and roles when that slice is registered.</param>
 /// <param name="handlers">The product's deletion handlers.</param>
 /// <param name="time">Stamps the export and the erasure.</param>
+/// <param name="principals">Evicts the account's cached principal after an erasure; required, since a writer built without it would skip every eviction in silence.</param>
 /// <param name="sessions">The sessions slice, which an erasure ends at once; null without it.</param>
 /// <param name="accessChanges">What hears the account left each organization; null tells nobody.</param>
 public sealed class UserPersonalDataService(
@@ -22,6 +23,7 @@ public sealed class UserPersonalDataService(
     IEnumerable<IPersonalDataExporter> exporters,
     IEnumerable<IAccountDeletionHandler> handlers,
     TimeProvider time,
+    PrincipalCacheInvalidator principals,
     UserSessionService? sessions = null,
     IEnumerable<IAccessChangeHandler>? accessChanges = null)
 {
@@ -105,6 +107,8 @@ public sealed class UserPersonalDataService(
         // A tracked copy would still carry the erased values; the next read goes to the scrubbed row.
         if (context.ChangeTracker.Entries<IdentityUserEntity>().FirstOrDefault(entry => entry.Entity.Id == user.Id) is { } tracked)
             tracked.State = EntityState.Detached;
+
+        await principals.InvalidateUserAsync(user.Id, cancellationToken);
 
         foreach (var organization in organizations)
             await TellRemovedAsync(user.Id, organization, cancellationToken);

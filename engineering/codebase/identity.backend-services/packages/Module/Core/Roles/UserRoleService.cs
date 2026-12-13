@@ -1,3 +1,5 @@
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
+
 namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 
 /// <summary>
@@ -6,7 +8,8 @@ namespace WoD.Sdk.Beta.Be.Identity.Core.Roles;
 /// </summary>
 /// <param name="roles">The role service, for name lookup.</param>
 /// <param name="memberships">The membership repository.</param>
-public sealed class UserRoleService(RoleService roles, IUserRoleRepository memberships)
+/// <param name="invalidator">Evicts the person's cached principal after a change; required, since a writer built without it would skip every eviction in silence.</param>
+public sealed class UserRoleService(RoleService roles, IUserRoleRepository memberships, PrincipalCacheInvalidator invalidator)
 {
     /// <summary>Add <paramref name="user"/> to the named role.</summary>
     /// <param name="user">The user.</param>
@@ -21,6 +24,7 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.UserAlreadyInRole, $"The user already holds role '{roleName}'.", IdentityUserExtensions.Param("RoleName", roleName));
 
         await memberships.AddAsync(user.Id, role.Id, cancellationToken);
+        await InvalidateAsync(user, cancellationToken);
         return IdentityResult.Success;
     }
 
@@ -37,6 +41,7 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
             return IdentityUserExtensions.Failure(IdentityErrorCodeConstants.UserNotInRole, $"The user does not hold role '{roleName}'.", IdentityUserExtensions.Param("RoleName", roleName));
 
         await memberships.RemoveAsync(user.Id, role.Id, cancellationToken);
+        await InvalidateAsync(user, cancellationToken);
         return IdentityResult.Success;
     }
 
@@ -67,6 +72,9 @@ public sealed class UserRoleService(RoleService roles, IUserRoleRepository membe
         => await roles.FindByNameAsync(roleName, cancellationToken) is { } role
             ? await memberships.GetUserIdsAsync(role.Id, cancellationToken)
             : [];
+
+    private Task InvalidateAsync(IdentityUserEntity user, CancellationToken cancellationToken)
+        => invalidator.InvalidateUserAsync(user.Id, cancellationToken);
 
     private static IdentityResult RoleNotFound(string roleName)
         => IdentityUserExtensions.Failure(IdentityErrorCodeConstants.RoleNotFound, $"Role '{roleName}' does not exist.", IdentityUserExtensions.Param("RoleName", roleName));

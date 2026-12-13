@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WoD.Sdk.Beta.Be.Foundation.Options;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 
 namespace WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 
@@ -57,7 +58,7 @@ public static class SessionIdentityBuilderExtensions
                 var sessions = context.HttpContext.RequestServices.GetRequiredService<UserSessionService>();
                 var live = Guid.TryParse(sessionId, out var sid)
                     && Guid.TryParse(presented.FindFirst(claims.UserIdClaimType)?.Value, out var userId)
-                        ? await sessions.FindLiveAsync(sid, userId, context.HttpContext.RequestAborted)
+                        ? await sessions.FindLiveWithUserAsync(sid, userId, context.HttpContext.RequestAborted)
                         : null;
                 if (live is null)
                 {
@@ -70,11 +71,14 @@ public static class SessionIdentityBuilderExtensions
                     return;
                 }
 
+                // The claims transformation of this request reads the person from here instead of the store.
+                context.HttpContext.RequestServices.GetRequiredService<RequestUser>().User = live.User;
+
                 // A sliding session's end moved: reissue the cookie to end with it.
-                if (context.Principal is not null && context.Properties.ExpiresUtc is { } cookieEnd && live.ExpiresAt > cookieEnd)
+                if (context.Principal is not null && context.Properties.ExpiresUtc is { } cookieEnd && live.Session.ExpiresAt > cookieEnd)
                 {
-                    context.Properties.IssuedUtc = live.LastSeenAt;
-                    context.Properties.ExpiresUtc = live.ExpiresAt;
+                    context.Properties.IssuedUtc = live.Session.LastSeenAt;
+                    context.Properties.ExpiresUtc = live.Session.ExpiresAt;
                     context.Properties.IsPersistent = true;
                     context.ShouldRenew = true;
                 }

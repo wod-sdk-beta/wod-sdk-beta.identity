@@ -2,7 +2,11 @@ using Identity.Api.Console.Authorization;
 using Identity.Api.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
+using WoD.Sdk.Beta.Be.Caching.Hybrid;
+using WoD.Sdk.Beta.Be.Caching.Invalidation;
 using WoD.Sdk.Beta.Be.Data;
+using WoD.Sdk.Beta.Be.Data.Notifications;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore;
 using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Audit;
 using WoD.Sdk.Beta.Be.Foundation.Configuration;
 using WoD.Sdk.Beta.Be.Foundation.Configuration.ConfigCheck;
@@ -60,6 +64,7 @@ public static partial class HostConfiguration
     /// <remarks>
     ///   - every key under <c>Identity</c> must bind to a settings record, or <c>config check</c> and a deployed boot refuse it
     ///   - the connection is the host's database (<c>DatabaseSettings:ConnectionString</c> or <c>DB_CONNECTION</c>)
+    ///   - the cookie principal is cached in memory per person and stamps and evicted across replicas by the database's notification on the same connection
     ///   - the password, sign-in and lockout rules come from <c>Identity:Password</c>, <c>Identity:SignIn</c> and
     ///     <c>Identity:Lockout</c>; the change confirmation from <c>Identity:Password:Change</c>
     ///   - the server's clients, lifetimes and keys come from <c>Identity:Server</c>; a deployed boot refuses ephemeral keys
@@ -104,6 +109,17 @@ public static partial class HostConfiguration
             .AddSignInDeclaration()
             .AddOidcServer()
             .AddDataProtectionRing();
+
+        // The cookie principal is cached per person and stamps (the module's AccessChanges/access-changes.md); every write
+        // that changes it evicts through the database's notification, so a replica hears of it at commit.
+        builder.Services.AddHybridCaching();
+        builder.Services.AddPostgresCacheInvalidation();
+        builder.Services.AddOptions<PostgresNotificationOptions>().PostConfigure<IServiceProvider>((options, provider) =>
+        {
+            // The identity database as the module resolved it: Identity:Database:ConnectionStringName, else DB_CONNECTION, else DatabaseSettings:ConnectionString.
+            if (string.IsNullOrWhiteSpace(options.ConnectionString))
+                options.ConnectionString = provider.GetRequiredKeyedService<DatabaseSettings>(IdentityDatabaseOptions.MigrationSetName).ConnectionString;
+        });
         builder.Services.AddOptions<TwoFactorOptions>().Configure<IOptions<HostedPageOptions>>((options, pages) => options.Issuer = pages.Value.BrandName);
         builder.Services.AddEmailOtpDelivery();
         builder.AddTokenSigningKey();

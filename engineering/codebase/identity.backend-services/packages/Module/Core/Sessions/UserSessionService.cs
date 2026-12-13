@@ -130,6 +130,16 @@ public sealed class UserSessionService(
     /// <param name="userId">The person the cookie or token names.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<IdentitySessionEntity?> FindLiveAsync(Guid sessionId, Guid userId, CancellationToken cancellationToken = default)
+        => (await FindLiveWithUserAsync(sessionId, userId, cancellationToken))?.Session;
+
+    /// <summary>
+    /// What <see cref="FindLiveAsync"/> finds, with the user the check loaded, so a caller that needs the person (the cookie's
+    /// claims transformation) does not read the row again; null when the session is not live.
+    /// </summary>
+    /// <param name="sessionId">The <c>sid</c> presented.</param>
+    /// <param name="userId">The person the cookie or token names.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task<LiveSession?> FindLiveWithUserAsync(Guid sessionId, Guid userId, CancellationToken cancellationToken = default)
     {
         var now = time.GetUtcNow();
         var session = await sessions.FindAsync(sessionId, cancellationToken);
@@ -146,7 +156,7 @@ public sealed class UserSessionService(
         }
 
         if (now - session.LastSeenAt < options.ActivityInterval)
-            return session;
+            return new LiveSession(session, user);
 
         DateTimeOffset? expiresAt = options.Expiration == SessionExpiration.Sliding ? now + options.SlidingLifetime : null;
         await sessions.TouchAsync(session.Id, now, expiresAt, cancellationToken);
@@ -154,7 +164,7 @@ public sealed class UserSessionService(
         if (expiresAt is { } moved && moved > session.ExpiresAt)
             session.ExpiresAt = moved;
 
-        return session;
+        return new LiveSession(session, user);
     }
 
     /// <summary>The person's live sessions, newest first; sessions a stamp rotation ended are marked so on the way.</summary>
@@ -250,3 +260,8 @@ public sealed class UserSessionService(
         return revoked;
     }
 }
+
+/// <summary>A live session with the person it belongs to, as the check that found it loaded them.</summary>
+/// <param name="Session">The session, its use recorded.</param>
+/// <param name="User">The session's person.</param>
+public sealed record LiveSession(IdentitySessionEntity Session, IdentityUserEntity User);

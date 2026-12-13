@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using WoD.Sdk.Beta.Be.Foundation.Naming;
+using WoD.Sdk.Beta.Be.Identity.Core.AccessChanges;
 using WoD.Sdk.Beta.Be.Identity.Core.Organizations;
 using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 using WoD.Sdk.Beta.Be.Identity.Core.UserClaims;
@@ -32,29 +34,58 @@ public sealed class UserClaimsPrincipalFactory(
         ArgumentNullException.ThrowIfNull(user);
         ArgumentException.ThrowIfNullOrWhiteSpace(authenticationType);
 
-        var types = options.Claims;
-        var identity = new ClaimsIdentity(authenticationType, types.UserNameClaimType, types.RoleClaimType);
-        identity.AddClaim(new Claim(types.UserIdClaimType, user.Id.ToString()));
-        if (!string.IsNullOrEmpty(user.UserName))
-            identity.AddClaim(new Claim(types.UserNameClaimType, user.UserName));
-        if (!string.IsNullOrEmpty(user.Email))
-            identity.AddClaim(new Claim(types.EmailClaimType, user.Email));
-        if (!string.IsNullOrEmpty(user.SecurityStamp))
-            identity.AddClaim(new Claim(types.SecurityStampClaimType, user.SecurityStamp));
+        return Assemble(user, (await BuildClaimsAsync(user, cancellationToken)).Claims, authenticationType);
+    }
 
+    /// <summary>The claims of <paramref name="user"/> from the store, and the canonical names of the roles that made them.</summary>
+    /// <remarks>The security stamp is not among them: they are what a cache keeps, and a stamp never rests in a cache. <see cref="Assemble"/> adds it from the user.</remarks>
+    /// <param name="user">The user.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    internal async Task<(IReadOnlyList<CachedClaim> Claims, IReadOnlyList<string> NormalizedRoleNames)> BuildClaimsAsync(IdentityUserEntity user, CancellationToken cancellationToken)
+    {
+        var types = options.Claims;
+        var claims = new List<Claim>
+        {
+            new(types.UserIdClaimType, user.Id.ToString()),
+        };
+        if (!string.IsNullOrEmpty(user.UserName))
+            claims.Add(new Claim(types.UserNameClaimType, user.UserName));
+        if (!string.IsNullOrEmpty(user.Email))
+            claims.Add(new Claim(types.EmailClaimType, user.Email));
+
+        var roleNames = new List<string>();
         if (roles is not null)
         {
             foreach (var role in await roles.GetRoleNamesAsync(user.Id, cancellationToken))
-                identity.AddClaim(new Claim(types.RoleClaimType, role));
-            identity.AddClaims(await roles.GetRoleClaimsAsync(user.Id, cancellationToken));
+            {
+                claims.Add(new Claim(types.RoleClaimType, role));
+                if (role.ToCanonical() is { } canonical)
+                    roleNames.Add(canonical);
+            }
+
+            claims.AddRange(await roles.GetRoleClaimsAsync(user.Id, cancellationToken));
         }
 
         if (userClaims is not null)
-            identity.AddClaims(await userClaims.GetAsync(user.Id, cancellationToken));
+            claims.AddRange(await userClaims.GetAsync(user.Id, cancellationToken));
 
         if (organizations is not null)
-            identity.AddClaims(await organizations.GetClaimsAsync(user, types, cancellationToken));
+            claims.AddRange(await organizations.GetClaimsAsync(user, types, cancellationToken));
 
+        return ([.. claims.Select(claim => new CachedClaim(claim.Type, claim.Value, claim.ValueType))], roleNames);
+    }
+
+    /// <summary>A principal of one identity holding <paramref name="claims"/> and the security stamp of <paramref name="user"/>.</summary>
+    /// <param name="user">The person the claims are of, held in memory: the security stamp comes from it, never from a cached claim.</param>
+    /// <param name="claims">The claims, built or cached.</param>
+    /// <param name="authenticationType">The identity's authentication type.</param>
+    internal ClaimsPrincipal Assemble(IdentityUserEntity user, IEnumerable<CachedClaim> claims, string authenticationType)
+    {
+        var types = options.Claims;
+        var identity = new ClaimsIdentity(authenticationType, types.UserNameClaimType, types.RoleClaimType);
+        identity.AddClaims(claims.Select(claim => new Claim(claim.Type, claim.Value, claim.ValueType)));
+        if (!string.IsNullOrEmpty(user.SecurityStamp))
+            identity.AddClaim(new Claim(types.SecurityStampClaimType, user.SecurityStamp));
         return new ClaimsPrincipal(identity);
     }
 }
