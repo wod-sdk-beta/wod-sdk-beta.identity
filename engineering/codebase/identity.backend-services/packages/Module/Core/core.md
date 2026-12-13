@@ -140,9 +140,11 @@ a repository the host registered first wins.
   silently no-op'ing. Optional collaborators (lockout inside sign-in, tokens inside passwords) switch steps on or off.
 - Credential changes (password, email, role or claim removal, 2FA changes, unlinking) rotate the security stamp, which
   ends every session of the person.
-- Deleting a user is a soft delete: the row stays with `deleted_at` set, and no lookup, sign-in or token finds it again
-  (`IdentityUserEntity` is `ISoftDeletable`, so the context filters it); its role, claim, external-account and token rows go in the same
-  save, and its user name and email become free. Erasure (`AddPersonalData`) also scrubs the row's personal columns.
+- Deleting a user is one pipeline, `UserPersonalDataService.DeleteAsync` (`AddPersonalData`; `UserAccountService` has no
+  delete): the row stays with `deleted_at` set and its personal columns scrubbed, and no lookup, sign-in or token finds it
+  again (`IdentityUserEntity` is `IDeletedTimeAuditable`, so the context filters it); its role, claim, external-account, token,
+  session, passkey and membership rows go, its user name and email become free, and the access changes are told
+  (`personal-data.md`).
 - `IdentityDbContext` registers through the SDK context path, so the host's EF interceptors (audit stamps for
   `CreatedAt` / `UpdatedAt`) attach to it as to the host's own context.
 - `IdentityResult.ToValidationError()` turns failures into field errors (code + values) that error translation matches.

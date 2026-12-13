@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -14,6 +15,7 @@ using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 using WoD.Sdk.Beta.Be.Identity.Core.SecurityStamps;
 using WoD.Sdk.Beta.Be.Identity.Core.Sessions;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
@@ -27,7 +29,7 @@ namespace WoD.Sdk.Beta.Be.Identity.Tests.Accounts;
 /// the person lists and revokes them, and a revoked session's cookie stops working at once; the sign-in log ties each
 /// successful attempt to its session.
 /// </summary>
-public sealed class SessionEndpointTests
+public sealed partial class SessionEndpointTests
 {
     private const string Password = "correct horse battery";
     private const string Email = "erin@example.test";
@@ -63,6 +65,29 @@ public sealed class SessionEndpointTests
         (await laptop.DeleteAsync("/account/manage/sessions")).StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await laptop.GetAsync("/account/manage/info")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task DeleteAccount_ShouldClearTheAuthCookie_AndEndEveryOfItsSessions()
+    {
+        await using var app = await StartAsync();
+        var userId = await app.SignUpAsync(Email);
+        using var browser = app.CreateClient("Browser/1.0");
+        using var other = app.CreateClient("Other/1.0");
+        await app.SignInAsync(browser, Email);
+        await app.SignInAsync(other, Email);
+
+        using var deleted = await browser.PostAsJsonAsync("/account/manage/delete-account", new { password = Password });
+
+        deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        deleted.Headers.GetValues("Set-Cookie").Should().Contain(
+            cookie => ExpiredCookie().IsMatch(cookie),
+            "the browser that deleted the account gets its auth cookie back empty and expired");
+        (await app.SessionsAsync(userId)).Should().BeEmpty("the pipeline removes every session row");
+        (await other.GetAsync("/account/manage/info")).StatusCode.Should().Be(HttpStatusCode.Unauthorized, "another browser's cookie ends with the account");
+    }
+
+    [GeneratedRegex(@"^[^=;]+=;.*expires=\w{3}, \d{2} \w{3} 1970", RegexOptions.IgnoreCase)]
+    private static partial Regex ExpiredCookie();
 
     [Fact]
     public async Task SignOut_ShouldEndTheSession_AndAStampRotationEveryOther()
@@ -139,6 +164,7 @@ public sealed class SessionEndpointTests
             .AddSessions()
             .AddSignInLog()
             .AddSignIn()
+            .AddPersonalData()
             .AddAccountEndpoints(o => o.Mode = SignUpMode.Open);
         builder.Services.AddCookieAuthentication(o => o.Mode = AuthChallengeMode.Api);
         builder.Services.AddAuthorization();

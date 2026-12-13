@@ -1,10 +1,11 @@
 using AwesomeAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using WoD.Sdk.Beta.Be.Identity.Core;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 
 namespace WoD.Sdk.Beta.Be.Identity.Tests;
 
-/// <summary>Identity core vertical — create → find → delete a user, and case-insensitive duplicate rejection, over PostgreSQL.</summary>
+/// <summary>Identity core vertical — create → find → erase a user, and case-insensitive duplicate rejection, over PostgreSQL.</summary>
 public sealed class UserAccountServiceTests
 {
     private static async Task<ServiceProvider> BuildProviderAsync(IdentityTestDatabase database)
@@ -12,7 +13,7 @@ public sealed class UserAccountServiceTests
         var services = new ServiceCollection();
         services.AddLogging();
         database.Register(services);
-        services.AddUserAccounts(o => o.User.IsUniqueEmailRequired = true);
+        services.AddUserAccounts(o => o.User.IsUniqueEmailRequired = true).AddPersonalData();
 
         var provider = services.BuildServiceProvider();
         await IdentityTestDatabase.MigrateAsync(provider);
@@ -20,7 +21,7 @@ public sealed class UserAccountServiceTests
     }
 
     [Fact]
-    public async Task Creates_finds_and_deletes_a_user()
+    public async Task Creates_finds_and_erases_a_user()
     {
         await using var database = new IdentityTestDatabase();
         await using var provider = await BuildProviderAsync(database);
@@ -37,7 +38,7 @@ public sealed class UserAccountServiceTests
         (await service.FindByNameAsync("ALICE")).Should().NotBeNull();               // case-insensitive
         (await service.FindByEmailAsync("ALICE@EXAMPLE.TEST")).Should().NotBeNull();
 
-        (await service.DeleteAsync(user)).IsSuccess.Should().BeTrue();
+        await scope.ServiceProvider.GetRequiredService<UserPersonalDataService>().DeleteAsync(user);
         (await service.FindByIdAsync(user.Id)).Should().BeNull();
     }
 

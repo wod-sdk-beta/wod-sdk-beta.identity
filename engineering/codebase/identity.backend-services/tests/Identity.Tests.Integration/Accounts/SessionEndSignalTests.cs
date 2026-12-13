@@ -144,16 +144,17 @@ public sealed class SessionEndSignalTests
     }
 
     [Fact]
-    public async Task SoftDelete_ShouldEndThePersonsSessions_AtOnce()
+    public async Task Deletion_ShouldEndThePersonsSessions_AtOnce_AsAccountDeleted()
     {
         var log = new Log();
         await using var host = CreateHost(log, new SmsChannel());
-        var person = await host.CreateUserAsync("soft");
+        var person = await host.CreateUserAsync("deleted");
         var laptop = await StartAsync(host, person.Id);
 
-        await WithPersonAsync(host, person.Id, (services, user) => services.GetRequiredService<UserAccountService>().DeleteAsync(user));
+        await WithPersonAsync(host, person.Id, (services, user) => services.GetRequiredService<UserPersonalDataService>().DeleteAsync(user));
 
         log.Revoked.Should().Equal(laptop.Id);
+        log.RevokeReasons.Should().Equal(SessionRevokeReasonConstants.AccountDeleted);
     }
 
     private static AccountsHost CreateHost(Log log, SmsChannel sms) => AccountsHost.Create(
@@ -252,6 +253,8 @@ public sealed class SessionEndSignalTests
 
         public List<Guid> Revoked { get; } = [];
 
+        public List<string?> RevokeReasons { get; } = [];
+
         public Task HandleAsync(AccessChangedEvent change, CancellationToken cancellationToken = default)
         {
             Changes.Add(change);
@@ -261,6 +264,7 @@ public sealed class SessionEndSignalTests
         public Task HandleAsync(IReadOnlyList<IdentitySessionEntity> sessions, CancellationToken cancellationToken = default)
         {
             Revoked.AddRange(sessions.Select(session => session.Id));
+            RevokeReasons.AddRange(sessions.Select(session => session.RevokeReason));
             return Task.CompletedTask;
         }
     }

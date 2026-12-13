@@ -106,8 +106,6 @@ public sealed class SecurityStampValidatorTests : IDisposable
 
         public Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
         public Task<IdentityUserEntity?> FindByNormalizedUserNameAsync(string normalizedUserName, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<IdentityUserEntity?> FindByNormalizedEmailAsync(string normalizedEmail, CancellationToken cancellationToken = default) => throw new NotSupportedException();

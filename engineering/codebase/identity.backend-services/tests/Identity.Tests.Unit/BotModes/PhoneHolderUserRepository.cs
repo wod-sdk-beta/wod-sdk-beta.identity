@@ -47,9 +47,6 @@ internal sealed class PhoneHolderUserRepository : IUserRepository
     public Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />
-    public Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-    /// <inheritdoc />
     public Task<IdentityUserEntity?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
     /// <inheritdoc />

@@ -8,17 +8,13 @@ namespace WoD.Sdk.Beta.Be.Identity.Core;
 public sealed class EfUserRepository : IUserRepository
 {
     private readonly IdentityDbContext _context;
-    private readonly TimeProvider _time;
 
     /// <summary>Create the store over <paramref name="context"/>.</summary>
     /// <param name="context">The identity context.</param>
-    /// <param name="time">The clock a deletion stamps <see cref="IdentityUserEntity.DeletedAt"/> from.</param>
-    public EfUserRepository(IdentityDbContext context, TimeProvider time)
+    public EfUserRepository(IdentityDbContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(time);
         _context = context;
-        _time = time;
     }
 
     private async Task SaveUniqueAsync(CancellationToken cancellationToken)
@@ -76,33 +72,6 @@ public sealed class EfUserRepository : IUserRepository
         // Attach first: a detached user's loaded stamp becomes the original value the concurrency check compares.
         user.ConcurrencyStamp = Guid.NewGuid().ToString();
         await SaveUniqueAsync(cancellationToken);
-    }
-
-    /// <inheritdoc />
-    /// <remarks>
-    /// A soft delete: the row stays with <see cref="IdentityUserEntity.DeletedAt"/> set, so keys into it hold, and leaves every
-    /// lookup; its role, claim, external-account, stored-token and refresh-token rows leave in the same save, freeing its
-    /// external accounts. The user is detached afterwards, as a removed entity would be.
-    /// </remarks>
-    public async Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(user);
-        var userId = user.Id;
-
-        // The schema has no foreign keys, so the user's relation rows leave in the same save.
-        _context.RemoveRange(await _context.Set<IdentityUserRoleEntity>().Where(r => r.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityUserClaimEntity>().Where(c => c.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityExternalAccountEntity>().Where(l => l.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityUserTokenEntity>().Where(t => t.UserId == userId).ToListAsync(cancellationToken));
-        _context.RemoveRange(await _context.Set<IdentityRefreshTokenEntity>().Where(t => t.UserId == userId).ToListAsync(cancellationToken));
-
-        // Attach first, as an update does: a detached user's loaded stamp becomes the original value the concurrency check compares.
-        if (_context.Entry(user).State == EntityState.Detached)
-            Users.Attach(user);
-        user.DeletedAt ??= _time.GetUtcNow();
-        user.ConcurrencyStamp = Guid.NewGuid().ToString();
-        await SaveUniqueAsync(cancellationToken);
-        _context.Entry(user).State = EntityState.Detached;
     }
 
     /// <inheritdoc />

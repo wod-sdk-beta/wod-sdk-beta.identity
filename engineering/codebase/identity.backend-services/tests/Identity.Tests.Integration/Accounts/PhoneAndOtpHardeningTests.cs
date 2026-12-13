@@ -157,7 +157,7 @@ public sealed class PhoneAndOtpHardeningTests
 
     private static void UseRacingRepository(IServiceCollection services, Race race)
         => services.Replace(ServiceDescriptor.Scoped<IUserRepository>(provider => new RacingUserRepository(
-            new EfUserRepository(provider.GetRequiredService<IdentityDbContext>(), provider.GetRequiredService<TimeProvider>()),
+            new EfUserRepository(provider.GetRequiredService<IdentityDbContext>()),
             race,
             provider.GetRequiredService<IServiceScopeFactory>())));
 
@@ -216,8 +216,6 @@ public sealed class PhoneAndOtpHardeningTests
         public Task CreateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => inner.CreateAsync(user, cancellationToken);
 
         public Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => inner.UpdateAsync(user, cancellationToken);
-
-        public Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default) => inner.DeleteAsync(user, cancellationToken);
 
         public Task<IdentityUserEntity?> FindByIdAsync(Guid userId, CancellationToken cancellationToken = default) => inner.FindByIdAsync(userId, cancellationToken);
 

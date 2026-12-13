@@ -17,11 +17,6 @@ public interface IUserRepository
     /// <remarks>A replacement instance is rejected while the original user is tracked.</remarks>
     Task UpdateAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
 
-    /// <summary>Delete a user: stamp its <see cref="IdentityUserEntity.DeletedAt"/> and keep the row, which no lookup finds again.</summary>
-    /// <param name="user">The user to delete.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    Task DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default);
-
     /// <summary>Find a user by primary key, or null.</summary>
     /// <param name="userId">The user id.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

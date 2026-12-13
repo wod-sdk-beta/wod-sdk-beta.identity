@@ -342,7 +342,7 @@ public sealed partial class AccountEndpointTests
         await using (var scope = app.Services.CreateAsyncScope())
         {
             var accounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
-            (await accounts.DeleteAsync((await accounts.FindByEmailAsync("gone@example.test"))!)).IsSuccess.Should().BeTrue();
+            await scope.ServiceProvider.GetRequiredService<UserPersonalDataService>().DeleteAsync((await accounts.FindByEmailAsync("gone@example.test"))!);
         }
 
         // The token still verifies; only the person is gone, so the refusal comes from loading the current user.

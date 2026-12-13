@@ -8,12 +8,14 @@ namespace WoD.Sdk.Beta.Be.Identity.Core;
 /// <summary>
 /// Provides the app-facing account operations over the identity slices. Core composes only <see cref="IUserRepository"/>
 /// (normalize keys, enforce uniqueness, stamp security/concurrency); optional slices extend it. Replaces ASP.NET Identity's
-/// <c>UserManager</c> god-object: capabilities not registered are simply absent rather than silently no-op.
+/// <c>UserManager</c> god-object: capabilities not registered are simply absent rather than silently no-op. It has no delete: an
+/// account leaves through <c>UserPersonalDataService.DeleteAsync</c>, the one deletion pipeline (handlers, sessions, relation rows,
+/// the scrubbed row and the access changes), so no caller can keep a half-deleted account.
 /// </summary>
 /// <param name="repository">The core user store.</param>
 /// <param name="options">Identity options.</param>
 /// <param name="time">The clock new ids take their instant from.</param>
-/// <param name="sessions">The sessions slice, which a rotation or a deletion ends at once; null without it.</param>
+/// <param name="sessions">The sessions slice, which a rotation ends at once; null without it.</param>
 public sealed class UserAccountService(IUserRepository repository, IdentityCoreOptions options, TimeProvider time, UserSessionService? sessions = null)
 {
     /// <summary>The longest user name the store keeps.</summary>
@@ -115,23 +117,6 @@ public sealed class UserAccountService(IUserRepository repository, IdentityCoreO
 
         var holder = await repository.FindByNormalizedEmailAsync(normalizedEmail, cancellationToken);
         return holder is not null && (owner is null || holder.Id != owner.Id);
-    }
-
-    /// <summary>Delete a user: a soft delete that keeps the row, so no lookup, sign-in or token finds the account again.</summary>
-    /// <remarks>
-    /// Its user name and email become free for a new account, and its sessions end at once. Memberships stay on the row, so no
-    /// access change is told; erasing personal data, which tells it, is <c>UserPersonalDataService.DeleteAsync</c>.
-    /// </remarks>
-    /// <param name="user">The user to delete.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task<IdentityResult> DeleteAsync(IdentityUserEntity user, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(user);
-        await repository.DeleteAsync(user, cancellationToken);
-        if (sessions is not null)
-            await sessions.RevokeAllAsync(user, keep: null, SessionRevokeReasonConstants.AccountDeleted, cancellationToken);
-
-        return IdentityResult.Success;
     }
 
     /// <summary>Find a user by id, or null.</summary>

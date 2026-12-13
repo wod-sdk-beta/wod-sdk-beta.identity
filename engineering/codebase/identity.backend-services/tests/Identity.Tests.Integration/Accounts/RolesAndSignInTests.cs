@@ -6,6 +6,7 @@ using WoD.Sdk.Beta.Be.Identity.Core;
 using WoD.Sdk.Beta.Be.Identity.Core.Lockout;
 using WoD.Sdk.Beta.Be.Identity.Core.ExternalAccounts;
 using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.PersonalData;
 using WoD.Sdk.Beta.Be.Identity.Core.Roles;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn;
 using WoD.Sdk.Beta.Be.Identity.Core.SignInLog;
@@ -30,6 +31,7 @@ public sealed class RolesAndSignInTests
             .AddUserClaims()
             .AddExternalAccounts()
             .AddTwoFactor(o => o.Issuer = "Tests")
+            .AddPersonalData()
             .AddSignIn(),
         options);
 
@@ -273,7 +275,7 @@ public sealed class RolesAndSignInTests
     }
 
     [Fact]
-    public async Task DeletingAUser_ShouldRemoveItsRelationRows()
+    public async Task ErasingAUser_ShouldRemoveItsRelationRows()
     {
         await using var host = CreateHost();
         var user = await host.CreateUserAsync("uma");
@@ -287,7 +289,7 @@ public sealed class RolesAndSignInTests
         await services.GetRequiredService<ExternalAccountService>().LinkAsync(tracked, "GitHub", "gh-1");
         await services.GetRequiredService<UserTwoFactorService>().ResetAuthenticatorKeyAsync(tracked);
 
-        (await accounts.DeleteAsync(tracked)).IsSuccess.Should().BeTrue();
+        await services.GetRequiredService<UserPersonalDataService>().DeleteAsync(tracked);
 
         var context = services.GetRequiredService<IdentityDbContext>();
         context.Set<IdentityUserRoleEntity>().Should().BeEmpty();
