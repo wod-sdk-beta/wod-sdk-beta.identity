@@ -113,6 +113,8 @@ var alice   = await service.FindByNameAsync("ALICE");   // case-insensitive via 
 | `AddAccountEndpoints()` + `MapUserAccountEndpoints()` | account HTTP API; sign-up by invitation only unless `Identity:SignUp:Mode` is `Open` | `Endpoints/` |
 | `AddSignIn()` | `SignInService` | `SignIn/` |
 
+The account routes live beside their slice, one `internal static` class each that `MapUserAccountEndpoints` calls when the slice is registered: `AccountCoreEndpoints` (`Endpoints/`), `TwoFactorEndpoints` (`TwoFactor/`), `EmailSignInEndpoints` (`EmailSignIn/`), `PasswordChangeEndpoints` (`Passwords/`), `InvitationEndpoints` (`Invitations/`), `PasskeyEndpoints` (`Passkeys/`), `PersonalDataEndpoints` (`PersonalData/`) and `SessionEndpoints` (`Sessions/`); the route → class table is in `Endpoints/endpoints.md`.
+
 Table-backed slices (`AddRoles`, `AddUserClaims`, `AddExternalAccounts`, `AddTwoFactor`, `AddRefreshTokens`, `AddPasskeys`,
 `AddOrganizations`, `AddSessions`, `AddSignInLog`) register their repositories over `IdentityDbContext` with `TryAdd`, so
 a repository the host registered first wins.

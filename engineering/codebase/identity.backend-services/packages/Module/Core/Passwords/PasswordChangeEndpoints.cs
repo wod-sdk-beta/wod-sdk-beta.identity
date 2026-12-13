@@ -3,38 +3,43 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 using WoD.Sdk.Beta.Be.Foundation.Errors;
-using WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+using WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
 using WoD.Sdk.Beta.Be.Identity.Core.SignIn.Completion;
 using WoD.Sdk.Beta.Be.Web.Contracts;
 
-namespace WoD.Sdk.Beta.Be.Identity.Core.Endpoints;
+namespace WoD.Sdk.Beta.Be.Identity.Core.Passwords;
+
+// The Auth package has a CurrentUser namespace, which an imported type would lose to.
+using CurrentUser = WoD.Sdk.Beta.Be.Identity.Core.Endpoints.CurrentUser;
 
 /// <summary>The password change routes of the account API: the confirmation, the change, and the change by link.</summary>
-public static partial class UserAccountEndpointRouteBuilderExtensions
+internal static class PasswordChangeEndpoints
 {
+    private const string Password = SignInMethodOptions.PasswordMethod;
+
     /// <summary>
     /// Maps <c>manage/password/confirmation</c> and <c>manage/password</c>, which a signed-in person calls, or a person
     /// holding the ticket a sign-in answered with when their password breaks the current rules; and <c>password/change</c>,
     /// which anyone holding a link's token calls. None of them demands authorization up front: each decides who is asking.
     /// </summary>
-    private static void MapPasswordChangeEndpoints(IEndpointRouteBuilder endpoints)
+    /// <param name="endpoints">The route builder or group.</param>
+    internal static void Map(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapPost("/manage/password/confirmation", PasswordChangeConfirmationAsync).RequireMethods(Password).LimitCredentials(endpoints);
-        endpoints.MapPost("/manage/password", ChangePasswordAsync).RequireMethods(Password).LimitCredentials(endpoints);
-        endpoints.MapPost("/password/change", ChangePasswordByLinkAsync).RequireMethods(Password).LimitCredentials(endpoints);
+        endpoints.MapPost("/manage/password/confirmation", ConfirmationAsync).RequireMethods(Password).LimitCredentials(endpoints);
+        endpoints.MapPost("/manage/password", ChangeAsync).RequireMethods(Password).LimitCredentials(endpoints);
+        endpoints.MapPost("/password/change", ChangeByLinkAsync).RequireMethods(Password).LimitCredentials(endpoints);
     }
 
-    private static async Task<IResult> PasswordChangeConfirmationAsync(
+    private static async Task<IResult> ConfirmationAsync(
         PasswordChangeConfirmationApiRequest? request,
-        ClaimsPrincipal principal,
+        [FromServices] UserPasswordChangeService change,
         HttpContext http,
         CancellationToken cancellationToken)
     {
-        var change = http.RequestServices.GetRequiredService<UserPasswordChangeService>();
-        var (user, _) = await PasswordChangeSubjectAsync(request?.Ticket, principal, http, change, cancellationToken);
+        var (user, _, _) = await SubjectAsync(request?.Ticket, http, change, cancellationToken);
         var sent = await change.SendConfirmationAsync(user, cancellationToken: cancellationToken);
         return sent.Status switch
         {
@@ -52,30 +57,31 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         };
     }
 
-    private static async Task<IResult> ChangePasswordAsync(
+    // The cookie services are nullable: they are asked only for a cookie session, as the container-based handler did.
+    private static async Task<IResult> ChangeAsync(
         PasswordChangeApiRequest request,
         ClaimsPrincipal principal,
+        [FromServices] UserPasswordChangeService change,
+        [FromServices] SignInCompletion? completion,
+        [FromServices] IAuthenticationSchemeProvider? schemes,
         HttpContext http,
         CancellationToken cancellationToken)
     {
-        var services = http.RequestServices;
-        var change = services.GetRequiredService<UserPasswordChangeService>();
-        var (user, isTicketed) = await PasswordChangeSubjectAsync(request.Ticket, principal, http, change, cancellationToken);
+        var (user, sessionId, isTicketed) = await SubjectAsync(request.Ticket, http, change, cancellationToken);
 
         // Read before the change: the change rotates the stamp that this cookie still carries.
-        var session = isTicketed ? null : SessionOf(services, principal);
-        var cookie = session is not null && await HasCookieSchemeAsync(services)
+        var cookie = sessionId is not null && await HasCookieSchemeAsync(schemes)
             ? await http.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme)
             : null;
 
-        var changed = await change.ChangeAsync(user, request.CurrentPassword, request.NewPassword, request.Code, isTicketed, session?.SessionId, cancellationToken);
+        var changed = await change.ChangeAsync(user, request.CurrentPassword, request.NewPassword, request.Code, isTicketed, sessionId, cancellationToken);
         if (!changed.IsSuccess)
             throw ChangeFailure(changed);
 
-        if (session is { } signedIn && cookie is not null)
+        if (sessionId is { } signedIn && cookie is not null)
         {
             if (changed.IsSessionKept)
-                await services.GetRequiredService<SignInCompletion>().ReissueCookieAsync(http, user, principal, signedIn.SessionId, cookie, cancellationToken);
+                await Registered(completion).ReissueCookieAsync(http, user, principal, signedIn, cookie, cancellationToken);
             else
                 await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
@@ -83,26 +89,24 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
         return Results.NoContent();
     }
 
-    private static async Task<IResult> ChangePasswordByLinkAsync(PasswordChangeLinkApiRequest request, HttpContext http, CancellationToken cancellationToken)
+    private static async Task<IResult> ChangeByLinkAsync(PasswordChangeLinkApiRequest request, [FromServices] UserPasswordChangeService change, CancellationToken cancellationToken)
     {
-        var changed = await http.RequestServices.GetRequiredService<UserPasswordChangeService>()
-            .ChangeByLinkAsync(request.Token, request.NewPassword, cancellationToken);
+        var changed = await change.ChangeByLinkAsync(request.Token, request.NewPassword, cancellationToken);
         return changed.IsSuccess ? Results.NoContent() : throw ChangeFailure(changed);
     }
 
-    /// <summary>The person asking: the signed-in one, else the one a live forced-change ticket names.</summary>
-    private static async Task<(IdentityUserEntity User, bool IsTicketed)> PasswordChangeSubjectAsync(
+    /// <summary>The person asking: the signed-in one with their cookie session, else the one a live forced-change ticket names.</summary>
+    private static async Task<(IdentityUserEntity User, Guid? SessionId, bool IsTicketed)> SubjectAsync(
         string? ticket,
-        ClaimsPrincipal principal,
         HttpContext http,
         UserPasswordChangeService change,
         CancellationToken cancellationToken)
     {
         if (await CurrentUser.TryReadAsync(http) is { } current)
-            return (current.User, false);
+            return (current.User, current.SessionId, false);
 
         if (!string.IsNullOrWhiteSpace(ticket) && await change.RedeemRequiredChangeTicketAsync(ticket, cancellationToken) is { } user)
-            return (user, true);
+            return (user, null, true);
 
         throw AppErrorFactory.Unauthorized("Sign in, or use the ticket the sign-in gave you, to change the password.").ToException();
     }
@@ -112,6 +116,11 @@ public static partial class UserAccountEndpointRouteBuilderExtensions
             ? IdentityErrors.Of(AppErrorType.Forbidden, changed.Errors[0].Description, PasswordChangeErrorCodeConstants.LinkRequired).ToException()
             : IdentityErrors.Validation(changed.ToIdentityResult()).ToException();
 
-    private static async Task<bool> HasCookieSchemeAsync(IServiceProvider services)
-        => await services.GetRequiredService<IAuthenticationSchemeProvider>().GetSchemeAsync(CookieAuthenticationDefaults.AuthenticationScheme) is not null;
+    private static async Task<bool> HasCookieSchemeAsync(IAuthenticationSchemeProvider? schemes)
+        => await Registered(schemes).GetSchemeAsync(CookieAuthenticationDefaults.AuthenticationScheme) is not null;
+
+    /// <summary>A service a handler needs only on some paths, as the container would refuse it.</summary>
+    private static T Registered<T>(T? service)
+        where T : class
+        => service ?? throw new InvalidOperationException($"No service for type '{typeof(T)}' has been registered.");
 }

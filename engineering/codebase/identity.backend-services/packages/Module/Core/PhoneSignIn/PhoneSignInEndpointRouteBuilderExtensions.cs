@@ -186,8 +186,8 @@ public static class PhoneSignInEndpointRouteBuilderExtensions
     {
         RequireEnabled(phoneSignIn);
         completion.RequireMode(SignInCompletion.ModeOf(useCookies));
-        var invitation = await UserAccountEndpointRouteBuilderExtensions.InvitationOfAsync(
-            http.RequestServices, request.InvitationToken, email: null, PhoneNumberPolicy.Normalize(request.Phone), cancellationToken);
+        var invitation = await InvitationEndpoints.InvitationOfAsync(
+            invitations, request.InvitationToken, email: null, PhoneNumberPolicy.Normalize(request.Phone), cancellationToken);
         var isSignUpAllowed = invitation is not null || signUp?.CurrentValue.IsOpen == true;
         PhoneSignInResult verified;
         if (invitation is null)

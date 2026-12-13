@@ -76,7 +76,7 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 
 ## Route → class
 
-`MapUserAccountEndpoints` keeps the slice checks and calls one `internal static` class per slice; each has a `Map` method and handlers whose services arrive as `[FromServices]` parameters (nullable for an optional slice). A handler for the signed-in person takes `CurrentUser` (`CurrentUser.cs`), a minimal-API parameter whose `BindAsync` loads the live account once (`401` "The account no longer exists." when none) and carries the cookie session's `sid`; it is the only place the container is read for the person. `ReauthenticationProofs` (`../SignIn/`) holds the password, enrolment and second-factor proofs the sensitive routes ask for.
+`MapUserAccountEndpoints` (a plain static class holding only the doc and the slice checks) calls one `internal static` class per slice, at the position the slice's routes always had; each has a `Map` method and handlers whose services arrive as `[FromServices]` parameters. A required service binds before the endpoint filters (`RequireMethods`), so a service from an optional slice, or one a method gate should refuse first, is nullable and checked inside the handler with the file's `Registered()` helper. A handler for the signed-in person takes `CurrentUser` (`CurrentUser.cs`), a minimal-API parameter whose `BindAsync` loads the live account once (`401` "The account no longer exists." when none) and carries the cookie session's `sid`; it is the only place the container is read for the person. `ReauthenticationProofs` (`../SignIn/`) holds the password, enrolment and second-factor proofs the sensitive routes ask for.
 
 | Routes | Class | File |
 |---|---|---|
@@ -84,9 +84,10 @@ app.MapGroup("/api/account").MapUserAccountEndpoints();
 | `manage/sessions` (list, revoke one, revoke all) | `SessionEndpoints` | `Sessions/SessionEndpoints.cs` |
 | `passkeys/sign-in/options` · `passkeys/sign-in` · `manage/passkeys` (list, options, add, remove) | `PasskeyEndpoints` | `Passkeys/PasskeyEndpoints.cs` |
 | `manage/personal-data` · `manage/delete-account` | `PersonalDataEndpoints` | `PersonalData/PersonalDataEndpoints.cs` |
-| `manage/2fa` routes · `sign-in/two-factor` · `email-sign-in/send` · `email-sign-in` | `UserAccountEndpointRouteBuilderExtensions` (moves in the next step) | `Endpoints/UserAccountEndpointRouteBuilderExtensions.cs` |
-| `manage/password/confirmation` · `manage/password` · `password/change` | `UserAccountEndpointRouteBuilderExtensions` (moves in the next step) | `….PasswordChange.cs` |
-| `invitations/{token}` · `invitations/{token}/accept` | `UserAccountEndpointRouteBuilderExtensions` (moves in the next step) | `….Invitations.cs` |
+| `manage/2fa` (status, authenticator, enable, disable, recovery-codes, preferred, `methods/{method}/send`, `methods/{method}/enable`) · `sign-in/two-factor` | `TwoFactorEndpoints` | `TwoFactor/TwoFactorEndpoints.cs` |
+| `email-sign-in/send` · `email-sign-in` | `EmailSignInEndpoints` | `EmailSignIn/EmailSignInEndpoints.cs` |
+| `manage/password/confirmation` · `manage/password` · `password/change` | `PasswordChangeEndpoints` | `Passwords/PasswordChangeEndpoints.cs` |
+| `invitations/{token}` · `invitations/{token}/accept` | `InvitationEndpoints` (also `InvitationOfAsync`, the pending invitation a sign-up or phone sign-in names) | `Invitations/InvitationEndpoints.cs` |
 | `pictures/{userId}` | `ProfilePictureEndpointRouteBuilderExtensions` | `../ProfilePictures/` |
 
 `AccountRouteMapTests` (Integration) pins the exact method and pattern set, each route's guard and its credential-limit policy, so a move between classes changes none of them.

@@ -59,7 +59,7 @@ internal static class AccountCoreEndpoints
         [FromServices] UserAccountMailService? mail,
         CancellationToken cancellationToken)
     {
-        var invitation = await UserAccountEndpointRouteBuilderExtensions.InvitationOfAsync(invitations, request.InvitationToken, request.Email, phoneNumber: null, cancellationToken);
+        var invitation = await InvitationEndpoints.InvitationOfAsync(invitations, request.InvitationToken, request.Email, phoneNumber: null, cancellationToken);
         if (invitation is null && signUp?.CurrentValue.IsOpen != true)
             throw IdentityErrors.Of(AppErrorType.Forbidden, "Sign-up is by invitation only; ask an admin for a link.", IdentityErrorCodeConstants.SignUpClosed).ToException();
 
