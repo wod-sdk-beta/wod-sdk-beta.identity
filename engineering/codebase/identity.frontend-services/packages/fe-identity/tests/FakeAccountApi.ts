@@ -12,11 +12,16 @@ type Answer = (request: ReceivedRequest) => Response;
 
 export const serviceUrl = 'https://identity.example.test';
 
-/** A problem-details answer, as the account API writes one. */
-export function problem(status: number, detail: string, extra: Record<string, unknown> = {}) {
+/** A problem-details answer, as the account API writes one; `headers` ride beside the content type, such as `Retry-After`. */
+export function problem(
+  status: number,
+  detail: string,
+  extra: Record<string, unknown> = {},
+  headers: Record<string, string> = {},
+) {
   return Response.json(
     { type: 'urn:wod:error', title: 'Failed', status, detail, code: 'Failed', ...extra },
-    { status, headers: { 'Content-Type': 'application/problem+json' } },
+    { status, headers: { 'Content-Type': 'application/problem+json', ...headers } },
   );
 }
 

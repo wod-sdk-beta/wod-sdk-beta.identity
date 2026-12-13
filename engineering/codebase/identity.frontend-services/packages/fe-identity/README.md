@@ -36,7 +36,7 @@ sources. Messages resolve through the fe sdk `LocaleProvider` under `IdentityKit
 | Export | Holds |
 |---|---|
 | `./contracts` | the account API's request and answer shapes, the sign-in declaration (`SignInOptionsDto`, `SignInMethodIdConstants`, `SignUpProfileDto`, `ProfileFieldMode`), `AccountRouteConstants`, `HostedPageRouteConstants`, `IdentityErrorCodeConstants`, `InviteSignUpStatus`, `PasswordChangeConfirmationType` |
-| `./kit` | `createAccountClient` (with `getSignInOptions`, `startInviteSignUp`, `getInviteSignUpStatus`, `verifyInviteSignUp`, `getPhoneSignInTargets`, `choosePhoneSignInAccount`, `confirmPhoneSignIn`, `getPhone`, `createPhoneTelegramLink`, `getTrustedContacts`, `revokeTrustedContact`, `getTrustedBy`, `leaveTrustedContact`, `getSessions`, `getTwoFactor`, `resetAuthenticator`, `enableTwoFactor`, `disableTwoFactor`, `regenerateRecoveryCodes`, `deleteAccount`), `readIdentityCode`, `isIdentityCode`, `isReauthenticationRequired`, `readTwoFactorChallenge`, `passwordRule`, `codeRule`, `inspectPicture`; `PasswordSignIn`, `PhoneCodeSignIn`, `SignUpForm`, `InviteSignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `ChangePasswordForm`, `TwoFactorSettings`, `PhoneSettings`, `TrustedContactsList`, `TrustedByList`, `SessionList` |
+| `./kit` | `createAccountClient` (with `getSignInOptions`, `startInviteSignUp`, `getInviteSignUpStatus`, `verifyInviteSignUp`, `getPhoneSignInTargets`, `choosePhoneSignInAccount`, `confirmPhoneSignIn`, `getPhone`, `createPhoneTelegramLink`, `getTrustedContacts`, `revokeTrustedContact`, `getTrustedBy`, `leaveTrustedContact`, `getSessions`, `getTwoFactor`, `resetAuthenticator`, `enableTwoFactor`, `disableTwoFactor`, `regenerateRecoveryCodes`, `deleteAccount`), `readIdentityCode`, `isIdentityCode`, `isReauthenticationRequired`, `readTwoFactorChallenge`, `readRetryAfterSeconds`, `passwordRule`, `codeRule`, `inspectPicture`; `PasswordSignIn`, `PhoneCodeSignIn`, `SignUpForm`, `InviteSignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `ChangePasswordForm`, `TwoFactorSettings`, `PhoneSettings`, `TrustedContactsList`, `TrustedByList`, `SessionList` |
 | `./admin` | `createOrganizationClient`; `MembersPanel` and `InvitationsPanel` |
 
 - `getSignInOptions({ clientId, locale })` reads `GET /api/account/sign-in-options`: the hosted pages' look, whether
@@ -55,7 +55,9 @@ sources. Messages resolve through the fe sdk `LocaleProvider` under `IdentityKit
   sign in, such as with a second factor. The service's answer alone ends the wait; a 30 min cap guards a runaway one.
   A picture is checked before it is sent: type, size and, where the browser decodes it, its sides.
 - `PasswordSignIn` and `PhoneCodeSignIn` continue to a second-factor step, a code or a recovery code, when the account
-  has one (`TwoFactorRequired`), and emit `signedIn` after it.
+  has one (`TwoFactorRequired`), and emit `signedIn` after it. A challenge is `identityCode` `TwoFactorRequired` with its
+  `userId` and `twoFactorTicket` (`readTwoFactorChallenge`); the step posts them to `sign-in/two-factor` and holds no
+  password. An answer that names a method or a ticket without the code, or the code without a ticket, is a failed sign-in.
 - `SignUpForm`, `ForgotPasswordForm` and `PasswordSignIn` (its confirmation resend) take a `returnUrl`, a local path the
   emailed link carries back to the pages.
 - `ChangePasswordForm` follows the instance's confirmation: the form at once (`None`), the form with a sent code
@@ -89,3 +91,7 @@ Trusted contacts (another person of the instance who receives a person's sign-in
   contacts.
 - `isIdentityCode(failure, IdentityErrorCodeConstants.mainPhoneRequired)` reads the `main_phone_required` and
   `last_trusted_contact` refusals in either `snake_case` or `PascalCase`.
+- `IdentityErrorCodeConstants` mirrors every code of the service's catalogue (`camelCase` key, `PascalCase` value), and a
+  test fails when the service gains one. `readRetryAfterSeconds(failure)` reads the wait a `PasswordChecksBusy` `429`
+  asks for in its `Retry-After` header. A `401` on a call that needs a session, with `AccountNotFound` or no code, means
+  the person is signed out.

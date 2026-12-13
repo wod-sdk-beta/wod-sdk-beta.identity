@@ -4,6 +4,17 @@ import { PasswordSignIn, PhoneCodeSignIn } from '../src/kit';
 import { fakeAccountApi, noContent, problem } from './FakeAccountApi';
 import { button, labelledControl, render } from './Mounting';
 
+/** The `401` a password sign-in answers an account with a second factor: the challenge and its ticket. */
+function challengeAnswer(extra: Record<string, unknown> = {}) {
+  return problem(401, 'Enter your two-factor code.', {
+    identityCode: 'TwoFactorRequired',
+    twoFactorMethod: 'authenticator',
+    userId: 'u1',
+    twoFactorTicket: 'tk-2fa',
+    ...extra,
+  });
+}
+
 describe('password sign-in', () => {
   it('signs in by cookie, naming the client', async () => {
     const { client, received } = fakeAccountApi({ 'POST /sign-in': noContent });
@@ -117,12 +128,11 @@ describe('password sign-in', () => {
     expect(wrapper.text()).not.toContain('Send the confirmation email again');
   });
 
-  it('asks for the second factor, then repeats the sign-in with the code', async () => {
-    const answers = [
-      () => problem(401, 'Enter your two-factor code.', { twoFactorMethod: 'authenticator' }),
-      noContent,
-    ];
-    const { client, received } = fakeAccountApi({ 'POST /sign-in': () => answers.shift()!() });
+  it('asks for the second factor, then completes the sign-in by the ticket with the code', async () => {
+    const { client, received } = fakeAccountApi({
+      'POST /sign-in': () => challengeAnswer(),
+      'POST /sign-in/two-factor': noContent,
+    });
     const wrapper = render(PasswordSignIn, { props: { client, clientId: 'desk', isPersistenceOffered: true } });
 
     await wrapper.get('input[name="identifier"]').setValue('ann@example.test');
@@ -138,15 +148,125 @@ describe('password sign-in', () => {
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
+    expect(received[1]?.url.pathname).toBe('/api/account/sign-in/two-factor');
     expect(received[1]?.url.search).toBe('?useCookies=true&clientId=desk');
     expect(received[1]?.body).toEqual({
-      identifier: 'ann@example.test',
-      password: 'old-password',
-      isPersistent: true,
+      userId: 'u1',
+      ticket: 'tk-2fa',
       twoFactorMethod: 'authenticator',
       twoFactorCode: '123456',
+      isPersistent: true,
     });
     expect(wrapper.emitted('signedIn')).toEqual([[]]);
+  });
+
+  it('the second-factor step posts no password', async () => {
+    const answers = [() => problem(401, 'The code is invalid.', { identityCode: 'InvalidTwoFactorCode' }), noContent];
+    const { client, received } = fakeAccountApi({
+      'POST /sign-in': () => challengeAnswer(),
+      'POST /sign-in/two-factor': () => answers.shift()!(),
+    });
+    const wrapper = render(PasswordSignIn, { props: { client } });
+
+    await wrapper.get('input[name="identifier"]').setValue('ann@example.test');
+    await wrapper.get('input[name="password"]').setValue('old-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    await wrapper.get('input[name="twoFactorCode"]').setValue('000000');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.text()).toContain('The code is invalid.');
+    await wrapper.get('input[name="twoFactorCode"]').setValue('123456');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    const steps = received.slice(1);
+    expect(steps.map((request) => request.url.pathname)).toEqual([
+      '/api/account/sign-in/two-factor',
+      '/api/account/sign-in/two-factor',
+    ]);
+    expect(steps.map((request) => request.body)).toEqual([
+      {
+        userId: 'u1',
+        ticket: 'tk-2fa',
+        twoFactorMethod: 'authenticator',
+        twoFactorCode: '000000',
+        isPersistent: false,
+      },
+      {
+        userId: 'u1',
+        ticket: 'tk-2fa',
+        twoFactorMethod: 'authenticator',
+        twoFactorCode: '123456',
+        isPersistent: false,
+      },
+    ]);
+    expect(JSON.stringify(steps.map((request) => request.body))).not.toContain('old-password');
+    expect(wrapper.emitted('signedIn')).toEqual([[]]);
+  });
+
+  it('PasswordSignIn holds no password while the second-factor step shows', async () => {
+    const { client } = fakeAccountApi({ 'POST /sign-in': () => challengeAnswer() });
+    const wrapper = render(PasswordSignIn, { props: { client } });
+
+    await wrapper.get('input[name="identifier"]').setValue('ann@example.test');
+    await wrapper.get('input[name="password"]').setValue('old-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(true);
+    const kept = wrapper.vm as unknown as { pending: unknown };
+    expect(kept.pending).toEqual({
+      challenge: { twoFactorMethod: 'authenticator', userId: 'u1', twoFactorTicket: 'tk-2fa' },
+      isPersistent: false,
+    });
+    expect(JSON.stringify(kept.pending)).not.toContain('old-password');
+    expect(JSON.stringify(wrapper.emitted())).not.toContain('old-password');
+    expect(wrapper.find('input[name="password"]').exists()).toBe(false);
+    expect(wrapper.html()).not.toContain('old-password');
+  });
+
+  it('a 401 without the TwoFactorRequired code is not a challenge', async () => {
+    const { client, received } = fakeAccountApi({
+      'POST /sign-in': () =>
+        problem(401, 'The user name, email or password is incorrect.', {
+          twoFactorMethod: 'authenticator',
+          userId: 'u1',
+          twoFactorTicket: 'tk-2fa',
+        }),
+    });
+    const wrapper = render(PasswordSignIn, { props: { client } });
+
+    await wrapper.get('input[name="identifier"]').setValue('ann@example.test');
+    await wrapper.get('input[name="password"]').setValue('old-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('The user name, email or password is incorrect.');
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+    expect(received).toHaveLength(1);
+  });
+
+  it('a challenge without a ticket restarts the sign-in', async () => {
+    const { client, received } = fakeAccountApi({
+      'POST /sign-in': () =>
+        problem(401, 'Enter your two-factor code.', {
+          identityCode: 'TwoFactorRequired',
+          twoFactorMethod: 'authenticator',
+        }),
+    });
+    const wrapper = render(PasswordSignIn, { props: { client } });
+
+    await wrapper.get('input[name="identifier"]').setValue('ann@example.test');
+    await wrapper.get('input[name="password"]').setValue('old-password');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Enter your two-factor code.');
+    expect(wrapper.find('input[name="twoFactorCode"]').exists()).toBe(false);
+    expect(wrapper.find('input[name="password"]').exists()).toBe(true);
+    expect(received).toHaveLength(1);
+    expect(wrapper.emitted('signedIn')).toBeUndefined();
   });
 
   it('completes a challenge that carries a ticket at sign-in/two-factor, by a recovery code', async () => {
@@ -219,9 +339,7 @@ describe('password sign-in', () => {
   });
 
   it('goes back to the password from the second factor on request', async () => {
-    const { client } = fakeAccountApi({
-      'POST /sign-in': () => problem(401, 'Enter your two-factor code.', { identityCode: 'TwoFactorRequired' }),
-    });
+    const { client } = fakeAccountApi({ 'POST /sign-in': () => challengeAnswer() });
     const wrapper = render(PasswordSignIn, { props: { client } });
 
     await wrapper.get('input[name="identifier"]').setValue('ann@example.test');

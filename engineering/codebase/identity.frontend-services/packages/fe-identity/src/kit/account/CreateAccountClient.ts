@@ -136,8 +136,8 @@ export interface AccountClient {
   ): Promise<Result<void, ApiFailure>>;
   /**
    * Signs in with an identifier and password: `null` once the session cookie is set, or the ticket of a required
-   * password change, which sets no session. An account with a second factor answers `401` `TwoFactorRequired`
-   * (`readTwoFactorChallenge`); the request then repeats with `twoFactorCode` or `recoveryCode`.
+   * password change, which sets no session. An account with a second factor answers `401` `TwoFactorRequired` with a
+   * ticket (`readTwoFactorChallenge`); `signInWithSecondFactor` completes it, so the password is sent once.
    */
   signIn(
     request: SignInApiRequest,

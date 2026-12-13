@@ -1,6 +1,7 @@
 /**
- * Mirrors the `IdentityErrorCodeConstants` the kit and the admin panels act on: the code a refused account or
- * organization call carries in its problem's `identityCode` extension, beside the message.
+ * Mirrors every code of the service's `IdentityErrorCodeConstants`, and the phone and trusted-contact codes declared
+ * beside their endpoints: the code a refused call carries in its problem's `identityCode` extension, beside the
+ * message. `tests/ErrorCodeMirror.test.ts` fails when the service gains a code this object lacks.
  */
 export const IdentityErrorCodeConstants = {
   /** The credentials were right but the email is not confirmed yet; a confirmation email can go out again. */
@@ -86,4 +87,103 @@ export const IdentityErrorCodeConstants = {
   deviceConfirmationExpired: 'DeviceConfirmationExpired',
   /** `409` of `phone-sign-in` and `phone-sign-in/choose`: no contact's chat took the notice; the person tries again. */
   deviceConfirmationUnavailable: 'DeviceConfirmationUnavailable',
+  /** A user was created without a user name. */
+  userNameRequired: 'UserNameRequired',
+  /** Another account holds the normalized user name. */
+  duplicateUserName: 'DuplicateUserName',
+  /** Another account holds the normalized email. */
+  duplicateEmail: 'DuplicateEmail',
+  /** The password is shorter than the configured minimum. */
+  passwordTooShort: 'PasswordTooShort',
+  /** The password is longer than the configured maximum. */
+  passwordTooLong: 'PasswordTooLong',
+  /** The password lacks a required digit. */
+  passwordRequiresDigit: 'PasswordRequiresDigit',
+  /** The password lacks a required lowercase letter. */
+  passwordRequiresLower: 'PasswordRequiresLower',
+  /** The password lacks a required uppercase letter. */
+  passwordRequiresUpper: 'PasswordRequiresUpper',
+  /** The password lacks a required non-alphanumeric character. */
+  passwordRequiresNonAlphanumeric: 'PasswordRequiresNonAlphanumeric',
+  /** The password has fewer distinct characters than required. */
+  passwordRequiresUniqueChars: 'PasswordRequiresUniqueChars',
+  /** The password equals the account's user name or email. */
+  passwordMatchesAccount: 'PasswordMatchesAccount',
+  /** The password appears in a known breach corpus. */
+  passwordBreached: 'PasswordBreached',
+  /** The breach corpus could not be queried and the check fails closed. */
+  passwordBreachCheckUnavailable: 'PasswordBreachCheckUnavailable',
+  /** A password was added to an account that already has one. */
+  userAlreadyHasPassword: 'UserAlreadyHasPassword',
+  /**
+   * `429`: too many passwords are being checked at once, so the hash queue is full or the wait for a slot ran out; the
+   * `Retry-After` header names the seconds to wait (`readRetryAfterSeconds`).
+   */
+  passwordChecksBusy: 'PasswordChecksBusy',
+  /** A purpose token is malformed, expired, for another purpose or user, or voided by a stamp rotation. */
+  invalidToken: 'InvalidToken',
+  /** Lockout is disabled for the account. */
+  lockoutNotEnabled: 'LockoutNotEnabled',
+  /** Another role holds the normalized role name. */
+  duplicateRoleName: 'DuplicateRoleName',
+  /** A role was created without a name. */
+  roleNameRequired: 'RoleNameRequired',
+  /** No role carries the requested name. */
+  roleNotFound: 'RoleNotFound',
+  /** The user already holds the role. */
+  userAlreadyInRole: 'UserAlreadyInRole',
+  /** The user does not hold the role. */
+  userNotInRole: 'UserNotInRole',
+  /** The external account already belongs to an account. */
+  externalAccountAlreadyLinked: 'ExternalAccountAlreadyLinked',
+  /** The phone number already belongs to another account. */
+  duplicatePhone: 'DuplicatePhone',
+  /** A one-time code sent to the phone does not verify. */
+  invalidPhoneCode: 'InvalidPhoneCode',
+  /** The identifier (user name or email) or password is wrong, or the account does not exist. */
+  signInFailed: 'SignInFailed',
+  /** The email address is malformed or longer than 320 characters. */
+  invalidEmail: 'InvalidEmail',
+  /** The user name is longer than 256 characters. */
+  invalidUserName: 'InvalidUserName',
+  /** The instance takes no self sign-up: an admin adds every account. */
+  signUpClosed: 'SignUpClosed',
+  /** The refresh token is unknown, spent, expired or revoked. */
+  invalidRefreshToken: 'InvalidRefreshToken',
+  /** Two-factor was enabled before an authenticator key was verified. */
+  authenticatorNotConfigured: 'AuthenticatorNotConfigured',
+  /** The two-factor method is not configured, or the account has no confirmed address for it. */
+  twoFactorMethodUnavailable: 'TwoFactorMethodUnavailable',
+  /** The delivered two-factor code is wrong, spent or expired. */
+  invalidTwoFactorCode: 'InvalidTwoFactorCode',
+  /** The email sign-in link or code is wrong, spent or expired. */
+  invalidEmailSignIn: 'InvalidEmailSignIn',
+  /**
+   * The passkey ceremony failed: expired state, a foreign or reused credential, or a signature that does not verify.
+   */
+  invalidPasskey: 'InvalidPasskey',
+  /** An organization was given an empty or over-long name. */
+  organizationNameRequired: 'OrganizationNameRequired',
+  /** An organization handle is empty, too long, or not lowercase kebab-case. */
+  invalidOrganizationSlug: 'InvalidOrganizationSlug',
+  /** Another organization holds the handle. */
+  duplicateOrganizationSlug: 'DuplicateOrganizationSlug',
+  /** The user is already a member of the organization. */
+  userAlreadyMember: 'UserAlreadyMember',
+  /** The route's sign-in method or channel is off on this instance (`Identity:Methods`). */
+  signInMethodOff: 'SignInMethodOff',
+  /** The role is not one of the instance role catalog. */
+  unknownInstanceRole: 'UnknownInstanceRole',
+  /**
+   * `401`: the signed-in person's account no longer exists: the cookie or token still verifies but names no live
+   * account, so the client signs out. A session cookie whose session row is gone answers a plain `401` without a code.
+   */
+  accountNotFound: 'AccountNotFound',
+  /**
+   * The service account deletion found no such person for the caller's product: the person never authorized one of
+   * its clients, or does not exist.
+   */
+  personNotFound: 'PersonNotFound',
+  /** The service account deletion refused a person who holds an organization role or a console permission. */
+  personHoldsAccess: 'PersonHoldsAccess',
 } as const;

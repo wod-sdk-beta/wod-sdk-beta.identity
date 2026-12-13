@@ -1,6 +1,11 @@
-import { ProblemDetailsExtensions } from '@wod-sdk-beta/fe/foundation/http';
+import { ProblemDetailsExtensions, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
 import { IdentityErrorCodeConstants, type TwoFactorChallengeDto } from '../../contracts';
+
+/** The header that names the wait, matched by lowercase name: a browser lowercases header names, other hosts keep them. */
+const RetryAfterHeader = 'retry-after';
+/** A whole number of seconds, the form the service writes `Retry-After` in. */
+const WholeSecondsRegex = /^\d+$/;
 
 function filledText(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null;
@@ -26,23 +31,28 @@ export function isIdentityCode(failure: AppError | null | undefined, code: strin
 }
 
 /**
- * Reads the second-factor challenge of a refused sign-in: a `401` problem that says `TwoFactorRequired`, or names the
- * method or ticket a second factor takes; `null` for any other failure. The ticket counts only beside its `userId`.
+ * Reads the second-factor challenge of a refused sign-in: a `401` problem whose `identityCode` is `TwoFactorRequired`
+ * and that carries the `userId` and `twoFactorTicket` completing it; `null` for any other failure, a method or a ticket
+ * without that code included.
  */
 export function readTwoFactorChallenge(failure: AppError | null | undefined): TwoFactorChallengeDto | null {
   const problem = ProblemDetailsExtensions.of(failure);
   if (problem?.status !== 401) return null;
-  const twoFactorMethod = filledText(problem.twoFactorMethod);
+  if (filledText(problem.identityCode) !== IdentityErrorCodeConstants.twoFactorRequired) return null;
   const userId = filledText(problem.userId);
   const twoFactorTicket = filledText(problem.twoFactorTicket);
-  const isChallenge =
-    filledText(problem.identityCode) === IdentityErrorCodeConstants.twoFactorRequired ||
-    twoFactorMethod !== null ||
-    twoFactorTicket !== null;
-  if (!isChallenge) return null;
-  return userId && twoFactorTicket
-    ? { twoFactorMethod, userId, twoFactorTicket }
-    : { twoFactorMethod, userId: null, twoFactorTicket: null };
+  if (!userId || !twoFactorTicket) return null;
+  return { twoFactorMethod: filledText(problem.twoFactorMethod), userId, twoFactorTicket };
+}
+
+/**
+ * Reads the seconds a refused call's `Retry-After` header asks to wait, such as the `5` a `PasswordChecksBusy` `429`
+ * carries; `null` without a whole number of seconds.
+ */
+export function readRetryAfterSeconds(failure: ApiFailure | null | undefined): number | null {
+  const header = Object.entries(failure?.headers ?? {}).find(([name]) => name.toLowerCase() === RetryAfterHeader);
+  const seconds = header?.[1].trim();
+  return seconds !== undefined && WholeSecondsRegex.test(seconds) ? Number(seconds) : null;
 }
 
 /**

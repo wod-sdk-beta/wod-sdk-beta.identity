@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createAccountClient, readIdentityCode, readTwoFactorChallenge } from '../src/kit';
+import { IdentityErrorCodeConstants } from '../src/contracts';
+import { createAccountClient, readIdentityCode, readRetryAfterSeconds, readTwoFactorChallenge } from '../src/kit';
 import { fakeAccountApi, noContent, problem, serviceUrl } from './FakeAccountApi';
 
 describe('account client', () => {
@@ -128,10 +129,16 @@ describe('account client', () => {
       }),
       problem(401, 'The user name, email or password is incorrect.', { identityCode: 'SignInFailed' }),
       problem(429, 'A code was sent moments ago.', { identityCode: 'TwoFactorRequired' }),
+      problem(401, 'The user name, email or password is incorrect.', {
+        twoFactorMethod: 'email',
+        userId: 'u1',
+        twoFactorTicket: 'tk',
+      }),
+      problem(401, 'Enter your two-factor code.', { identityCode: 'TwoFactorRequired', twoFactorMethod: 'email' }),
     ];
     const { client } = fakeAccountApi({ 'POST /sign-in': () => answers.shift()! });
     const failures = [];
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < 7; index += 1) {
       const result = await client.signIn({ identifier: 'ann', password: 'secret' });
       if (!result.ok) failures.push(result.failure);
     }
@@ -142,15 +149,84 @@ describe('account client', () => {
       'TwoFactorRequired',
       'SignInFailed',
       'TwoFactorRequired',
+      null,
+      'TwoFactorRequired',
     ]);
     expect(failures.map(readTwoFactorChallenge)).toEqual([
       null,
-      { twoFactorMethod: 'authenticator', userId: null, twoFactorTicket: null },
+      null,
       { twoFactorMethod: 'email', userId: 'u1', twoFactorTicket: 'tk' },
+      null,
+      null,
       null,
       null,
     ]);
   });
+
+  it('a busy password gate reads as PasswordChecksBusy with its retry-after', async () => {
+    const { client } = fakeAccountApi({
+      'POST /sign-in': () =>
+        problem(
+          429,
+          'Too many passwords are being checked at once; try again in a moment.',
+          { identityCode: 'PasswordChecksBusy' },
+          { 'Retry-After': '5' },
+        ),
+    });
+
+    const result = await client.signIn({ identifier: 'ann', password: 'secret' });
+
+    const failure = result.ok ? null : result.failure;
+    expect(readIdentityCode(failure)).toBe(IdentityErrorCodeConstants.passwordChecksBusy);
+    expect(readRetryAfterSeconds(failure)).toBe(5);
+  });
+
+  it.each([
+    ['no header', {}],
+    ['a date', { 'Retry-After': 'Wed, 21 Oct 2026 07:28:00 GMT' }],
+    ['words', { 'Retry-After': 'soon' }],
+    ['a fraction', { 'Retry-After': '1.5' }],
+  ])('reads no retry-after from an answer with %s', async (_shape, headers) => {
+    const { client } = fakeAccountApi({
+      'POST /sign-in': () => problem(429, 'Slow down.', { identityCode: 'PasswordChecksBusy' }, headers),
+    });
+
+    const result = await client.signIn({ identifier: 'ann', password: 'secret' });
+
+    expect(readRetryAfterSeconds(result.ok ? null : result.failure)).toBeNull();
+    expect(readRetryAfterSeconds(null)).toBeNull();
+  });
+
+  it.each(['retry-after', 'RETRY-AFTER'])('readRetryAfterSeconds reads the header in any case: %s', async (name) => {
+    const { client } = fakeAccountApi({
+      'POST /sign-in': () => problem(429, 'Slow down.', { identityCode: 'PasswordChecksBusy' }, { [name]: ' 7 ' }),
+    });
+
+    const result = await client.signIn({ identifier: 'ann', password: 'secret' });
+
+    expect(readRetryAfterSeconds(result.ok ? null : result.failure)).toBe(7);
+  });
+
+  it.each([400, 403, 404, 429, 500])(
+    'a non-401 answer with a TwoFactorRequired code is not a challenge: %i',
+    async (status) => {
+      const { client } = fakeAccountApi({
+        'POST /sign-in': () =>
+          problem(status, 'Enter your two-factor code.', {
+            identityCode: 'TwoFactorRequired',
+            twoFactorMethod: 'email',
+            userId: 'u1',
+            twoFactorTicket: 'tk',
+          }),
+      });
+
+      const result = await client.signIn({ identifier: 'ann', password: 'secret' });
+
+      const failure = result.ok ? null : result.failure;
+      expect(readIdentityCode(failure)).toBe(IdentityErrorCodeConstants.twoFactorRequired);
+      expect(readTwoFactorChallenge(failure)).toBeNull();
+    },
+  );
 
   it('decodes the password change confirmation, whatever the case of its type', async () => {
     const { client, received } = fakeAccountApi({

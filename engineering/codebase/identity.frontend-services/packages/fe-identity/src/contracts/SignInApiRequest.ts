@@ -4,7 +4,7 @@ export interface SignInApiRequest {
   readonly identifier: string;
   /** The password. */
   readonly password: string;
-  /** A second-factor code, repeating the sign-in after it answered `TwoFactorRequired` without a ticket. */
+  /** A second-factor code sent with the first factor; the kit completes a challenge by its ticket instead. */
   readonly twoFactorCode?: string;
   /** The second-factor method, such as `email`; the account's preferred one when omitted. */
   readonly twoFactorMethod?: string;

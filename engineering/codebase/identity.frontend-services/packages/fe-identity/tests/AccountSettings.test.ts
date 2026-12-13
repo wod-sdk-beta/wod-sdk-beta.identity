@@ -132,11 +132,17 @@ describe('phone settings', () => {
     expect(reads(received)).toHaveLength(1);
   });
 
-  it('says to sign in again when the changed number ended the session, and stops asking', async () => {
+  it.each([
+    ['a plain 401', () => problem(401, 'Sign in to continue.')],
+    [
+      'a 401 for a gone account',
+      () => problem(401, 'The account no longer exists.', { identityCode: 'AccountNotFound' }),
+    ],
+  ])('says to sign in again on %s while the changed number is awaited, and stops asking', async (_shape, ended) => {
     const held = { phoneHint: '+998*******45', isConfirmed: true, canChange: true };
     let isEnded = false;
     const { wrapper, received } = await mountPhone([held], {
-      'GET /manage/phone': () => (isEnded ? problem(401, 'Sign in to continue.') : phoneOf(held)()),
+      'GET /manage/phone': () => (isEnded ? ended() : phoneOf(held)()),
     });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     await button(wrapper, 'Change phone').trigger('click');

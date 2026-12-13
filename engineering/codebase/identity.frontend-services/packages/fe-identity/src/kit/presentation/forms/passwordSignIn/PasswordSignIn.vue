@@ -8,7 +8,6 @@ import { shallowRef } from 'vue';
 import {
   IdentityErrorCodeConstants,
   type PasswordChangeRequiredDto,
-  type SignInApiRequest,
   type TwoFactorChallengeDto,
 } from '../../../../contracts';
 import type { AccountClient } from '../../../account';
@@ -64,8 +63,8 @@ const t = useAccountText();
 const unconfirmedEmail = shallowRef<string | null>(null);
 const isResent = shallowRef(false);
 const isResending = shallowRef(false);
-/** The sign-in a second factor completes: the challenge, and the first factor's request it repeats without a ticket. */
-const pending = shallowRef<{ challenge: TwoFactorChallengeDto; request: SignInApiRequest } | null>(null);
+/** The sign-in a second factor completes: the challenge's ticket and the stay-signed-in choice, never the password. */
+const pending = shallowRef<{ challenge: TwoFactorChallengeDto; isPersistent: boolean } | null>(null);
 
 function signedIn(answer: PasswordChangeRequiredDto | null) {
   if (answer) emit('passwordChangeRequired', answer);
@@ -86,15 +85,15 @@ const form = useAccountForm({
   onSubmit: async (values, { signal }) => {
     unconfirmedEmail.value = null;
     isResent.value = false;
-    const request = { ...values, isPersistent: props.isPersistenceOffered && values.isPersistent };
-    const result = await client.signIn(request, { clientId: props.clientId, signal });
+    const isPersistent = props.isPersistenceOffered && values.isPersistent;
+    const result = await client.signIn({ ...values, isPersistent }, { clientId: props.clientId, signal });
     if (result.ok) {
       signedIn(result.value);
       return result;
     }
     const challenge = readTwoFactorChallenge(result.failure);
     if (challenge) {
-      pending.value = { challenge, request };
+      pending.value = { challenge, isPersistent };
       return ResultExtensions.ok(null);
     }
     if (isUnconfirmedEmail(result.failure, values.identifier)) unconfirmedEmail.value = values.identifier;
@@ -102,32 +101,18 @@ const form = useAccountForm({
   },
 });
 
-/**
- * Completes the sign-in with the second factor: by the challenge's ticket when it carried one, else by repeating the
- * password sign-in with the factor. Either way it keeps the first request's `isPersistent`.
- */
+/** Completes the sign-in with the second factor by the challenge's ticket, keeping the first request's `isPersistent`. */
 async function completeSecondFactor(factor: SecondFactor, signal: AbortSignal) {
   const current = pending.value;
   if (!current) return ResultExtensions.ok(null);
-  const { challenge, request } = current;
+  const { challenge, isPersistent } = current;
   const method = challenge.twoFactorMethod ? { twoFactorMethod: challenge.twoFactorMethod } : {};
-  if (challenge.userId && challenge.twoFactorTicket) {
-    const completed = await client.signInWithSecondFactor(
-      {
-        userId: challenge.userId,
-        ticket: challenge.twoFactorTicket,
-        ...method,
-        ...factor,
-        isPersistent: request.isPersistent === true,
-      },
-      { clientId: props.clientId, signal },
-    );
-    if (completed.ok) signedIn(completed.value);
-    return completed;
-  }
-  const repeated = await client.signIn({ ...request, ...method, ...factor }, { clientId: props.clientId, signal });
-  if (repeated.ok) signedIn(repeated.value);
-  return repeated;
+  const completed = await client.signInWithSecondFactor(
+    { userId: challenge.userId, ticket: challenge.twoFactorTicket, ...method, ...factor, isPersistent },
+    { clientId: props.clientId, signal },
+  );
+  if (completed.ok) signedIn(completed.value);
+  return completed;
 }
 
 async function resendConfirmation() {
