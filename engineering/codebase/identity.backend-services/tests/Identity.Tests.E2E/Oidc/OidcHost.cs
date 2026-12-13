@@ -28,13 +28,17 @@ public sealed class OidcHost : IAsyncDisposable
     /// <summary>The test client's permission namespace.</summary>
     public const string PermissionNamespace = "e2e";
 
-    private readonly string _connectionString = Task.Run(PostgresTestServer.CreateDatabaseAsync).GetAwaiter().GetResult();
+    private readonly string _connectionString;
+    private readonly bool _ownsDatabase;
 
     /// <summary>Create the host, with <paramref name="settings"/> over the defaults (ephemeral keys from <c>appsettings.Development.json</c>).</summary>
     /// <param name="settings">Extra host settings, such as certificate settings.</param>
     /// <param name="services">Extra service changes.</param>
-    public OidcHost(IReadOnlyDictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null)
+    /// <param name="connectionString">A database an earlier host made, to boot over its registry as a restart or a second replica; null makes a new one.</param>
+    public OidcHost(IReadOnlyDictionary<string, string?>? settings = null, Action<IServiceCollection>? services = null, string? connectionString = null)
     {
+        _ownsDatabase = connectionString is null;
+        _connectionString = connectionString ?? Task.Run(PostgresTestServer.CreateDatabaseAsync).GetAwaiter().GetResult();
         var values = new Dictionary<string, string?>
         {
             ["DatabaseSettings:ConnectionString"] = _connectionString,
@@ -67,6 +71,9 @@ public sealed class OidcHost : IAsyncDisposable
     /// <summary>Gets the API host; its <see cref="WebApiTestHost{TEntryPoint}.Clock"/> is the server's clock.</summary>
     public WebApiTestHost<Program> Host { get; }
 
+    /// <summary>Gets the connection string of the host's database.</summary>
+    public string ConnectionString => _connectionString;
+
     /// <summary>A new browser-like client: HTTPS, cookies kept, redirects returned rather than followed.</summary>
     public OidcTestClient CreateClient() => new(Host);
 
@@ -74,7 +81,8 @@ public sealed class OidcHost : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await Host.DisposeAsync();
-        await PostgresTestServer.DropDatabaseAsync(_connectionString);
+        if (_ownsDatabase)
+            await PostgresTestServer.DropDatabaseAsync(_connectionString);
     }
 }
 

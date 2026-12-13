@@ -61,9 +61,15 @@ public static class OidcServerIdentityBuilderExtensions
         services.AddHostedService<OidcClientSeedingService>();
 
         services.AddOpenIddict()
-            .AddCore(core => core.UseEntityFrameworkCore()
-                .UseDbContext<IdentityDbContext>()
-                .ReplaceDefaultEntities<IdentityOidcApplicationEntity, IdentityOidcAuthorizationEntity, IdentityOidcScopeEntity, IdentityOidcTokenEntity, Guid>())
+            .AddCore(core =>
+            {
+                core.UseEntityFrameworkCore()
+                    .UseDbContext<IdentityDbContext>()
+                    .ReplaceDefaultEntities<IdentityOidcApplicationEntity, IdentityOidcAuthorizationEntity, IdentityOidcScopeEntity, IdentityOidcTokenEntity, Guid>();
+
+                // A client's previous secret stays valid beside its current one while the setting names it.
+                core.ReplaceApplicationManager(typeof(OidcApplicationManager<>));
+            })
             .AddServer(server =>
             {
                 server.SetAuthorizationEndpointUris(Relative(OidcServerPathConstants.Authorization))

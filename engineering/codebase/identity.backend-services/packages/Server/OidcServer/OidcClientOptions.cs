@@ -16,6 +16,14 @@ public sealed record OidcClientOptions
     public string? ClientSecret { get; set; }
 
     /// <summary>
+    /// Gets or sets the secret this client used before the last rotation, for web clients with a <see cref="ClientSecret"/>: it
+    /// stays valid beside the new one while it is set, so apps still on it keep working through a rolling deploy. Remove it once
+    /// every app runs on the new secret. Stored as a hash only. The boot refuses it on a client with no <see cref="ClientSecret"/>:
+    /// a <see cref="OidcClientType.Native"/> client or one on a <see cref="JsonWebKeySet"/>.
+    /// </summary>
+    public string? PreviousClientSecret { get; set; }
+
+    /// <summary>
     /// Gets or sets the JSON Web Key Set, public keys only, whose keys sign the app's <c>private_key_jwt</c> assertions at the
     /// token endpoint: set instead of <see cref="ClientSecret"/>. A BFF signs people in with its secret, so this suits a client
     /// that only calls APIs.

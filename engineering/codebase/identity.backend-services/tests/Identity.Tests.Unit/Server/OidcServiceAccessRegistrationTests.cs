@@ -175,6 +175,23 @@ public sealed class OidcServiceAccessRegistrationTests
     }
 
     [Fact]
+    public void Boot_ShouldRefuse_APreviousClientSecret_OnANativeOrKeySetClient()
+    {
+        const string previous = "test-only-previous-secret";
+        var native = new OidcClientOptions { ClientId = "phone", Type = OidcClientType.Native, RedirectUris = ["com.example.app:/signin"], PreviousClientSecret = previous };
+        var keySet = Worker() with { ClientSecret = null, JsonWebKeySet = PublicKeySet(), PreviousClientSecret = previous };
+
+        var nativeProblems = Problems(native).ToList();
+        var keySetProblems = Problems(keySet).ToList();
+
+        nativeProblems.Should().ContainSingle(problem => problem.Contains("'phone'") && problem.Contains("PreviousClientSecret"), "a public client has no secret to overlap");
+        keySetProblems.Should().ContainSingle(problem => problem.Contains("'worker'") && problem.Contains("PreviousClientSecret"), "a key-set client rotates its keys, not a secret");
+        nativeProblems.Concat(keySetProblems).Should().NotContain(problem => problem.Contains(previous), "a refusal never prints a secret");
+
+        Problems(Worker() with { PreviousClientSecret = previous }).Should().BeEmpty("a confidential client with a secret may overlap");
+    }
+
+    [Fact]
     public void Options_ShouldRefuseAClientWhoseGrantsResourcesAndScopesDisagree()
     {
         Problems(Worker() with { Grants = ["password"] }).Should().Contain(problem => problem.Contains("unknown grant"));

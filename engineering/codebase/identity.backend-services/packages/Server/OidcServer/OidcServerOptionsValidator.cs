@@ -10,7 +10,7 @@ namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 
 /// <summary>
 /// Checks <see cref="OidcServerOptions"/> at boot: positive lifetimes, a local sign-in path, clients that are confidential
-/// with unique ids and exact absolute redirect URIs (HTTPS, or HTTP on a loopback host or, on a local run, a <c>*.localhost</c> name, no fragment), resources with a
+/// with unique ids, a previous client secret only beside a client secret, and exact absolute redirect URIs (HTTPS, or HTTP on a loopback host or, on a local run, a <c>*.localhost</c> name, no fragment), resources with a
 /// canonical URI and <c>{service}.{action}</c> or <c>{service}.{area}.{action}</c> scopes, and service grants that name only registered resources and the
 /// scopes those understand; a deployed boot also needs a pinned issuer.
 /// </summary>
@@ -149,6 +149,8 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
                 yield return $"{label} is Native and may use only the {OidcClientGrantConstants.AuthorizationCode} grant.";
             if (client.CanIntrospect)
                 yield return $"{label} is Native and cannot use token introspection.";
+            if (!string.IsNullOrEmpty(client.PreviousClientSecret))
+                yield return NoSecretToOverlap(label);
             yield break;
         }
 
@@ -160,7 +162,13 @@ internal sealed partial class OidcServerOptionsValidator(IServiceProvider? servi
             yield return $"{label} has both a ClientSecret and a JsonWebKeySet; it authenticates one way.";
         if (!string.IsNullOrWhiteSpace(client.JsonWebKeySet) && CheckKeySet(client.JsonWebKeySet) is { } keyProblem)
             yield return $"{label} has a JsonWebKeySet that {keyProblem}.";
+        if (!string.IsNullOrEmpty(client.PreviousClientSecret) && string.IsNullOrWhiteSpace(client.ClientSecret))
+            yield return NoSecretToOverlap(label);
     }
+
+    /// <summary>A previous secret overlaps a current one, so a client with no ClientSecret has nothing for it to sit beside; the value is never printed.</summary>
+    private static string NoSecretToOverlap(string label)
+        => $"{label} has a PreviousClientSecret but no ClientSecret; only a Web client with a ClientSecret overlaps secrets, and a Native or JsonWebKeySet client has none to rotate.";
 
     private static bool IsAllowedNativeRedirect(string value)
     {

@@ -165,6 +165,15 @@ Spec: [revocation signals](../../../../../../product/features/revocation-signals
   configuration. Clients registered another way are never touched.
 - `Type: Web` (default) registers a confidential client. Configure one of `ClientSecret` and `JsonWebKeySet` (public keys
   only). Redirects use HTTPS, or HTTP on a loopback host. Secrets are stored as OpenIddict's hash.
+- Rotating a `ClientSecret` without a break: the seeder keeps one more hash beside the current one. Rotation steps:
+  1. Set `PreviousClientSecret` to the secret now in use and `ClientSecret` to the new one; deploy. The seeder stores the
+     previous secret's hash in the application property `wod:previous_secret`, and the token endpoint accepts either secret.
+  2. Move every app (each BFF, each replica of an app) onto the new secret.
+  3. Remove `PreviousClientSecret` and deploy. The seeder drops the hash on that boot, and the old secret stops working.
+  To roll back, swap the two values. The previous secret is stored and compared as a hash, never logged, and applies to a
+  `Web` client with a `ClientSecret` (a `JsonWebKeySet` client rotates its keys instead); the boot refuses a
+  `PreviousClientSecret` on a `Native` or key-set client, naming it. Replicas that start together seed one
+  after the other: a pass runs in one transaction under a PostgreSQL advisory lock, so none races the create.
 - `Type: Native` registers a public client. Omit both credential settings. Use an exact HTTPS redirect claimed by the
   app, or a reverse-domain private-use scheme with one slash, such as `com.example.app:/signin`
   ([RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html)). The same rules apply to post-sign-out redirects.

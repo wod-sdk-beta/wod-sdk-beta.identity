@@ -1,6 +1,9 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
+using WoD.Sdk.Beta.Be.Data.EntityFrameworkCore.Transactions;
+using WoD.Sdk.Beta.Be.Identity.Core;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
@@ -8,22 +11,41 @@ namespace WoD.Sdk.Beta.Be.Identity.OidcServer;
 /// <summary>
 /// Seeds the client registry from <see cref="OidcServerOptions.Clients"/>, idempotently: a new client is created, a
 /// changed one updated, an unchanged one left alone, and a client this seeder created that left configuration is
-/// deleted with its grants and tokens. Clients registered any other way are never touched.
+/// deleted with its grants and tokens. Clients registered any other way are never touched. A pass runs in one transaction
+/// under a database advisory lock, so replicas starting together seed one after the other, and keeps the hash of
+/// <see cref="OidcClientOptions.PreviousClientSecret"/> in the application property
+/// <see cref="OidcClientProfile.PreviousSecretProperty"/> while the setting names one.
 /// </summary>
-/// <param name="applications">The OpenIddict application manager.</param>
+/// <param name="applications">The OpenIddict application manager, which is the <see cref="OidcApplicationManager{TApplication}"/>.</param>
+/// <param name="context">The identity context the OpenIddict stores write through.</param>
 /// <param name="options">The server options carrying the clients.</param>
 /// <param name="logger">The logger.</param>
-internal sealed partial class OidcClientSeeder(IOpenIddictApplicationManager applications, OidcServerOptions options, ILogger<OidcClientSeeder> logger)
+internal sealed partial class OidcClientSeeder(IOpenIddictApplicationManager applications, IdentityDbContext context, OidcServerOptions options, ILogger<OidcClientSeeder> logger)
 {
+    private OidcApplicationManager<IdentityOidcApplicationEntity> Secrets
+        => applications as OidcApplicationManager<IdentityOidcApplicationEntity>
+            ?? throw new InvalidOperationException("The OIDC application manager must be the OidcApplicationManager; AddOidcServer registers it.");
+
     /// <summary>Bring the registry in line with configuration.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
-    public async Task SeedAsync(CancellationToken cancellationToken)
+    public Task SeedAsync(CancellationToken cancellationToken)
+        => context.InTransactionAsync(
+            async token =>
+            {
+                // Held to the commit, or the crash: the second replica finds the first one's clients and leaves them alone.
+                await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtext('identity-oidc-client-seed'))", token);
+                await SeedClientsAsync(token);
+            },
+            cancellationToken);
+
+    private async Task SeedClientsAsync(CancellationToken cancellationToken)
     {
         foreach (var client in options.Clients)
         {
             var desired = CreateDescriptor(client, options.Resources);
             if (await applications.FindByClientIdAsync(client.ClientId, cancellationToken) is not { } existing)
             {
+                await AddPreviousSecretAsync(desired, client, current: null, cancellationToken);
                 await applications.CreateAsync(desired, cancellationToken);
                 LogSeeded(logger, client.ClientId, "created");
                 continue;
@@ -33,9 +55,11 @@ internal sealed partial class OidcClientSeeder(IOpenIddictApplicationManager app
             await applications.PopulateAsync(current, existing, cancellationToken);
 
             // A matching secret keeps its stored hash; hashing it anew would rewrite the row at every boot.
+            // Only the current secret counts here: a previous one that matches is still a secret to replace.
             var secretMatches = client.ClientSecret is { } secret
-                ? await applications.ValidateClientSecretAsync(existing, secret, cancellationToken)
+                ? await Secrets.ValidateCurrentSecretAsync(existing, secret, cancellationToken)
                 : string.IsNullOrEmpty(current.ClientSecret);
+            await AddPreviousSecretAsync(desired, client, current, cancellationToken);
             if (secretMatches && IsSameRegistration(current, desired))
                 continue;
 
@@ -63,6 +87,29 @@ internal sealed partial class OidcClientSeeder(IOpenIddictApplicationManager app
             await applications.DeleteAsync(application, cancellationToken);
             LogSeeded(logger, clientId ?? "?", "deleted");
         }
+    }
+
+    /// <summary>
+    /// Put the hash of the client's previous secret on <paramref name="desired"/> while one is configured: the stored hash when it
+    /// still matches, else a new one. A client with none keeps no property, so the stored one is dropped.
+    /// </summary>
+    private async Task AddPreviousSecretAsync(OpenIddictApplicationDescriptor desired, OidcClientOptions client, OpenIddictApplicationDescriptor? current, CancellationToken cancellationToken)
+    {
+        if (client.Type is not OidcClientType.Web || string.IsNullOrEmpty(client.ClientSecret) || string.IsNullOrEmpty(client.PreviousClientSecret))
+            return;
+
+        // A matching hash keeps its bytes; hashing anew would rewrite the row at every boot.
+        if (current is not null
+            && current.Properties.TryGetValue(OidcClientProfile.PreviousSecretProperty, out var stored)
+            && stored.ValueKind == JsonValueKind.String
+            && stored.GetString() is { Length: > 0 } hash
+            && await Secrets.MatchesHashAsync(client.PreviousClientSecret, hash, cancellationToken))
+        {
+            desired.Properties[OidcClientProfile.PreviousSecretProperty] = stored;
+            return;
+        }
+
+        desired.Properties[OidcClientProfile.PreviousSecretProperty] = JsonSerializer.SerializeToElement(await Secrets.HashSecretAsync(client.PreviousClientSecret, cancellationToken));
     }
 
     /// <summary>

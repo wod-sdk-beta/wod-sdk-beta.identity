@@ -21,6 +21,9 @@ internal sealed record OidcClientProfile(string ClientId, string Audience, strin
     /// <summary>The application property holding <see cref="OidcClientServiceAccess"/>.</summary>
     public const string ServiceAccessProperty = "service_access";
 
+    /// <summary>The application property holding the hash of <see cref="OidcClientOptions.PreviousClientSecret"/> while it is set.</summary>
+    public const string PreviousSecretProperty = "wod:previous_secret";
+
     /// <summary>The application property naming who registered the client; the seeder owns <see cref="ConfigurationSource"/> rows.</summary>
     public const string SourceProperty = "source";
 
