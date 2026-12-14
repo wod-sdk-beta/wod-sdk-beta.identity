@@ -12,7 +12,7 @@ The HOW of wod-sdk-beta.identity: seven NuGet packages, one npm package and the 
 | `research/` | [analyses](research/research.md) |
 | `scripts/` | [release helpers](scripts/scripts.md) |
 
-Stack: .NET 10, ASP.NET Core, EF Core as mapper over SQL migrations, PostgreSQL 18 only (tests in Testcontainers),
+Stack: .NET 10, ASP.NET Core, EF Core as mapper over SQL migrations, PostgreSQL 19 only (tests in Testcontainers),
 OpenIddict for the protocol; Vue 3 on the fe sdk for the package and the hosted pages.
 
 Rules: wod-ws/conventions/development/repo/structure/domain-structure.md

@@ -38,7 +38,7 @@ engineering/             ← the HOW
 - Restores read GitHub Packages (`NuGet.config`, `.npmrc`) with the fleet token `WOD_PACKAGES_TOKEN`: locally export it in
   the shell first (`export WOD_PACKAGES_TOKEN="$(security find-generic-password -a "$USER" -s WOD_PACKAGES_TOKEN -w)"`);
   CI passes the org secret and Docker a build secret; the token never enters a file or an image layer.
-- PostgreSQL 18 only: schema changes are idempotent `packages/Module/Migrations/Postgres/NNN-name/{Apply,Rollback}.sql`
+- PostgreSQL 19 only: schema changes are idempotent `packages/Module/Migrations/Postgres/NNN-name/{Apply,Rollback}.sql`
   pairs matching `IdentityDbContext`; never edit one once a database keeps data, and never let EF create or migrate
   the schema. SQLite is banned for products and gone from the Module.
 - The backend build runs the frontend build (`BuildSpa`), so it needs Node and pnpm. The database tiers

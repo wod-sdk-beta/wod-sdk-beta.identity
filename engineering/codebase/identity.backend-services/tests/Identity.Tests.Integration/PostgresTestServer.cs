@@ -1,5 +1,6 @@
 using Npgsql;
 using Testcontainers.PostgreSql;
+using WoD.Sdk.Beta.Be.Testing.Containers.Postgres;
 
 namespace WoD.Sdk.Beta.Be.Identity.Tests;
 
@@ -40,7 +41,7 @@ internal static class PostgresTestServer
 
     private static async Task<PostgreSqlContainer> StartAsync()
     {
-        var container = new PostgreSqlBuilder().WithImage("postgres:18-alpine").Build();
+        var container = new PostgreSqlBuilder().WithImage(PostgresFixture.DefaultImage).Build();
         await container.StartAsync();
         return container;
     }

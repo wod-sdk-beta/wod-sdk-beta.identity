@@ -149,7 +149,7 @@ later, in a platform repository.
 
 - one linear SQL migration set in the Module creates the whole `identity` schema whatever the configuration; a
   feature that is off neither reads nor writes its tables.
-- PostgreSQL 18 only (decided 2026-10-27, as SQLite is banned for products; 18 since 2026-10-28): the set ships in
+- PostgreSQL 19 runs the migration set shipped in
   `Migrations/Postgres/` and runs as the be sdk named set `identity`, with its own history and lock; the Module's
   `IdentityDbContext` maps it with every name pinned and never generates it (EF migrations, `EnsureCreated` and
   `Database.Migrate()` are banned, tests included).
