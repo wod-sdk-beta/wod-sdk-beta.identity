@@ -1,6 +1,7 @@
+import { ApiFailureExtensions } from '@wod-sdk-beta/fe/foundation/http';
 import { describe, expect, it, vi } from 'vitest';
 import { IdentityErrorCodeConstants } from '../src/contracts';
-import { createAccountClient, readIdentityCode, readRetryAfterSeconds, readTwoFactorChallenge } from '../src/kit';
+import { createAccountClient, readIdentityCode, readTwoFactorChallenge } from '../src/kit';
 import { fakeAccountApi, noContent, problem, serviceUrl } from './FakeAccountApi';
 
 describe('account client', () => {
@@ -198,33 +199,7 @@ describe('account client', () => {
 
     const failure = result.ok ? null : result.failure;
     expect(readIdentityCode(failure)).toBe(IdentityErrorCodeConstants.passwordChecksBusy);
-    expect(readRetryAfterSeconds(failure)).toBe(5);
-  });
-
-  it.each([
-    ['no header', {}],
-    ['a date', { 'Retry-After': 'Wed, 21 Oct 2026 07:28:00 GMT' }],
-    ['words', { 'Retry-After': 'soon' }],
-    ['a fraction', { 'Retry-After': '1.5' }],
-  ])('reads no retry-after from an answer with %s', async (_shape, headers) => {
-    const { client } = fakeAccountApi({
-      'POST /sign-in': () => problem(429, 'Slow down.', { identityCode: 'PasswordChecksBusy' }, headers),
-    });
-
-    const result = await client.signIn({ identifier: 'ann', password: 'secret' });
-
-    expect(readRetryAfterSeconds(result.ok ? null : result.failure)).toBeNull();
-    expect(readRetryAfterSeconds(null)).toBeNull();
-  });
-
-  it.each(['retry-after', 'RETRY-AFTER'])('readRetryAfterSeconds reads the header in any case: %s', async (name) => {
-    const { client } = fakeAccountApi({
-      'POST /sign-in': () => problem(429, 'Slow down.', { identityCode: 'PasswordChecksBusy' }, { [name]: ' 7 ' }),
-    });
-
-    const result = await client.signIn({ identifier: 'ann', password: 'secret' });
-
-    expect(readRetryAfterSeconds(result.ok ? null : result.failure)).toBe(7);
+    expect(ApiFailureExtensions.retryAfterMs(failure ?? null)).toBe(5000);
   });
 
   it.each([400, 403, 404, 429, 500])(

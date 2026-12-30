@@ -1,6 +1,5 @@
 <script lang="ts">
-/** Names the console's glyphs: the navigation's places and the top bar's menu toggle. */
-export type ConsoleIconName = 'menu' | 'overview' | 'organization' | 'members' | 'invitations' | 'create';
+import { ConsoleIconName } from './ConsoleIconName';
 
 /** @internal One stroke of a 24 × 24 glyph. */
 type Shape =
@@ -10,40 +9,38 @@ type Shape =
 
 /** @internal The strokes of each glyph, drawn on a 24 × 24 grid with a 2px round stroke. */
 const Glyphs: Readonly<Record<ConsoleIconName, ReadonlyArray<Shape>>> = {
-  menu: [{ tag: 'path', d: 'M4 6h16M4 12h16M4 18h16' }],
-  overview: [{ tag: 'path', d: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' }],
-  organization: [
+  [ConsoleIconName.Menu]: [{ tag: 'path', d: 'M4 6h16M4 12h16M4 18h16' }],
+  [ConsoleIconName.Overview]: [{ tag: 'path', d: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' }],
+  [ConsoleIconName.Organization]: [
     { tag: 'rect', x: 4, y: 3, width: 16, height: 18 },
     { tag: 'path', d: 'M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3' },
   ],
-  members: [
+  [ConsoleIconName.Members]: [
     { tag: 'circle', cx: 9, cy: 8, r: 3.5 },
     { tag: 'path', d: 'M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6' },
   ],
-  invitations: [
+  [ConsoleIconName.Invitations]: [
     { tag: 'rect', x: 3, y: 5, width: 18, height: 14 },
     { tag: 'path', d: 'm3 7 9 6 9-6' },
   ],
-  create: [{ tag: 'path', d: 'M12 5v14M5 12h14' }],
+  [ConsoleIconName.Create]: [{ tag: 'path', d: 'M12 5v14M5 12h14' }],
 };
+
+/** Defines props for a console glyph. */
+export interface ConsoleIconProps {
+  /** The glyph to draw. */
+  readonly name: ConsoleIconName;
+
+  /** The rendered size in CSS pixels; the glyph is square. */
+  readonly size?: number;
+}
 </script>
 <script setup lang="ts">
 import { computed } from 'vue';
 
-/**
- * Draws one of the console's glyphs in the current text colour, decorative: the label beside it names the place. The
- * app ships its own strokes, since the fe sdk exposes no icon set and the hosted pages load no third-party assets.
- */
+/** Renders one console glyph in the current text colour, decorative. */
 defineOptions({ name: 'ConsoleIcon' });
-const props = withDefaults(
-  defineProps<{
-    /** The glyph to draw. */
-    name: ConsoleIconName;
-    /** The rendered size in CSS pixels; the glyph is square. */
-    size?: number;
-  }>(),
-  { size: 16 },
-);
+const props = withDefaults(defineProps<ConsoleIconProps>(), { size: 16 });
 
 const shapes = computed(() => Glyphs[props.name]);
 </script>

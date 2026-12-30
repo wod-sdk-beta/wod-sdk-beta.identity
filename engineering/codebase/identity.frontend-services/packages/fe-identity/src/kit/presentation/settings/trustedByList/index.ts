@@ -1,1 +1,1 @@
-export { default as TrustedByList } from './TrustedByList.vue';
+export { default as TrustedByList, type TrustedByListProps } from './TrustedByList.vue';

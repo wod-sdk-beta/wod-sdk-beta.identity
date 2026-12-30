@@ -46,7 +46,7 @@ interface Wait {
   /** The text the page shows while waiting. */
   readonly waitingText: string;
   /** The time of each poll the service answered, by the fake clock. */
-  readonly stamps: number[];
+  readonly stamps: Array<number>;
   readonly wrapper: ReturnType<typeof render>;
   readonly fetch: ReturnType<typeof fakeAccountApi>['fetch'];
 }
@@ -54,7 +54,7 @@ type StartWait = (answer: (poll: number) => Response, options?: { expiresInMs?: 
 
 /** Signs in with a phone that answers a device confirmation, and leaves the page waiting for a contact's press. */
 const waitOnDevice: StartWait = async (answer) => {
-  const stamps: number[] = [];
+  const stamps: Array<number> = [];
   const api = fakeAccountApi({
     'POST /phone-sign-in/send': () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } }),
     'POST /phone-sign-in': () =>
@@ -85,7 +85,7 @@ const waitOnDevice: StartWait = async (answer) => {
 
 /** Starts an invitation sign-up and leaves the page waiting for the contact to reach the bot. */
 const waitOnInvite: StartWait = async (answer, { expiresInMs = capMs } = {}) => {
-  const stamps: number[] = [];
+  const stamps: Array<number> = [];
   const expiresAt = new Date(Date.now() + expiresInMs).toISOString();
   const api = fakeAccountApi({
     'POST /invitations/tok-1/sign-up': () => Response.json({ data: { telegramLinkUrl: telegramLink, expiresAt } }),
@@ -115,7 +115,7 @@ const waits: ReadonlyArray<readonly [string, StartWait]> = [
 ];
 
 /** The gaps the polls kept, in milliseconds: from `since` to the first poll, then from each poll to the next. */
-function gapsOf(stamps: readonly number[], since: number) {
+function gapsOf(stamps: ReadonlyArray<number>, since: number) {
   return stamps.map((stamp, index) => stamp - (index === 0 ? since : stamps[index - 1]!));
 }
 
@@ -250,7 +250,7 @@ describe('sign-in waits', () => {
   it.each(waits)('unmounting aborts the poll in flight (%s)', async (_name, start) => {
     const { wrapper, fetch, intervalMs } = await start(pending);
     const original = fetch.getMockImplementation()!;
-    const signals: AbortSignal[] = [];
+    const signals: Array<AbortSignal> = [];
     fetch.mockImplementation(async (input, init) => {
       const path = new URL(String(input)).pathname;
       if (!path.endsWith('/confirmation') && !path.endsWith('/status')) return original(input, init);

@@ -37,9 +37,10 @@ async function pick(wrapper: VueWrapper, file: File) {
   await flushPromises();
 }
 
-/** The error shown under the input named `name`, found through the input's `aria-describedby`; not its helper. */
+/** The error under the field `name`, not its helper; the file picker's button describes a picture field. */
 function errorUnder(wrapper: VueWrapper, name: string) {
-  const ids = wrapper.get(`input[name="${name}"]`).attributes('aria-describedby')?.split(' ') ?? [];
+  const selector = name === 'picture' ? 'button[id$="-file-button"]' : `input[name="${name}"]`;
+  const ids = wrapper.get(selector).attributes('aria-describedby')?.split(' ') ?? [];
   const id = ids.find((candidate) => candidate.endsWith('-error'));
   return id ? wrapper.get(`[id="${id}"]`).text() : null;
 }
@@ -138,6 +139,7 @@ describe('invitation sign-up form fields', () => {
     });
 
     expect(wrapper.get('input[type="file"]').attributes('accept')).toBe('image/jpeg,image/png,image/webp');
+    expect(wrapper.get('input[type="file"]').attributes('name')).toBe('picture');
     expect(wrapper.text()).toContain('JPEG, PNG or WebP, up to 5 MB, at least 256 pixels on each side.');
     const chosen = picture();
     await pick(wrapper, chosen);

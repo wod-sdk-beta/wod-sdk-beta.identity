@@ -1,8 +1,23 @@
+<script lang="ts">
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the two-factor settings. */
+export interface TwoFactorSettingsProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+}
+</script>
 <script setup lang="ts">
-import type { AppError, Result } from '@wod-sdk-beta/fe/foundation/results';
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { AppErrorType, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
+import { Severity, Tone } from '@wod-sdk-beta/fe/foundation/styles';
 import { object } from '@wod-sdk-beta/fe/foundation/validators';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { Field, PasswordInput, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import {
@@ -11,46 +26,29 @@ import {
   type TwoFactorProofApiRequest,
   type TwoFactorStatusDto,
 } from '../../../../contracts';
-import type { AccountClient } from '../../../account';
 import { isIdentityCode, isReauthenticationRequired } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { requiredText } from '../../../account/validation';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { TwoFactorAction, TwoFactorStage } from './TwoFactorStage';
 
-/**
- * Sets up and manages the signed-in account's authenticator: turn two-factor on, replace the authenticator, get new
- * recovery codes, turn it off. Turning it on while it is off asks the account's current password with the first code
- * (an account with no password is offered a fresh sign-in instead: `signInRequired`). With two-factor on, each change asks for a current authenticator code, or a recovery code,
- * before anything is sent, and sends only that proof. A replaced authenticator is shown as a pending key: the current one
- * keeps working until a code from the new key verifies. A refused proof says why (missing, wrong or spent, too many
- * tries) and keeps what the person typed. Recovery codes show once. The block renders nothing while the service has no
- * two-factor route (`404`).
- */
+/** Renders two-factor settings: turn on, replace the authenticator, new recovery codes, turn off. */
 defineOptions({ name: 'TwoFactorSettings' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-  }>(),
-  { client: undefined, baseUrl: undefined },
-);
+const props = withDefaults(defineProps<TwoFactorSettingsProps>(), { client: undefined, baseUrl: undefined });
 
 const emit = defineEmits<{
-  /** Fires once two-factor is turned on or off, or its authenticator replaced, with the state as the service now shows it. */
+  /** Fires once two-factor is turned on or off, or its authenticator replaced, with the new state. */
   changed: [status: TwoFactorStatusDto];
-  /** Fires when an account with no password must sign in again before two-factor can be turned on; the host sends the person to a fresh sign-in. */
+  /** Fires when an account with no password must sign in again before two-factor can be turned on. */
   signInRequired: [];
 }>();
 
 const client = useAccountClient(props);
 const t = useAccountText();
-const status = shallowRef<TwoFactorStatusDto | null>(null);
-const loadFailure = shallowRef<AppError | null>(null);
-const isAbsent = shallowRef(false);
+/** The state last read, read again after each change; beside a failed read the block states nothing from it. */
+const { value: status, failure: loadFailure, run: load } = useAbortableRequest((signal) => client.getTwoFactor(signal));
+/** A service without the route (`404`) is no failure: the block renders nothing. */
+const isAbsent = computed(() => loadFailure.value?.type === AppErrorType.NotFound);
 const stage = shallowRef<TwoFactorStage>(TwoFactorStage.Idle);
 /** The change the proof form guards. */
 const action = shallowRef<TwoFactorAction>(TwoFactorAction.Replace);
@@ -67,19 +65,11 @@ const setup = shallowRef<AuthenticatorSetupDto | null>(null);
 const recoveryCodes = shallowRef<ReadonlyArray<string>>([]);
 const controller = new AbortController();
 
-const isEnabled = computed(() => status.value?.isEnabled === true);
+/** Whether the last accepted change left two-factor on; `null` once a read has told the host of it. */
+const isConfirmedEnabled = shallowRef<boolean | null>(null);
+const isEnabled = computed(() => isConfirmedEnabled.value ?? status.value?.isEnabled === true);
 
-async function load() {
-  const result = await client.getTwoFactor(controller.signal);
-  if (controller.signal.aborted) return;
-  if (result.ok) {
-    status.value = result.value;
-    loadFailure.value = null;
-  } else if (result.failure.status === 404) isAbsent.value = true;
-  else loadFailure.value = result.failure;
-}
-
-onMounted(() => void load());
+onMounted(() => void read());
 onScopeDispose(() => controller.abort());
 
 /** Explains a refused proof or code in words; `null` leaves the failure's own text to the alert. */
@@ -132,7 +122,8 @@ const verifyForm = useAccountForm({
       recoveryCodes.value = result.value.recoveryCodes;
       setup.value = null;
       stage.value = TwoFactorStage.Codes;
-      await refresh();
+      isConfirmedEnabled.value = true;
+      await read();
     }
     return result;
   },
@@ -166,10 +157,12 @@ const verifyMessage = computed(() =>
       ),
 );
 
-/** Reads the state again after a change, and tells the host. */
-async function refresh() {
-  await load();
-  if (status.value) emit('changed', status.value);
+/** Reads the state; the first read that succeeds after an accepted change tells the host what it answered. */
+async function read() {
+  const next = await load();
+  if (!next || isConfirmedEnabled.value === null) return;
+  isConfirmedEnabled.value = null;
+  emit('changed', next);
 }
 
 /** Sends the change the proof form guards with `proof`; a proof the service accepts moves the block on. */
@@ -184,7 +177,8 @@ async function guarded(proof: TwoFactorProofApiRequest, signal: AbortSignal): Pr
     if (result.ok) {
       stage.value = TwoFactorStage.Idle;
       isTurnedOff.value = true;
-      await refresh();
+      isConfirmedEnabled.value = false;
+      await read();
     }
     return result;
   }
@@ -192,7 +186,8 @@ async function guarded(proof: TwoFactorProofApiRequest, signal: AbortSignal): Pr
   if (result.ok) {
     recoveryCodes.value = result.value.recoveryCodes;
     stage.value = TwoFactorStage.Codes;
-    await refresh();
+    isConfirmedEnabled.value = true;
+    await read();
   }
   return result;
 }
@@ -217,10 +212,7 @@ function toggleRecoveryCode() {
   proofForm.reset();
 }
 
-/**
- * Turns two-factor on: nothing to prove while it is off. A service that answers it needs a proof anyway, as when
- * another tab turned two-factor on, sends the person to the proof form instead of failing.
- */
+/** Turns two-factor on; a service that asks for a proof anyway sends the person to the proof form. */
 async function startSetup() {
   if (isStarting.value) return;
   isStarting.value = true;
@@ -234,9 +226,9 @@ async function startSetup() {
     return;
   }
   if (isReauthenticationRequired(result.failure)) {
-    await load();
+    await read();
     isStarting.value = false;
-    if (status.value?.isEnabled) {
+    if (isEnabled.value) {
       openProof(TwoFactorAction.Replace, true);
       return;
     }
@@ -266,7 +258,7 @@ function finish() {
     <FailureAlert :failure="loadFailure" />
     <template v-if="status">
       <div v-if="stage === TwoFactorStage.Codes" class="flex flex-col gap-3">
-        <AlertSimple severity="success">
+        <AlertSimple :severity="Severity.Success">
           {{
             t(
               'TwoFactorSettings.codesIntro',
@@ -281,7 +273,7 @@ function finish() {
           <li v-for="code in recoveryCodes" :key="code">{{ code }}</li>
         </ul>
         <div>
-          <Button type="button" variant="outline" tone="neutral" @click="finish">
+          <Button :type="ButtonType.Button" :variant="ButtonVariant.Outline" :tone="Tone.Neutral" @click="finish">
             {{ t('TwoFactorSettings.saved', 'I saved the codes') }}
           </Button>
         </div>
@@ -293,7 +285,7 @@ function finish() {
         novalidate
         @submit="verifyForm.handleSubmit"
       >
-        <AlertSimple v-if="isEnabled" severity="info">
+        <AlertSimple v-if="isEnabled" :severity="Severity.Info">
           {{
             t(
               'TwoFactorSettings.pendingKey',
@@ -335,16 +327,16 @@ function finish() {
         <Field v-if="!isEnabled" :label="t('TwoFactorSettings.password', 'Current password')">
           <PasswordInput v-model="password" name="password" autocomplete="current-password" />
         </Field>
-        <AlertSimple v-if="verifyMessage" severity="warning">{{ verifyMessage }}</AlertSimple>
+        <AlertSimple v-if="verifyMessage" :severity="Severity.Warning">{{ verifyMessage }}</AlertSimple>
         <FailureAlert v-else :failure="verifyForm.state.submitError" />
         <div class="flex flex-wrap gap-2">
-          <Button v-if="isSignInNeeded" type="button" @click="emit('signInRequired')">
+          <Button v-if="isSignInNeeded" :type="ButtonType.Button" @click="emit('signInRequired')">
             {{ t('TwoFactorSettings.signIn', 'Sign in again') }}
           </Button>
-          <Button v-else type="submit" :is-loading="verifyForm.state.isSubmitting">
+          <Button v-else :type="ButtonType.Submit" :is-loading="verifyForm.state.isSubmitting">
             {{ t('TwoFactorSettings.verify', 'Verify and turn on') }}
           </Button>
-          <Button type="button" variant="ghost" tone="neutral" @click="cancel">
+          <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="cancel">
             {{ t('TwoFactorSettings.cancel', 'Cancel') }}
           </Button>
         </div>
@@ -356,7 +348,7 @@ function finish() {
         novalidate
         @submit="proofForm.handleSubmit"
       >
-        <AlertSimple v-if="isProofSurprise" severity="info">
+        <AlertSimple v-if="isProofSurprise" :severity="Severity.Info">
           {{
             t(
               'TwoFactorSettings.alreadyOn',
@@ -388,28 +380,33 @@ function finish() {
             @blur="field.onBlur"
           />
         </Field>
-        <AlertSimple v-if="proofMessage" severity="warning">{{ proofMessage }}</AlertSimple>
+        <AlertSimple v-if="proofMessage" :severity="Severity.Warning">{{ proofMessage }}</AlertSimple>
         <FailureAlert v-else :failure="proofForm.state.submitError" />
         <div class="flex flex-wrap gap-2">
-          <Button type="submit" :is-loading="proofForm.state.isSubmitting">
+          <Button :type="ButtonType.Submit" :is-loading="proofForm.state.isSubmitting">
             {{ t('TwoFactorSettings.confirm', 'Confirm') }}
           </Button>
-          <Button type="button" variant="ghost" tone="neutral" @click="toggleRecoveryCode">
+          <Button
+            :type="ButtonType.Button"
+            :variant="ButtonVariant.Ghost"
+            :tone="Tone.Neutral"
+            @click="toggleRecoveryCode"
+          >
             <template v-if="isRecoveryCode">{{ t('TwoFactorSettings.useCode', 'Use a code instead') }}</template>
             <template v-else>{{ t('TwoFactorSettings.useRecoveryCode', 'Use a recovery code') }}</template>
           </Button>
-          <Button type="button" variant="ghost" tone="neutral" @click="cancel">
+          <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="cancel">
             {{ t('TwoFactorSettings.cancel', 'Cancel') }}
           </Button>
         </div>
       </form>
 
       <template v-else>
-        <AlertSimple v-if="isTurnedOff" severity="success">
+        <AlertSimple v-if="isTurnedOff" :severity="Severity.Success">
           {{ t('TwoFactorSettings.turnedOff', 'Two-factor authentication is off.') }}
         </AlertSimple>
         <template v-if="isEnabled">
-          <p class="text-sm text-muted-foreground">
+          <p v-if="!loadFailure && status.isEnabled" class="text-sm text-muted-foreground">
             {{
               t('TwoFactorSettings.on', 'Two-factor authentication is on. Recovery codes left: {count}', {
                 count: status.recoveryCodesLeft,
@@ -417,19 +414,34 @@ function finish() {
             }}
           </p>
           <div class="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" tone="neutral" @click="openProof(TwoFactorAction.Replace)">
+            <Button
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Outline"
+              :tone="Tone.Neutral"
+              @click="openProof(TwoFactorAction.Replace)"
+            >
               {{ t('TwoFactorSettings.replace', 'Replace the authenticator') }}
             </Button>
-            <Button type="button" variant="outline" tone="neutral" @click="openProof(TwoFactorAction.Regenerate)">
+            <Button
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Outline"
+              :tone="Tone.Neutral"
+              @click="openProof(TwoFactorAction.Regenerate)"
+            >
               {{ t('TwoFactorSettings.regenerate', 'New recovery codes') }}
             </Button>
-            <Button type="button" variant="outline" tone="danger" @click="openProof(TwoFactorAction.Disable)">
+            <Button
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Outline"
+              :tone="Tone.Danger"
+              @click="openProof(TwoFactorAction.Disable)"
+            >
               {{ t('TwoFactorSettings.disable', 'Turn off') }}
             </Button>
           </div>
         </template>
         <template v-else>
-          <p class="text-sm text-muted-foreground">
+          <p v-if="!loadFailure" class="text-sm text-muted-foreground">
             {{
               t(
                 'TwoFactorSettings.off',
@@ -439,7 +451,13 @@ function finish() {
           </p>
           <FailureAlert :failure="startFailure" />
           <div>
-            <Button type="button" variant="outline" tone="neutral" :is-loading="isStarting" @click="startSetup">
+            <Button
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Outline"
+              :tone="Tone.Neutral"
+              :is-loading="isStarting"
+              @click="startSetup"
+            >
               {{ t('TwoFactorSettings.setup', 'Set up an authenticator') }}
             </Button>
           </div>

@@ -9,9 +9,6 @@ export interface SignInMethodDto {
   readonly channels: ReadonlyArray<string>;
   /** The sign-in form's fields, in order. */
   readonly fields: ReadonlyArray<SignInFieldDto>;
-  /**
-   * The rules a new password meets on sign-up, reset and change; the password method only, `null` for any other. The
-   * sign-in form's own password field only requires a value.
-   */
+  /** The rules a new password meets; only the password method carries them, `null` otherwise. */
   readonly passwordRules: ReadonlyArray<SignInRuleDto> | null;
 }

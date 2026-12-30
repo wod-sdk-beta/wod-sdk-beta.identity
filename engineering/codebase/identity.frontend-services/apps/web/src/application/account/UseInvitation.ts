@@ -4,10 +4,7 @@ import type { InvitationPreviewDto } from '@wod-sdk-beta/fe-identity/contracts';
 import { onMounted, onScopeDispose, shallowRef } from 'vue';
 import { accountApi } from '../../integration/account';
 
-/**
- * Loads what the invitation link `token` offers, and whether someone is signed in to accept it; with no token, nothing
- * loads and `isLoading` stays false. `accept` adds the signed-in person with the link's role.
- */
+/** Loads what the invitation `token` offers and whether someone is signed in; nothing without a token. */
 export function useInvitation(token: string | null) {
   const controller = new AbortController();
   const invitation = shallowRef<InvitationPreviewDto | null>(null);

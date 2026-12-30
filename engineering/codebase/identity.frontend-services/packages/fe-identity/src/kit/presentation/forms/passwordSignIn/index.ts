@@ -1,1 +1,1 @@
-export { default as PasswordSignIn } from './PasswordSignIn.vue';
+export { default as PasswordSignIn, type PasswordSignInProps } from './PasswordSignIn.vue';

@@ -2,11 +2,17 @@ import { createMessageResolver, type StringValidator } from '@wod-sdk-beta/fe/fo
 import { describe, expect, it } from 'vitest';
 import type { SignInRuleDto } from '../src/contracts';
 import { codeRule, passwordRule, passwordRuleMessages } from '../src/kit';
-import { emailRule } from '../src/kit/account/validation';
+import { signUpSchema } from '../src/kit/presentation/forms/signUpForm/SignUpSchema';
 
 /** The issues a validator reports for `value`, as `code: message` lines. */
 function issues(validator: StringValidator, value: unknown) {
   const result = validator.validate(value);
+  return result.ok ? [] : result.failure.issues.map((issue) => `${issue.code}: ${issue.message}`);
+}
+
+/** The issues the sign-up form reports for `value` as its email, beside a password that passes. */
+function emailIssues(value: string) {
+  const result = signUpSchema(undefined).validate({ email: value, password: 'a-password' });
   return result.ok ? [] : result.failure.issues.map((issue) => `${issue.code}: ${issue.message}`);
 }
 
@@ -171,7 +177,7 @@ describe('password rule messages', () => {
   });
 
   it('render the fe sdk message for the rules the declaration does not carry', () => {
-    const result = emailRule().validate('sdfsdf');
+    const result = signUpSchema(undefined).validate({ email: 'sdfsdf', password: 'a-password' });
     const issue = result.ok ? null : result.failure.issues[0];
     if (!issue) throw new Error('Expected a failure.');
 
@@ -181,26 +187,34 @@ describe('password rule messages', () => {
 
 describe('email rule', () => {
   it('accepts an email address', () => {
-    expect(issues(emailRule(), 'ann@example.test')).toEqual([]);
+    expect(emailIssues('ann@example.test')).toEqual([]);
   });
 
   it.each(['sdfsdf', 'ann@', '@example.test', 'ann@example', 'ann @example.test'])('refuses %s', (value) => {
-    expect(issues(emailRule(), value)).toEqual(['email: must be a valid email address']);
+    expect(emailIssues(value)).toEqual(['email: must be a valid email address']);
   });
 
   it('fails an empty value as required', () => {
-    expect(issues(emailRule(), '')).toEqual(['required: is required']);
+    expect(emailIssues('')).toEqual(['required: is required']);
   });
 
   it.each([
     ['a domain that starts with a dot', 'a@.b'],
     ['a domain that ends with a dot', 'a@b.'],
+    ['two dots in a row', 'a@b..c'],
+    ['a domain that starts with a dot before its sub domain', 'a@.b.c'],
+    ['a dot after the last label', 'a@b.c.'],
+    ['more than 254 characters', `${'a'.repeat(250)}@b.co`],
   ])('refuses %s', (_case, value) => {
-    expect(issues(emailRule(), value)).toEqual(['email: must be a valid email address']);
+    expect(emailIssues(value)).toEqual(['email: must be a valid email address']);
   });
 
   it('accepts dots, a tag and sub domains', () => {
-    expect(issues(emailRule(), 'first.last+tag@sub.example.co.uk')).toEqual([]);
+    expect(emailIssues('first.last+tag@sub.example.co.uk')).toEqual([]);
+  });
+
+  it('accepts an address of 254 characters', () => {
+    expect(emailIssues(`${'a'.repeat(249)}@b.co`)).toEqual([]);
   });
 });
 

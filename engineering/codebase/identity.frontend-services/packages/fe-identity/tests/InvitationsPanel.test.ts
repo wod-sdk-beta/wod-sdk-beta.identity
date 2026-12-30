@@ -1,9 +1,10 @@
 import { flushPromises } from '@vue/test-utils';
+import { pickOption } from '@wod-sdk-beta/fe/testing';
 import { describe, expect, it } from 'vitest';
 import { InvitationsPanel } from '../src/admin';
 import { noContent, problem } from './FakeAccountApi';
 import { fakeOrganizationApi, invitation, member, organizationId } from './FakeOrganizationApi';
-import { button, labelledControl, pickOption, render } from './Mounting';
+import { button, held, labelledControl, render } from './Mounting';
 
 const pending = invitation('i2', 'editor', { phoneNumber: '+998901234567' });
 const accepted = invitation('i1', 'viewer', {
@@ -58,7 +59,8 @@ describe('invitations panel', () => {
 
     expect(wrapper.find('select').exists()).toBe(false);
     expect(wrapper.text()).toContain('+998');
-    await pickOption(wrapper, 'Role', 'Admin');
+    await pickOption(wrapper.get('button[aria-label="Role"]').element, 'Admin');
+    await flushPromises();
     await wrapper.get('input[type="tel"]').setValue('907654321');
     await wrapper.get('form').trigger('submit');
     await flushPromises();
@@ -73,6 +75,7 @@ describe('invitations panel', () => {
     await wrapper.get('button[aria-label="Copy"]').trigger('click');
     await flushPromises();
     expect(await navigator.clipboard.readText()).toBe(link);
+    expect(wrapper.find('button[aria-label="Copied"]').exists()).toBe(true);
     expect(rows(wrapper)).toHaveLength(3);
     expect(rows(wrapper)[0]?.text()).toContain('+998907654321');
     expect(wrapper.emitted('created')).toEqual([[{ invitation: made, token: 'tok-3', link }]]);
@@ -132,7 +135,8 @@ describe('invitations panel', () => {
       'POST /invitations': () => Response.json({ data: { invitation: made, token: 'tok-3', link } }),
     });
 
-    await pickOption(wrapper, 'Role', 'Owner');
+    await pickOption(wrapper.get('button[aria-label="Role"]').element, 'Owner');
+    await flushPromises();
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
@@ -248,7 +252,8 @@ describe('invitation trusted contact', () => {
       { currentUserId: 'u1' },
     );
 
-    await pickOption(wrapper, 'Trusted contact', 'Me');
+    await pickOption(wrapper.get('button[aria-label="Trusted contact"]').element, 'Me');
+    await flushPromises();
 
     expect(wrapper.text()).toContain('full access to the account');
     await wrapper.get('form').trigger('submit');
@@ -268,9 +273,11 @@ describe('invitation trusted contact', () => {
       { currentUserId: 'u1' },
     );
 
-    await pickOption(wrapper, 'Role', 'Owner');
+    await pickOption(wrapper.get('button[aria-label="Role"]').element, 'Owner');
+    await flushPromises();
     await wrapper.get('input[type="tel"]').setValue('907654321');
-    await pickOption(wrapper, 'Trusted contact', 'Bob');
+    await pickOption(wrapper.get('button[aria-label="Trusted contact"]').element, 'Bob');
+    await flushPromises();
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
@@ -287,11 +294,157 @@ describe('invitation trusted contact', () => {
       { currentUserId: 'u1' },
     );
 
-    await pickOption(wrapper, 'Trusted contact', 'Bob');
-    await pickOption(wrapper, 'Trusted contact', 'No trusted contact');
+    await pickOption(wrapper.get('button[aria-label="Trusted contact"]').element, 'Bob');
+    await flushPromises();
+    await pickOption(wrapper.get('button[aria-label="Trusted contact"]').element, 'No trusted contact');
+    await flushPromises();
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
     expect(invitationCalls(received).find((request) => request.method === 'POST')?.body).toEqual({ role: 'viewer' });
+  });
+});
+
+describe('invitations panel reading the list', () => {
+  type Wrapper = Awaited<ReturnType<typeof mountPanel>>['wrapper'];
+  const listOf =
+    (...data: ReadonlyArray<unknown>) =>
+    () =>
+      Response.json({ data });
+  const refused = () => problem(503, 'The invitations could not be read.');
+  const isBusy = (wrapper: Wrapper) => button(wrapper, 'Reload').attributes('aria-busy') === 'true';
+  const alerts = (wrapper: Wrapper) => wrapper.findAll('[role="alert"]').map((alert) => alert.text());
+  const reload = (wrapper: Wrapper) => (wrapper.vm as unknown as { reload: () => Promise<void> }).reload();
+  const link3 = { invitation: invitation('i3', 'viewer'), token: 'tok-3', link };
+
+  /** Answers each read of the list with the next of `reads`, then mounts the panel. */
+  async function mountReads(...reads: Array<() => Response | Promise<Response>>) {
+    return mountPanel({
+      'GET /invitations': () => reads.shift()!(),
+      'POST /invitations': () => Response.json({ data: link3 }),
+    });
+  }
+
+  it('is busy and says nothing of an empty list until the first answer', async () => {
+    const first = held(listOf());
+    const { wrapper } = await mountReads(first.answer);
+
+    expect(isBusy(wrapper)).toBe(true);
+    expect(wrapper.text()).not.toContain('No invitations yet.');
+    first.release();
+    await flushPromises();
+
+    expect(isBusy(wrapper)).toBe(false);
+    expect(wrapper.text()).toContain('No invitations yet.');
+  });
+
+  it('keeps the list on screen while it reads again', async () => {
+    const next = held(listOf(accepted));
+    const { wrapper } = await mountReads(listOf(pending, accepted), next.answer);
+
+    await button(wrapper, 'Reload').trigger('click');
+    await flushPromises();
+
+    expect(isBusy(wrapper)).toBe(true);
+    expect(rows(wrapper)).toHaveLength(2);
+    next.release();
+    await flushPromises();
+    expect(rows(wrapper)).toHaveLength(1);
+  });
+
+  it('keeps the alert of a failed read while Reload reads again, with no list beside it', async () => {
+    const next = held(listOf(accepted));
+    const { wrapper } = await mountReads(listOf(pending, accepted), refused, next.answer);
+
+    await button(wrapper, 'Reload').trigger('click');
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual(['The invitations could not be read.']);
+    expect(rows(wrapper)).toHaveLength(0);
+    expect(wrapper.text()).not.toContain('No invitations yet.');
+
+    await button(wrapper, 'Reload').trigger('click');
+    await flushPromises();
+    expect(isBusy(wrapper)).toBe(true);
+    expect(alerts(wrapper)).toEqual(['The invitations could not be read.']);
+    expect(rows(wrapper)).toHaveLength(0);
+
+    next.release();
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual([]);
+    expect(rows(wrapper)).toHaveLength(1);
+  });
+
+  it('shows an invitation made after a failed read under the alert', async () => {
+    const { wrapper } = await mountReads(refused);
+
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(alerts(wrapper)).toContain('The invitations could not be read.');
+    expect(rows(wrapper)).toHaveLength(1);
+  });
+
+  it('drops the read a newer one replaced', async () => {
+    const slow = held(listOf(pending, accepted));
+    const { wrapper, received } = await mountReads(listOf(), slow.answer, listOf(accepted));
+
+    const first = reload(wrapper);
+    await flushPromises();
+    await Promise.all([first, reload(wrapper)]);
+    slow.release();
+    await flushPromises();
+
+    expect(invitationCalls(received)[1]?.signal?.aborted).toBe(true);
+    expect(rows(wrapper)).toHaveLength(1);
+    expect(isBusy(wrapper)).toBe(false);
+  });
+
+  it('reads another organization, dropping a shown link and keeping the alert until the answer', async () => {
+    const other = '11111111-2222-3333-4444-555555555555';
+    const second = held(listOf(accepted));
+    const { wrapper } = await mountPanel({
+      'GET /invitations': refused,
+      'POST /invitations': () => Response.json({ data: link3 }),
+      [`GET /api/organizations/${other}/invitations`]: second.answer,
+    });
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(wrapper.find('code').exists()).toBe(true);
+
+    await wrapper.setProps({ organizationId: other } as never);
+    await flushPromises();
+    expect(wrapper.find('code').exists()).toBe(false);
+    expect(isBusy(wrapper)).toBe(true);
+    expect(alerts(wrapper)).toContain('The invitations could not be read.');
+    second.release();
+    await flushPromises();
+
+    expect(alerts(wrapper)).toEqual([]);
+    expect(rows(wrapper)).toHaveLength(1);
+  });
+
+  it('aborts the list read and the members read when the panel goes', async () => {
+    const { wrapper, received } = await mountPanel({
+      'GET /invitations': held(listOf()).answer,
+      'GET /members': held(listOf()).answer,
+    });
+
+    wrapper.unmount();
+
+    expect(received.map((request) => request.signal?.aborted)).toEqual([true, true]);
+  });
+
+  it('offers "Me" alone, and says nothing, while the members cannot be read', async () => {
+    const { wrapper } = await mountPanel(
+      { 'GET /members': () => problem(503, 'The members could not be read.') },
+      { currentUserId: 'u1' },
+    );
+
+    await wrapper.get('button[aria-label="Trusted contact"]').trigger('click');
+    await flushPromises();
+
+    const offered = [...document.body.querySelectorAll('[role="option"]')].map((option) => option.textContent?.trim());
+    expect(offered).toEqual(['No trusted contact', 'Me']);
+    expect(alerts(wrapper)).toEqual([]);
   });
 });

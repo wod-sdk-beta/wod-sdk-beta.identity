@@ -6,7 +6,7 @@ export interface TwoFactorStatusDto {
   readonly hasAuthenticator: boolean;
   /** Unused recovery codes. */
   readonly recoveryCodesLeft: number;
-  /** The methods the account can use: `authenticator` once set up, and each delivered method with a confirmed address. */
+  /** The usable methods: `authenticator` once set up, and each delivered one with a confirmed address. */
   readonly methods: ReadonlyArray<string>;
   /** The method a sign-in asks for first. */
   readonly preferredMethod: string | null;

@@ -1,46 +1,41 @@
+<script lang="ts">
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the session list. */
+export interface SessionListProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+}
+</script>
 <script setup lang="ts">
-import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { AppErrorType } from '@wod-sdk-beta/fe/foundation/results';
 import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
 import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
-import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
+import { FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
+import { computed, onMounted } from 'vue';
 import type { SessionDto } from '../../../../contracts';
-import type { AccountClient } from '../../../account';
 import { useAccountClient, useAccountText } from '../../../account/hooks';
-import { FailureAlert } from '../../feedback/failureAlert';
 
-/**
- * Lists the signed-in account's live sessions, newest first as the service gives them: where each signed in from, when,
- * and, for a session started with a trusted contact's code, the contact it went through. Read-only. Nothing renders
- * while the service keeps no session list (`404`) or the list is empty.
- */
+/** Renders the account's live sessions, read-only; nothing while there is none or no route (`404`). */
 defineOptions({ name: 'SessionList' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-  }>(),
-  { client: undefined, baseUrl: undefined },
-);
+const props = withDefaults(defineProps<SessionListProps>(), { client: undefined, baseUrl: undefined });
 
 const client = useAccountClient(props);
 const t = useAccountText();
 const formatters = useLocaleFormatters();
-const sessions = shallowRef<ReadonlyArray<SessionDto>>([]);
-const failure = shallowRef<AppError | null>(null);
-const controller = new AbortController();
+const { value: loaded, failure: loadFailure, run: load } = useAbortableRequest((signal) => client.getSessions(signal));
+const sessions = computed<ReadonlyArray<SessionDto>>(() => loaded.value ?? []);
+/** A service without the route (`404`) is no failure: the block renders nothing. */
+const failure = computed(() => (loadFailure.value?.type === AppErrorType.NotFound ? null : loadFailure.value));
 
 const isShown = computed(() => failure.value !== null || sessions.value.length > 0);
 
-onMounted(async () => {
-  const result = await client.getSessions(controller.signal);
-  if (controller.signal.aborted) return;
-  if (result.ok) sessions.value = result.value;
-  else if (result.failure.status !== 404) failure.value = result.failure;
-});
-onScopeDispose(() => controller.abort());
+onMounted(() => void load());
 
 const when = (value: string) => {
   const at = Date.parse(value);

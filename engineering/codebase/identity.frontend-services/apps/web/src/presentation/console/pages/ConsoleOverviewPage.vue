@@ -6,10 +6,7 @@ import { RouterLink } from 'vue-router';
 import { ConsolePaths, useConsoleContext } from '../../../application/console';
 import { isInstanceAdmin } from '../../../domain/console/ConsoleSession';
 
-/**
- * Opens the console: the running versions, the organizations the person owns or administers with links to their
- * members and invitations (an instance admin also finds "Create organization" here), and the hosted pages.
- */
+/** Renders the console's front page: versions, managed organizations and the hosted pages. */
 defineOptions({ name: 'ConsoleOverviewPage' });
 
 const { session, status } = useConsoleContext();

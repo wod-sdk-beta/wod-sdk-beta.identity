@@ -3,7 +3,7 @@ import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CreateOrganizationForm from '../src/presentation/console/components/CreateOrganizationForm.vue';
 
-const wrappers: ReturnType<typeof mount>[] = [];
+const wrappers: Array<ReturnType<typeof mount>> = [];
 
 afterEach(() => {
   for (const wrapper of wrappers.splice(0)) wrapper.unmount();

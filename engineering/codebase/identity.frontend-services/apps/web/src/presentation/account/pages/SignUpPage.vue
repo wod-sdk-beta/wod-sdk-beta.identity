@@ -1,36 +1,45 @@
+<script lang="ts">
+import type { SignInRequest } from '../../../domain/account';
+
+/** Defines props for the sign-up page. */
+export interface SignUpPageProps {
+  /** Where the person continues once signed in, decoded from the route. */
+  readonly request: SignInRequest;
+
+  /** The token of the invitation link that opened the page; `null` without one. */
+  readonly invitationToken: string | null;
+
+  /** This page's own path with its query, where signing in first leads back to. */
+  readonly selfHref: string;
+
+  /** Leaves for the return URL, which may be a server route. */
+  readonly onContinue: (url: string) => void;
+
+  /** Opens another hosted page in the app. */
+  readonly onNavigate: (path: string) => void;
+}
+</script>
 <script setup lang="ts">
-import { HostedPageRouteConstants, SignUpMode, type InvitationStatus } from '@wod-sdk-beta/fe-identity/contracts';
+import {
+  HostedPageRouteConstants,
+  InvitationStatus,
+  SignInMethodIdConstants,
+  SignUpMode,
+} from '@wod-sdk-beta/fe-identity/contracts';
 import { InviteSignUpForm, PhoneCodeSignIn, SignUpForm } from '@wod-sdk-beta/fe-identity/kit';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { DividerLayout } from '@wod-sdk-beta/fe/presentation/layout';
 import { computed, shallowRef } from 'vue';
 import { emailedReturnUrl, hostedHref, useHostedOptions, useInvitation } from '../../../application/account';
-import { SignInMethodId, type SignInRequest } from '../../../domain/account';
 import HostedPage from '../../common/layout/HostedPage.vue';
 
-/**
- * Creates an account. With an invitation link's token it names the organization and role the link carries, then offers
- * the instance's methods carrying the token, or, to someone signed in, joining at once. The phone method there asks
- * for the declared profile and verifies the phone in Telegram with no code typed, continuing signed in. Without a
- * token it offers the email form while sign-up is open and the instance takes emails, the phone method on an open
- * phone-only instance; by invitation only, it says so. A link that names a trusted contact lets the person verify
- * the phone with that contact's code instead of their own Telegram.
- */
+/** Renders account creation: by an invitation link, by open sign-up, or the by-invitation-only notice. */
 defineOptions({ name: 'SignUpPage' });
 
-const props = defineProps<{
-  /** Where the person continues once signed in, decoded from the route. */
-  request: SignInRequest;
-  /** The token of the invitation link that opened the page; `null` without one. */
-  invitationToken: string | null;
-  /** This page's own path with its query, where signing in first leads back to. */
-  selfHref: string;
-  /** Leaves for the return URL, which may be a server route. */
-  onContinue: (url: string) => void;
-  /** Opens another hosted page in the app. */
-  onNavigate: (path: string) => void;
-}>();
+const props = defineProps<SignUpPageProps>();
 
 const { options, failure: optionsFailure } = useHostedOptions();
 const { invitation, failure, isSignedIn, isLoading, accept } = useInvitation(props.invitationToken);
@@ -41,29 +50,29 @@ const signInToJoinHref = hostedHref(HostedPageRouteConstants.signIn, props.selfH
 const isJoining = shallowRef(false);
 const joinFailure = shallowRef<string | null>(null);
 
-const unavailable: Record<Exclude<InvitationStatus, 'pending'>, string> = {
-  expired: 'This invitation has expired. Ask for a new link.',
-  accepted: 'This invitation was already used. Ask for a new link.',
-  revoked: 'This invitation was withdrawn.',
+const unavailable: Record<Exclude<InvitationStatus, typeof InvitationStatus.Pending>, string> = {
+  [InvitationStatus.Expired]: 'This invitation has expired. Ask for a new link.',
+  [InvitationStatus.Accepted]: 'This invitation was already used. Ask for a new link.',
+  [InvitationStatus.Revoked]: 'This invitation was withdrawn.',
 };
 
 /** Whether the email and password form signs up: the password method is on and the instance takes emails. */
 const isEmailSignUpOn = computed(
   () =>
     options.value?.isEmailEnabled === true &&
-    options.value.methods.some((method) => method.id === SignInMethodId.Password),
+    options.value.methods.some((method) => method.id === SignInMethodIdConstants.password),
 );
-/** Offers the form while sign-up is open by email, and while the declaration failed to load: the service then decides. */
+/** Offers the form while sign-up is open by email, or while the declaration failed to load. */
 const isFormOffered = computed(
   () => (options.value?.signUpMode === SignUpMode.Open && isEmailSignUpOn.value) || optionsFailure.value !== null,
 );
 /** The phone method an open, phone-only instance signs up with: its first sign-in creates the person. */
 const openPhoneMethod = computed(() =>
   options.value?.signUpMode === SignUpMode.Open && !isEmailSignUpOn.value
-    ? (options.value.methods.find((method) => method.id === SignInMethodId.PhoneCode) ?? null)
+    ? (options.value.methods.find((method) => method.id === SignInMethodIdConstants.phoneCode) ?? null)
     : null,
 );
-const isPending = computed(() => invitation.value?.status === 'pending');
+const isPending = computed(() => invitation.value?.status === InvitationStatus.Pending);
 /** What the link offers, and the identifier it is for when it names one. */
 const invitationText = computed(() => {
   const offer = invitation.value;
@@ -79,7 +88,7 @@ const footerSignInHref = computed(() =>
 /** Why the link no longer works; `null` while it is pending or not loaded. */
 const unavailableMessage = computed(() => {
   const status = invitation.value?.status;
-  return status && status !== 'pending' ? unavailable[status] : null;
+  return status && status !== InvitationStatus.Pending ? unavailable[status] : null;
 });
 
 function continueToReturnUrl() {
@@ -106,31 +115,31 @@ async function join() {
   <HostedPage :title="invitationToken ? 'Join' : 'Sign up'">
     <template v-if="invitationToken">
       <p v-if="isLoading" class="text-sm text-muted-foreground">Reading the invitation…</p>
-      <AlertSimple v-else-if="failure" severity="danger">
+      <AlertSimple v-else-if="failure" :severity="Severity.Danger">
         This invitation link is not valid. Check the link, or ask for a new one.
       </AlertSimple>
-      <AlertSimple v-else-if="unavailableMessage" severity="warning">{{ unavailableMessage }}</AlertSimple>
+      <AlertSimple v-else-if="unavailableMessage" :severity="Severity.Warning">{{ unavailableMessage }}</AlertSimple>
       <template v-else-if="invitation">
         <p class="text-sm">{{ invitationText }}</p>
         <template v-if="isSignedIn">
-          <AlertSimple v-if="joinFailure" severity="danger">{{ joinFailure }}</AlertSimple>
-          <Button type="button" is-full-width :is-loading="isJoining" @click="join">
+          <AlertSimple v-if="joinFailure" :severity="Severity.Danger">{{ joinFailure }}</AlertSimple>
+          <Button :type="ButtonType.Button" is-full-width :is-loading="isJoining" @click="join">
             Join {{ invitation.organizationName }}
           </Button>
         </template>
         <template v-else-if="options">
           <template v-for="(method, index) in options.methods" :key="method.id">
             <DividerLayout v-if="index > 0" label="or" />
-            <section :aria-label="method.id === SignInMethodId.Password ? 'Email' : 'Phone'">
+            <section :aria-label="method.id === SignInMethodIdConstants.password ? 'Email' : 'Phone'">
               <SignUpForm
-                v-if="method.id === SignInMethodId.Password && options.isEmailEnabled"
+                v-if="method.id === SignInMethodIdConstants.password && options.isEmailEnabled"
                 :sign-in-href="signInHref"
                 :password-rules="options.passwordRules"
                 :invitation-token="invitationToken"
                 :return-url="returnUrl"
               />
               <InviteSignUpForm
-                v-else-if="method.id === SignInMethodId.PhoneCode"
+                v-else-if="method.id === SignInMethodIdConstants.phoneCode"
                 :invitation-token="invitationToken"
                 :profile="options.signUpProfile"
                 :client-id="request.clientId"
@@ -152,13 +161,13 @@ async function join() {
       :return-url="returnUrl"
     />
     <PhoneCodeSignIn
-      v-else-if="openPhoneMethod?.id === SignInMethodId.PhoneCode"
+      v-else-if="openPhoneMethod?.id === SignInMethodIdConstants.phoneCode"
       :client-id="request.clientId"
       :countries="openPhoneMethod.countries"
       :code-rules="openPhoneMethod.codeRules"
       @signed-in="continueToReturnUrl"
     />
-    <AlertSimple v-else-if="options" severity="info">
+    <AlertSimple v-else-if="options" :severity="Severity.Info">
       Sign-up is by invitation only. Ask an admin of your organization for an invitation link.
     </AlertSimple>
     <template #footer>

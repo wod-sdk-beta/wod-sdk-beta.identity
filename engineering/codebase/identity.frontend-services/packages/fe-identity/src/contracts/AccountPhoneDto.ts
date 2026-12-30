@@ -1,4 +1,4 @@
-/** Mirrors `AccountPhoneDto` of the be contract: the signed-in account's own phone and whether this session may change it. */
+/** Mirrors the be `AccountPhoneDto`: the account's own phone and whether this session may change it. */
 export interface AccountPhoneDto {
   /** A hint of the account's phone number, such as `+998*******45`; `null` without one. */
   readonly phoneHint: string | null;

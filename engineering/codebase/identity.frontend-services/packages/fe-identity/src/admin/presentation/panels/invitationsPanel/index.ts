@@ -1,1 +1,1 @@
-export { default as InvitationsPanel } from './InvitationsPanel.vue';
+export { default as InvitationsPanel, type InvitationsPanelProps } from './InvitationsPanel.vue';

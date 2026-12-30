@@ -16,7 +16,7 @@ function filled(query: RouteQuery, name: string): string | null {
   return value ? value : null;
 }
 
-/** Keeps a path the fe sdk's return-URL rule accepts as local (`ReturnUrlExtensions.isLocal`); anything else is `null`. */
+/** Keeps a path the fe sdk's return-URL rule accepts as local; anything else is `null`. */
 export function readLocalPath(value: string | null): string | null {
   return value !== null && ReturnUrlExtensions.isLocal(value) ? value : null;
 }
@@ -34,12 +34,7 @@ export function readSignInRequest(query: RouteQuery): SignInRequest {
 /** Names the OIDC authorization parameters that ask for a fresh sign-in, whatever session stands. */
 const FreshSignInParameter = { prompt: 'prompt', maxAge: 'max_age' } as const;
 
-/**
- * Whether the return URL asks for a fresh sign-in, so a standing session must not continue on its own: it would come
- * straight back. The server drops `prompt` and `max_age` from the return URL and sends its sealed
- * `HostedPageRouteConstants.freshSignInParameter` marker instead, so the marker counts; `prompt=login` (alone or among
- * other prompts) and any `max_age` still count for a host that passes them through.
- */
+/** Whether the return URL asks for a fresh sign-in: the server's sealed marker, `prompt=login` or `max_age`. */
 export function isFreshSignInRequested(returnUrl: string): boolean {
   const query = new URL(returnUrl, 'https://identity.invalid').searchParams;
   return (
@@ -54,10 +49,7 @@ export function readInvitationToken(query: RouteQuery): string | null {
   return filled(query, HostedPageRouteConstants.invitationParameter);
 }
 
-/**
- * Reads the one-time token an emailed link carries: in its fragment (`#token=`), which no server or proxy log sees, else
- * in the query of a link sent before the token moved.
- */
+/** Reads an emailed link's one-time token: in its fragment, else in the query of an older link. */
 function readLinkToken(query: RouteQuery, hash: string): string | null {
   return readFragmentToken(hash) ?? filled(query, HostedPageRouteConstants.tokenParameter);
 }
@@ -76,10 +68,7 @@ export function readResetPasswordRequest(query: RouteQuery, hash: string) {
   return email && token ? { email, token } : null;
 }
 
-/**
- * Reads the one-time token a route's fragment carries (`#token=`); `null` without one. The router has decoded the
- * fragment once, so the token is taken as it stands: a form decoder (`URLSearchParams`) would turn its `+` into a space.
- */
+/** Reads the fragment's `#token=` as the router decoded it, so `+` stays; `null` without one. */
 export function readFragmentToken(hash: string): string | null {
   const prefix = `${HostedPageRouteConstants.tokenParameter}=`;
   const entry = hash

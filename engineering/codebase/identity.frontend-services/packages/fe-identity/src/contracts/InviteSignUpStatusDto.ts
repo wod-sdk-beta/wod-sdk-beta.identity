@@ -4,14 +4,8 @@ import type { InviteSignUpStatus } from './InviteSignUpStatus';
 export interface InviteSignUpStatusDto {
   /** Where the attempt stands. */
   readonly status: InviteSignUpStatus;
-  /**
-   * Why a `failed` attempt was refused, an identity code: `InvitationExpired`, `InvitationAccepted`, `InvitationRevoked`,
-   * `InvitationIdentifierMismatch` or `PhoneCountryNotAllowed`; `null` otherwise.
-   */
+  /** Why a `failed` attempt was refused, as an identity code; `null` otherwise. */
   readonly failureCode: string | null;
-  /**
-   * Whether this answer set the session cookie: `true` on the first `completed` poll; `false` when the person exists
-   * and signs in the usual way, such as with a second factor.
-   */
+  /** Whether this answer set the session cookie, as the first `completed` one may. */
   readonly isSignedIn: boolean;
 }

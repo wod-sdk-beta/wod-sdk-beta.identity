@@ -1,11 +1,11 @@
-import { ApiFailureFactory, createApiClient, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import { ApiFailureCode, ApiFailureFactory, createApiClient, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import { ResultExtensions, type Result } from '@wod-sdk-beta/fe/foundation/results';
 import {
+  InvitationStatus,
   OrganizationRouteConstants,
   type InvitationApiRequest,
   type InvitationCreatedDto,
   type InvitationDto,
-  type InvitationStatus,
   type MemberRoleApiRequest,
   type OrganizationMemberDto,
   type TrustedContactSummaryDto,
@@ -15,25 +15,15 @@ import {
 export interface OrganizationClientOptions {
   /** The origin serving the API: empty for the consumer's own backend (Form 1), the service's URL otherwise. */
   readonly baseUrl?: string;
-  /**
-   * Whether the browser sends the session cookie. Default `same-origin`, or `include` when `baseUrl` is set, which
-   * the service's CORS policy must allow.
-   */
+  /** Whether the browser sends the session cookie: `same-origin` by default, `include` with a `baseUrl`. */
   readonly credentials?: RequestCredentials;
   /** Replaces the global fetch, for tests. */
   readonly fetch?: typeof globalThis.fetch;
 }
 
-/**
- * Calls the organization management API over HTTP for the signed-in owner or admin, who handle every member alike,
- * owners included. A person outside the organization gets `404` `OrganizationNotFound`, a member who manages nothing
- * `403` `OrganizationManagerRequired`. The code rides in the problem's `identityCode` (`readIdentityCode`).
- */
+/** Calls the organization management API over HTTP for the signed-in owner or admin. */
 export interface OrganizationClient {
-  /**
-   * Reads the organization's members with their roles, whether each one's phone is confirmed and the members who receive
-   * their sign-in codes.
-   */
+  /** Reads the members with their roles, phone confirmation and trusted contacts. */
   listMembers(
     organizationId: string,
     signal?: AbortSignal,
@@ -47,21 +37,15 @@ export interface OrganizationClient {
   ): Promise<Result<void, ApiFailure>>;
   /** Removes a member from the organization, which ends their sessions. */
   removeMember(organizationId: string, userId: string, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
-  /**
-   * Moves the member's phone link to the Telegram account whose change waits (`hasPendingTelegramChange`); `404`
-   * `TelegramChangeNotFound` when none waits.
-   */
+  /** Moves the member's phone link to the Telegram account whose change waits. */
   approveTelegramChange(
     organizationId: string,
     userId: string,
     signal?: AbortSignal,
   ): Promise<Result<void, ApiFailure>>;
-  /** Drops the member's pending Telegram account change, keeping the link; `404` `TelegramChangeNotFound` when none waits. */
+  /** Drops the member's pending Telegram account change, keeping the link. */
   denyTelegramChange(organizationId: string, userId: string, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
-  /**
-   * Makes an invitation link; the answer alone carries its token and link. `trustedContactUserId` names the inviter or
-   * another member with a confirmed phone to receive the invited person's sign-in codes.
-   */
+  /** Makes an invitation link; this answer alone carries its token and link. */
   createInvitation(
     organizationId: string,
     request: InvitationApiRequest,
@@ -82,7 +66,7 @@ export interface OrganizationClient {
 
 type Decoded<T> = Result<T, ApiFailure>;
 
-const protocolFailure = () => ResultExtensions.fail(ApiFailureFactory.create('protocol'));
+const protocolFailure = () => ResultExtensions.fail(ApiFailureFactory.create(ApiFailureCode.Protocol));
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -127,7 +111,7 @@ function decodeMember(value: unknown): OrganizationMemberDto | null {
   };
 }
 
-const invitationStatuses: ReadonlyArray<InvitationStatus> = ['pending', 'expired', 'accepted', 'revoked'];
+const invitationStatuses: ReadonlyArray<InvitationStatus> = Object.values(InvitationStatus);
 
 function decodeInvitation(value: unknown): InvitationDto | null {
   const body = record(value);

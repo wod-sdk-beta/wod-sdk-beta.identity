@@ -1,6 +1,4 @@
-// Packed-consumer check: packs the package as npm would publish it, installs the archive into a throwaway consumer
-// beside its peers, then imports the runtime-safe entries and type-checks every export through the manifest only.
-//   node scripts/check-package.mjs [--output <path.tgz>]   keeps the checked archive at <path.tgz> for the publish
+// Packed-consumer check of the publishable package: `node scripts/check-package.mjs [--output <path.tgz>]`.
 import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
@@ -44,11 +42,14 @@ try {
     ),
   )[0];
   for (const file of packed.files) {
-    if (!file.path.startsWith('dist/') && !['package.json', 'README.md', 'LICENSE'].includes(file.path)) {
+    if (
+      !file.path.startsWith('dist/') &&
+      !['package.json', 'README.md', 'MIGRATION.md', 'LICENSE'].includes(file.path)
+    ) {
       fail(`Unexpected published file: ${file.path}`);
     }
   }
-  for (const required of ['README.md', 'LICENSE']) {
+  for (const required of ['README.md', 'MIGRATION.md', 'LICENSE']) {
     if (!packed.files.some((file) => file.path === required)) fail(`The package must ship ${required}`);
   }
 

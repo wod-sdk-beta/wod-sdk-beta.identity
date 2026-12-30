@@ -1,2 +1,2 @@
-export { default as ChangePasswordForm } from './ChangePasswordForm.vue';
+export { default as ChangePasswordForm, type ChangePasswordFormProps } from './ChangePasswordForm.vue';
 export { ChangePasswordStage } from './ChangePasswordStage';

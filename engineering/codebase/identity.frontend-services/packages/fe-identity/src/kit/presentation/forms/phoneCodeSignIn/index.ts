@@ -1,2 +1,2 @@
-export { default as PhoneCodeSignIn } from './PhoneCodeSignIn.vue';
+export { default as PhoneCodeSignIn, type PhoneCodeSignInProps } from './PhoneCodeSignIn.vue';
 export { PhoneSignInStep } from './PhoneSignInStep';

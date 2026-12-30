@@ -16,6 +16,6 @@ export interface SessionDto {
   readonly userAgent: string | null;
   /** Whether this is the session of the request asking. */
   readonly isCurrent: boolean;
-  /** The name of the trusted contact whose code started it; `null` for a session signed in with the account's own means. */
+  /** The trusted contact whose code started it; `null` for a session by the account's own means. */
   readonly trustedContactDisplayName: string | null;
 }

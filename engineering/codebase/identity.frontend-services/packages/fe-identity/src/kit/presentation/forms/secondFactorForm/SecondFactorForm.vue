@@ -1,30 +1,33 @@
-<script setup lang="ts">
+<script lang="ts">
 import type { AppError, Result } from '@wod-sdk-beta/fe/foundation/results';
+import type { TwoFactorChallengeDto } from '../../../../contracts';
+import type { SecondFactor } from './SecondFactor';
+
+/** Defines props for the second-factor step. */
+export interface SecondFactorFormProps {
+  /** The challenge the first factor answered with. */
+  readonly challenge: TwoFactorChallengeDto;
+
+  /** Completes the sign-in with the entered factor; a failure shows above the button. */
+  readonly complete: (factor: SecondFactor, signal: AbortSignal) => Promise<Result<unknown, AppError>>;
+}
+</script>
+<script setup lang="ts">
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { Tone } from '@wod-sdk-beta/fe/foundation/styles';
 import { object } from '@wod-sdk-beta/fe/foundation/validators';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { Field, RadioField, RadioGroup, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, onScopeDispose, shallowRef } from 'vue';
-import type { TwoFactorChallengeDto } from '../../../../contracts';
 import { readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountForm, useAccountText } from '../../../account/hooks';
 import { requiredText } from '../../../account/validation';
-import { FailureAlert } from '../../feedback/failureAlert';
-import type { SecondFactor } from './SecondFactor';
 
-/**
- * Takes the second factor a sign-in's `TwoFactorRequired` challenge asks for: a code, or a recovery code instead. The
- * sign-in form that met the challenge sends it, so this step stays the same for every first factor. A challenge that
- * lists several methods offers each one: the authenticator and the method whose code is out need no send, any other
- * delivered method is asked to send its code first, and the code then goes with the method picked.
- */
+/** Renders the second-factor step of a sign-in: a code of a listed method, or a recovery code. */
 defineOptions({ name: 'SecondFactorForm' });
 
-const props = defineProps<{
-  /** The challenge the first factor answered with. */
-  challenge: TwoFactorChallengeDto;
-  /** Completes the sign-in with the entered factor; a failure shows above the button. */
-  complete: (factor: SecondFactor, signal: AbortSignal) => Promise<Result<unknown, AppError>>;
-}>();
+const props = defineProps<SecondFactorFormProps>();
 
 const emit = defineEmits<{
   /** Fires when the person starts the sign-in again. */
@@ -113,7 +116,7 @@ function toggleRecoveryCode() {
       v-if="isChoiceOffered && !isRecoveryCode"
       name="twoFactorMethod"
       :model-value="method"
-      :legend="t('SecondFactorForm.method', 'How do you want to confirm?')"
+      :label="t('SecondFactorForm.method', 'How do you want to confirm?')"
       @update:model-value="pickMethod"
     >
       <RadioField v-for="name in offeredMethods" :key="name" :value="name" :label="methodText(name)" />
@@ -134,15 +137,15 @@ function toggleRecoveryCode() {
       />
     </Field>
     <FailureAlert :failure="form.state.submitError" />
-    <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="form.state.isSubmitting">
       {{ t('SecondFactorForm.submit', 'Sign in') }}
     </Button>
     <div class="flex flex-wrap justify-between gap-2">
-      <Button type="button" variant="ghost" tone="neutral" @click="toggleRecoveryCode">
+      <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="toggleRecoveryCode">
         <template v-if="isRecoveryCode">{{ t('SecondFactorForm.useCode', 'Use a code instead') }}</template>
         <template v-else>{{ t('SecondFactorForm.useRecoveryCode', 'Use a recovery code') }}</template>
       </Button>
-      <Button type="button" variant="ghost" tone="neutral" @click="emit('restart')">
+      <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="emit('restart')">
         {{ t('SecondFactorForm.restart', 'Start again') }}
       </Button>
     </div>

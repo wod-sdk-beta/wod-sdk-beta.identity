@@ -1,1 +1,1 @@
-export { default as ResetPasswordForm } from './ResetPasswordForm.vue';
+export { default as ResetPasswordForm, type ResetPasswordFormProps } from './ResetPasswordForm.vue';

@@ -1,7 +1,4 @@
-/**
- * Mirrors `TwoFactorProofApiRequest` of the be contract: proves it is the account's owner who changes the second factor.
- * Send exactly one of the two; the service reads `code` first.
- */
+/** Mirrors the be `TwoFactorProofApiRequest`: proof of the account's owner; send exactly one of the two. */
 export interface TwoFactorProofApiRequest {
   /** A current authenticator code. */
   readonly code?: string;

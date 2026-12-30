@@ -1,4 +1,4 @@
-import { ApiFailureFactory, createApiClient } from '@wod-sdk-beta/fe/foundation/http';
+import { ApiFailureCode, ApiFailureFactory, createApiClient } from '@wod-sdk-beta/fe/foundation/http';
 import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
 import type { ConsoleOrganization, ConsoleSession, NewConsoleOrganization } from '../../domain/console/ConsoleSession';
 
@@ -18,11 +18,7 @@ function decodeOrganization(value: unknown): ConsoleOrganization | null {
   return id && name && slug && role ? { id, name, slug, role } : null;
 }
 
-/**
- * Provides the console's same-origin requests and wire validation: the session (`401` signed out, `403` for a person
- * with neither an instance role nor an organization they own or administer) and an instance admin's organization
- * creation (`403` without `admin`; `400` or `409` coded in the problem's `identityCode`).
- */
+/** Provides the console's same-origin requests and wire validation: the session, organization creation. */
 export const consoleApi = {
   getSession(signal: AbortSignal) {
     return client.get<ConsoleSession>('/api/console/session', {
@@ -45,12 +41,12 @@ export const consoleApi = {
             return ResultExtensions.ok({
               userId: value.userId,
               name: value.name,
-              roles: value.roles as string[],
-              organizations: organizations as ConsoleOrganization[],
+              roles: value.roles as Array<string>,
+              organizations: organizations as Array<ConsoleOrganization>,
             });
           }
         }
-        return ResultExtensions.fail(ApiFailureFactory.create('protocol'));
+        return ResultExtensions.fail(ApiFailureFactory.create(ApiFailureCode.Protocol));
       },
     });
   },
@@ -63,7 +59,7 @@ export const consoleApi = {
         const organization = decodeOrganization(value);
         return organization
           ? ResultExtensions.ok(organization)
-          : ResultExtensions.fail(ApiFailureFactory.create('protocol'));
+          : ResultExtensions.fail(ApiFailureFactory.create(ApiFailureCode.Protocol));
       },
     });
   },

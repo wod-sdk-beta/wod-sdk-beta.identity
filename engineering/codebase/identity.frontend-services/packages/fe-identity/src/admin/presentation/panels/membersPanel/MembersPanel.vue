@@ -1,33 +1,35 @@
+<script lang="ts">
+import type { OrganizationClient } from '../../../organizations';
+
+/** Defines props for the members panel. */
+export interface MembersPanelProps {
+  /** The organization whose members the panel manages. */
+  readonly organizationId: string;
+
+  /** The organization API to call; built from `baseUrl` when omitted. */
+  readonly client?: OrganizationClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+}
+</script>
 <script setup lang="ts">
-import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { useAbortableResource } from '@wod-sdk-beta/fe/foundation/async';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { Size, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
 import { Card } from '@wod-sdk-beta/fe/presentation/display';
-import { onMounted, onScopeDispose, shallowRef, watch } from 'vue';
+import { FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
+import { shallowRef, watch } from 'vue';
 import type { OrganizationMemberDto } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';
-import { FailureAlert } from '../../../../kit/presentation/feedback/failureAlert';
-import type { OrganizationClient } from '../../../organizations';
 import { useOrganizationClient } from '../../../organizations/hooks';
 import MemberRow from './MemberRow.vue';
 
-/**
- * Lists an organization's members with their roles for its owners and admins: re-roles a member through the role
- * catalog, `owner` included, removes one after a confirm step, and approves or denies a member's pending Telegram account
- * change, shown as "Telegram account change pending". A server refusal shows under the member's row.
- */
+/** Renders an organization's members: re-roles, removes and settles pending Telegram changes. */
 defineOptions({ name: 'MembersPanel' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The organization whose members the panel manages. */
-    organizationId: string;
-    /** The organization API to call; built from `baseUrl` when omitted. */
-    client?: OrganizationClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-  }>(),
-  { client: undefined, baseUrl: undefined },
-);
+const props = withDefaults(defineProps<MembersPanelProps>(), { client: undefined, baseUrl: undefined });
 
 const emit = defineEmits<{
   /** Fires once a member holds a new role. */
@@ -40,23 +42,22 @@ const emit = defineEmits<{
 
 const client = useOrganizationClient(props);
 const t = useAccountText();
-const isLoading = shallowRef(true);
+const {
+  value: listed,
+  failure,
+  isPending: isLoading,
+  reload,
+} = useAbortableResource(null, (_source, signal) => client.listMembers(props.organizationId, signal));
+/** The list as the panel edits it: a read replaces it, a failed one empties it. */
 const members = shallowRef<ReadonlyArray<OrganizationMemberDto>>([]);
-const failure = shallowRef<AppError | null>(null);
-let controller: AbortController | null = null;
 
-/** Loads the members, dropping an answer a newer load replaced. */
-async function load() {
-  controller?.abort();
-  const current = new AbortController();
-  controller = current;
-  isLoading.value = true;
-  const result = await client.listMembers(props.organizationId, current.signal);
-  if (current.signal.aborted) return;
-  isLoading.value = false;
-  members.value = result.ok ? result.value : [];
-  failure.value = result.ok ? null : result.failure;
-}
+watch([listed, failure], ([next, failed]) => {
+  members.value = failed ? [] : (next ?? []);
+});
+watch(
+  () => props.organizationId,
+  () => void reload(),
+);
 
 function changed(userId: string, role: string) {
   members.value = members.value.map((member) => (member.userId === userId ? { ...member, role } : member));
@@ -76,13 +77,9 @@ function removed(userId: string) {
   emit('removed', userId);
 }
 
-onMounted(load);
-watch(() => props.organizationId, load);
-onScopeDispose(() => controller?.abort());
-
 defineExpose({
   /** Loads the members again. */
-  reload: load,
+  reload,
 });
 </script>
 
@@ -90,7 +87,14 @@ defineExpose({
   <Card class="flex flex-col gap-3 p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-base font-semibold">{{ t('MembersPanel.title', 'Members') }}</h2>
-      <Button type="button" variant="outline" tone="neutral" size="sm" :is-loading="isLoading" @click="load">
+      <Button
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Outline"
+        :tone="Tone.Neutral"
+        :size="Size.Sm"
+        :is-loading="isLoading"
+        @click="reload"
+      >
         {{ t('MembersPanel.reload', 'Reload') }}
       </Button>
     </div>

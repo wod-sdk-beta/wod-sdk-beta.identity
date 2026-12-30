@@ -1,4 +1,4 @@
-/** Mirrors `TwoFactorSignInApiRequest` of the be contract: completes a sign-in whose first factor answered with a ticket. */
+/** Mirrors the be `TwoFactorSignInApiRequest`: completes a sign-in that answered with a ticket. */
 export interface TwoFactorSignInApiRequest {
   /** The `userId` of the challenge. */
   readonly userId: string;
@@ -10,9 +10,6 @@ export interface TwoFactorSignInApiRequest {
   readonly twoFactorMethod?: string;
   /** A recovery code, instead of a second-factor code. */
   readonly recoveryCode?: string;
-  /**
-   * Whether the person asked to stay signed in ("Keep me signed in"), as the first factor's request said; ignored where
-   * `SignInOptionsDto.isPersistenceOffered` is false.
-   */
+  /** Whether to stay signed in, as the first factor's request said. */
   readonly isPersistent?: boolean;
 }

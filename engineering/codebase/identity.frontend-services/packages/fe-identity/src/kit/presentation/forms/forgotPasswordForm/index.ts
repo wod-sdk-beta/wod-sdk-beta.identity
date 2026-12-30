@@ -1,1 +1,1 @@
-export { default as ForgotPasswordForm } from './ForgotPasswordForm.vue';
+export { default as ForgotPasswordForm, type ForgotPasswordFormProps } from './ForgotPasswordForm.vue';

@@ -1,16 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils';
+import { SignInMethodIdConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
 import { RouterHistoryMode } from '@wod-sdk-beta/fe/router';
+import { createFakeFetch, problemResponse as problem, spokenText, type FakeRequest } from '@wod-sdk-beta/fe/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hostedNavigation } from '../src/application/account';
 import AppRoot from '../src/bootstrap/AppRoot.vue';
 import { createWebRouter } from '../src/bootstrap/router/Routes';
-import { SignInMethodId, type SignInOptions } from '../src/domain/account';
+import type { SignInOptions } from '../src/domain/account';
 import { signInOptionsApi } from '../src/integration/account';
 
-const wrappers: ReturnType<typeof mount>[] = [];
+const wrappers: Array<ReturnType<typeof mount>> = [];
 /** The sign-in declaration requests the pages made, kept apart so `received` stays the page's own calls. */
-const declarationRequests: URL[] = [];
+const declarationRequests: Array<URL> = [];
 
 afterEach(() => {
   for (const wrapper of wrappers.splice(0)) wrapper.unmount();
@@ -20,7 +22,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-type Answer = (body: unknown, url: URL) => Response;
+type Answer = (body: unknown, url: URL) => Response | Promise<Response>;
 
 const required = (message: string) => ({ code: 'required', params: null, message });
 
@@ -65,50 +67,40 @@ const instanceDeclaration = {
   },
 };
 
-/**
- * Stubs fetch with one answer per `METHOD /path`; the system status always answers, and the sign-in declaration answers
- * `instanceDeclaration` unless an answer replaces it.
- */
+/** Stubs fetch with one answer per `METHOD /path`; system status and declaration answer by default. */
 function stubApi(answers: Record<string, Answer> = {}) {
-  const received: { method: string; url: URL; body: unknown }[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = new URL(String(input), 'http://localhost');
-      const method = (init?.method ?? 'GET').toUpperCase();
-      const body =
-        typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body instanceof FormData ? init.body : undefined;
+  const received: Array<FakeRequest> = [];
+  const { fetch } = createFakeFetch([
+    (request) => {
+      const { method, url, body } = request;
       if (url.pathname === '/api/account/sign-in-options') {
         declarationRequests.push(url);
         const declaration = answers['GET /api/account/sign-in-options'];
         return declaration ? declaration(body, url) : Response.json({ data: instanceDeclaration });
       }
-      received.push({ method, url, body });
-      if (url.pathname === '/api/system/status') {
+      received.push(request);
+      const answer = answers[`${method} ${url.pathname}`];
+      if (url.pathname === '/api/system/status' && !answer) {
         return Response.json({ data: { service: 'identity', status: 'ok', version: '0.1.4+abc1234' } });
       }
-      const answer = answers[`${method} ${url.pathname}`];
-      return answer
-        ? answer(body, url)
-        : Response.json(
-            { status: 404, detail: 'Not found' },
-            { status: 404, headers: { 'Content-Type': 'application/problem+json' } },
-          );
-    }),
-  );
+      return answer ? answer(body, url) : problem(404, 'Not found');
+    },
+  ]);
+  vi.stubGlobal('fetch', vi.fn(fetch));
   return received;
 }
 
 const noContent = () => new Response(null, { status: 204 });
-const unauthorized = () =>
-  Response.json(
-    { status: 401, detail: 'Sign in to continue.' },
-    { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
-  );
 
-/** A problem-details answer with the given status and text. */
-const problem = (status: number, detail: string) =>
-  Response.json({ status, detail }, { status, headers: { 'Content-Type': 'application/problem+json' } });
+/** The methods of the confirmation calls, read once every pending answer has landed. */
+async function confirmationMethods(received: ReadonlyArray<FakeRequest>) {
+  await flushPromises();
+  return received
+    .filter((request) => request.url.pathname === '/api/account/confirm-email')
+    .map((request) => request.method);
+}
+
+const unauthorized = () => problem(401, 'Sign in to continue.');
 
 /** Mounts the app at `path`, routed as in the browser but over memory history. */
 async function renderAt(path: string) {
@@ -149,7 +141,7 @@ function withOptions(overrides: Partial<SignInOptions>) {
     isPersistenceOffered: false,
     isEmailEnabled: true,
     isTrustedContactSignInEnabled: false,
-    methods: [{ id: SignInMethodId.Password }],
+    methods: [{ id: SignInMethodIdConstants.password }],
     passwordRules: [],
     signUpProfile: noProfile,
   };
@@ -169,7 +161,7 @@ function declarationWith(passwordRules: unknown) {
 }
 
 const authorize = '/connect/authorize?client_id=desk&response_type=code&state=s1';
-/** The sealed marker the server puts in the return URL of a step-up sign-in, in place of `prompt=login` and `max_age`. */
+/** The sealed marker of a step-up return URL, in place of `prompt=login` and `max_age`. */
 const sealedMarker = 'CfDJ8NVIuVkEo0RHgvvOhS4pTT6_Zq8yKcHwMhuRVSPvqk1eE3d5LZ7Q4GhM-sxQc1nBwYhRrSYtJZ0';
 
 const organizationId = '0190a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a5b';
@@ -187,6 +179,14 @@ const sessionOf =
 const consoleAdmin = sessionOf();
 const forbidden = () =>
   Response.json({ status: 403 }, { status: 403, headers: { 'Content-Type': 'application/problem+json' } });
+
+/** What the live regions of the screen read, the route announcer's silent one aside. */
+function statuses(wrapper: ReturnType<typeof mount>) {
+  return wrapper
+    .findAll('[role="status"]')
+    .map((region) => spokenText(region.element))
+    .filter(Boolean);
+}
 
 /** The console's sidebar navigation. */
 function sidebar(wrapper: ReturnType<typeof mount>) {
@@ -253,6 +253,17 @@ describe('console shell', () => {
     expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toContain('/sign-in');
   });
 
+  it('shows no API version while the status cannot be read', async () => {
+    stubApi({ 'GET /api/console/session': consoleAdmin, 'GET /api/system/status': () => problem(500, 'Down.') });
+    const { wrapper } = await renderAt('/');
+
+    expect(wrapper.find('[aria-label="API version"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Down.');
+    await openAccountMenu(wrapper);
+    const versions = [...document.querySelectorAll('[data-account-menu-version]')];
+    expect(versions.map((entry) => entry.textContent?.includes('…'))).toEqual([false, true]);
+  });
+
   it("gives an organization's owner without an instance role its pages but no organization creation", async () => {
     stubApi({ 'GET /api/console/session': sessionOf({ name: 'Gulnora', roles: [] }) });
     const { wrapper } = await renderAt('/');
@@ -304,7 +315,7 @@ describe('console shell', () => {
   });
 
   it('reads the session again on every move, so a role granted since shows without a new sign-in', async () => {
-    let roles: string[] = [];
+    let roles: Array<string> = [];
     stubApi({ 'GET /api/console/session': () => sessionOf({ roles })() });
     const { wrapper, router } = await renderAt('/');
     expect(navLinks(wrapper).map(([text]) => text)).not.toContain('Create organization');
@@ -385,14 +396,15 @@ describe('console shell', () => {
     stubApi({ 'GET /api/console/session': () => new Promise<Response>((resolve) => (answer = resolve)) as never });
     const { wrapper } = await renderAt('/');
 
-    expect(wrapper.get('[aria-label="Loading"]').text()).toContain('Loading the console');
+    expect(wrapper.text()).toContain('Loading the console');
+    expect(statuses(wrapper)).toEqual(['Loading']);
     expect(wrapper.find('h1').exists()).toBe(false);
     expect(wrapper.find('[aria-label="Signed in"]').exists()).toBe(false);
     expect(wrapper.find('nav[aria-label="Sidebar"]').exists()).toBe(false);
 
     answer(consoleAdmin());
     await flushPromises();
-    expect(wrapper.find('[aria-label="Loading"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Loading the console');
     await vi.waitFor(() => expect(wrapper.get('h1').text()).toBe('Overview'));
   });
 });
@@ -421,6 +433,21 @@ describe('console sign-out', () => {
     ]);
   });
 
+  it('holds the account menu while it signs out', async () => {
+    stubApi({
+      'GET /api/console/session': consoleAdmin,
+      'POST /api/account/sign-out': () => new Promise<Response>(() => undefined),
+    });
+    const { wrapper } = await renderAt('/');
+
+    await openAccountMenu(wrapper);
+    await selectMenuItem('Sign out');
+
+    const trigger = wrapper.get('button[aria-label^="Account menu for"]');
+    expect(trigger.attributes('aria-busy')).toBe('true');
+    expect(trigger.attributes('disabled')).toBeDefined();
+  });
+
   it('stays in the console and says so when the sign-out fails', async () => {
     stubApi({
       'GET /api/console/session': consoleAdmin,
@@ -434,6 +461,21 @@ describe('console sign-out', () => {
 
     expect(router.currentRoute.value.path).toBe('/');
     expect(wrapper.text()).toContain('We could not sign you out. Try again.');
+  });
+
+  it('counts a sign-out of a session that already ended as done', async () => {
+    stubApi({
+      'GET /api/console/session': consoleAdmin,
+      'POST /api/account/sign-out': unauthorized,
+      'GET /api/account/manage/info': unauthorized,
+    });
+    const { wrapper, router } = await renderAt('/');
+
+    await openAccountMenu(wrapper);
+    await selectMenuItem('Sign out');
+
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/sign-in'));
+    expect(document.body.textContent).not.toContain('We could not sign you out. Try again.');
   });
 
   it('opens the account security page from the account menu', async () => {
@@ -484,10 +526,7 @@ describe('console organization creation', () => {
     const received = stubApi({
       'GET /api/console/session': consoleAdmin,
       'POST /api/console/organizations': () =>
-        Response.json(
-          { status: 409, detail: "Handle 'ocharo' is already taken.", identityCode: 'DuplicateOrganizationSlug' },
-          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
-        ),
+        problem(409, "Handle 'ocharo' is already taken.", { members: { identityCode: 'DuplicateOrganizationSlug' } }),
     });
     const { wrapper, router } = await renderAt('/organizations/new');
     await flushPromises();
@@ -555,7 +594,8 @@ describe('sign-in route', () => {
       const assign = vi.spyOn(hostedNavigation, 'assign').mockImplementation(() => undefined);
       const { wrapper } = await renderAt(path);
 
-      expect(wrapper.get('[aria-label="Loading"]').text()).toContain('Checking your sign-in');
+      expect(wrapper.text()).toContain('Checking your sign-in');
+      expect(statuses(wrapper)).toEqual(['Loading']);
       expect(wrapper.find('h1').exists()).toBe(false);
       expect(wrapper.find('section').exists()).toBe(false);
 
@@ -593,7 +633,7 @@ describe('sign-in route', () => {
     const assign = vi.spyOn(hostedNavigation, 'assign').mockImplementation(() => undefined);
     const { wrapper } = await renderAt(`/sign-in?returnUrl=${encodeURIComponent(returnUrl)}`);
 
-    expect(wrapper.find('[aria-label="Loading"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Checking your sign-in');
     expect(wrapper.get('h1').text()).toBe('Sign in');
     expect(assign).not.toHaveBeenCalled();
     expect(received.map((request) => request.url.pathname)).not.toContain('/api/account/manage/info');
@@ -610,7 +650,7 @@ describe('sign-in route', () => {
     const { wrapper } = await renderAt(`/sign-in?returnUrl=${encodeURIComponent(authorize)}`);
 
     expect(received.map((request) => request.url.pathname)).toContain('/api/account/manage/info');
-    expect(wrapper.find('[aria-label="Loading"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Checking your sign-in');
     expect(wrapper.get('h1').text()).toBe('Sign in');
     expect(wrapper.findAll('section').map((section) => section.attributes('aria-label'))).toEqual([
       'Password',
@@ -644,11 +684,7 @@ describe('sign-in route', () => {
 
   it('a refused sign-in is announced as an alert', async () => {
     stubApi({
-      'POST /api/account/sign-in': () =>
-        Response.json(
-          { status: 401, detail: 'The user name or password is wrong.' },
-          { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
-        ),
+      'POST /api/account/sign-in': () => problem(401, 'The user name or password is wrong.'),
     });
     const assign = vi.spyOn(hostedNavigation, 'assign').mockImplementation(() => undefined);
     const { wrapper } = await renderAt(`/sign-in?returnUrl=${encodeURIComponent(authorize)}`);
@@ -694,10 +730,7 @@ describe('sign-in route', () => {
   it('resends the confirmation of an unconfirmed email with the return URL, so its link comes back here', async () => {
     const received = stubApi({
       'POST /api/account/sign-in': () =>
-        Response.json(
-          { status: 403, detail: 'Confirm your email to sign in.', identityCode: 'EmailConfirmationRequired' },
-          { status: 403, headers: { 'Content-Type': 'application/problem+json' } },
-        ),
+        problem(403, 'Confirm your email to sign in.', { members: { identityCode: 'EmailConfirmationRequired' } }),
       'POST /api/account/resend-confirmation-email': noContent,
     });
     const { wrapper } = await renderAt(`/sign-in?returnUrl=${encodeURIComponent(authorize)}`);
@@ -837,11 +870,7 @@ describe('sign-in declaration', () => {
 
   it('says the methods could not load while the declaration fails', async () => {
     stubApi({
-      'GET /api/account/sign-in-options': () =>
-        Response.json(
-          { status: 503, detail: 'Unavailable' },
-          { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
-        ),
+      'GET /api/account/sign-in-options': () => problem(503, 'Unavailable'),
     });
     const { wrapper } = await renderAt('/sign-in');
 
@@ -855,7 +884,7 @@ describe('hosted layout', () => {
 
   /** Records whether the layout left a click to the browser, then cancels it so happy-dom does not navigate. */
   function watchClicks() {
-    const clicks: { isHandled: boolean }[] = [];
+    const clicks: Array<{ isHandled: boolean }> = [];
     const record = (event: Event) => {
       clicks.push({ isHandled: event.defaultPrevented });
       event.preventDefault();
@@ -1016,6 +1045,7 @@ describe('password pages', () => {
         .find((link) => link.text() === 'Sign in')
         ?.attributes('href'),
     ).toBe('/sign-in');
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 
   it("signs in from a confirmed email toward the link's return URL, not the console", async () => {
@@ -1030,6 +1060,7 @@ describe('password pages', () => {
         .find((link) => link.text() === 'Sign in')
         ?.attributes('href'),
     ).toBe(`/sign-in?returnUrl=${encodeURIComponent(authorize)}`);
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 
   it("signs in from a reset password toward the link's return URL", async () => {
@@ -1193,6 +1224,7 @@ describe('password pages', () => {
     expect(received.at(-1)?.url.search).toBe('');
     expect(wrapper.text()).toContain('Your email is confirmed.');
     expect(wrapper.text()).not.toContain('This link is incomplete.');
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 
   it('drops the token of a confirmation link sent before the change, too', async () => {
@@ -1204,6 +1236,7 @@ describe('password pages', () => {
     expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: 'c1' } });
     expect(received.at(-1)?.url.search).toBe('');
     expect(wrapper.text()).toContain('Your email is confirmed.');
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 
   it('the confirm page posts a fragment token with plus, slash and padding intact, and none in the URL', async () => {
@@ -1215,6 +1248,7 @@ describe('password pages', () => {
     expect(call?.url.search).toBe('');
     expect(call?.url.hash).toBe('');
     expect(call?.url.href).not.toMatch(/token|a\+b|a%2Bb|a b/);
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 
   it.each([
@@ -1232,8 +1266,7 @@ describe('password pages', () => {
 
       expect(received.at(-1)).toMatchObject({ method: 'POST', body: { userId: 'u1', token: secret } });
       expect(wrapper.get('[role="alert"]').text()).toBe(text);
-      // The router's own dev-only warning about the `#token=` hash (the fe sdk's scroll behaviour reads it as a selector) is left
-      // out: the production build carries no such message, so it is not what a visitor's console shows.
+      // The router's dev-only warning on the `#token=` hash is left out: a production build carries none.
       const logged = output
         .flatMap((spy) => spy.mock.calls)
         .filter(([line]) => !String(line).startsWith('[Vue Router warn]'));
@@ -1246,6 +1279,7 @@ describe('password pages', () => {
       expect(shown).not.toContain(secret);
       expect(shown).not.toContain(encodeURIComponent(secret));
       expect(shown).not.toContain('sEcReT');
+      expect(await confirmationMethods(received)).toEqual(['POST']);
     },
   );
 
@@ -1255,6 +1289,7 @@ describe('password pages', () => {
     expect(first.wrapper.text()).toContain('Your email is confirmed.');
     const reloadedAt = first.router.currentRoute.value.fullPath;
     expect(reloadedAt).toBe('/confirm-email?userId=u1');
+    expect(await confirmationMethods(received)).toEqual(['POST']);
     received.length = 0;
 
     const reloaded = await renderAt(reloadedAt);
@@ -1264,7 +1299,10 @@ describe('password pages', () => {
   });
 
   it("keeps a link's return URL for the sign-in once its token is dropped", async () => {
-    stubApi({ 'POST /api/account/confirm-email': noContent, 'POST /api/account/reset-password': noContent });
+    const received = stubApi({
+      'POST /api/account/confirm-email': noContent,
+      'POST /api/account/reset-password': noContent,
+    });
     const hrefOf = (wrapper: ReturnType<typeof mount>, text: string) =>
       wrapper
         .findAll('a')
@@ -1279,6 +1317,7 @@ describe('password pages', () => {
     const reset = await renderAt(`/reset-password?email=ann%40example.test&returnUrl=${returnUrl}#token=r1`);
     expect(reset.router.currentRoute.value.query).toEqual({ email: 'ann@example.test', returnUrl: authorize });
     expect(hrefOf(reset.wrapper, 'Send a new reset link')).toBe(`/forgot-password?returnUrl=${returnUrl}`);
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 
   it.each([
@@ -1287,7 +1326,7 @@ describe('password pages', () => {
     ['/confirm-email?userId=u1&token=c1&returnUrl=%2Fa%7Fb'],
     ['/confirm-email?userId=u1&token=c1&returnUrl=%2F%5Cevil.test'],
   ])('falls back to the console for the unsafe return URL of %s', async (path) => {
-    stubApi({ 'POST /api/account/confirm-email': noContent });
+    const received = stubApi({ 'POST /api/account/confirm-email': noContent });
     const { wrapper } = await renderAt(path);
 
     expect(
@@ -1296,20 +1335,18 @@ describe('password pages', () => {
         .find((link) => link.text() === 'Sign in')
         ?.attributes('href'),
     ).toBe('/sign-in');
+    expect(await confirmationMethods(received)).toEqual(['POST']);
   });
 });
 
-/**
- * Opens the app over the browser's own history at an emailed link, as a click on it does, and keeps what the router and
- * the history do from then on. Unlike `renderAt`, the address bar and the history entry are the real ones.
- */
+/** Opens the app over the browser's real history at an emailed link and records what happens after. */
 async function openLink(path: string) {
   window.history.replaceState(null, '', path);
   const entries = window.history.length;
   const pushes = vi.spyOn(window.history, 'pushState');
   const replaces = vi.spyOn(window.history, 'replaceState');
   const router = createWebRouter(RouterHistoryMode.Browser);
-  const navigations: string[] = [];
+  const navigations: Array<string> = [];
   router.afterEach((to) => void navigations.push(to.fullPath));
   const wrapper = mount(AppRoot, { global: { plugins: [router] }, attachTo: document.body });
   wrappers.push(wrapper);
@@ -1348,18 +1385,15 @@ describe('link tokens in the browser history', () => {
   ] as const;
 
   /** Reads the path, query and fragment a `history.replaceState` call wrote. */
-  const written = (call: readonly unknown[] | undefined) => {
+  const written = (call: ReadonlyArray<unknown> | undefined) => {
     const url = new URL(String(call?.[2]), 'http://localhost');
     return url.pathname + url.search + url.hash;
   };
 
   /** Spends the link's token and returns the token the service was sent. */
-  async function spend(
-    spends: 'reset' | 'confirm',
-    wrapper: ReturnType<typeof mount>,
-    received: { url: URL; body: unknown }[],
-  ) {
+  async function spend(spends: 'reset' | 'confirm', wrapper: ReturnType<typeof mount>, received: Array<FakeRequest>) {
     if (spends === 'confirm') {
+      expect(await confirmationMethods(received)).toEqual(['POST']);
       const confirm = received.find((request) => request.url.pathname === '/api/account/confirm-email');
       expect(confirm?.url.search, 'the confirmation call carries no query').toBe('');
       return (confirm?.body as { token?: string } | undefined)?.token;
@@ -1402,8 +1436,7 @@ describe('link tokens in the browser history', () => {
       expect(wrapper.findAll('a').map((link) => link.attributes('href') ?? '')).not.toContainEqual(
         expect.stringContaining(secret),
       );
-      // Not counted: vue-router's dev build warns that the fragment is no CSS selector (the fe sdk's scroll restoration
-      // scrolls to `to.hash` on arrival); a production build has no such log.
+      // Not counted: vue-router's dev build warns that the fragment is no CSS selector; production does not.
       const logged = spies
         .flatMap((spy) => spy.mock.calls)
         .filter(([message]) => !String(message).startsWith(selectorWarning));
@@ -1457,7 +1490,10 @@ describe('sign-up route', () => {
     });
     withOptions({
       signUpMode: 'invite',
-      methods: [{ id: SignInMethodId.Password }, { id: SignInMethodId.PhoneCode, countries: ['UZ'], codeRules: [] }],
+      methods: [
+        { id: SignInMethodIdConstants.password },
+        { id: SignInMethodIdConstants.phoneCode, countries: ['UZ'], codeRules: [] },
+      ],
     });
     const { wrapper } = await renderAt('/sign-up?invitation=tok-1');
 
@@ -1533,7 +1569,7 @@ describe('sign-up route', () => {
       withOptions({
         signUpMode: 'invite',
         isEmailEnabled: false,
-        methods: [{ id: SignInMethodId.PhoneCode, countries: ['UZ'], codeRules: [] }],
+        methods: [{ id: SignInMethodIdConstants.phoneCode, countries: ['UZ'], codeRules: [] }],
         signUpProfile: { ...noProfile, displayName: 'required' },
       });
       const rendered = await renderAt(`/sign-up?invitation=tok-1&returnUrl=${encodeURIComponent(authorize)}`);
@@ -1663,11 +1699,7 @@ describe('password rules from the declaration', () => {
 
   it('keeps only the required checks while the declaration fails to load', async () => {
     const received = stubApi({
-      'GET /api/account/sign-in-options': () =>
-        Response.json(
-          { status: 503, detail: 'Unavailable' },
-          { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
-        ),
+      'GET /api/account/sign-in-options': () => problem(503, 'Unavailable'),
       'POST /api/account/sign-up': () => Response.json({ data: { userId: 'u1' } }),
     });
     const { wrapper } = await renderAt('/sign-up');
@@ -1903,7 +1935,7 @@ describe('sign-up by a trusted contact', () => {
     expiresAt: '2026-11-09T07:00:00+00:00',
   };
 
-  /** Opens an invitation link on a phone-only instance, whose preview names a trusted contact unless `data` says not. */
+  /** Opens an invitation link on a phone-only instance whose preview names a trusted contact by default. */
   async function openInvitation(data: Record<string, unknown> = preview) {
     const received = stubApi({
       'GET /api/account/manage/info': unauthorized,
@@ -1917,7 +1949,7 @@ describe('sign-up by a trusted contact', () => {
       signUpMode: 'invite',
       isEmailEnabled: false,
       isPersistenceOffered: true,
-      methods: [{ id: SignInMethodId.PhoneCode, countries: ['UZ'], codeRules: [] }],
+      methods: [{ id: SignInMethodIdConstants.phoneCode, countries: ['UZ'], codeRules: [] }],
       signUpProfile: { ...noProfile, displayName: 'required' },
     });
     const rendered = await renderAt(`/sign-up?invitation=tok-1&returnUrl=${encodeURIComponent(authorize)}`);
@@ -2020,11 +2052,7 @@ describe('account security', () => {
       sharedKey: 'JBSWY3DPEHPK3PXP',
       authenticatorUri: 'otpauth://totp/Identity:ann?secret=JBSWY3DPEHPK3PXP',
     };
-    const refused = (identityCode: string) => () =>
-      Response.json(
-        { status: 403, detail: 'Refused.', identityCode },
-        { status: 403, headers: { 'Content-Type': 'application/problem+json' } },
-      );
+    const refused = (identityCode: string) => () => problem(403, 'Refused.', { members: { identityCode } });
     const press = async (wrapper: ReturnType<typeof mount>, text: string) => {
       await wrapper
         .findAll('button')
@@ -2324,5 +2352,218 @@ describe('console trusted contacts', () => {
       (request) => request.method === 'POST' && request.url.pathname.endsWith('/invitations'),
     );
     expect(posted?.body).toEqual({ role: 'viewer', trustedContactUserId: 'u1' });
+  });
+});
+
+/** An answer that waits until `release`, for what a page shows while its request runs. */
+function held(answer: () => Response) {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { answer: () => gate.then(answer), release };
+}
+
+/** Answers each request with the next of `reads`. */
+function inTurn(...reads: Array<() => Response | Promise<Response>>) {
+  return () => reads.shift()!();
+}
+
+/** The signals of the requests made for `path`, oldest first. */
+function signalsOf(received: ReadonlyArray<FakeRequest>, path: string) {
+  return received.filter((request) => request.url.pathname === path).map((request) => request.signal);
+}
+
+const alerts = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('[role="alert"]').map((alert) => alert.text());
+
+describe('console reading again', () => {
+  const down = () => problem(500, 'Down.');
+  const notice = 'We could not load the console. Reload the page to try again.';
+
+  it('keeps the shell on screen when a later read of the session fails', async () => {
+    stubApi({ 'GET /api/console/session': inTurn(consoleAdmin, down) });
+    const { wrapper, router } = await renderAt('/');
+
+    await router.push(membersPath);
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain(notice);
+    expect(navLinks(wrapper).map(([text]) => text)).toContain('Members');
+  });
+
+  it('keeps the could-not-load notice until a later read of the session answers', async () => {
+    const next = held(consoleAdmin);
+    stubApi({ 'GET /api/console/session': inTurn(down, next.answer) });
+    const { wrapper, router } = await renderAt('/');
+
+    await router.push('/organizations/new');
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual([notice]);
+    expect(wrapper.find('nav[aria-label="Sidebar"]').exists()).toBe(false);
+
+    next.release();
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual([]);
+    expect(sidebar(wrapper).findAll('a').length).toBeGreaterThan(0);
+  });
+
+  it('drops a session read that a newer move replaced, and the one of a console that left', async () => {
+    const slow = held(sessionOf({ name: 'Old' }));
+    const received = stubApi({
+      'GET /api/console/session': inTurn(consoleAdmin, slow.answer, sessionOf({ name: 'New' }), slow.answer),
+    });
+    const { wrapper, router } = await renderAt('/');
+
+    await router.push(membersPath);
+    await flushPromises();
+    await router.push(invitationsPath);
+    await flushPromises();
+    slow.release();
+    await flushPromises();
+
+    expect(wrapper.get('[aria-label="Signed in"]').text()).toContain('New');
+    expect(signalsOf(received, '/api/console/session')[1]?.aborted).toBe(true);
+  });
+
+  it('aborts the session and status reads when the console goes before they answer', async () => {
+    const received = stubApi({
+      'GET /api/console/session': held(consoleAdmin).answer,
+      'GET /api/system/status': held(consoleAdmin).answer,
+    });
+    const { wrapper } = await renderAt('/');
+
+    wrapper.unmount();
+    wrappers.pop();
+
+    expect(signalsOf(received, '/api/console/session')[0]?.aborted).toBe(true);
+    expect(signalsOf(received, '/api/system/status')[0]?.aborted).toBe(true);
+  });
+
+  it.each([
+    ['and its build commit', '0.1.4+abc1234', ['0.1.4', 'abc1234']],
+    ['that carries no commit', '0.1.4', ['0.1.4']],
+  ])('lists the API version %s in the account menu', async (_case, version, shown) => {
+    stubApi({
+      'GET /api/console/session': consoleAdmin,
+      'GET /api/system/status': () => Response.json({ data: { service: 'identity', status: 'ok', version } }),
+    });
+    const { wrapper } = await renderAt('/');
+
+    await openAccountMenu(wrapper);
+
+    const api = [...document.querySelectorAll('[data-account-menu-version]')].at(-1)?.textContent ?? '';
+    for (const part of shown) expect(api).toContain(part);
+    expect(api.includes('abc1234')).toBe(shown.includes('abc1234'));
+  });
+});
+
+describe('hosted pages reading again', () => {
+  const signInFor = (clientId: string) =>
+    `/sign-in?returnUrl=${encodeURIComponent(`/connect/authorize?client_id=${clientId}&response_type=code`)}`;
+  const declared = (brandName: string) => () => Response.json({ data: { ...instanceDeclaration, brandName } });
+  const notice = 'We could not load the ways to sign in. Reload the page to try again.';
+
+  it('keeps the could-not-load notice until another app’s declaration answers, with no method beside it', async () => {
+    const next = held(declared('Identity'));
+    stubApi({
+      'GET /api/account/sign-in-options': inTurn(() => problem(503, 'Unavailable'), next.answer),
+      'GET /api/account/manage/info': unauthorized,
+    });
+    const { wrapper, router } = await renderAt(signInFor('desk'));
+
+    await router.push(signInFor('web'));
+    await flushPromises();
+    expect(declarationRequests).toHaveLength(2);
+    expect(alerts(wrapper)).toEqual([notice]);
+    expect(wrapper.findAll('section')).toHaveLength(0);
+
+    next.release();
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual([]);
+    expect(wrapper.findAll('section')).toHaveLength(2);
+  });
+
+  it('drops a declaration that a newer app’s read replaced', async () => {
+    const slow = held(declared('Old brand'));
+    stubApi({
+      'GET /api/account/sign-in-options': inTurn(slow.answer, declared('New brand')),
+      'GET /api/account/manage/info': unauthorized,
+    });
+    const { wrapper, router } = await renderAt(signInFor('desk'));
+
+    await router.push(signInFor('web'));
+    await flushPromises();
+    slow.release();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('New brand');
+    expect(wrapper.text()).not.toContain('Old brand');
+  });
+
+  it('goes nowhere when the session answers after the sign-in page was left', async () => {
+    const session = held(() => Response.json({ data: { userId: 'u1' } }));
+    const received = stubApi({ 'GET /api/account/manage/info': session.answer });
+    const assign = vi.spyOn(hostedNavigation, 'assign').mockImplementation(() => undefined);
+    const { wrapper, router } = await renderAt('/sign-in');
+
+    await router.push('/forgot-password');
+    await vi.waitFor(() => expect(wrapper.get('h1').text()).toBe('Reset your password'));
+    session.release();
+    await flushPromises();
+
+    expect(assign).not.toHaveBeenCalled();
+    expect(signalsOf(received, '/api/account/manage/info')[0]?.aborted).toBe(true);
+  });
+
+  it('says it is confirming until the answer, and aborts the confirmation of a page that goes', async () => {
+    const received = stubApi({ 'POST /api/account/confirm-email': held(noContent).answer });
+    const { wrapper } = await renderAt('/confirm-email?userId=u1#token=t1');
+
+    expect(wrapper.text()).toContain('Confirming your email');
+    expect(alerts(wrapper)).toEqual([]);
+    expect(wrapper.text()).not.toContain('Your email is confirmed.');
+
+    wrapper.unmount();
+    wrappers.pop();
+    expect(signalsOf(received, '/api/account/confirm-email')).toHaveLength(1);
+    expect(signalsOf(received, '/api/account/confirm-email')[0]?.aborted).toBe(true);
+  });
+
+  it('says why the account of the security page could not load', async () => {
+    stubApi({ 'GET /api/account/manage/info': () => problem(500, 'The account could not be read.') });
+    const { wrapper } = await renderAt('/account/security');
+
+    expect(alerts(wrapper)).toEqual(['The account could not be read.']);
+    expect(wrapper.text()).not.toContain('Loading your account');
+  });
+
+  it('sends a signed-out person to sign in with no alert on the way', async () => {
+    stubApi({ 'GET /api/account/manage/info': unauthorized });
+    const shown: Array<string> = [];
+    const observer = new MutationObserver(() => {
+      for (const alert of document.querySelectorAll('[role="alert"]')) shown.push(alert.textContent ?? '');
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const { router } = await renderAt('/account/security');
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/sign-in'));
+    await flushPromises();
+    observer.disconnect();
+
+    expect(shown.filter((text) => text.trim())).toEqual([]);
+  });
+
+  it('stays where the person went when the account answers signed out after the security page', async () => {
+    const info = held(() => problem(401, 'Sign in to continue.'));
+    const received = stubApi({ 'GET /api/account/manage/info': info.answer });
+    const { router } = await renderAt('/account/security');
+
+    await router.push('/forgot-password');
+    await flushPromises();
+    info.release();
+    await flushPromises();
+
+    expect(router.currentRoute.value.path).toBe('/forgot-password');
+    expect(signalsOf(received, '/api/account/manage/info')[0]?.aborted).toBe(true);
   });
 });

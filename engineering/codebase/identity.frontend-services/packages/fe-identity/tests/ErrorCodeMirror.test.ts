@@ -9,10 +9,7 @@ const SourceRoots = ['packages', 'service'].map((folder) =>
 );
 /** A code declaration of any `*ErrorCodeConstants.cs`: its value is the code, whatever the constant is called. */
 const CodeDeclarationRegex = /const string \w+ = "([A-Z]\w*)"/g;
-/**
- * The declaration files of other APIs, whose codes the account kit never reads: the app-notice API and the BFF host.
- * Named, so a new `*ErrorCodeConstants.cs` is a mirrored family until it is listed here with its reason.
- */
+/** Other APIs' declaration files, unread by the kit; an unlisted `*ErrorCodeConstants.cs` is mirrored. */
 const OtherApiFiles = new Set(['AppNoticeErrorCodeConstants.cs', 'BffErrorCodeConstants.cs']);
 /** The folders a build writes, never read. */
 const BuildFolders = new Set(['bin', 'obj']);
@@ -22,7 +19,7 @@ interface SourceFile {
   readonly text: string;
 }
 
-function sourcesBelow(folder: string): SourceFile[] {
+function sourcesBelow(folder: string): Array<SourceFile> {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const path = join(folder, entry.name);
     if (entry.isDirectory()) return BuildFolders.has(entry.name) ? [] : sourcesBelow(path);
@@ -33,7 +30,7 @@ function sourcesBelow(folder: string): SourceFile[] {
 const sources = SourceRoots.flatMap(sourcesBelow);
 const declarationFiles = sources.filter((source) => source.name.endsWith('ErrorCodeConstants.cs'));
 
-/** A constant of a declaration file whose value is a code, by name; the class that holds it is the file's one `static class`. */
+/** A declaration file's code constant, by name; the class holding it is the file's one `static class`. */
 const MemberDeclarationRegex = /const string (\w+) = "[A-Z]\w*"/g;
 /** The calls that raise a coded error, and where the code stands among their arguments (counting from 0). */
 const CodeSinks = [
@@ -42,10 +39,7 @@ const CodeSinks = [
 ] as const;
 /** A code written as a member of a declaration class: `PhoneSignInErrorCodeConstants.InvalidPhoneNumber`. */
 const ConstantMemberRegex = /^(\w+ErrorCodeConstants)\.(\w+)$/;
-/**
- * A code a caller or an identity result hands on: a parameter named `code`, or the `Code` of an error. Its value is
- * written where the error is made, which is a member of a declaration class or the framework's own identity error.
- */
+/** A code a caller hands on: a parameter named `code` or an error's `Code`, written where it is made. */
 const ForwardedRegex = /^(code|[\w.!?[\]]+\.Code)$/;
 /** A parameter in a helper's own declaration, such as `string code`: no call, so no code to read. */
 const ParameterRegex = /^\w+\s+\w+$/;
@@ -70,9 +64,9 @@ function endOfString(text: string, start: number): number {
   return text.length - 1;
 }
 
-/** The arguments of the call whose `(` ends just before `start`, split at the top level; strings and brackets are read whole. */
-function argumentsFrom(text: string, start: number): string[] {
-  const args: string[] = [];
+/** The arguments of the call opened just before `start`, split at top level, strings and brackets whole. */
+function argumentsFrom(text: string, start: number): Array<string> {
+  const args: Array<string> = [];
   let depth = 0;
   let current = '';
   for (let index = start; index < text.length; index++) {
@@ -103,9 +97,9 @@ function argumentsFrom(text: string, start: number): string[] {
 }
 
 /** The code each coded error of `text` is raised with, as written. */
-function raisedCodes(text: string): string[] {
+function raisedCodes(text: string): Array<string> {
   return CodeSinks.flatMap(({ call, codeAt }) => {
-    const codes: string[] = [];
+    const codes: Array<string> = [];
     for (let at = text.indexOf(call); at >= 0; at = text.indexOf(call, at + call.length)) {
       const code = argumentsFrom(text, at + call.length)[codeAt];
       if (code === undefined) codes.push('(no code argument)');
@@ -116,13 +110,13 @@ function raisedCodes(text: string): string[] {
 }
 
 /** The codes a written code can be: its two branches when it picks by a condition, else itself. */
-function branchesOf(code: string): string[] {
+function branchesOf(code: string): Array<string> {
   const picked = /\?\s*(.+?)\s*:\s*([^:]+)$/.exec(code);
   return picked ? [String(picked[1]), String(picked[2])] : [code];
 }
 
 /** The codes of `text` that are no member of a declaration class and no forwarded code, as `file: code`. */
-function undeclaredCodes(file: string, text: string, members: ReadonlyMap<string, ReadonlySet<string>>): string[] {
+function undeclaredCodes(file: string, text: string, members: ReadonlyMap<string, ReadonlySet<string>>): Array<string> {
   return raisedCodes(text)
     .flatMap(branchesOf)
     .filter((code) => {
@@ -134,7 +128,7 @@ function undeclaredCodes(file: string, text: string, members: ReadonlyMap<string
 }
 
 /** Every code the service declares for its account API, in whichever `*ErrorCodeConstants.cs` it sits. */
-function declaredCodes(): string[] {
+function declaredCodes(): Array<string> {
   return declarationFiles
     .filter((source) => !OtherApiFiles.has(source.name))
     .flatMap((source) => Array.from(source.text.matchAll(CodeDeclarationRegex), (match) => String(match[1])));

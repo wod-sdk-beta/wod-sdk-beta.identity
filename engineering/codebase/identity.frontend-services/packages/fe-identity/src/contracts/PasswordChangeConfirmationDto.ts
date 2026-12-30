@@ -1,6 +1,6 @@
 import type { PasswordChangeConfirmationType } from './PasswordChangeConfirmationType';
 
-/** Mirrors `PasswordChangeConfirmationDto` of the be contract: how a change is confirmed, and whether a code or link went out. */
+/** Mirrors the be `PasswordChangeConfirmationDto`: how a change is confirmed and whether one went out. */
 export interface PasswordChangeConfirmationDto {
   /** How the change is confirmed. */
   readonly confirmation: PasswordChangeConfirmationType;

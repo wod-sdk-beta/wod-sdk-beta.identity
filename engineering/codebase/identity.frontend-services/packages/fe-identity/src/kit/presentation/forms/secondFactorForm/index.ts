@@ -1,2 +1,2 @@
-export { default as SecondFactorForm } from './SecondFactorForm.vue';
+export { default as SecondFactorForm, type SecondFactorFormProps } from './SecondFactorForm.vue';
 export type { SecondFactor } from './SecondFactor';

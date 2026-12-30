@@ -1,4 +1,4 @@
-import type { InvitationStatus } from './InvitationPreviewDto';
+import type { InvitationStatus } from './InvitationStatus';
 
 /** Mirrors `InvitationDto` of the be contract: one invitation into an organization, as its owners and admins see it. */
 export interface InvitationDto {

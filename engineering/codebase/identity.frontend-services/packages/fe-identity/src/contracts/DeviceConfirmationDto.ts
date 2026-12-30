@@ -1,8 +1,4 @@
-/**
- * Mirrors the be contract's `deviceConfirmation` of `POST phone-sign-in` and `phone-sign-in/choose`: the browser is new to
- * the account, so a trusted contact's press in Telegram comes before the session. No session is set until
- * `POST phone-sign-in/confirmation` answers `204`.
- */
+/** Mirrors the be `deviceConfirmation`: a new browser waits for a trusted contact's press before a session. */
 export interface DeviceConfirmationDto {
   /** The token that `phone-sign-in/confirmation` polls with. */
   readonly token: string;

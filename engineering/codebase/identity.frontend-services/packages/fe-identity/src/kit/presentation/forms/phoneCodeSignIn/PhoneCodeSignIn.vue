@@ -1,9 +1,45 @@
+<script lang="ts">
+import type { SignInRuleDto } from '../../../../contracts';
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the phone code sign-in. */
+export interface PhoneCodeSignInProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+
+  /** The OIDC client the sign-in serves, recorded by the sign-in log. */
+  readonly clientId?: string | null;
+
+  /** The ISO codes of the countries a phone may come from, in display order; every country when omitted. */
+  readonly countries?: ReadonlyArray<string>;
+
+  /** The ISO code selected first; the first allowed country when omitted. */
+  readonly defaultCountry?: string;
+
+  /** The declared `code` field's rules, such as its length; with none, the code is only required. */
+  readonly codeRules?: ReadonlyArray<SignInRuleDto>;
+
+  /** Whether to offer "Keep me signed in", as the declaration's `isPersistenceOffered` says. */
+  readonly isPersistenceOffered?: boolean;
+
+  /** Whether the phone's trusted contacts are offered as the code's destination. */
+  readonly isTrustedContactSignInEnabled?: boolean;
+
+  /** The token of an invitation link: the person joins its organization, also while sign-up is invite-only. */
+  readonly invitationToken?: string | null;
+}
+</script>
 <script setup lang="ts">
+import { ButtonType, useStepFocus } from '@wod-sdk-beta/fe/foundation/dom';
 import type { Poller } from '@wod-sdk-beta/fe/foundation/net';
 import { AppErrorFactory, ResultExtensions, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { Avatar, InertPill } from '@wod-sdk-beta/fe/presentation/display';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Severity, Shape, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { Avatar, AvatarSize, InertPill } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { boolean, object, phone as phoneRule } from '@wod-sdk-beta/fe/foundation/validators';
 import {
   CheckboxField,
@@ -20,73 +56,29 @@ import type {
   PhoneSignInAccountChoiceDto,
   PhoneSignInAccountDto,
   PhoneSignInTargetDto,
-  SignInRuleDto,
   TwoFactorChallengeDto,
 } from '../../../../contracts';
-import type { AccountClient } from '../../../account';
 import { readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { codeRule, passwordRuleMessages } from '../../../account/validation';
-import { FailureAlert } from '../../feedback/failureAlert';
-import { useStepFocus } from '../UseStepFocus';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
 import { startSignInWait } from '../SignInWait';
 import { PhoneSignInStep } from './PhoneSignInStep';
 
-/**
- * Signs a person in by a code sent to their phone: the phone first, then the code. A phone with no linked Telegram
- * chat first opens the bot, where sharing the contact links it and brings the code. A code that breaks `codeRules`
- * shows under its field and spends no attempt; an account with a second factor continues to a code or recovery code
- * step before `signedIn` fires.
- *
- * With `isTrustedContactSignInEnabled`, the phone is followed by a check of its trusted contacts: a phone that has some
- * first offers "My Telegram" (the default) or each contact's masked label as the place the code goes. A phone whose
- * person is another's trusted contact continues, after the code, to a choice of the account to sign in as.
- *
- * A browser new to the account first waits for a trusted contact's press in Telegram, after the code or the account
- * choice: the page polls the confirmation every 3 seconds until a contact approves, then fires `signedIn` or continues
- * to the second factor; a denial or the end of the request shows why and offers to start again. The service's answer alone
- * ends the wait, never the browser's clock. The poll is the fe sdk's: it rests while the tab is hidden or the browser
- * offline, and while the service is busy or can't be reached it keeps asking at a growing gap.
- */
+/** Renders phone sign-in by a code, with the trusted-contact, new-device and second-factor steps. */
 defineOptions({ name: 'PhoneCodeSignIn' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-    /** The OIDC client the sign-in serves, recorded by the sign-in log. */
-    clientId?: string | null;
-    /** The ISO codes of the countries a phone may come from, in display order; every country when omitted. */
-    countries?: ReadonlyArray<string>;
-    /** The ISO code selected first; the first allowed country when omitted. */
-    defaultCountry?: string;
-    /** The rules the code meets, the declared `code` field's `rules`, such as its length; with none, it is only required. */
-    codeRules?: ReadonlyArray<SignInRuleDto>;
-    /** Whether to offer "Keep me signed in", as the declaration's `isPersistenceOffered` says. */
-    isPersistenceOffered?: boolean;
-    /** Whether to offer the phone's trusted contacts as the code's destination, as the declaration's `isTrustedContactSignInEnabled` says. */
-    isTrustedContactSignInEnabled?: boolean;
-    /**
-     * The token of an invitation link: the person joins its organization with its role, and a first sign-in creates them
-     * even while sign-up is by invitation only.
-     */
-    invitationToken?: string | null;
-  }>(),
-  {
-    client: undefined,
-    baseUrl: undefined,
-    clientId: null,
-    countries: undefined,
-    defaultCountry: undefined,
-    codeRules: undefined,
-    isPersistenceOffered: false,
-    isTrustedContactSignInEnabled: false,
-    invitationToken: null,
-  },
-);
+const props = withDefaults(defineProps<PhoneCodeSignInProps>(), {
+  client: undefined,
+  baseUrl: undefined,
+  clientId: null,
+  countries: undefined,
+  defaultCountry: undefined,
+  codeRules: undefined,
+  isPersistenceOffered: false,
+  isTrustedContactSignInEnabled: false,
+  invitationToken: null,
+});
 
 const emit = defineEmits<{
   /** Fires once the session cookie is set. */
@@ -105,10 +97,7 @@ const headings: Record<PhoneSignInStep, Readonly<ShallowRef<HTMLElement | null>>
   [PhoneSignInStep.Account]: useTemplateRef<HTMLElement>('accountHeading'),
   [PhoneSignInStep.DeviceConfirmation]: useTemplateRef<HTMLElement>('deviceHeading'),
 };
-useStepFocus(
-  () => step.value,
-  (current) => headings[current].value,
-);
+useStepFocus(step, (current) => headings[current].value);
 /** The phone the current code was sent to. */
 const phone = shallowRef('');
 const telegramLinkUrl = shallowRef<string | null>(null);
@@ -183,7 +172,7 @@ function settleWait(current: WaitingDevice, result: Result<boolean, ApiFailure>)
   return true;
 }
 
-/** Waits for a trusted contact to confirm the new device, asking from now every `pollIntervalMs` until the service answers. */
+/** Waits for a trusted contact to confirm the new device, polling every `pollIntervalMs`. */
 function waitForDevice(confirmation: DeviceConfirmationDto, isPersistent: boolean) {
   stopWaiting();
   const current = { ...confirmation, isPersistent };
@@ -306,7 +295,7 @@ async function sendToDestination() {
   step.value = telegramLinkUrl.value ? PhoneSignInStep.Telegram : PhoneSignInStep.Code;
 }
 
-/** Signs in as the account picked from the trusted contact's choice; a second factor of that account continues as at the code. */
+/** Signs in as the account picked from the contact's choice; its second factor continues as at the code. */
 async function chooseAccount(account: PhoneSignInAccountDto) {
   const current = choice.value;
   if (!current || choosing.value) return;
@@ -415,7 +404,7 @@ function useAnotherPhone() {
       />
     </Field>
     <FailureAlert :failure="phoneForm.state.submitError" />
-    <Button type="submit" is-full-width :is-loading="phoneForm.state.isSubmitting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="phoneForm.state.isSubmitting">
       {{ t('PhoneCodeSignIn.send', 'Send a code') }}
     </Button>
   </form>
@@ -432,7 +421,7 @@ function useAnotherPhone() {
     <RadioGroup
       name="destination"
       :model-value="destination"
-      :legend="t('PhoneCodeSignIn.destination', 'Where should we send the code for {phone}?', { phone })"
+      :label="t('PhoneCodeSignIn.destination', 'Where should we send the code for {phone}?', { phone })"
       @update:model-value="pickDestination"
     >
       <RadioField :value="ownDestination" :label="t('PhoneCodeSignIn.ownTelegram', 'My Telegram')" />
@@ -445,10 +434,10 @@ function useAnotherPhone() {
       />
     </RadioGroup>
     <FailureAlert :failure="destinationFailure" />
-    <Button type="submit" is-full-width :is-loading="isSendingToDestination">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="isSendingToDestination">
       {{ t('PhoneCodeSignIn.send', 'Send a code') }}
     </Button>
-    <Button type="button" variant="ghost" tone="neutral" @click="useAnotherPhone">
+    <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="useAnotherPhone">
       {{ t('PhoneCodeSignIn.otherPhone', 'Use another number') }}
     </Button>
   </form>
@@ -476,10 +465,16 @@ function useAnotherPhone() {
         {{ t('PhoneCodeSignIn.openTelegram', 'Open Telegram') }}
       </a>
     </Button>
-    <Button type="button" variant="outline" tone="neutral" is-full-width @click="step = PhoneSignInStep.Code">
+    <Button
+      :type="ButtonType.Button"
+      :variant="ButtonVariant.Outline"
+      :tone="Tone.Neutral"
+      is-full-width
+      @click="step = PhoneSignInStep.Code"
+    >
       {{ t('PhoneCodeSignIn.haveCode', 'I have the code') }}
     </Button>
-    <Button type="button" variant="ghost" tone="neutral" @click="useAnotherPhone">
+    <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="useAnotherPhone">
       {{ t('PhoneCodeSignIn.otherPhone', 'Use another number') }}
     </Button>
   </div>
@@ -501,9 +496,9 @@ function useAnotherPhone() {
     <ul class="flex flex-col gap-2" :aria-label="t('PhoneCodeSignIn.accounts', 'Accounts')">
       <li v-for="account in choice.accounts" :key="account.userId">
         <Button
-          type="button"
-          variant="outline"
-          tone="neutral"
+          :type="ButtonType.Button"
+          :variant="ButtonVariant.Outline"
+          :tone="Tone.Neutral"
           is-full-width
           class="h-auto justify-start gap-3 py-3"
           :is-loading="choosing === account.userId"
@@ -514,8 +509,8 @@ function useAnotherPhone() {
             :src="account.pictureUrl ?? undefined"
             :name="account.displayName ?? undefined"
             :alt="account.displayName ?? ''"
-            shape="circle"
-            size="md"
+            :shape="Shape.Circle"
+            :size="AvatarSize.Md"
             class="shrink-0"
           />
           <span class="min-w-0 flex-1 truncate text-left font-medium">
@@ -526,7 +521,7 @@ function useAnotherPhone() {
       </li>
     </ul>
     <FailureAlert :failure="chooseFailure" />
-    <Button type="button" variant="ghost" tone="neutral" @click="useAnotherPhone">
+    <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="useAnotherPhone">
       {{ t('PhoneCodeSignIn.otherPhone', 'Use another number') }}
     </Button>
   </div>
@@ -545,10 +540,16 @@ function useAnotherPhone() {
       }}
     </p>
     <FailureAlert :failure="waitFailure" />
-    <Button v-if="waitFailure" type="button" is-full-width :is-loading="isStartingAgain" @click="startAgain">
+    <Button
+      v-if="waitFailure"
+      :type="ButtonType.Button"
+      is-full-width
+      :is-loading="isStartingAgain"
+      @click="startAgain"
+    >
       {{ t('PhoneCodeSignIn.startAgain', 'Start again') }}
     </Button>
-    <Button type="button" variant="ghost" tone="neutral" @click="useAnotherPhone">
+    <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="useAnotherPhone">
       {{ t('PhoneCodeSignIn.otherPhone', 'Use another number') }}
     </Button>
   </div>
@@ -594,17 +595,23 @@ function useAnotherPhone() {
     </Field>
     <FailureAlert :failure="codeForm.state.submitError" />
     <FailureAlert :failure="resendFailure" />
-    <AlertSimple v-if="isResent" severity="success">
+    <AlertSimple v-if="isResent" :severity="Severity.Success">
       {{ t('PhoneCodeSignIn.resent', 'We sent a new code.') }}
     </AlertSimple>
-    <Button type="submit" is-full-width :is-loading="codeForm.state.isSubmitting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="codeForm.state.isSubmitting">
       {{ t('PhoneCodeSignIn.submit', 'Sign in') }}
     </Button>
     <div class="flex flex-wrap justify-between gap-2">
-      <Button type="button" variant="ghost" tone="neutral" :is-loading="isResending" @click="resend">
+      <Button
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Ghost"
+        :tone="Tone.Neutral"
+        :is-loading="isResending"
+        @click="resend"
+      >
         {{ t('PhoneCodeSignIn.resend', 'Send a new code') }}
       </Button>
-      <Button type="button" variant="ghost" tone="neutral" @click="useAnotherPhone">
+      <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="useAnotherPhone">
         {{ t('PhoneCodeSignIn.otherPhone', 'Use another number') }}
       </Button>
     </div>

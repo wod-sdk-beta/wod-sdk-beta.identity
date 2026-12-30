@@ -1,28 +1,39 @@
+<script lang="ts">
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the forgot-password form. */
+export interface ForgotPasswordFormProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+
+  /** The email the field starts with. */
+  readonly initialEmail?: string;
+
+  /** The local path the reset link continues to once the person signs in; the service drops anything else. */
+  readonly returnUrl?: string | null;
+}
+</script>
 <script setup lang="ts">
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { EmailInput, Field } from '@wod-sdk-beta/fe/presentation/forms';
 import { shallowRef } from 'vue';
-import type { AccountClient } from '../../../account';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
-import { FailureAlert } from '../../feedback/failureAlert';
 
 /** Sends a password reset link to an email; it says the same whether or not an account uses it. */
 defineOptions({ name: 'ForgotPasswordForm' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-    /** The email the field starts with. */
-    initialEmail?: string;
-    /** The local path the reset link continues to once the person signs in; the service drops anything else. */
-    returnUrl?: string | null;
-  }>(),
-  { client: undefined, baseUrl: undefined, initialEmail: '', returnUrl: null },
-);
+const props = withDefaults(defineProps<ForgotPasswordFormProps>(), {
+  client: undefined,
+  baseUrl: undefined,
+  initialEmail: '',
+  returnUrl: null,
+});
 
 const emit = defineEmits<{
   /** Fires once the reset email is requested. */
@@ -50,7 +61,7 @@ const form = useAccountForm({
 </script>
 
 <template>
-  <AlertSimple v-if="sentTo" severity="success">
+  <AlertSimple v-if="sentTo" :severity="Severity.Success">
     {{
       t('ForgotPasswordForm.sent', 'If an account uses {email}, we sent it a link to reset the password.', {
         email: sentTo,
@@ -62,7 +73,7 @@ const form = useAccountForm({
       <EmailInput v-model="field.value" name="email" autocomplete="email" @blur="field.onBlur" />
     </Field>
     <FailureAlert :failure="form.state.submitError" />
-    <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="form.state.isSubmitting">
       {{ t('ForgotPasswordForm.submit', 'Send the reset link') }}
     </Button>
   </form>

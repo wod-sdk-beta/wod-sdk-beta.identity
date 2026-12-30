@@ -27,11 +27,11 @@ export function inviteSignUpFieldOf(code: string | null): keyof InviteSignUpValu
 
 type Message = (code: string) => string;
 
-function issue(path: ReadonlyArray<string | number>, code: string, message: Message): ValidationIssue[] {
+function issue(path: ReadonlyArray<string | number>, code: string, message: Message): Array<ValidationIssue> {
   return [{ path, code, message: message(code) }];
 }
 
-/** Accepts any name while it is off; a blank one while optional; else one of at most `displayNameMaxLength` characters. */
+/** Accepts any name while off, a blank one while optional, else one up to `displayNameMaxLength`. */
 function displayNameRule(mode: ProfileFieldMode, message: Message): Validator<string> {
   return new Validator<string>('displayName', (value, path) => {
     const name = typeof value === 'string' ? value.trim() : '';
@@ -60,11 +60,7 @@ function pictureRule(profile: SignUpProfileDto, message: Message): Validator<Fil
   });
 }
 
-/**
- * Builds the invitation sign-up form's validator from the declaration's `signUpProfile`: each field off, optional or
- * required as declared, the name within the service's length and the picture within `pictureRules`. Each failure carries
- * its identity code, the one the service answers for the same failure, so both render the same message.
- */
+/** Builds the invitation sign-up validator from `signUpProfile`; each failure carries its identity code. */
 export function inviteSignUpSchema(profile: SignUpProfileDto, message: Message): Validator<InviteSignUpValues> {
   return object({ displayName: displayNameRule(profile.displayName, message), picture: pictureRule(profile, message) });
 }

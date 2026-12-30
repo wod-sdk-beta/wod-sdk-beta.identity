@@ -1,8 +1,37 @@
+<script lang="ts">
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the password sign-in. */
+export interface PasswordSignInProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+
+  /** The OIDC client the sign-in serves, recorded by the sign-in log. */
+  readonly clientId?: string | null;
+
+  /** Where "Forgot your password?" leads; no link when omitted. */
+  readonly forgotPasswordHref?: string;
+
+  /** The identifier the field starts with. */
+  readonly initialIdentifier?: string;
+
+  /** Whether to offer "Keep me signed in", as the declaration's `isPersistenceOffered` says. */
+  readonly isPersistenceOffered?: boolean;
+
+  /** The local path a resent confirmation link continues to; the service drops anything else. */
+  readonly returnUrl?: string | null;
+}
+</script>
 <script setup lang="ts">
+import { ButtonType, useStepFocus } from '@wod-sdk-beta/fe/foundation/dom';
 import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
-import { ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { AppErrorType, ResultExtensions } from '@wod-sdk-beta/fe/foundation/results';
+import { Severity, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { CheckboxField, Field, PasswordInput, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import {
@@ -10,46 +39,22 @@ import {
   type PasswordChangeRequiredDto,
   type TwoFactorChallengeDto,
 } from '../../../../contracts';
-import type { AccountClient } from '../../../account';
 import { readIdentityCode, readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
-import { useStepFocus } from '../UseStepFocus';
 
-/**
- * Signs a person in with an identifier and password, by cookie session — on the hosted page or embedded in a product.
- * An account with a second factor continues to a code or recovery code step before `signedIn` fires.
- */
+/** Renders password sign-in by cookie session, with a second-factor step where the account has one. */
 defineOptions({ name: 'PasswordSignIn' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-    /** The OIDC client the sign-in serves, recorded by the sign-in log. */
-    clientId?: string | null;
-    /** Where "Forgot your password?" leads; no link when omitted. */
-    forgotPasswordHref?: string;
-    /** The identifier the field starts with. */
-    initialIdentifier?: string;
-    /** Whether to offer "Keep me signed in", as the declaration's `isPersistenceOffered` says. */
-    isPersistenceOffered?: boolean;
-    /** The local path a resent confirmation link continues to once the person signs in; the service drops anything else. */
-    returnUrl?: string | null;
-  }>(),
-  {
-    client: undefined,
-    baseUrl: undefined,
-    clientId: null,
-    forgotPasswordHref: undefined,
-    initialIdentifier: '',
-    isPersistenceOffered: false,
-    returnUrl: null,
-  },
-);
+const props = withDefaults(defineProps<PasswordSignInProps>(), {
+  client: undefined,
+  baseUrl: undefined,
+  clientId: null,
+  forgotPasswordHref: undefined,
+  initialIdentifier: '',
+  isPersistenceOffered: false,
+  returnUrl: null,
+});
 
 const emit = defineEmits<{
   /** Fires once the session cookie is set. */
@@ -67,16 +72,13 @@ const isResending = shallowRef(false);
 /** The sign-in a second factor completes: the challenge's ticket and the stay-signed-in choice, never the password. */
 const pending = shallowRef<{ challenge: TwoFactorChallengeDto; isPersistent: boolean } | null>(null);
 
-/** Where the sign-in stands, for the focus: the first factor's form, or the second factor's step. */
-const step = computed(() => (pending.value ? 'secondFactor' : 'signIn'));
 const headings = {
   signIn: useTemplateRef<HTMLElement>('signInHeading'),
   secondFactor: useTemplateRef<HTMLElement>('secondFactorHeading'),
 };
-useStepFocus(
-  () => step.value,
-  (current) => headings[current].value,
-);
+/** Where the sign-in stands, for the focus: the first factor's form, or the second factor's step. */
+const step = computed((): keyof typeof headings => (pending.value ? 'secondFactor' : 'signIn'));
+useStepFocus(step, (current) => headings[current].value);
 
 function signedIn(answer: PasswordChangeRequiredDto | null) {
   if (answer) emit('passwordChangeRequired', answer);
@@ -86,7 +88,7 @@ function signedIn(answer: PasswordChangeRequiredDto | null) {
 /** Reads whether a refusal is the `403` of an unconfirmed email, which only an email identifier can resend to. */
 function isUnconfirmedEmail(failure: ApiFailure, identifier: string) {
   return (
-    failure.status === 403 &&
+    failure.type === AppErrorType.Forbidden &&
     readIdentityCode(failure) === IdentityErrorCodeConstants.emailConfirmationRequired &&
     identifier.includes('@')
   );
@@ -113,7 +115,7 @@ const form = useAccountForm({
   },
 });
 
-/** Completes the sign-in with the second factor by the challenge's ticket, keeping the first request's `isPersistent`. */
+/** Completes the sign-in with the second factor, keeping the first request's `isPersistent`. */
 async function completeSecondFactor(factor: SecondFactor, signal: AbortSignal) {
   const current = pending.value;
   if (!current) return ResultExtensions.ok(null);
@@ -185,7 +187,7 @@ async function resendConfirmation() {
     </div>
     <FailureAlert :failure="form.state.submitError" />
     <template v-if="unconfirmedEmail">
-      <AlertSimple v-if="isResent" severity="success">
+      <AlertSimple v-if="isResent" :severity="Severity.Success">
         {{
           t('PasswordSignIn.confirmationResent', 'We sent the confirmation link to {email} again.', {
             email: unconfirmedEmail,
@@ -194,16 +196,16 @@ async function resendConfirmation() {
       </AlertSimple>
       <Button
         v-else
-        type="button"
-        variant="outline"
-        tone="neutral"
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Outline"
+        :tone="Tone.Neutral"
         :is-loading="isResending"
         @click="resendConfirmation"
       >
         {{ t('PasswordSignIn.resendConfirmation', 'Send the confirmation email again') }}
       </Button>
     </template>
-    <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="form.state.isSubmitting">
       {{ t('PasswordSignIn.submit', 'Sign in') }}
     </Button>
   </form>

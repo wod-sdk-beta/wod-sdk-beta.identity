@@ -1,2 +1,1 @@
-export { default as TrustedContactSelect } from './TrustedContactSelect.vue';
-export type { TrustedContactOption } from './TrustedContactOption';
+export { default as TrustedContactSelect, type TrustedContactSelectProps } from './TrustedContactSelect.vue';

@@ -1,26 +1,36 @@
+<script lang="ts">
+import type { InvitationDto } from '../../../../contracts';
+import type { OrganizationClient } from '../../../organizations';
+
+/** Defines props for one invitation row. */
+export interface InvitationRowProps {
+  /** The invitation the row shows. */
+  readonly invitation: InvitationDto;
+
+  /** The organization the invitation is into. */
+  readonly organizationId: string;
+
+  /** The organization API to call. */
+  readonly client: OrganizationClient;
+}
+</script>
 <script setup lang="ts">
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
 import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
 import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
 import { InertPill, InertPillVariant } from '@wod-sdk-beta/fe/presentation/display';
+import { FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed, shallowRef } from 'vue';
-import type { InvitationDto, InvitationStatus } from '../../../../contracts';
+import { InvitationStatus } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';
-import { FailureAlert } from '../../../../kit/presentation/feedback/failureAlert';
-import type { OrganizationClient } from '../../../organizations';
 import { invitationStatusLabel, roleLabel } from '../../../organizations/OrganizationLabels';
 
 /** One invitation of the invitations panel: its role, who may redeem it and where it stands; revokes a pending one. */
 defineOptions({ name: 'InvitationRow' });
 
-const props = defineProps<{
-  /** The invitation the row shows. */
-  invitation: InvitationDto;
-  /** The organization the invitation is into. */
-  organizationId: string;
-  /** The organization API to call. */
-  client: OrganizationClient;
-}>();
+const props = defineProps<InvitationRowProps>();
 
 const emit = defineEmits<{
   /** Fires once the invitation is withdrawn. */
@@ -28,10 +38,10 @@ const emit = defineEmits<{
 }>();
 
 const statusVariants: Readonly<Record<InvitationStatus, InertPillVariant>> = {
-  pending: InertPillVariant.Info,
-  accepted: InertPillVariant.Success,
-  expired: InertPillVariant.Neutral,
-  revoked: InertPillVariant.Neutral,
+  [InvitationStatus.Pending]: InertPillVariant.Info,
+  [InvitationStatus.Accepted]: InertPillVariant.Success,
+  [InvitationStatus.Expired]: InertPillVariant.Neutral,
+  [InvitationStatus.Revoked]: InertPillVariant.Neutral,
 };
 
 const t = useAccountText();
@@ -48,10 +58,10 @@ const recipient = computed(
 );
 const when = computed(() => {
   const { status, expiresAt, acceptedAt } = props.invitation;
-  if (status === 'pending' && date(expiresAt)) {
+  if (status === InvitationStatus.Pending && date(expiresAt)) {
     return t('InvitationsPanel.expires', 'Expires {date}', { date: date(expiresAt) });
   }
-  if (status === 'accepted' && date(acceptedAt)) {
+  if (status === InvitationStatus.Accepted && date(acceptedAt)) {
     return t('InvitationsPanel.accepted', 'Accepted {date}', { date: date(acceptedAt) });
   }
   return '';
@@ -81,10 +91,10 @@ async function revoke() {
         {{ invitationStatusLabel(t, invitation.status) }}
       </InertPill>
       <Button
-        v-if="invitation.status === 'pending'"
-        type="button"
-        variant="ghost"
-        tone="danger"
+        v-if="invitation.status === InvitationStatus.Pending"
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Ghost"
+        :tone="Tone.Danger"
         :is-loading="isRevoking"
         @click="revoke"
       >

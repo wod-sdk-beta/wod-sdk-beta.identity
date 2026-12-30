@@ -1,7 +1,8 @@
-import { ApiFailureFactory, createApiClient, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import { ApiFailureCode, ApiFailureFactory, createApiClient, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import { ResultExtensions, type Result } from '@wod-sdk-beta/fe/foundation/results';
 import {
   AccountRouteConstants,
+  InvitationStatus,
   PasswordChangeConfirmationType,
   type AccountInfoDto,
   type AccountPhoneDto,
@@ -11,7 +12,6 @@ import {
   type DeviceConfirmationDto,
   type EmailAddressApiRequest,
   type InvitationPreviewDto,
-  type InvitationStatus,
   type InviteSignUpApiRequest,
   type InviteSignUpStartedDto,
   InviteSignUpStatus,
@@ -56,17 +56,14 @@ import {
   type TwoFactorStatusDto,
 } from '../../contracts';
 
-/** What a phone sign-in answers instead of a session: the account to pick, or a new device's confirmation to wait for. */
+/** What a phone sign-in answers instead of a session: the account to pick, or a device confirmation. */
 export type PhoneSignInContinuation = PhoneSignInAccountChoiceDto | DeviceConfirmationDto;
 
 /** Configures where the account API is reached. */
 export interface AccountClientOptions {
   /** The origin serving the API: empty for the consumer's own backend (Form 1), the service's URL otherwise. */
   readonly baseUrl?: string;
-  /**
-   * Whether the browser sends the session cookie. Default `same-origin`, or `include` when `baseUrl` is set, which
-   * the service's CORS policy must allow.
-   */
+  /** Whether the browser sends the session cookie: `same-origin` by default, `include` with a `baseUrl`. */
   readonly credentials?: RequestCredentials;
   /** Replaces the global fetch, for tests. */
   readonly fetch?: typeof globalThis.fetch;
@@ -92,61 +89,33 @@ export interface SignInOptionsQuery {
 
 /** Calls the account API over HTTP, signing in with cookie sessions. */
 export interface AccountClient {
-  /**
-   * Reads the sign-in declaration: the hosted pages' look, whether sign-up is open, and each enabled method in layout
-   * order with its fields and rules. The look is the instance's, whatever `clientId` names.
-   */
+  /** Reads the sign-in declaration: the pages' look, sign-up and each enabled method with its rules. */
   getSignInOptions(query?: SignInOptionsQuery): Promise<Result<SignInOptionsDto, ApiFailure>>;
-  /**
-   * Signs an account up while sign-up is open, or with an invitation's `invitationToken`; `403` while it is by invitation
-   * only and no token came.
-   */
+  /** Signs an account up while sign-up is open, or by an invitation's `invitationToken`. */
   signUp(request: SignUpApiRequest, signal?: AbortSignal): Promise<Result<SignedUpAccountDto, ApiFailure>>;
   /** Reads what an invitation link offers: its organization, role and where it stands; `404` for a link naming none. */
   getInvitation(token: string, signal?: AbortSignal): Promise<Result<InvitationPreviewDto, ApiFailure>>;
   /** Adds the signed-in person to the invitation's organization with its role. */
   acceptInvitation(token: string, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
-  /**
-   * Starts an invitation sign-up with the profile the declaration's `signUpProfile` asks for, sent as
-   * `multipart/form-data` with each part only when given. Answers the bot's start link, where sharing the contact proves
-   * the phone, and binds the attempt to this browser by an HttpOnly cookie; `getInviteSignUpStatus` follows it. With
-   * `verification: 'trusted-contact'` the answer carries `isCodeSentToTrustedContact` and no link: a code went to the
-   * invitation's trusted contact and `verifyInviteSignUp` finishes the sign-up. A refusal carries its `identityCode`:
-   * `400` for a missing or unfit name or picture, `404` `InvitationNotFound` or `PhoneSignInUnavailable`, `409` for an
-   * expired, used or withdrawn invitation, `429` `PhoneCodeRateLimited`.
-   */
+  /** Starts an invitation sign-up with the declared profile and binds the attempt to this browser. */
   startInviteSignUp(
     token: string,
     request: InviteSignUpApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<InviteSignUpStartedDto, ApiFailure>>;
-  /**
-   * Reads where the invitation sign-up this browser started stands. The first `completed` answer with `isSignedIn` set
-   * the session cookie; `404` `SignUpVerificationNotFound` when no attempt is bound to the browser.
-   */
+  /** Reads where this browser's invitation sign-up stands; a signed-in `completed` has set the cookie. */
   getInviteSignUpStatus(options?: AccountSignInOptions): Promise<Result<InviteSignUpStatusDto, ApiFailure>>;
-  /**
-   * Finishes an invitation sign-up verified by the trusted contact with the code the contact received: the person is
-   * created with no phone, the invitation redeemed and the contact recorded in one step, and the session cookie is set.
-   * `404` `SignUpVerificationNotFound` when no attempt is bound to the browser.
-   */
+  /** Finishes a trusted-contact invitation sign-up by the contact's code and sets the session cookie. */
   verifyInviteSignUp(
     request: InviteSignUpVerifyApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<void, ApiFailure>>;
-  /**
-   * Signs in with an identifier and password: `null` once the session cookie is set, or the ticket of a required
-   * password change, which sets no session. An account with a second factor answers `401` `TwoFactorRequired` with a
-   * ticket (`readTwoFactorChallenge`); `signInWithSecondFactor` completes it, so the password is sent once.
-   */
+  /** Signs in by identifier and password: `null` once signed in, or a required password change. */
   signIn(
     request: SignInApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<PasswordChangeRequiredDto | null, ApiFailure>>;
-  /**
-   * Completes a sign-in whose `TwoFactorRequired` challenge carried a ticket: `null` once the session cookie is set,
-   * or the ticket of the password change a rule-breaking password still owes, which sets no session.
-   */
+  /** Completes a `TwoFactorRequired` sign-in: `null` once signed in, or a required password change. */
   signInWithSecondFactor(
     request: TwoFactorSignInApiRequest,
     options?: AccountSignInOptions,
@@ -161,10 +130,7 @@ export interface AccountClient {
   resetPassword(request: ResetPasswordApiRequest, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Reads the signed-in account; `401` when nobody is signed in. */
   getAccountInfo(signal?: AbortSignal): Promise<Result<AccountInfoDto, ApiFailure>>;
-  /**
-   * Starts a password change, signed in or with a required change's ticket: answers how it is confirmed, and sends the
-   * code or link the setting asks for.
-   */
+  /** Starts a password change, signed in or by a required change's ticket; answers how to confirm it. */
   startPasswordChange(
     request?: PasswordChangeConfirmationApiRequest,
     signal?: AbortSignal,
@@ -181,106 +147,60 @@ export interface AccountClient {
     request: PhoneSignInSendApiRequest,
     signal?: AbortSignal,
   ): Promise<Result<PhoneSignInSentDto, ApiFailure>>;
-  /**
-   * Lists the trusted contacts a phone's code can go to instead of the phone's own Telegram, as masked labels with
-   * opaque ids; empty when the phone has none, whether or not the number is known.
-   */
+  /** Lists the trusted contacts a phone's code can go to, as masked labels with opaque ids. */
   getPhoneSignInTargets(
     request: PhoneSignInTargetsApiRequest,
     signal?: AbortSignal,
   ): Promise<Result<PhoneSignInTargetsDto, ApiFailure>>;
-  /**
-   * Signs in with a phone and its code: `null` once the session cookie is set, the account choice of a phone whose
-   * person is another's trusted contact, which sets no session until `choosePhoneSignInAccount`, or the device
-   * confirmation of a browser new to the account, which sets none until `confirmPhoneSignIn` answers `true`. A second
-   * factor answers `401` `TwoFactorRequired` with the ticket `signInWithSecondFactor` takes; `409`
-   * `DeviceConfirmationUnavailable` when no contact's chat took the notice.
-   */
+  /** Signs in by a phone and its code: `null` once signed in, else an account choice or a device check. */
   signInWithPhone(
     request: PhoneSignInApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<PhoneSignInContinuation | null, ApiFailure>>;
-  /**
-   * Signs in as the account picked from an account choice, with the choice's token: `null` once the session cookie is
-   * set, or the device confirmation of a browser new to that account, as at `signInWithPhone`.
-   */
+  /** Signs in as the account picked from a choice: `null` once signed in, else a device confirmation. */
   choosePhoneSignInAccount(
     request: PhoneSignInChooseApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<DeviceConfirmationDto | null, ApiFailure>>;
-  /**
-   * Asks where a new device's confirmation stands, with the confirmation's token: `true` once a contact approved and the
-   * session cookie is set, `false` while it waits. Polled until then. A second factor answers `401` `TwoFactorRequired` as
-   * `signInWithPhone` does; `403` `DeviceConfirmationDenied` once a contact denied; `401` `DeviceConfirmationExpired` for
-   * an unknown, spent or ended token, or one another browser asked with. An answer that is neither is a `protocol` failure,
-   * never a sign-in.
-   */
+  /** Asks where a new device's confirmation stands: `true` once approved and signed in, `false` while waiting. */
   confirmPhoneSignIn(
     request: PhoneSignInConfirmationApiRequest,
     options?: AccountSignInOptions,
   ): Promise<Result<boolean, ApiFailure>>;
   /** Reads the signed-in account's own phone and whether this session may change it. */
   getPhone(signal?: AbortSignal): Promise<Result<AccountPhoneDto, ApiFailure>>;
-  /**
-   * Makes the bot's `add-phone` start link that adds or changes the account's own phone: sharing the contact there
-   * confirms the number, which `getPhone` then shows. `403` `main_phone_required` when changing outside a session signed
-   * in with the own phone.
-   */
+  /** Makes the bot's `add-phone` link that adds or changes the account's own phone. */
   createPhoneTelegramLink(signal?: AbortSignal): Promise<Result<PhoneTelegramLinkDto, ApiFailure>>;
   /** Reads the signed-in account's trusted contacts and whether this session may revoke them. */
   getTrustedContacts(signal?: AbortSignal): Promise<Result<TrustedContactsDto, ApiFailure>>;
-  /**
-   * Revokes a trusted contact, which ends every session started through them; `403` `main_phone_required` outside a
-   * session signed in with the own phone.
-   */
+  /** Revokes a trusted contact, which ends every session started through them. */
   revokeTrustedContact(userId: string, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Reads the accounts that trust the signed-in person. */
   getTrustedBy(signal?: AbortSignal): Promise<Result<ReadonlyArray<TrustedByDto>, ApiFailure>>;
-  /** Stops being an account's trusted contact; `409` `last_trusted_contact` for the last contact of an account with no phone. */
+  /** Stops being an account's trusted contact. */
   leaveTrustedContact(userId: string, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Reads the signed-in account's live sessions; `404` while the instance keeps no session list. */
   getSessions(signal?: AbortSignal): Promise<Result<ReadonlyArray<SessionDto>, ApiFailure>>;
   /** Reads the account's two-factor state; `404` while the instance has no two-factor slice. */
   getTwoFactor(signal?: AbortSignal): Promise<Result<TwoFactorStatusDto, ApiFailure>>;
-  /**
-   * Stages a new authenticator key and answers it to show as text or a QR code. The key stays pending: the live one keeps
-   * working until `enableTwoFactor` verifies a code from the new key. With two-factor on, the call needs `proof`, a
-   * current authenticator code or a recovery code, and sends only that: `403` `ReauthenticationRequired` without it,
-   * `403` `InvalidAuthenticatorCode` or `InvalidRecoveryCode` for a wrong one, `429` `LockedOut` after too many wrong ones.
-   * With it off, `proof` may be left out.
-   */
+  /** Stages a new authenticator key, pending until `enableTwoFactor` verifies a code from it. */
   resetAuthenticator(
     proof?: TwoFactorProofApiRequest,
     signal?: AbortSignal,
   ): Promise<Result<AuthenticatorSetupDto, ApiFailure>>;
-  /**
-   * Turns two-factor on, or makes the pending key live, once `request.code` is a current code of that key, and answers
-   * fresh recovery codes, shown once. `403` `InvalidAuthenticatorCode` for a code that does not match; `409`
-   * `AuthenticatorNotConfigured` with no key staged, or one staged more than 15 minutes ago. While two-factor is off the
-   * call needs `request.password`: `403` `PasswordMismatch` without it or with a wrong one, `403`
-   * `ReauthenticationRequired` for an account with no password whose session is older than 10 minutes, `429` `LockedOut`
-   * after too many wrong ones.
-   */
+  /** Turns two-factor on, or makes the pending key live, by its code; answers fresh recovery codes. */
   enableTwoFactor(
     request: EnableTwoFactorApiRequest,
     signal?: AbortSignal,
   ): Promise<Result<RecoveryCodesDto, ApiFailure>>;
   /** Turns two-factor off and forgets its keys and recovery codes; needs `proof` as `resetAuthenticator` does. */
   disableTwoFactor(proof: TwoFactorProofApiRequest, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
-  /**
-   * Replaces the recovery codes with fresh ones, shown once; needs `proof` as `resetAuthenticator` does. `409`
-   * `AuthenticatorNotConfigured` while two-factor is off.
-   */
+  /** Replaces the recovery codes with fresh ones, shown once; needs `proof`. */
   regenerateRecoveryCodes(
     proof: TwoFactorProofApiRequest,
     signal?: AbortSignal,
   ): Promise<Result<RecoveryCodesDto, ApiFailure>>;
-  /**
-   * Deletes the signed-in account and ends its session. An account with a password sends `password`; one without sends
-   * `code` or `recoveryCode` (only one is sent) when its second factor is on and its session is older than the service's
-   * fresh-session window. `403` `ReauthenticationRequired` when it has neither a second factor nor a fresh session: sign in
-   * again; `403` `PasswordMismatch` for a wrong password; `429` `LockedOut`.
-   */
+  /** Deletes the signed-in account and ends its session. */
   deleteAccount(request: DeleteAccountApiRequest, signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
   /** Ends the cookie's session. */
   signOut(signal?: AbortSignal): Promise<Result<void, ApiFailure>>;
@@ -288,7 +208,10 @@ export interface AccountClient {
 
 type Decoded<T> = Result<T, ApiFailure>;
 
-const protocolFailure = () => ResultExtensions.fail(ApiFailureFactory.create('protocol'));
+/** The `status` a new device's confirmation answers while no contact approved it yet. */
+const WaitingConfirmationStatus = 'pending';
+
+const protocolFailure = () => ResultExtensions.fail(ApiFailureFactory.create(ApiFailureCode.Protocol));
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -304,7 +227,7 @@ function decodeSignedUp(value: unknown): Decoded<SignedUpAccountDto> {
   return protocolFailure();
 }
 
-const invitationStatuses: ReadonlyArray<InvitationStatus> = ['pending', 'expired', 'accepted', 'revoked'];
+const invitationStatuses: ReadonlyArray<InvitationStatus> = Object.values(InvitationStatus);
 
 function decodeInvitation(value: unknown): Decoded<InvitationPreviewDto> {
   const body = record(value);
@@ -483,11 +406,7 @@ function readAnswer(answer: string): Readonly<Record<string, unknown>> | null {
   return record(outer?.data) ?? outer;
 }
 
-/**
- * Reads a cookie phone sign-in's answer: `204` set the session; a body with an `accountChoice` or a
- * `deviceConfirmation`, enveloped or bare, holds that instead, and no session. One that does not decode is never taken
- * for a sign-in.
- */
+/** Reads a phone sign-in's answer: `204` signed in; else an `accountChoice` or a `deviceConfirmation`. */
 function decodePhoneSignedIn(answer: string): Decoded<PhoneSignInContinuation | null> {
   if (answer.trim() === '') return ResultExtensions.ok(null);
   const body = readAnswer(answer);
@@ -511,11 +430,11 @@ function decodeChosen(answer: string): Decoded<DeviceConfirmationDto | null> {
   return decoded.value === null || 'contacts' in decoded.value ? ResultExtensions.ok(decoded.value) : protocolFailure();
 }
 
-/** Reads a confirmation poll: `204` set the session (`true`), `status` `pending` waits (`false`); anything else fails. */
+/** Reads a confirmation poll: `204` signed in (`true`), `status` `pending` waits (`false`). */
 function decodeConfirmationPoll(answer: string): Decoded<boolean> {
   if (answer.trim() === '') return ResultExtensions.ok(true);
   const body = readAnswer(answer);
-  return body?.status === 'pending' ? ResultExtensions.ok(false) : protocolFailure();
+  return body?.status === WaitingConfirmationStatus ? ResultExtensions.ok(false) : protocolFailure();
 }
 
 function decodePhone(value: unknown): Decoded<AccountPhoneDto> {
@@ -628,10 +547,7 @@ function decodeRecoveryCodes(value: unknown): Decoded<RecoveryCodesDto> {
   return codes ? ResultExtensions.ok({ recoveryCodes: codes }) : protocolFailure();
 }
 
-/**
- * Keeps the one proof a second-factor change sends: the authenticator `code` when it is filled, else the `recoveryCode`,
- * as the service reads them, each trimmed. Anything else is left off the wire; no proof sends an empty body.
- */
+/** Keeps the one proof a second-factor change sends: `code` when filled, else `recoveryCode`. */
 function proofBody(
   proof: Pick<TwoFactorProofApiRequest, 'code' | 'recoveryCode'> | undefined,
 ): TwoFactorProofApiRequest {
@@ -751,10 +667,7 @@ function inviteSignUpBody(request: InviteSignUpApiRequest): FormData {
   return body;
 }
 
-/**
- * Reads a cookie sign-in's answer: `204` set the session; a body flagged `isPasswordChangeRequired`, enveloped or
- * bare, holds the change's ticket instead.
- */
+/** Reads a cookie sign-in's answer: `204` signed in; a flagged body holds a password change's ticket. */
 function decodeSignedIn(text: string): Decoded<PasswordChangeRequiredDto | null> {
   if (text.trim() === '') return ResultExtensions.ok(null);
   let parsed: unknown;

@@ -1,9 +1,10 @@
 import { flushPromises } from '@vue/test-utils';
+import { pickOption } from '@wod-sdk-beta/fe/testing';
 import { describe, expect, it } from 'vitest';
 import { MembersPanel } from '../src/admin';
 import { noContent, problem } from './FakeAccountApi';
 import { fakeOrganizationApi, member, organizationId } from './FakeOrganizationApi';
-import { button, pickOption, render } from './Mounting';
+import { button, held, render } from './Mounting';
 
 const ann = member('u1', 'owner', { displayName: 'Ann', email: 'ann@example.test' });
 const bob = member('u2', 'editor', { userName: 'bob', phoneNumber: '+998901234567' });
@@ -78,7 +79,8 @@ describe('members panel', () => {
   it('re-roles a member through the catalog', async () => {
     const { wrapper, received } = await mountPanel({ 'PUT /members/u2': noContent });
 
-    await pickOption(wrapper, 'Role of bob', 'Admin');
+    await pickOption(wrapper.get('button[aria-label="Role of bob"]').element, 'Admin');
+    await flushPromises();
 
     expect(received[1]).toMatchObject({ method: 'PUT', body: { role: 'admin' } });
     expect(received[1]?.url.pathname).toBe(`/api/organizations/${organizationId}/members/u2`);
@@ -89,7 +91,8 @@ describe('members panel', () => {
   it('promotes a member to owner', async () => {
     const { wrapper, received } = await mountPanel({ 'PUT /members/u2': noContent });
 
-    await pickOption(wrapper, 'Role of bob', 'Owner');
+    await pickOption(wrapper.get('button[aria-label="Role of bob"]').element, 'Owner');
+    await flushPromises();
 
     expect(received[1]).toMatchObject({ method: 'PUT', body: { role: 'owner' } });
     expect(wrapper.get('button[aria-label="Role of bob"]').text()).toBe('Owner');
@@ -102,7 +105,8 @@ describe('members panel', () => {
         problem(404, 'The person is not a member of the organization.', { identityCode: 'UserNotMember' }),
     });
 
-    await pickOption(wrapper, 'Role of Ann', 'Viewer');
+    await pickOption(wrapper.get('button[aria-label="Role of Ann"]').element, 'Viewer');
+    await flushPromises();
 
     expect(row(wrapper, 'Ann').text()).toContain('The person is not a member of the organization.');
     expect(row(wrapper, 'bob').text()).not.toContain('not a member');
@@ -192,5 +196,134 @@ describe('members panel', () => {
     expect(wrapper.findAll('li')).toHaveLength(1);
     expect(wrapper.text()).not.toContain('Ann');
     expect(wrapper.emitted('removed')).toEqual([['u1']]);
+  });
+});
+
+describe('members panel reading the list', () => {
+  type Wrapper = Awaited<ReturnType<typeof mountPanel>>['wrapper'];
+  const listOf =
+    (...data: ReadonlyArray<unknown>) =>
+    () =>
+      Response.json({ data });
+  const refused = () => problem(503, 'The members could not be read.');
+  const isBusy = (wrapper: Wrapper) => button(wrapper, 'Reload').attributes('aria-busy') === 'true';
+  const names = (wrapper: Wrapper) => wrapper.findAll('li').map((item) => item.find('p').text());
+  const alerts = (wrapper: Wrapper) => wrapper.findAll('[role="alert"]').map((alert) => alert.text());
+  const reload = (wrapper: Wrapper) => (wrapper.vm as unknown as { reload: () => Promise<void> }).reload();
+
+  /** Answers each read of the list with the next of `reads`, then mounts the panel. */
+  async function mountReads(...reads: Array<() => Response | Promise<Response>>) {
+    return mountPanel({ 'GET /members': () => reads.shift()!() });
+  }
+
+  it('is busy and says nothing of an empty list until the first answer', async () => {
+    const first = held(listOf());
+    const { wrapper } = await mountReads(first.answer);
+
+    expect(isBusy(wrapper)).toBe(true);
+    expect(wrapper.text()).not.toContain('No members yet.');
+    first.release();
+    await flushPromises();
+
+    expect(isBusy(wrapper)).toBe(false);
+    expect(wrapper.text()).toContain('No members yet.');
+  });
+
+  it('keeps the list on screen while it reads again', async () => {
+    const next = held(listOf(bob));
+    const { wrapper } = await mountReads(listOf(ann, bob), next.answer);
+
+    await button(wrapper, 'Reload').trigger('click');
+    await flushPromises();
+
+    expect(isBusy(wrapper)).toBe(true);
+    expect(names(wrapper)).toEqual(['Ann', 'bob']);
+    next.release();
+    await flushPromises();
+    expect(names(wrapper)).toEqual(['bob']);
+  });
+
+  it('keeps the alert of a failed read while Reload reads again, with no list beside it', async () => {
+    const next = held(listOf(bob));
+    const { wrapper } = await mountReads(listOf(ann, bob), refused, next.answer);
+
+    await button(wrapper, 'Reload').trigger('click');
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual(['The members could not be read.']);
+    expect(names(wrapper)).toEqual([]);
+    expect(wrapper.text()).not.toContain('No members yet.');
+
+    await button(wrapper, 'Reload').trigger('click');
+    await flushPromises();
+    expect(isBusy(wrapper)).toBe(true);
+    expect(alerts(wrapper)).toEqual(['The members could not be read.']);
+    expect(names(wrapper)).toEqual([]);
+    expect(wrapper.text()).not.toContain('No members yet.');
+
+    next.release();
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual([]);
+    expect(names(wrapper)).toEqual(['bob']);
+  });
+
+  it('empties the list again on a second failed read', async () => {
+    const { wrapper } = await mountReads(refused, refused);
+
+    await reload(wrapper);
+    await flushPromises();
+
+    expect(alerts(wrapper)).toEqual(['The members could not be read.']);
+    expect(names(wrapper)).toEqual([]);
+  });
+
+  it('drops the read a newer one replaced', async () => {
+    const slow = held(listOf(ann));
+    const { wrapper, received } = await mountReads(listOf(ann, bob), slow.answer, listOf(bob));
+
+    const first = reload(wrapper);
+    await flushPromises();
+    await Promise.all([first, reload(wrapper)]);
+    slow.release();
+    await flushPromises();
+
+    expect(received[1]?.signal?.aborted).toBe(true);
+    expect(names(wrapper)).toEqual(['bob']);
+    expect(isBusy(wrapper)).toBe(false);
+  });
+
+  it('reads another organization, keeping the first one’s list or alert until the answer', async () => {
+    const other = '11111111-2222-3333-4444-555555555555';
+    const second = held(listOf(bob));
+    const third = held(listOf(ann));
+    const reads = [refused, third.answer];
+    const { wrapper } = await mountPanel({
+      'GET /members': () => reads.shift()!(),
+      [`GET /api/organizations/${other}/members`]: second.answer,
+    });
+
+    await wrapper.setProps({ organizationId: other } as never);
+    await flushPromises();
+    expect(isBusy(wrapper)).toBe(true);
+    expect(alerts(wrapper)).toEqual(['The members could not be read.']);
+    second.release();
+    await flushPromises();
+    expect(alerts(wrapper)).toEqual([]);
+    expect(names(wrapper)).toEqual(['bob']);
+
+    await wrapper.setProps({ organizationId } as never);
+    await flushPromises();
+    expect(isBusy(wrapper)).toBe(true);
+    expect(names(wrapper)).toEqual(['bob']);
+    third.release();
+    await flushPromises();
+    expect(names(wrapper)).toEqual(['Ann']);
+  });
+
+  it('aborts the read when the panel goes', async () => {
+    const { wrapper, received } = await mountReads(held(listOf()).answer);
+
+    wrapper.unmount();
+
+    expect(received[0]?.signal?.aborted).toBe(true);
   });
 });

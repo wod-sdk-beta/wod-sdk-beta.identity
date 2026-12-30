@@ -181,7 +181,7 @@ describe('link requests', () => {
 });
 
 describe('the service link templates', () => {
-  /** The two templates the host configuration gives the emailed links, by setting name, with their placeholders filled. */
+  /** The two emailed-link templates of the host configuration, by setting name, placeholders filled. */
   const templates = Object.fromEntries(
     [...hostConfiguration.matchAll(/settings\.(ConfirmationLink|ResetLink) \?\?= origin \+ "([^"]+)"/g)].map(
       ([, setting, template]): [string, URL] => [
@@ -238,10 +238,7 @@ describe('hosted page link', () => {
 });
 
 describe('fresh sign-in request', () => {
-  /**
-   * The marker as the server seals it: a Data Protection payload in url-safe base64. The server's `fresh_sign_in`
-   * (`OidcServerEndpointRouteBuilderExtensions.FreshSignInParameter`) is pinned by the same literal in its own tests.
-   */
+  /** The marker as the server seals it, url-safe base64; the server's tests pin the same literal. */
   const sealed = 'CfDJ8NVIuVkEo0RHgvvOhS4pTT6_Zq8yKcHwMhuRVSPvqk1eE3d5LZ7Q4GhM-sxQc1nBwYhRrSYtJZ0';
 
   it('names the marker the server sends', () => {
@@ -249,7 +246,7 @@ describe('fresh sign-in request', () => {
   });
 
   it.each([
-    // What the server sends to /sign-in for a step-up: the request's own parameters, without `prompt` and `max_age`, then the marker.
+    // What the server sends to /sign-in for a step-up: its parameters less `prompt` and `max_age`, then the marker.
     [`/connect/authorize?client_id=desk&response_type=code&state=s1&fresh_sign_in=${sealed}`, true],
     [
       `/connect/authorize?client_id=desk&redirect_uri=https%3A%2F%2Fdesk.test%2Fcb&scope=openid%20profile&code_challenge=abc&fresh_sign_in=${sealed}`,

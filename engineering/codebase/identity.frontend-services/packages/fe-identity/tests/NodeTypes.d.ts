@@ -4,12 +4,12 @@ declare module 'node:fs' {
   export function readdirSync(
     path: string,
     options: { withFileTypes: true },
-  ): { readonly name: string; isDirectory(): boolean }[];
+  ): Array<{ readonly name: string; isDirectory(): boolean }>;
 }
 
 declare module 'node:path' {
-  export function join(...parts: string[]): string;
-  export function resolve(...parts: string[]): string;
+  export function join(...parts: Array<string>): string;
+  export function resolve(...parts: Array<string>): string;
 }
 
 interface ImportMeta {

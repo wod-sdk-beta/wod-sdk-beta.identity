@@ -1,23 +1,27 @@
+<script lang="ts">
+import type { ConsoleSession } from '../../../domain/console/ConsoleSession';
+
+/** Defines props for the console navigation. */
+export interface ConsoleNavProps {
+  /** The signed-in person: their organizations and instance roles. */
+  readonly session: ConsoleSession;
+
+  /** The current path, which marks the current place. */
+  readonly path: string;
+}
+</script>
 <script setup lang="ts">
 import { SidebarMenu, SidebarMenuGroup, SidebarMenuItem, SidebarMenuSection } from '@wod-sdk-beta/fe/presentation/nav';
 import { computed, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths } from '../../../application/console';
-import { isInstanceAdmin, type ConsoleSession } from '../../../domain/console/ConsoleSession';
-import ConsoleIcon, { type ConsoleIconName } from './ConsoleIcon.vue';
+import { isInstanceAdmin } from '../../../domain/console/ConsoleSession';
+import ConsoleIcon from './ConsoleIcon.vue';
+import { ConsoleIconName } from './ConsoleIconName';
 
-/**
- * Lists the console's places: the overview, then under "Organizations" each organization the person owns or
- * administers, unfolding to its Members and Invitations, and for an instance admin "Create organization". The open
- * organization unfolds by itself; the others stay folded until picked.
- */
+/** Renders the console's places: the overview, each managed organization's pages and creation. */
 defineOptions({ name: 'ConsoleNav' });
-const props = defineProps<{
-  /** The signed-in person: their organizations and instance roles. */
-  session: ConsoleSession;
-  /** The current path, which marks the current place. */
-  path: string;
-}>();
+const props = defineProps<ConsoleNavProps>();
 const emit = defineEmits<{
   /** Fires when a place is picked, so a drawer can close. */
   navigate: [];
@@ -44,8 +48,8 @@ function belongsTo(path: string, organizationId: string): boolean {
 /** The places under an organization: its members and its invitations. */
 function placesOf(organizationId: string): ReadonlyArray<{ label: string; to: string; icon: ConsoleIconName }> {
   return [
-    { label: 'Members', to: ConsolePaths.members({ organizationId }), icon: 'members' },
-    { label: 'Invitations', to: ConsolePaths.invitations({ organizationId }), icon: 'invitations' },
+    { label: 'Members', to: ConsolePaths.members({ organizationId }), icon: ConsoleIconName.Members },
+    { label: 'Invitations', to: ConsolePaths.invitations({ organizationId }), icon: ConsoleIconName.Invitations },
   ];
 }
 
@@ -62,7 +66,7 @@ function setUnfolded(organizationId: string, isOpen: boolean) {
   <SidebarMenu class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
     <SidebarMenuItem as-child :is-active="props.path === ConsolePaths.overview()">
       <template #icon>
-        <ConsoleIcon name="overview" />
+        <ConsoleIcon :name="ConsoleIconName.Overview" />
       </template>
       <RouterLink :to="ConsolePaths.overview()" @click="emit('navigate')">
         <span class="min-w-0 flex-1 truncate text-start">Overview</span>
@@ -77,7 +81,7 @@ function setUnfolded(organizationId: string, isOpen: boolean) {
         @update:open="setUnfolded(organization.id, $event)"
       >
         <template #icon>
-          <ConsoleIcon name="organization" />
+          <ConsoleIcon :name="ConsoleIconName.Organization" />
         </template>
         <SidebarMenuItem
           v-for="place in placesOf(organization.id)"
@@ -98,7 +102,7 @@ function setUnfolded(organizationId: string, isOpen: boolean) {
       </li>
       <SidebarMenuItem v-if="isAdmin" as-child :is-active="props.path === ConsolePaths.createOrganization()">
         <template #icon>
-          <ConsoleIcon name="create" />
+          <ConsoleIcon :name="ConsoleIconName.Create" />
         </template>
         <RouterLink :to="ConsolePaths.createOrganization()" @click="emit('navigate')">
           <span class="min-w-0 flex-1 truncate text-start">Create organization</span>

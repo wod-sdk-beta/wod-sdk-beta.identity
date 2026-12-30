@@ -1,4 +1,4 @@
-/** Mirrors `ProfilePictureRulesDto` of the be contract: what a profile picture upload accepts (`Identity:ProfilePictures`). */
+/** Mirrors the be `ProfilePictureRulesDto`: what a picture upload accepts (`Identity:ProfilePictures`). */
 export interface ProfilePictureRulesDto {
   /** The media types a picture may have, such as `image/jpeg`, `image/png` and `image/webp`. */
   readonly acceptedTypes: ReadonlyArray<string>;

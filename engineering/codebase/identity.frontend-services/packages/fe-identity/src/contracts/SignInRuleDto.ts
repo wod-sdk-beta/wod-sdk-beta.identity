@@ -1,7 +1,4 @@
-/**
- * Mirrors `SignInRuleDto` of the be contract: one rule a declared field meets, a fe sdk `ValidationCodes` code with its
- * operands and its message in the request's locale; the server's answer for the same rule says the same.
- */
+/** Mirrors the be `SignInRuleDto`: one rule of a declared field, with its operands and localized message. */
 export interface SignInRuleDto {
   /** The rule code, such as `required`, `min`, `length`, `pattern`, `notEqual` or `custom`. */
   readonly code: string;

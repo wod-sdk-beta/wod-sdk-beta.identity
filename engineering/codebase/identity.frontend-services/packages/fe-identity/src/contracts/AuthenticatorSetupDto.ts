@@ -1,7 +1,4 @@
-/**
- * Mirrors `AuthenticatorSetupDto` of the be contract: a new authenticator key. It stays pending: the account's live key,
- * if it has one, keeps working until a code from this key is verified at `enableTwoFactor`.
- */
+/** Mirrors the be `AuthenticatorSetupDto`: a new authenticator key, pending until a code from it verifies. */
 export interface AuthenticatorSetupDto {
   /** The base32 key for manual entry. */
   readonly sharedKey: string;

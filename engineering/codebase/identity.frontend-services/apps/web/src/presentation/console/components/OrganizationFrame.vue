@@ -1,26 +1,26 @@
 <script lang="ts">
-/** Names an organization's console pages. */
-export type OrganizationSection = 'members' | 'invitations';
+/** Defines props for an organization page's frame. */
+export interface OrganizationFrameProps {
+  /** The organization the route names. */
+  readonly organizationId: string;
+
+  /** The page on screen. */
+  readonly section: OrganizationSection;
+}
 </script>
 <script setup lang="ts">
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
 import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ConsolePaths, useConsoleContext } from '../../../application/console';
 import { findManagedOrganization, type ConsoleOrganization } from '../../../domain/console/ConsoleSession';
+import { OrganizationSection } from './OrganizationSection';
 
-/**
- * Heads an organization's page: its name, the person's role there and tabs between its members and invitations, then
- * the page's panel. An organization the person does not own or administer, or no longer does, shows a notice instead.
- */
+/** Renders an organization page's heading and tabs, or a notice when the person does not manage it. */
 defineOptions({ name: 'OrganizationFrame' });
-const props = defineProps<{
-  /** The organization the route names. */
-  organizationId: string;
-  /** The page on screen. */
-  section: OrganizationSection;
-}>();
+const props = defineProps<OrganizationFrameProps>();
 defineSlots<{
   /** The page's panel, for the organization the person manages. */
   default(scope: { organization: ConsoleOrganization }): unknown;
@@ -31,9 +31,13 @@ const organization = computed(() =>
   session.value ? findManagedOrganization(session.value, props.organizationId) : null,
 );
 const tabs = computed(() => [
-  { section: 'members', label: 'Members', to: ConsolePaths.members({ organizationId: props.organizationId }) },
   {
-    section: 'invitations',
+    section: OrganizationSection.Members,
+    label: 'Members',
+    to: ConsolePaths.members({ organizationId: props.organizationId }),
+  },
+  {
+    section: OrganizationSection.Invitations,
     label: 'Invitations',
     to: ConsolePaths.invitations({ organizationId: props.organizationId }),
   },
@@ -67,7 +71,7 @@ const tabs = computed(() => [
     </header>
     <slot :organization="organization"></slot>
   </div>
-  <AlertSimple v-else severity="warning">
+  <AlertSimple v-else :severity="Severity.Warning">
     You do not own or administer this organization.
     <RouterLink :to="ConsolePaths.overview()" class="underline underline-offset-4"> Back to the overview </RouterLink>
   </AlertSimple>

@@ -1,25 +1,27 @@
+<script lang="ts">
+import type { SignInRequest } from '../../../domain/account';
+
+/** Defines props for the hosted pages' layout. */
+export interface HostedLayoutProps {
+  /** The app the pages serve, decoded from the route; names the client the declaration is loaded for. */
+  readonly request: SignInRequest;
+
+  /** Opens a hosted page in the app, in place of the full load its link would make. */
+  readonly onNavigate: (path: string) => void;
+}
+</script>
 <script setup lang="ts">
+import { PressExtensions } from '@wod-sdk-beta/fe/foundation/dom';
 import { SwapTransition } from '@wod-sdk-beta/fe/foundation/primitives';
 import { Card } from '@wod-sdk-beta/fe/presentation/display';
 import { computed } from 'vue';
 import { RouterView } from 'vue-router';
 import { provideHostedOptions, readHostedPageLink, useSignInOptions } from '../../../application/account';
-import type { SignInRequest } from '../../../domain/account';
 
-/**
- * Frames the hosted pages in the instance's look and keeps that frame while people move between them: its fe sdk theme
- * by name, its background image (a same-origin path or an HTTPS URL) or the theme's own backdrop, the brand and one
- * opaque card that stays readable over either. The card's body is the routed page, swapped with a fade and a height
- * animation. The sign-in declaration loads here once and reaches the pages below.
- */
+/** Renders the frame the hosted pages keep while people move between them, in the instance's look. */
 defineOptions({ name: 'HostedLayout' });
 
-const props = defineProps<{
-  /** The app the pages serve, decoded from the route; names the client the declaration is loaded for. */
-  request: SignInRequest;
-  /** Opens a hosted page in the app, in place of the full load its link would make. */
-  onNavigate: (path: string) => void;
-}>();
+const props = defineProps<HostedLayoutProps>();
 
 const { options, failure } = useSignInOptions(() => props.request.clientId);
 provideHostedOptions({ options, failure });
@@ -46,14 +48,9 @@ const backgroundImage = computed(() => {
   return url && isBackgroundUrl(url) ? `url("${encodeURI(url).replace(/"/g, '%22')}")` : null;
 });
 
-/**
- * Turns a plain click on a link to another hosted page into in-app navigation, so the card persists. Links stay plain
- * anchors in the pages and the kit, with real addresses; a modified click, a new-tab target, a download and any link
- * that leaves the hosted pages keep the browser's own behavior.
- */
+/** Turns a plain click on a link to another hosted page into in-app navigation, so the card persists. */
 function followHostedLink(event: MouseEvent) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-    return;
+  if (!PressExtensions.isPlainClick(event)) return;
   const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
   if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== '_self') || link.hasAttribute('download'))
     return;

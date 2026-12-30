@@ -1,1 +1,1 @@
-export { default as TrustedContactsList } from './TrustedContactsList.vue';
+export { default as TrustedContactsList, type TrustedContactsListProps } from './TrustedContactsList.vue';

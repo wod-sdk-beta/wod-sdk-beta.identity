@@ -734,7 +734,7 @@ describe('phone code sign-in', () => {
     it('a send in flight is aborted when the step goes away', async () => {
       const { wrapper, fetch } = await reachChoice('authenticator');
       const original = fetch.getMockImplementation()!;
-      const signals: AbortSignal[] = [];
+      const signals: Array<AbortSignal> = [];
       fetch.mockImplementation(async (input, init) => {
         if (!new URL(String(input)).pathname.endsWith('/sign-in/two-factor')) return original(input, init);
         if (init?.signal) signals.push(init.signal);
@@ -1062,7 +1062,7 @@ describe('phone code sign-in on a new device', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  const polls = (received: { url: URL; body: unknown }[]) =>
+  const polls = (received: ReadonlyArray<{ url: URL; body: unknown }>) =>
     received.filter((request) => request.url.pathname.endsWith('/confirmation'));
 
   async function reachWait(answers: Parameters<typeof fakeAccountApi>[0], isPersistenceOffered = false) {
@@ -1118,12 +1118,8 @@ describe('phone code sign-in on a new device', () => {
     });
     const original = fetch.getMockImplementation()!;
     fetch.mockImplementation(async (input, init) => {
-      const url = new URL(String(input));
-      if (url.pathname.endsWith('/confirmation')) {
-        received.push({ method: 'POST', url, body: undefined });
-        return slow;
-      }
-      return original(input, init);
+      const answer = await original(input, init);
+      return new URL(String(input)).pathname.endsWith('/confirmation') ? slow : answer;
     });
 
     await vi.advanceTimersByTimeAsync(30000);

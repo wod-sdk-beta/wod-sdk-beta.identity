@@ -1,5 +1,4 @@
-/** Where an invitation stands; only a `pending` one redeems. */
-export type InvitationStatus = 'pending' | 'expired' | 'accepted' | 'revoked';
+import type { InvitationStatus } from './InvitationStatus';
 
 /** Mirrors `InvitationPreviewDto` of the be contract: what an invitation link offers, before anyone signs up. */
 export interface InvitationPreviewDto {

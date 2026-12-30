@@ -1,25 +1,29 @@
+<script lang="ts">
+/** Defines props for the password reset page. */
+export interface ResetPasswordPageProps {
+  /** The email and token the link carried, or `null` for an incomplete link. */
+  readonly request: { readonly email: string; readonly token: string } | null;
+
+  /** Where the person continues once signed in, from the link's `returnUrl`; `/` without one. */
+  readonly returnUrl: string;
+
+  /** Clears the token from the address bar and the history, whichever part of the URL carried it. */
+  readonly onTokenRead: () => void;
+}
+</script>
 <script setup lang="ts">
 import { HostedPageRouteConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import { ResetPasswordForm } from '@wod-sdk-beta/fe-identity/kit';
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { onMounted } from 'vue';
 import { hostedHref, useHostedOptions } from '../../../application/account';
 import HostedPage from '../../common/layout/HostedPage.vue';
 
-/**
- * Sets a new password from the emailed reset link, then offers the sign-in, which continues to the link's return URL. The
- * token comes from the URL fragment, or the query of a link sent before; the page clears it once read.
- */
+/** Renders the password reset of an emailed link, then offers sign-in to its return URL. */
 defineOptions({ name: 'ResetPasswordPage' });
 
-const props = defineProps<{
-  /** The email and token the link carried, or `null` for an incomplete link. */
-  request: { readonly email: string; readonly token: string } | null;
-  /** Where the person continues once signed in, from the link's `returnUrl`; `/` without one. */
-  returnUrl: string;
-  /** Clears the token from the address bar and the history, whichever part of the URL carried it. */
-  onTokenRead: () => void;
-}>();
+const props = defineProps<ResetPasswordPageProps>();
 
 /** Kept from the first render: clearing the token re-decodes the route without it. */
 const request = props.request;
@@ -39,7 +43,9 @@ onMounted(() => props.onTokenRead());
       :sign-in-href="signInHref"
       :password-rules="options?.passwordRules"
     />
-    <AlertSimple v-else severity="danger">This link is incomplete. Open the link from the email again.</AlertSimple>
+    <AlertSimple v-else :severity="Severity.Danger">
+      This link is incomplete. Open the link from the email again.
+    </AlertSimple>
     <template #footer>
       <a :href="forgotPasswordHref" class="font-medium text-primary underline-offset-4 hover:underline">
         Send a new reset link

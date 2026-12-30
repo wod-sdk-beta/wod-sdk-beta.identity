@@ -22,10 +22,7 @@ const challenge = () =>
 
 const codeSent = () => Response.json({ data: { isCodeSent: true, telegramLinkUrl: null } });
 
-/**
- * Checks that the element in focus is the heading of a step: a heading that takes focus by script only (`tabindex="-1"`),
- * reading `text`, and standing before `control`, the step's own field or button, so it names that step.
- */
+/** Checks that focus is on a step's heading: `tabindex="-1"`, reading `text`, before `control`. */
 function expectFocusOnHeading(wrapper: VueWrapper, text: string, control: string) {
   const active = document.activeElement as HTMLElement | null;
   expect({

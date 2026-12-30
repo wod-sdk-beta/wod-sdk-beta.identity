@@ -16,23 +16,16 @@ import { ConsolePaths } from '../../application/console';
 const pages = HostedPageRouteConstants;
 
 /** Reads a path parameter as text: the value itself, or the first of a repeated one. */
-function param(value: string | string[] | undefined): string {
+function param(value: string | Array<string> | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? '';
 }
 
-/**
- * Builds the callback a link page calls once it holds the link's one-time token: it replaces the address with the same
- * page and query minus the token, and no fragment, so the token leaves the address bar and the history entry.
- */
+/** Builds the callback that drops a link's one-time token from the address bar and the history entry. */
 function tokenReader(route: RouteLocationNormalizedLoaded, router: Router): () => void {
   return () => void router.replace({ path: route.path, query: withoutLinkToken(route.query), hash: '' });
 }
 
-/**
- * Holds the route table: the console at the root, its pages as children of one layout route that keeps the app bar and
- * navigation mounted, then the hosted pages as children of another, which keeps the instance's background, brand and
- * card mounted while people move between them.
- */
+/** Holds the route table: the console's pages and the hosted pages, each under one kept layout. */
 export const routes: RouteConfig = [
   {
     path: '/',

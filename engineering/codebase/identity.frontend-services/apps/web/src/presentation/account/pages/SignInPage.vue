@@ -1,34 +1,34 @@
+<script lang="ts">
+import type { SignInRequest } from '../../../domain/account';
+
+/** Defines props for the sign-in page. */
+export interface SignInPageProps {
+  /** Where to continue and the app the sign-in serves, decoded from the route. */
+  readonly request: SignInRequest;
+
+  /** Leaves for the return URL, which may be a server route. */
+  readonly onContinue: (url: string) => void;
+}
+</script>
 <script setup lang="ts">
 import {
   HostedPageRouteConstants,
-  SignUpMode,
   type PasswordChangeRequiredDto,
+  SignInMethodIdConstants,
+  SignUpMode,
 } from '@wod-sdk-beta/fe-identity/contracts';
 import { ChangePasswordForm, PasswordSignIn, PhoneCodeSignIn } from '@wod-sdk-beta/fe-identity/kit';
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { AlertSimple, Spinner } from '@wod-sdk-beta/fe/presentation/feedback';
 import { DividerLayout } from '@wod-sdk-beta/fe/presentation/layout';
 import { shallowRef } from 'vue';
 import { emailedReturnUrl, hostedHref, useHostedOptions, useSignedInGate } from '../../../application/account';
-import { SignInMethodId, type SignInRequest } from '../../../domain/account';
 import HostedPage from '../../common/layout/HostedPage.vue';
 
-/**
- * Signs a person in by every enabled method, in the declared order, then continues to the return URL. Someone signed in
- * already continues there at once, the page showing only a loading state meanwhile; to use another account they sign
- * out in the console first. A return URL asking for a fresh sign-in (`prompt=login`, `max_age`) shows the methods
- * anyway. A password that breaks the current rules is changed first, with the sign-in's ticket, and then signs in anew.
- * The forgot-password link shows only while the instance takes emails, as the reset goes by email. While the instance has
- * trusted contacts on, the phone method asks where the code goes when the phone has contacts, and lists the accounts
- * a trusted contact can sign in as.
- */
+/** Renders every enabled sign-in method in the declared order, then continues to the return URL. */
 defineOptions({ name: 'SignInPage' });
 
-const props = defineProps<{
-  /** Where to continue and the app the sign-in serves, decoded from the route. */
-  request: SignInRequest;
-  /** Leaves for the return URL, which may be a server route. */
-  onContinue: (url: string) => void;
-}>();
+const props = defineProps<SignInPageProps>();
 
 const { options, failure } = useHostedOptions();
 /** The required change in progress: the sign-in set no session, only this ticket. */
@@ -56,9 +56,7 @@ function passwordChanged() {
 </script>
 
 <template>
-  <p v-if="isChecking" class="flex items-center gap-2 text-muted-foreground" role="status" aria-label="Loading">
-    <Spinner /> Checking your sign-in…
-  </p>
+  <p v-if="isChecking" class="flex items-center gap-2 text-muted-foreground"><Spinner /> Checking your sign-in…</p>
   <HostedPage v-else :title="required ? 'Change your password' : 'Sign in'">
     <ChangePasswordForm
       v-if="required"
@@ -67,18 +65,18 @@ function passwordChanged() {
       :password-rules="options?.passwordRules"
       @changed="passwordChanged"
     />
-    <AlertSimple v-else-if="failure" severity="danger">
+    <AlertSimple v-else-if="failure" :severity="Severity.Danger">
       We could not load the ways to sign in. Reload the page to try again.
     </AlertSimple>
     <template v-else-if="options">
-      <AlertSimple v-if="isPasswordChanged" severity="success">
+      <AlertSimple v-if="isPasswordChanged" :severity="Severity.Success">
         Your password is changed. Sign in with the new one.
       </AlertSimple>
       <template v-for="(method, index) in options.methods" :key="method.id">
         <DividerLayout v-if="index > 0" label="or" />
-        <section :aria-label="method.id === SignInMethodId.Password ? 'Password' : 'Phone'">
+        <section :aria-label="method.id === SignInMethodIdConstants.password ? 'Password' : 'Phone'">
           <PasswordSignIn
-            v-if="method.id === SignInMethodId.Password"
+            v-if="method.id === SignInMethodIdConstants.password"
             :client-id="request.clientId"
             :forgot-password-href="options.isEmailEnabled ? forgotPasswordHref : undefined"
             :is-persistence-offered="options.isPersistenceOffered"
@@ -87,7 +85,7 @@ function passwordChanged() {
             @password-change-required="changeRequired"
           />
           <PhoneCodeSignIn
-            v-else-if="method.id === SignInMethodId.PhoneCode"
+            v-else-if="method.id === SignInMethodIdConstants.phoneCode"
             :client-id="request.clientId"
             :countries="method.countries"
             :code-rules="method.codeRules"

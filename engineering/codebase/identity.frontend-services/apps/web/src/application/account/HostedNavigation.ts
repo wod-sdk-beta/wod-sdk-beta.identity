@@ -18,10 +18,7 @@ const hostedPagePaths: ReadonlySet<string> = new Set([
   HostedPageRouteConstants.accountSecurity,
 ]);
 
-/**
- * Reads a link as a hosted page of `origin`: its path, query and fragment. Anything else, another origin or a server
- * route such as `/connect/authorize`, is `null` and stays a full load.
- */
+/** Reads a link as a hosted page of `origin`; another origin or a server route is `null`, a full load. */
 export function readHostedPageLink(href: string, origin: string): string | null {
   let url: URL;
   try {

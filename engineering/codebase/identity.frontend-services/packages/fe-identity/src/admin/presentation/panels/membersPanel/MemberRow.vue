@@ -1,30 +1,36 @@
+<script lang="ts">
+import type { OrganizationMemberDto } from '../../../../contracts';
+import type { OrganizationClient } from '../../../organizations';
+
+/** Defines props for one member row. */
+export interface MemberRowProps {
+  /** The member the row shows. */
+  readonly member: OrganizationMemberDto;
+
+  /** The organization the member belongs to. */
+  readonly organizationId: string;
+
+  /** The organization API to call. */
+  readonly client: OrganizationClient;
+}
+</script>
 <script setup lang="ts">
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
 import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
 import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
+import { Size, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { computed, shallowRef } from 'vue';
-import type { OrganizationMemberDto } from '../../../../contracts';
 import { useAccountText } from '../../../../kit/account/hooks';
-import { FailureAlert } from '../../../../kit/presentation/feedback/failureAlert';
-import type { OrganizationClient } from '../../../organizations';
 import { memberName } from '../../../organizations/OrganizationLabels';
 import { RoleSelect } from '../../roleSelect';
+import { MemberChangeDecision } from './MemberChangeDecision';
 
-/**
- * One member of the members panel: shows whether their phone is confirmed and who receives their sign-in codes, re-roles
- * them through the catalog select, removes them after a confirm step, approves or denies a pending Telegram account
- * change, and shows a refusal under the row.
- */
+/** Renders one member: phone state, role select, removal and a pending Telegram account change. */
 defineOptions({ name: 'MemberRow' });
 
-const props = defineProps<{
-  /** The member the row shows. */
-  member: OrganizationMemberDto;
-  /** The organization the member belongs to. */
-  organizationId: string;
-  /** The organization API to call. */
-  client: OrganizationClient;
-}>();
+const props = defineProps<MemberRowProps>();
 
 const emit = defineEmits<{
   /** Fires once the member holds `role`. */
@@ -42,7 +48,7 @@ const requestedRole = shallowRef<string | null>(null);
 const isRemoving = shallowRef(false);
 const isConfirming = shallowRef(false);
 /** The Telegram change decision running: approve, deny, or none. */
-const resolving = shallowRef<'approve' | 'deny' | null>(null);
+const resolving = shallowRef<MemberChangeDecision | null>(null);
 const failure = shallowRef<AppError | null>(null);
 
 const name = computed(() => memberName(props.member));
@@ -87,16 +93,16 @@ function askToRemove() {
   isConfirming.value = true;
 }
 
-async function resolveTelegramChange(decision: 'approve' | 'deny') {
+async function resolveTelegramChange(decision: MemberChangeDecision) {
   if (isBusy.value) return;
   resolving.value = decision;
   failure.value = null;
   const result =
-    decision === 'approve'
+    decision === MemberChangeDecision.Approve
       ? await props.client.approveTelegramChange(props.organizationId, props.member.userId)
       : await props.client.denyTelegramChange(props.organizationId, props.member.userId);
   resolving.value = null;
-  if (result.ok) emit('telegramChangeResolved', decision === 'approve');
+  if (result.ok) emit('telegramChangeResolved', decision === MemberChangeDecision.Approve);
   else failure.value = result.failure;
 }
 
@@ -137,9 +143,9 @@ async function remove() {
       </div>
       <Button
         v-if="!isConfirming"
-        type="button"
-        variant="ghost"
-        tone="danger"
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Ghost"
+        :tone="Tone.Danger"
         :is-disabled="isBusy"
         @click="askToRemove"
       >
@@ -165,22 +171,22 @@ async function remove() {
         </p>
       </div>
       <Button
-        type="button"
-        size="sm"
-        :is-loading="resolving === 'approve'"
-        :is-disabled="isBusy && resolving !== 'approve'"
-        @click="resolveTelegramChange('approve')"
+        :type="ButtonType.Button"
+        :size="Size.Sm"
+        :is-loading="resolving === MemberChangeDecision.Approve"
+        :is-disabled="isBusy && resolving !== MemberChangeDecision.Approve"
+        @click="resolveTelegramChange(MemberChangeDecision.Approve)"
       >
         {{ t('MembersPanel.approveTelegramChange', 'Approve') }}
       </Button>
       <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        tone="danger"
-        :is-loading="resolving === 'deny'"
-        :is-disabled="isBusy && resolving !== 'deny'"
-        @click="resolveTelegramChange('deny')"
+        :type="ButtonType.Button"
+        :size="Size.Sm"
+        :variant="ButtonVariant.Ghost"
+        :tone="Tone.Danger"
+        :is-loading="resolving === MemberChangeDecision.Deny"
+        :is-disabled="isBusy && resolving !== MemberChangeDecision.Deny"
+        @click="resolveTelegramChange(MemberChangeDecision.Deny)"
       >
         {{ t('MembersPanel.denyTelegramChange', 'Deny') }}
       </Button>
@@ -191,10 +197,16 @@ async function remove() {
           t('MembersPanel.confirmRemove', 'Remove {name} from the organization? Their sessions end at once.', { name })
         }}
       </p>
-      <Button type="button" tone="danger" :is-loading="isRemoving" @click="remove">
+      <Button :type="ButtonType.Button" :tone="Tone.Danger" :is-loading="isRemoving" @click="remove">
         {{ t('MembersPanel.removeConfirmed', 'Yes, remove') }}
       </Button>
-      <Button type="button" variant="ghost" tone="neutral" :is-disabled="isRemoving" @click="isConfirming = false">
+      <Button
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Ghost"
+        :tone="Tone.Neutral"
+        :is-disabled="isRemoving"
+        @click="isConfirming = false"
+      >
         {{ t('MembersPanel.cancel', 'Cancel') }}
       </Button>
     </div>

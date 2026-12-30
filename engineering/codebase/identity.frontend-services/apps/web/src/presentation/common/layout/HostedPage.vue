@@ -1,11 +1,15 @@
+<script lang="ts">
+/** Defines props for a hosted page's layout. */
+export interface HostedPageProps {
+  /** The page's heading. */
+  readonly title: string;
+}
+</script>
 <script setup lang="ts">
 /** Lays out one hosted page in the card of `HostedLayout`: its heading, its content and the links under them. */
 defineOptions({ name: 'HostedPage' });
 
-defineProps<{
-  /** The page's heading. */
-  title: string;
-}>();
+defineProps<HostedPageProps>();
 
 defineSlots<{
   /** The page's content. */

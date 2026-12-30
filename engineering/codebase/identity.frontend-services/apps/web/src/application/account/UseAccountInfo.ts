@@ -1,22 +1,22 @@
-import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
-import type { AccountInfoDto } from '@wod-sdk-beta/fe-identity/contracts';
-import { onMounted, onScopeDispose, shallowRef } from 'vue';
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { AppErrorType } from '@wod-sdk-beta/fe/foundation/results';
+import { computed, onMounted, watch } from 'vue';
 import { accountApi } from '../../integration/account';
 
 /** Loads the signed-in account; `onSignedOut` runs when nobody is signed in. */
 export function useAccountInfo(onSignedOut: () => void) {
-  const controller = new AbortController();
-  const account = shallowRef<AccountInfoDto | null>(null);
-  const failure = shallowRef<ApiFailure | null>(null);
+  const {
+    value: account,
+    failure: loadFailure,
+    run,
+  } = useAbortableRequest((signal) => accountApi.getAccountInfo(signal));
+  /** A `401` is no failure to show: the person is on their way to sign in. */
+  const failure = computed(() => (loadFailure.value?.type === AppErrorType.Unauthorized ? null : loadFailure.value));
 
-  onMounted(async () => {
-    const result = await accountApi.getAccountInfo(controller.signal);
-    if (controller.signal.aborted) return;
-    if (result.ok) account.value = result.value;
-    else if (result.failure.status === 401) onSignedOut();
-    else failure.value = result.failure;
+  watch(loadFailure, (next) => {
+    if (next?.type === AppErrorType.Unauthorized) onSignedOut();
   });
-  onScopeDispose(() => controller.abort());
+  onMounted(() => void run());
 
   return { account, failure };
 }

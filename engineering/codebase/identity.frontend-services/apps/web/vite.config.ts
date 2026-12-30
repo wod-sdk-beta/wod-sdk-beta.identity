@@ -7,10 +7,7 @@ import mkcert from 'vite-plugin-mkcert';
 /** Holds the build's version: CI passes `APP_VERSION`; a local build is `dev`. */
 const version = process.env.APP_VERSION || 'dev';
 
-/**
- * Serves and emits `/theme.js`: the fe sdk's pre-paint colour script for the provider's default storage key, so a
- * dark page never flashes light. A same-origin file rather than an inline script, so a strict CSP needs no hash.
- */
+/** Serves and emits `/theme.js`, the fe sdk's pre-paint colour script, so a dark page never flashes. */
 function themeScript(): Plugin {
   const source = colorModeScript();
   return {

@@ -1,37 +1,34 @@
+<script lang="ts">
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the phone settings. */
+export interface PhoneSettingsProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+}
+</script>
 <script setup lang="ts">
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
 import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import type { Poller } from '@wod-sdk-beta/fe/foundation/net';
-import type { AppError, Result } from '@wod-sdk-beta/fe/foundation/results';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple, InlineSpinner } from '@wod-sdk-beta/fe/presentation/feedback';
-import { onMounted, onScopeDispose, shallowRef } from 'vue';
+import { AppErrorType, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
+import { Severity, Size, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple, FailureAlert, InlineSpinner, SpinnerTone } from '@wod-sdk-beta/fe/presentation/feedback';
+import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
 import { IdentityErrorCodeConstants, type AccountPhoneDto } from '../../../../contracts';
-import type { AccountClient } from '../../../account';
 import { isIdentityCode } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountText } from '../../../account/hooks';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { startSignInWait } from '../../forms/SignInWait';
 
-/**
- * Shows the signed-in account's own phone and adds or changes it through the Telegram bot: the bot's `add-phone` link
- * opens, sharing the contact there confirms the number, and the block polls the account's phone every 2 s until it shows
- * the new number or 5 minutes pass. The poll is the fe sdk's: it rests while the tab is hidden or the browser offline,
- * stops with the block, and keeps asking at a growing gap while the service is busy or can't be reached. An account with no phone adds one from any session; changing one needs a session
- * signed in with the own phone (`canChange`), else the block says so. A changed number ends every session, this one's
- * included, so the wait ends there too: the block says to sign in again and fires `signedOut`. The block renders nothing
- * while the service has no phone route (`404`).
- */
+/** Renders the account's own phone, and adds or changes it through the Telegram bot. */
 defineOptions({ name: 'PhoneSettings' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-  }>(),
-  { client: undefined, baseUrl: undefined },
-);
+const props = withDefaults(defineProps<PhoneSettingsProps>(), { client: undefined, baseUrl: undefined });
 
 const emit = defineEmits<{
   /** Fires once the account's phone is saved, with the phone as the service now shows it. */
@@ -42,14 +39,18 @@ const emit = defineEmits<{
 
 /** How long the block waits between two polls of the phone. */
 const pollIntervalMs = 2000;
-/** How long the block waits for the contact before it gives up, counted from the link; the bot link carries no end of its own. */
+/** How long the block waits for the contact, counted from the link, which carries no end of its own. */
 const pollWindowMs = 5 * 60 * 1000;
 
 const client = useAccountClient(props);
 const t = useAccountText();
-const phone = shallowRef<AccountPhoneDto | null>(null);
-const failure = shallowRef<AppError | null>(null);
-const isAbsent = shallowRef(false);
+const { value: readPhone, failure: loadFailure, run: load } = useAbortableRequest((signal) => client.getPhone(signal));
+/** The phone the wait saw arrive, which stands over the one first read. */
+const savedPhone = shallowRef<AccountPhoneDto | null>(null);
+const phone = computed(() => savedPhone.value ?? readPhone.value);
+/** A service without the route (`404`) is no failure: the block renders nothing. */
+const isAbsent = computed(() => loadFailure.value?.type === AppErrorType.NotFound);
+const failure = computed(() => (isAbsent.value ? null : loadFailure.value));
 const isStarting = shallowRef(false);
 const startFailure = shallowRef<AppError | null>(null);
 /** The bot link while the block waits for the contact. */
@@ -59,14 +60,6 @@ const isTimedOut = shallowRef(false);
 const isSignedOut = shallowRef(false);
 let poller: Poller | null = null;
 let isDisposed = false;
-
-async function load() {
-  const result = await client.getPhone();
-  if (isDisposed) return;
-  if (result.ok) phone.value = result.value;
-  else if (result.failure.status === 404) isAbsent.value = true;
-  else failure.value = result.failure;
-}
 
 onMounted(() => void load());
 
@@ -128,12 +121,12 @@ function settle(before: AccountPhoneDto | null, result: Result<AccountPhoneDto, 
   if (isDisposed) return true;
   if (result.ok && isNewPhone(before, result.value)) {
     stopWaiting();
-    phone.value = result.value;
+    savedPhone.value = result.value;
     isSaved.value = true;
     emit('changed', result.value);
     return true;
   }
-  if (!result.ok && result.failure.status === 401) {
+  if (!result.ok && result.failure.type === AppErrorType.Unauthorized) {
     stopWaiting();
     isSignedOut.value = true;
     emit('signedOut');
@@ -165,13 +158,13 @@ onScopeDispose(() => {
           {{ t('PhoneSettings.none', 'You have no phone of your own yet.') }}
         </template>
       </p>
-      <AlertSimple v-if="isSaved" severity="success">
+      <AlertSimple v-if="isSaved" :severity="Severity.Success">
         {{ t('PhoneSettings.saved', 'Your phone is saved.') }}
       </AlertSimple>
-      <AlertSimple v-if="isTimedOut" severity="warning">
+      <AlertSimple v-if="isTimedOut" :severity="Severity.Warning">
         {{ t('PhoneSettings.timedOut', 'We did not get your contact in time. Try again.') }}
       </AlertSimple>
-      <AlertSimple v-if="isSignedOut" severity="warning">
+      <AlertSimple v-if="isSignedOut" :severity="Severity.Warning">
         {{ t('PhoneSettings.signedOut', 'A changed phone ends every session. Sign in again with your phone.') }}
       </AlertSimple>
       <div v-if="link" class="flex flex-col gap-3">
@@ -188,18 +181,22 @@ onScopeDispose(() => {
             {{ t('PhoneSettings.openTelegram', 'Open Telegram') }}
           </a>
         </Button>
-        <p role="status" class="flex justify-center text-sm text-muted-foreground">
-          <InlineSpinner size="sm" tone="muted">
-            {{ t('PhoneSettings.waiting', 'Waiting for your contact…') }}
-          </InlineSpinner>
-        </p>
-        <Button type="button" variant="ghost" tone="neutral" @click="cancel">
+        <InlineSpinner :size="Size.Sm" :tone="SpinnerTone.Muted" class="flex justify-center">
+          {{ t('PhoneSettings.waiting', 'Waiting for your contact…') }}
+        </InlineSpinner>
+        <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="cancel">
           {{ t('PhoneSettings.cancel', 'Cancel') }}
         </Button>
       </div>
       <template v-else-if="!isSignedOut">
         <div v-if="phone.canChange">
-          <Button type="button" variant="outline" tone="neutral" :is-loading="isStarting" @click="start">
+          <Button
+            :type="ButtonType.Button"
+            :variant="ButtonVariant.Outline"
+            :tone="Tone.Neutral"
+            :is-loading="isStarting"
+            @click="start"
+          >
             {{ phone.isConfirmed ? t('PhoneSettings.change', 'Change phone') : t('PhoneSettings.add', 'Add a phone') }}
           </Button>
         </div>
@@ -207,7 +204,10 @@ onScopeDispose(() => {
           {{ t('PhoneSettings.cannotChange', 'To change your phone, sign in with the phone you have now.') }}
         </p>
       </template>
-      <AlertSimple v-if="isIdentityCode(startFailure, IdentityErrorCodeConstants.mainPhoneRequired)" severity="warning">
+      <AlertSimple
+        v-if="isIdentityCode(startFailure, IdentityErrorCodeConstants.mainPhoneRequired)"
+        :severity="Severity.Warning"
+      >
         {{ t('PhoneSettings.mainPhoneRequired', 'To change your phone, sign in with the phone you have now.') }}
       </AlertSimple>
       <FailureAlert v-else :failure="startFailure" />

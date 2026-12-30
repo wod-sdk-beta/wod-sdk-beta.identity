@@ -2,7 +2,7 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PhoneSettings, SessionList, TrustedByList, TrustedContactsList } from '../src/kit';
 import { fakeAccountApi, noContent, problem } from './FakeAccountApi';
-import { button, render } from './Mounting';
+import { button, held, render } from './Mounting';
 
 const link = 'https://t.me/ocharo_bot?start=ap-1';
 const withLink = () => Response.json({ data: { telegramLinkUrl: link } });
@@ -180,7 +180,7 @@ describe('phone settings', () => {
   it('aborts the poll in flight when the block goes away', async () => {
     const { wrapper, fetch } = await mountPhone([{ isConfirmed: false, canChange: true }]);
     const original = fetch.getMockImplementation()!;
-    const signals: AbortSignal[] = [];
+    const signals: Array<AbortSignal> = [];
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     await button(wrapper, 'Add a phone').trigger('click');
     await flushPromises();
@@ -370,7 +370,7 @@ describe('trusted contacts list', () => {
 
   it('says the account has none, unless told to stay out of the way', async () => {
     const shown = await mountContacts({ canRevoke: true, items: [] });
-    const hidden = await mountContacts({ canRevoke: true, items: [] }, {}, { isEmptyShown: false });
+    const hidden = await mountContacts({ canRevoke: true, items: [] }, {}, { showEmpty: false });
 
     expect(shown.wrapper.text()).toContain('You have no trusted contacts.');
     expect(hidden.wrapper.html()).toBe('<!--v-if-->');
@@ -490,5 +490,37 @@ describe('session list', () => {
     await flushPromises();
 
     expect(wrapper.html()).toBe('<!--v-if-->');
+  });
+});
+
+describe.each([
+  ['the trusted contacts', TrustedContactsList, '/manage/trusted-contacts'],
+  ['the people who trust the person', TrustedByList, '/manage/trusted-by'],
+])('the read of %s', (_block, component, path) => {
+  async function mountOver(answer: () => Response | Promise<Response>) {
+    const api = fakeAccountApi({ [`GET ${path}`]: answer });
+    const wrapper = render(component, { props: { client: api.client } });
+    await flushPromises();
+    return { ...api, wrapper };
+  }
+
+  it('shows nothing until the answer', async () => {
+    const { wrapper } = await mountOver(held(() => problem(500, 'Down.')).answer);
+
+    expect(wrapper.html()).toBe('<!--v-if-->');
+  });
+
+  it('shows the failure of an answer that is not a missing route', async () => {
+    const { wrapper } = await mountOver(() => problem(500, 'The list could not be read.'));
+
+    expect(wrapper.findAll('[role="alert"]').map((alert) => alert.text())).toEqual(['The list could not be read.']);
+  });
+
+  it('is aborted when the block goes', async () => {
+    const { wrapper, received } = await mountOver(held(() => problem(500, 'Down.')).answer);
+
+    wrapper.unmount();
+
+    expect(received[0]?.signal?.aborted).toBe(true);
   });
 });

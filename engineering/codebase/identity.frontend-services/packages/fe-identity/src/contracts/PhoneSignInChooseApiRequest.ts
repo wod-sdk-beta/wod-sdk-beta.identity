@@ -4,9 +4,6 @@ export interface PhoneSignInChooseApiRequest {
   readonly token: string;
   /** The picked account. */
   readonly userId: string;
-  /**
-   * Whether the person asked to stay signed in ("Keep me signed in"): the session takes the instance's extended lifetime
-   * and a cookie that outlives the browser; ignored where `SignInOptionsDto.isPersistenceOffered` is false.
-   */
+  /** Whether to stay signed in; ignored where `SignInOptionsDto.isPersistenceOffered` is false. */
   readonly isPersistent?: boolean;
 }

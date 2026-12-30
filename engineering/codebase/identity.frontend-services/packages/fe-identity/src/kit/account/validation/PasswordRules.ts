@@ -5,7 +5,7 @@ import {
   type ValidationIssue,
   type ValidationMessageCatalogue,
 } from '@wod-sdk-beta/fe/foundation/validators';
-import { SignInRuleCodeConstants, type SignInRuleDto } from '../../../contracts';
+import { SignInRuleCode, SignInRuleOperandConstants, type SignInRuleDto } from '../../../contracts';
 import { requiredText } from './FieldRules';
 
 type RuleParams = Readonly<Record<string, unknown>> | null;
@@ -29,7 +29,7 @@ const operand = (params: RuleParams, name: string): number | null => {
 
 /** Reads whether a size rule counts characters, as the server does; an operand-less unit counts them too. */
 const isCounted = (params: RuleParams): boolean =>
-  params?.unit === undefined || params.unit === SignInRuleCodeConstants.charactersUnit;
+  params?.unit === undefined || params.unit === SignInRuleOperandConstants.charactersUnit;
 
 /** Leaves the fe sdk's own message in place for a rule whose message came empty. */
 const declaredMessage = (rule: SignInRuleDto): string | undefined => (rule.message === '' ? undefined : rule.message);
@@ -54,7 +54,7 @@ function toAccountCheck(rule: SignInRuleDto, account: PasswordAccount): StringVa
   return string().refine(
     (password) => values.every((value) => fold(value) !== fold(password)),
     declaredMessage(rule) ?? 'must differ from the user name and email',
-    SignInRuleCodeConstants.notEqual,
+    SignInRuleCode.NotEqual,
     { fields: names },
   );
 }
@@ -64,19 +64,19 @@ function toCheck(rule: SignInRuleDto, account: PasswordAccount): StringValidator
   const { code, params } = rule;
   const message = declaredMessage(rule);
   switch (code) {
-    case SignInRuleCodeConstants.min: {
+    case SignInRuleCode.Min: {
       const limit = operand(params, 'min');
       return limit !== null && isCounted(params) ? string().min(limit, message) : null;
     }
-    case SignInRuleCodeConstants.max: {
+    case SignInRuleCode.Max: {
       const limit = operand(params, 'max');
       return limit !== null && isCounted(params) ? string().max(limit, message) : null;
     }
-    case SignInRuleCodeConstants.length: {
+    case SignInRuleCode.Length: {
       const exact = operand(params, 'length');
       return exact !== null && isCounted(params) ? string().length(exact, message) : null;
     }
-    case SignInRuleCodeConstants.pattern: {
+    case SignInRuleCode.Pattern: {
       const source = params?.pattern;
       if (typeof source !== 'string') return null;
       try {
@@ -85,28 +85,25 @@ function toCheck(rule: SignInRuleDto, account: PasswordAccount): StringValidator
         return null;
       }
     }
-    case SignInRuleCodeConstants.custom: {
+    case SignInRuleCode.Custom: {
       const limit = operand(params, 'min');
-      if (params?.rule !== SignInRuleCodeConstants.distinctCharactersRule || limit === null) return null;
+      if (params?.rule !== SignInRuleOperandConstants.distinctCharactersRule || limit === null) return null;
       // Counted by UTF-16 code unit, as the server counts, so the browser never refuses what the server accepts.
       return string().refine(
         (password) => new Set(password.split('')).size >= limit,
         message ?? `must use at least ${limit} different characters`,
-        SignInRuleCodeConstants.custom,
-        { rule: SignInRuleCodeConstants.distinctCharactersRule, min: limit },
+        SignInRuleCode.Custom,
+        { rule: SignInRuleOperandConstants.distinctCharactersRule, min: limit },
       );
     }
-    case SignInRuleCodeConstants.notEqual:
+    case SignInRuleCode.NotEqual:
       return toAccountCheck(rule, account);
     default:
       return null;
   }
 }
 
-/**
- * Maps the rules a declaration lists for one field onto fe sdk validators, as {@link passwordRule} describes; `typeName`
- * names the validator.
- */
+/** Maps one field's declared rules onto fe sdk validators; `typeName` names the validator. */
 export function declaredRule(
   rules: ReadonlyArray<SignInRuleDto> | null | undefined,
   account: PasswordAccount,
@@ -117,12 +114,12 @@ export function declaredRule(
     const check = toCheck(rule, account);
     return check ? [check] : [];
   });
-  const required = declared.find((rule) => rule.code === SignInRuleCodeConstants.required);
+  const required = declared.find((rule) => rule.code === SignInRuleCode.Required);
   const text = string();
   const all = new StringValidator(typeName, (value, path) => {
     const parsed = text.parseAt(value, path);
     if (!parsed.ok) return parsed;
-    const issues: ValidationIssue[] = [];
+    const issues: Array<ValidationIssue> = [];
     for (const check of checks) {
       const result = check.parseAt(parsed.value, path);
       if (!result.ok) issues.push(...result.failure.issues);
@@ -132,16 +129,7 @@ export function declaredRule(
   return requiredText(all, required ? declaredMessage(required) : undefined);
 }
 
-/**
- * Maps the rules a declaration lists for a new password onto fe sdk validators: `min`, `max`, `length`, `pattern`,
- * `custom` (`distinctCharacters`) and `notEqual`, plus `required` for the message of the presence check. A code or
- * operand it does not know is skipped, since the server still checks everything. An empty value fails as `required`
- * alone, anything else reports every rule it breaks. Each failure carries the declaration's message, the fe sdk's own
- * when that is empty; pass {@link passwordRuleMessages} to the form so the catalogue does not replace it.
- *
- * @param rules The declaration's `passwordRules`; with none, only presence is checked.
- * @param account The account values a `notEqual` rule compares with; a rule naming none of them is skipped.
- */
+/** Maps a new password's declared rules onto fe sdk validators; unknown codes are left to the server. */
 export function passwordRule(
   rules: ReadonlyArray<SignInRuleDto> | null | undefined,
   account: PasswordAccount = {},

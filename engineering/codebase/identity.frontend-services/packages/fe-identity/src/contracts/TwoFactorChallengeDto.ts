@@ -1,8 +1,4 @@
-/**
- * Mirrors the `401` problem a sign-in answers when the account needs a second factor (`identityCode`
- * `TwoFactorRequired`): the method it asks for and the ticket `sign-in/two-factor` takes, so the first factor is
- * never sent again.
- */
+/** Mirrors the `401` of a sign-in that needs a second factor (`TwoFactorRequired`). */
 export interface TwoFactorChallengeDto {
   /** The second-factor method asked for, such as `authenticator` or `email`; `null` when the problem names none. */
   readonly twoFactorMethod: string | null;

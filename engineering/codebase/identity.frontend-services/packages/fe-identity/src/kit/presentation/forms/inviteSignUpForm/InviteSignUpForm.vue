@@ -1,11 +1,44 @@
+<script lang="ts">
+import type { SignInRuleDto, SignUpProfileDto } from '../../../../contracts';
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the invitation sign-up form. */
+export interface InviteSignUpFormProps {
+  /** The token of the invitation link the person signs up through. */
+  readonly invitationToken: string;
+
+  /** What the sign-up asks for beside the phone, the declaration's `signUpProfile`. */
+  readonly profile: SignUpProfileDto;
+
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+
+  /** The OIDC client the sign-up serves, recorded by the sign-in log. */
+  readonly clientId?: string | null;
+
+  /** The invitation's trusted contact as a masked name; the verification choice shows only with one. */
+  readonly trustedContactHint?: string | null;
+
+  /** The rules the contact's code meets, the declared `code` field's `rules`; with none, it is only required. */
+  readonly codeRules?: ReadonlyArray<SignInRuleDto>;
+
+  /** Whether to offer "Keep me signed in" on the code step, as the declaration's `isPersistenceOffered` says. */
+  readonly isPersistenceOffered?: boolean;
+}
+</script>
 <script setup lang="ts">
+import { ButtonType, useStepFocus } from '@wod-sdk-beta/fe/foundation/dom';
 import { fieldIssues, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
 import type { Poller } from '@wod-sdk-beta/fe/foundation/net';
 import { ResultExtensions, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
+import { Severity, Shape, Size, Tone } from '@wod-sdk-beta/fe/foundation/styles';
 import { boolean, object, type FieldIssue } from '@wod-sdk-beta/fe/foundation/validators';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { Avatar } from '@wod-sdk-beta/fe/presentation/display';
-import { AlertSimple, InlineSpinner } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { Avatar, AvatarSize } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple, FailureAlert, InlineSpinner, SpinnerTone } from '@wod-sdk-beta/fe/presentation/feedback';
 import {
   CheckboxField,
   Field,
@@ -22,67 +55,28 @@ import {
   ProfileFieldMode,
   type InviteSignUpStartedDto,
   type InviteSignUpStatusDto,
-  type SignInRuleDto,
-  type SignUpProfileDto,
   type TwoFactorChallengeDto,
 } from '../../../../contracts';
-import type { AccountClient } from '../../../account';
 import { readIdentityCode, readTwoFactorChallenge } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { codeRule, inspectPicture, passwordRuleMessages } from '../../../account/validation';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { SecondFactorForm, type SecondFactor } from '../secondFactorForm';
 import { startSignInWait } from '../SignInWait';
-import { useStepFocus } from '../UseStepFocus';
 import { inviteSignUpMessages } from './InviteSignUpMessages';
 import { inviteSignUpFieldOf, inviteSignUpSchema } from './InviteSignUpSchema';
 import { InviteSignUpStep } from './InviteSignUpStep';
 
-/**
- * Signs a person up through an invitation link with no code typed: the name and picture the declaration's
- * `signUpProfile` asks for, then one "Verify phone in Telegram" action. It opens the bot, where sharing the contact
- * proves the phone and links the chat, and polls every 2 s until the service says the person joined, was refused or ran
- * out of time; the service's answer alone ends the wait, never the browser's clock, bar a 30 min cap counted from the
- * start. The poll is the fe sdk's: it rests while the tab is hidden or the browser offline, and while the service is busy
- * or can't be reached it keeps asking at a growing gap. A picture is checked before it is sent as the service checks it: its type, size and, where the browser
- * decodes pictures, its sides. A failure the client or the service finds in a field shows under that field.
- *
- * When the invitation names a trusted contact (`trustedContactHint`), the profile is followed by a choice: verify with
- * the person's own Telegram, the default, or with the contact. The contact receives a code in Telegram; it is entered
- * on the page and finishes the sign-up with no phone on the new account. When the new account has a second factor, the
- * contact's code is followed by that step (`SecondFactorForm`) before `signedUp` fires; a locked-out account is refused for
- * good, not retried.
- */
+/** Renders sign-up by invitation link: the profile, then a phone proof by Telegram or a trusted contact. */
 defineOptions({ name: 'InviteSignUpForm' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The token of the invitation link the person signs up through. */
-    invitationToken: string;
-    /** What the sign-up asks for beside the phone, the declaration's `signUpProfile`. */
-    profile: SignUpProfileDto;
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-    /** The OIDC client the sign-up serves, recorded by the sign-in log. */
-    clientId?: string | null;
-    /** The invitation's trusted contact as a masked name, `InvitationPreviewDto.trustedContactHint`; the choice shows only with one. */
-    trustedContactHint?: string | null;
-    /** The rules the contact's code meets, the declared `code` field's `rules`; with none, it is only required. */
-    codeRules?: ReadonlyArray<SignInRuleDto>;
-    /** Whether to offer "Keep me signed in" on the code step, as the declaration's `isPersistenceOffered` says. */
-    isPersistenceOffered?: boolean;
-  }>(),
-  {
-    client: undefined,
-    baseUrl: undefined,
-    clientId: null,
-    trustedContactHint: null,
-    codeRules: undefined,
-    isPersistenceOffered: false,
-  },
-);
+const props = withDefaults(defineProps<InviteSignUpFormProps>(), {
+  client: undefined,
+  baseUrl: undefined,
+  clientId: null,
+  trustedContactHint: null,
+  codeRules: undefined,
+  isPersistenceOffered: false,
+});
 
 const emit = defineEmits<{
   /** Fires once the person joined and the session cookie is set. */
@@ -93,7 +87,7 @@ const emit = defineEmits<{
 
 /** How long the page waits between two polls of the attempt. */
 const pollIntervalMs = 2000;
-/** The most the page waits for one attempt, counted from the answer that started it: a runaway cap, the service ends it sooner. */
+/** The most the page waits for one attempt: a runaway cap, as the service ends it sooner. */
 const attemptCapMs = 30 * 60 * 1000;
 /** The outcomes another attempt cannot change. */
 const finalOutcomes: ReadonlySet<string> = new Set([
@@ -101,7 +95,7 @@ const finalOutcomes: ReadonlySet<string> = new Set([
   IdentityErrorCodeConstants.invitationAccepted,
   IdentityErrorCodeConstants.invitationRevoked,
 ]);
-/** The refusals of the contact's code after which it cannot be entered again: the final outcomes, and no attempt to finish. */
+/** The refusals of the contact's code after which it cannot be entered again. */
 const codeEndings: ReadonlySet<string> = new Set([
   ...finalOutcomes,
   IdentityErrorCodeConstants.signUpVerificationNotFound,
@@ -119,10 +113,7 @@ const headings: Partial<Record<InviteSignUpStep, Readonly<ShallowRef<HTMLElement
   [InviteSignUpStep.SecondFactor]: useTemplateRef<HTMLElement>('secondFactorHeading'),
   [InviteSignUpStep.Ended]: useTemplateRef<HTMLElement>('endedHeading'),
 };
-useStepFocus(
-  () => step.value,
-  (current) => headings[current]?.value,
-);
+useStepFocus(step, (current) => headings[current]?.value);
 /** The running or last attempt: the bot's link and the attempt's end. */
 const attempt = shallowRef<InviteSignUpStartedDto | null>(null);
 /** Why the last attempt ended, by its code. */
@@ -144,11 +135,8 @@ const isNameAsked = computed(() => props.profile.displayName !== ProfileFieldMod
 const isNameRequired = computed(() => props.profile.displayName === ProfileFieldMode.Required);
 const isPictureAsked = computed(() => props.profile.picture !== ProfileFieldMode.Off);
 const isPictureRequired = computed(() => props.profile.picture === ProfileFieldMode.Required);
-/**
- * The file input's own attributes, which the picker passes through: exactly the declared types in `accept`, so a phone's
- * camera roll converts what it must, such as HEIC to JPEG.
- */
-const pictureInput = computed(() => ({ name: 'picture', accept: props.profile.pictureRules.acceptedTypes.join(',') }));
+/** The file input's own attributes: exactly the declared types in `accept`. */
+const acceptedPictureTypes = computed(() => props.profile.pictureRules.acceptedTypes.join(','));
 const isAsked = (field: string) => (field === 'displayName' ? isNameAsked.value : isPictureAsked.value);
 
 const waitingText = computed(() => t('InviteSignUpForm.waiting', 'Waiting for your contact…'));
@@ -288,8 +276,8 @@ watch(
 );
 
 /** Checks a picked picture as the service will, and takes it only when it fits; a misfit shows why instead. */
-async function pickPicture(files: FileList | null) {
-  const picture = files?.[0];
+async function pickPicture(files: ReadonlyArray<File>) {
+  const picture = files[0];
   if (!picture) return;
   const pick = ++picks;
   isInspecting.value = true;
@@ -404,13 +392,14 @@ onScopeDispose(() => {
           :src="previewUrl"
           :name="form.values.displayName.trim() || undefined"
           :alt="t('InviteSignUpForm.picturePreview', 'Your picture')"
-          shape="circle"
-          size="2xl"
+          :shape="Shape.Circle"
+          :size="AvatarSize.Xxl"
           class="shrink-0"
         />
         <div class="flex flex-col items-start gap-1">
           <FilePicker
-            v-bind="pictureInput"
+            name="picture"
+            :accept="acceptedPictureTypes"
             :label="
               field.value
                 ? t('InviteSignUpForm.otherPicture', 'Choose another picture')
@@ -420,10 +409,10 @@ onScopeDispose(() => {
           />
           <Button
             v-if="field.value && !isPictureRequired"
-            type="button"
-            variant="ghost"
-            tone="neutral"
-            size="sm"
+            :type="ButtonType.Button"
+            :variant="ButtonVariant.Ghost"
+            :tone="Tone.Neutral"
+            :size="Size.Sm"
             @click="removePicture"
           >
             {{ t('InviteSignUpForm.removePicture', 'Remove the picture') }}
@@ -444,7 +433,7 @@ onScopeDispose(() => {
       v-if="trustedContactHint"
       name="verification"
       :model-value="verification"
-      :legend="t('InviteSignUpForm.verification', 'How should we verify you?')"
+      :label="t('InviteSignUpForm.verification', 'How should we verify you?')"
       @update:model-value="pickVerification"
     >
       <RadioField
@@ -461,7 +450,7 @@ onScopeDispose(() => {
         "
       />
     </RadioGroup>
-    <AlertSimple v-if="isContactChosen" severity="warning">
+    <AlertSimple v-if="isContactChosen" :severity="Severity.Warning">
       {{
         t(
           'InviteSignUpForm.contactAccess',
@@ -479,7 +468,7 @@ onScopeDispose(() => {
       }}
     </p>
     <FailureAlert :failure="form.state.submitError" />
-    <Button type="submit" is-full-width :is-loading="form.state.isSubmitting" :is-disabled="isInspecting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="form.state.isSubmitting" :is-disabled="isInspecting">
       {{
         isContactChosen
           ? t('InviteSignUpForm.sendToContact', 'Send the code to {contact}', { contact: trustedContactHint ?? '' })
@@ -519,10 +508,10 @@ onScopeDispose(() => {
       />
     </Field>
     <FailureAlert :failure="codeForm.state.submitError" />
-    <Button type="submit" is-full-width :is-loading="codeForm.state.isSubmitting">
+    <Button :type="ButtonType.Submit" is-full-width :is-loading="codeForm.state.isSubmitting">
       {{ t('InviteSignUpForm.finish', 'Finish signing up') }}
     </Button>
-    <Button type="button" variant="ghost" tone="neutral" @click="startOver">
+    <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="startOver">
       {{ t('InviteSignUpForm.startOver', 'Start over') }}
     </Button>
   </form>
@@ -544,12 +533,10 @@ onScopeDispose(() => {
         {{ t('InviteSignUpForm.openTelegram', 'Open Telegram') }}
       </a>
     </Button>
-    <p role="status" class="flex justify-center text-sm text-muted-foreground">
-      <InlineSpinner size="sm" tone="muted">
-        {{ waitingText }}
-      </InlineSpinner>
-    </p>
-    <Button type="button" variant="ghost" tone="neutral" @click="startOver">
+    <InlineSpinner :size="Size.Sm" :tone="SpinnerTone.Muted" class="flex justify-center">
+      {{ waitingText }}
+    </InlineSpinner>
+    <Button :type="ButtonType.Button" :variant="ButtonVariant.Ghost" :tone="Tone.Neutral" @click="startOver">
       {{ t('InviteSignUpForm.startOver', 'Start over') }}
     </Button>
   </div>
@@ -565,15 +552,15 @@ onScopeDispose(() => {
     <h2 ref="endedHeading" tabindex="-1" class="sr-only">
       {{ t('InviteSignUpForm.endedTitle', 'The sign-up stopped') }}
     </h2>
-    <AlertSimple :severity="outcome === InviteSignUpStatus.Expired ? 'warning' : 'danger'">
+    <AlertSimple :severity="outcome === InviteSignUpStatus.Expired ? Severity.Warning : Severity.Danger">
       {{ messages.outcome(outcome) }}
     </AlertSimple>
-    <Button v-if="!outcome || !finalOutcomes.has(outcome)" type="button" is-full-width @click="startOver">
+    <Button v-if="!outcome || !finalOutcomes.has(outcome)" :type="ButtonType.Button" is-full-width @click="startOver">
       {{ t('InviteSignUpForm.tryAgain', 'Start again') }}
     </Button>
   </div>
 
-  <AlertSimple v-else severity="success">
+  <AlertSimple v-else :severity="Severity.Success">
     {{ completedText }}
   </AlertSimple>
 </template>

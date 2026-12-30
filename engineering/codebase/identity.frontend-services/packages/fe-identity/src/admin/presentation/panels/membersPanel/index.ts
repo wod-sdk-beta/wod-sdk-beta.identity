@@ -1,1 +1,1 @@
-export { default as MembersPanel } from './MembersPanel.vue';
+export { default as MembersPanel, type MembersPanelProps } from './MembersPanel.vue';

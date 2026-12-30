@@ -20,8 +20,8 @@ export interface SignInOptions {
   readonly isTrustedContactSignInEnabled: boolean;
   /** The enabled sign-in methods, in the order the sign-in page lays them out. */
   readonly methods: ReadonlyArray<SignInMethod>;
-  /** The rules a new password meets on sign-up, reset and change, in the request's locale; empty without a password method. */
+  /** The rules a new password meets, in the request's locale; empty without a password method. */
   readonly passwordRules: ReadonlyArray<SignInRuleDto>;
-  /** What an invitation sign-up by phone asks for beside the phone: a name and a picture, each off, optional or required. */
+  /** What an invitation sign-up by phone asks for beside the phone: a name and a picture. */
   readonly signUpProfile: SignUpProfile;
 }

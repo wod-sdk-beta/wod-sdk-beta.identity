@@ -10,9 +10,6 @@ export interface SignInApiRequest {
   readonly twoFactorMethod?: string;
   /** A recovery code, instead of a second-factor code. */
   readonly recoveryCode?: string;
-  /**
-   * Whether the person asked to stay signed in ("Keep me signed in"): the session takes the instance's extended lifetime
-   * and a cookie that outlives the browser; ignored where `SignInOptionsDto.isPersistenceOffered` is false.
-   */
+  /** Whether to stay signed in; ignored where `SignInOptionsDto.isPersistenceOffered` is false. */
   readonly isPersistent?: boolean;
 }

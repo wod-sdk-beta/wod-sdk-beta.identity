@@ -1,1 +1,1 @@
-export { default as PhoneSettings } from './PhoneSettings.vue';
+export { default as PhoneSettings, type PhoneSettingsProps } from './PhoneSettings.vue';

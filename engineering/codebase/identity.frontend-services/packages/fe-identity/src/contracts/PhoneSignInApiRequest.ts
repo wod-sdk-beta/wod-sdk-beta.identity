@@ -4,14 +4,8 @@ export interface PhoneSignInApiRequest {
   readonly phone: string;
   /** The one-time code. */
   readonly code: string;
-  /**
-   * Whether the person asked to stay signed in ("Keep me signed in"): the session takes the instance's extended lifetime
-   * and a cookie that outlives the browser; ignored where `SignInOptionsDto.isPersistenceOffered` is false.
-   */
+  /** Whether to stay signed in; ignored where `SignInOptionsDto.isPersistenceOffered` is false. */
   readonly isPersistent?: boolean;
-  /**
-   * The token of an invitation link: the person joins its organization with its role, and a first sign-in creates them
-   * even while sign-up is by invitation only. An invitation naming a phone number takes only that number.
-   */
+  /** The token of an invitation link: the person joins its organization with its role. */
   readonly invitationToken?: string;
 }

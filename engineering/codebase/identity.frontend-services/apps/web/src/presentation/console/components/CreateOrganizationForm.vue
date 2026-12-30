@@ -1,30 +1,36 @@
+<script lang="ts">
+import type { ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
+import type { Result } from '@wod-sdk-beta/fe/foundation/results';
+import type { ConsoleOrganization, NewConsoleOrganization } from '../../../domain/console/ConsoleSession';
+
+/** Defines props for the organization creation form. */
+export interface CreateOrganizationFormProps {
+  /** Creates the organization; the console's session lists it once created. */
+  readonly create: (
+    request: NewConsoleOrganization,
+    signal: AbortSignal,
+  ) => Promise<Result<ConsoleOrganization, ApiFailure>>;
+}
+</script>
 <script setup lang="ts">
+import { IdentityErrorCodeConstants } from '@wod-sdk-beta/fe-identity/contracts';
 import { readIdentityCode } from '@wod-sdk-beta/fe-identity/kit';
+import { ValidateOn } from '@wod-sdk-beta/fe/forms-engine';
 import { useAppForm } from '@wod-sdk-beta/fe/forms-engine/house';
-import { ApiFailureExtensions, type ApiFailure } from '@wod-sdk-beta/fe/foundation/http';
-import { AppErrorType, type AppError, type Result } from '@wod-sdk-beta/fe/foundation/results';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { ApiFailureExtensions } from '@wod-sdk-beta/fe/foundation/http';
+import { AppErrorType, type AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { object, string } from '@wod-sdk-beta/fe/foundation/validators';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
 import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
 import { Field, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed } from 'vue';
-import {
-  ConsoleErrorCode,
-  type ConsoleOrganization,
-  type NewConsoleOrganization,
-} from '../../../domain/console/ConsoleSession';
 
-/**
- * Creates an organization with the signed-in instance admin as its owner: a name, a handle and, under "Advanced", an id
- * to keep, such as a product's existing key. A taken or invalid name or handle shows under its field; any other refusal
- * above the button.
- */
+/** Renders organization creation for an instance admin: a name, a handle and an optional id to keep. */
 defineOptions({ name: 'CreateOrganizationForm' });
 
-const props = defineProps<{
-  /** Creates the organization; the console's session lists it once created. */
-  create: (request: NewConsoleOrganization, signal: AbortSignal) => Promise<Result<ConsoleOrganization, ApiFailure>>;
-}>();
+const props = defineProps<CreateOrganizationFormProps>();
 
 const emit = defineEmits<{
   /** Fires with the new organization, the admin its owner. */
@@ -36,14 +42,14 @@ const idPattern = /^\s*([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 
 /** The field a coded refusal concerns; the rest stays above the button. */
 const fieldOfCode: Readonly<Record<string, string>> = {
-  [ConsoleErrorCode.organizationNameRequired]: 'name',
-  [ConsoleErrorCode.invalidOrganizationSlug]: 'slug',
-  [ConsoleErrorCode.duplicateOrganizationSlug]: 'slug',
+  [IdentityErrorCodeConstants.organizationNameRequired]: 'name',
+  [IdentityErrorCodeConstants.invalidOrganizationSlug]: 'slug',
+  [IdentityErrorCodeConstants.duplicateOrganizationSlug]: 'slug',
 };
 
 const form = useAppForm({
   defaultValues: { name: '', slug: '', id: '' },
-  validateOn: 'blur',
+  validateOn: ValidateOn.Blur,
   schema: object({
     name: string().pattern(/\S/, 'Enter the organization’s name.').max(120, 'Use at most 120 characters.'),
     slug: string()
@@ -105,7 +111,7 @@ const reason = computed(() => {
         </Field>
       </div>
     </details>
-    <AlertSimple v-if="reason" severity="danger">{{ reason }}</AlertSimple>
-    <Button type="submit" :is-loading="form.state.isSubmitting">Create organization</Button>
+    <AlertSimple v-if="reason" :severity="Severity.Danger">{{ reason }}</AlertSimple>
+    <Button :type="ButtonType.Submit" :is-loading="form.state.isSubmitting">Create organization</Button>
   </form>
 </template>

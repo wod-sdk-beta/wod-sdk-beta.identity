@@ -1,33 +1,33 @@
-<script setup lang="ts">
-import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
-import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
-import { IdentityErrorCodeConstants, type TrustedByDto } from '../../../../contracts';
+<script lang="ts">
 import type { AccountClient } from '../../../account';
+
+/** Defines props for the list of accounts that trust the person. */
+export interface TrustedByListProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+}
+</script>
+<script setup lang="ts">
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { AppErrorType, type AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
+import { Severity, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
+import { computed, onMounted, shallowRef, watch } from 'vue';
+import { IdentityErrorCodeConstants, type TrustedByDto } from '../../../../contracts';
 import { isIdentityCode } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountText } from '../../../account/hooks';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { personLabel } from '../PersonLabel';
 
-/**
- * Lists the accounts whose sign-in codes the signed-in person receives as their trusted contact ("People who trust
- * you"), and lets them leave one after a confirm step. Leaving shows only where `canLeave` says so: the last contact of an
- * account with no phone of its own stays, and one line says why. Nothing renders while the service has no such route
- * (`404`) or nobody trusts the person.
- */
+/** Renders the accounts that trust the person, each left after a confirm step where `canLeave` allows. */
 defineOptions({ name: 'TrustedByList' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-  }>(),
-  { client: undefined, baseUrl: undefined },
-);
+const props = withDefaults(defineProps<TrustedByListProps>(), { client: undefined, baseUrl: undefined });
 
 const emit = defineEmits<{
   /** Fires once the person stopped being an account's trusted contact. */
@@ -37,22 +37,21 @@ const emit = defineEmits<{
 const client = useAccountClient(props);
 const t = useAccountText();
 const formatters = useLocaleFormatters();
+const { value: listed, failure: loadFailure, run: load } = useAbortableRequest((signal) => client.getTrustedBy(signal));
+/** The accounts as read, less the ones the person left since. */
 const accounts = shallowRef<ReadonlyArray<TrustedByDto>>([]);
-const failure = shallowRef<AppError | null>(null);
 const confirming = shallowRef<string | null>(null);
 const leaving = shallowRef<string | null>(null);
 const leaveFailure = shallowRef<AppError | null>(null);
-const controller = new AbortController();
 
+/** A service without the route (`404`) is no failure: the block renders nothing. */
+const failure = computed(() => (loadFailure.value?.type === AppErrorType.NotFound ? null : loadFailure.value));
 const isShown = computed(() => failure.value !== null || accounts.value.length > 0);
 
-onMounted(async () => {
-  const result = await client.getTrustedBy(controller.signal);
-  if (controller.signal.aborted) return;
-  if (result.ok) accounts.value = result.value;
-  else if (result.failure.status !== 404) failure.value = result.failure;
+onMounted(() => void load());
+watch(listed, (next) => {
+  accounts.value = next ?? [];
 });
-onScopeDispose(() => controller.abort());
 
 const date = (value: string) => {
   const at = Date.parse(value);
@@ -99,9 +98,9 @@ async function leave(account: TrustedByDto) {
             </div>
             <Button
               v-if="account.canLeave && confirming !== account.userId"
-              type="button"
-              variant="ghost"
-              tone="danger"
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Ghost"
+              :tone="Tone.Danger"
               :is-disabled="leaving !== null"
               @click="askToLeave(account.userId)"
             >
@@ -128,13 +127,18 @@ async function leave(account: TrustedByDto) {
                 })
               }}
             </p>
-            <Button type="button" tone="danger" :is-loading="leaving === account.userId" @click="leave(account)">
+            <Button
+              :type="ButtonType.Button"
+              :tone="Tone.Danger"
+              :is-loading="leaving === account.userId"
+              @click="leave(account)"
+            >
               {{ t('TrustedBy.leaveConfirmed', 'Yes, leave') }}
             </Button>
             <Button
-              type="button"
-              variant="ghost"
-              tone="neutral"
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Ghost"
+              :tone="Tone.Neutral"
               :is-disabled="leaving !== null"
               @click="confirming = null"
             >
@@ -145,7 +149,7 @@ async function leave(account: TrustedByDto) {
       </ul>
       <AlertSimple
         v-if="isIdentityCode(leaveFailure, IdentityErrorCodeConstants.lastTrustedContact)"
-        severity="warning"
+        :severity="Severity.Warning"
       >
         {{
           t('TrustedBy.cannotLeave', 'You are the only contact of an account with no phone of its own, so you stay.')

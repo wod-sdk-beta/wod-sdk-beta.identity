@@ -1,46 +1,54 @@
+<script lang="ts">
+import type { SignInRuleDto } from '../../../../contracts';
+import type { AccountClient } from '../../../account';
+
+/** Defines props for the password change form. */
+export interface ChangePasswordFormProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+
+  /** The one-time token a change link carried. */
+  readonly token?: string | null;
+
+  /** The ticket a sign-in answered with when the password breaks the current rules. */
+  readonly ticket?: string | null;
+
+  /** How the ticket's change is confirmed, as the sign-in answered; asked of the instance when omitted. */
+  readonly confirmation?: PasswordChangeConfirmationType | null;
+
+  /** The rules a new password meets, the declaration's `passwordRules`; with none, the password is only required. */
+  readonly passwordRules?: ReadonlyArray<SignInRuleDto>;
+}
+</script>
 <script setup lang="ts">
+import { ValidateOn } from '@wod-sdk-beta/fe/forms-engine';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
 import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { Severity, Tone } from '@wod-sdk-beta/fe/foundation/styles';
 import { object, string } from '@wod-sdk-beta/fe/foundation/validators';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
 import { Field, PasswordInput, TextInput } from '@wod-sdk-beta/fe/presentation/forms';
 import { computed, onMounted, shallowRef } from 'vue';
-import {
-  PasswordChangeConfirmationType,
-  type PasswordChangeConfirmationDto,
-  type SignInRuleDto,
-} from '../../../../contracts';
-import type { AccountClient } from '../../../account';
+import { PasswordChangeConfirmationType, type PasswordChangeConfirmationDto } from '../../../../contracts';
 import { useAccountClient, useAccountForm, useAccountText } from '../../../account/hooks';
 import { passwordRule, passwordRuleMessages, requiredText } from '../../../account/validation';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { ChangePasswordStage } from './ChangePasswordStage';
 
-/**
- * Changes a password under the instance's confirmation setting. Signed in, it starts the change and asks for the
- * current password, plus the sent code under `Code`, or says a link went out under `Link`. With the ticket of a
- * sign-in that requires the change, it starts at once and skips the current password. With the token a change link
- * carried, it asks only for the new password. A new password that breaks `passwordRules` shows under its field.
- */
+/** Renders a password change under the instance's confirmation: signed in, by ticket or by emailed token. */
 defineOptions({ name: 'ChangePasswordForm' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-    /** The one-time token a change link carried. */
-    token?: string | null;
-    /** The ticket a sign-in answered with when the password breaks the current rules. */
-    ticket?: string | null;
-    /** How the ticket's change is confirmed, as the sign-in answered; asked of the instance when omitted. */
-    confirmation?: PasswordChangeConfirmationType | null;
-    /** The rules a new password meets, the declaration's `passwordRules`; with none, the password is only required. */
-    passwordRules?: ReadonlyArray<SignInRuleDto>;
-  }>(),
-  { client: undefined, baseUrl: undefined, token: null, ticket: null, confirmation: null, passwordRules: undefined },
-);
+const props = withDefaults(defineProps<ChangePasswordFormProps>(), {
+  client: undefined,
+  baseUrl: undefined,
+  token: null,
+  ticket: null,
+  confirmation: null,
+  passwordRules: undefined,
+});
 
 const emit = defineEmits<{
   /** Fires once the password is changed. */
@@ -74,7 +82,7 @@ const schema = computed(() =>
 const form = useAccountForm(() => ({
   defaultValues: { currentPassword: '', newPassword: '', code: '' },
   schema: schema.value,
-  validateOn: 'blur' as const,
+  validateOn: ValidateOn.Blur,
   messages: passwordRuleMessages,
   onSubmit: async (values, { signal }) => {
     const result = props.token
@@ -130,20 +138,26 @@ onMounted(() => {
 
     <template v-if="stage === ChangePasswordStage.Idle">
       <FailureAlert :failure="startFailure" />
-      <Button type="button" is-full-width :is-loading="isStarting" @click="start">
+      <Button :type="ButtonType.Button" is-full-width :is-loading="isStarting" @click="start">
         {{ t('ChangePasswordForm.start', 'Change the password') }}
       </Button>
     </template>
 
     <template v-else-if="stage === ChangePasswordStage.LinkSent">
-      <AlertSimple v-if="started?.isSent" severity="info">
+      <AlertSimple v-if="started?.isSent" :severity="Severity.Info">
         {{ t('ChangePasswordForm.linkSent', 'We sent you a link to change the password. Open it to continue.') }}
       </AlertSimple>
-      <AlertSimple v-else severity="warning">
+      <AlertSimple v-else :severity="Severity.Warning">
         {{ t('ChangePasswordForm.linkNotSent', 'We could not send the link. Try again in a minute.') }}
       </AlertSimple>
       <FailureAlert :failure="startFailure" />
-      <Button type="button" variant="outline" tone="neutral" :is-loading="isStarting" @click="start">
+      <Button
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Outline"
+        :tone="Tone.Neutral"
+        :is-loading="isStarting"
+        @click="start"
+      >
         {{ t('ChangePasswordForm.resendLink', 'Send the link again') }}
       </Button>
     </template>
@@ -155,10 +169,10 @@ onMounted(() => {
       @submit="form.handleSubmit"
     >
       <template v-if="isCodeRequired">
-        <AlertSimple v-if="started?.isSent" severity="info">
+        <AlertSimple v-if="started?.isSent" :severity="Severity.Info">
           {{ t('ChangePasswordForm.codeSent', 'We sent you a code. Enter it beside the new password.') }}
         </AlertSimple>
-        <AlertSimple v-else severity="warning">
+        <AlertSimple v-else :severity="Severity.Warning">
           {{ t('ChangePasswordForm.codeNotSent', 'We could not send a code. Try again in a minute.') }}
         </AlertSimple>
       </template>
@@ -201,14 +215,14 @@ onMounted(() => {
       </Field>
       <FailureAlert :failure="form.state.submitError" />
       <FailureAlert :failure="startFailure" />
-      <Button type="submit" is-full-width :is-loading="form.state.isSubmitting">
+      <Button :type="ButtonType.Submit" is-full-width :is-loading="form.state.isSubmitting">
         {{ t('ChangePasswordForm.submit', 'Change the password') }}
       </Button>
       <Button
         v-if="isCodeRequired"
-        type="button"
-        variant="ghost"
-        tone="neutral"
+        :type="ButtonType.Button"
+        :variant="ButtonVariant.Ghost"
+        :tone="Tone.Neutral"
         :is-loading="isStarting"
         @click="start"
       >
@@ -216,7 +230,7 @@ onMounted(() => {
       </Button>
     </form>
 
-    <AlertSimple v-else severity="success">
+    <AlertSimple v-else :severity="Severity.Success">
       {{ t('ChangePasswordForm.done', 'Your password is changed.') }}
     </AlertSimple>
   </div>

@@ -1,36 +1,41 @@
-<script setup lang="ts">
-import type { AppError } from '@wod-sdk-beta/fe/foundation/results';
-import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
-import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
-import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
-import { IdentityErrorCodeConstants, type TrustedContactDto, type TrustedContactsDto } from '../../../../contracts';
+<script lang="ts">
 import type { AccountClient } from '../../../account';
+
+/** Defines props for the trusted contacts list. */
+export interface TrustedContactsListProps {
+  /** The account API to call; built from `baseUrl` when omitted. */
+  readonly client?: AccountClient;
+
+  /** The service's origin; the consumer's own origin when omitted. */
+  readonly baseUrl?: string;
+
+  /** Whether the block shows when the account has no trusted contact, with a line saying so. */
+  readonly showEmpty?: boolean;
+}
+</script>
+<script setup lang="ts">
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { AppErrorType, type AppError } from '@wod-sdk-beta/fe/foundation/results';
+import { useLocaleFormatters } from '@wod-sdk-beta/fe/foundation/i18n';
+import { Severity, Tone } from '@wod-sdk-beta/fe/foundation/styles';
+import { Button, ButtonVariant } from '@wod-sdk-beta/fe/presentation/actions';
+import { InertPill } from '@wod-sdk-beta/fe/presentation/display';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
+import { computed, onMounted, shallowRef, watch } from 'vue';
+import { IdentityErrorCodeConstants, type TrustedContactDto, type TrustedContactsDto } from '../../../../contracts';
 import { isIdentityCode } from '../../../account/AccountProblems';
 import { useAccountClient, useAccountText } from '../../../account/hooks';
-import { FailureAlert } from '../../feedback/failureAlert';
 import { personLabel } from '../PersonLabel';
 
-/**
- * Lists the people who receive the signed-in account's sign-in codes, its trusted contacts, and revokes one after a
- * confirm step, which ends every session started through them. Revoking shows only while the session was signed in with
- * the account's own phone (`canRevoke`); otherwise one line says how to get there. Nothing renders while the service has
- * no trusted contacts route (`404`), nor, unless `isEmptyShown`, while the account has none.
- */
+/** Renders the trusted contacts, each revoked after a confirm step where `canRevoke` allows. */
 defineOptions({ name: 'TrustedContactsList' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The account API to call; built from `baseUrl` when omitted. */
-    client?: AccountClient;
-    /** The service's origin; the consumer's own origin when omitted. */
-    baseUrl?: string;
-    /** Whether the block shows when the account has no trusted contact, with a line saying so. */
-    isEmptyShown?: boolean;
-  }>(),
-  { client: undefined, baseUrl: undefined, isEmptyShown: true },
-);
+const props = withDefaults(defineProps<TrustedContactsListProps>(), {
+  client: undefined,
+  baseUrl: undefined,
+  showEmpty: true,
+});
 
 const emit = defineEmits<{
   /** Fires once a trusted contact is revoked. */
@@ -40,30 +45,27 @@ const emit = defineEmits<{
 const client = useAccountClient(props);
 const t = useAccountText();
 const formatters = useLocaleFormatters();
+const { value: loaded, failure, run: load } = useAbortableRequest((signal) => client.getTrustedContacts(signal));
+/** The contacts as read, less the ones revoked since. */
 const contacts = shallowRef<TrustedContactsDto | null>(null);
-const failure = shallowRef<AppError | null>(null);
-const isAbsent = shallowRef(false);
 /** The contact whose revoke awaits the confirm step, and the one whose request runs. */
 const confirming = shallowRef<string | null>(null);
 const revoking = shallowRef<string | null>(null);
 const revokeFailure = shallowRef<AppError | null>(null);
-const controller = new AbortController();
 
+/** A service without the route (`404`) is no failure: the block renders nothing. */
+const isAbsent = computed(() => failure.value?.type === AppErrorType.NotFound);
 const items = computed<ReadonlyArray<TrustedContactDto>>(() => contacts.value?.items ?? []);
 const isShown = computed(
   () =>
     !isAbsent.value &&
-    (failure.value !== null || (contacts.value !== null && (props.isEmptyShown || items.value.length > 0))),
+    (failure.value !== null || (contacts.value !== null && (props.showEmpty || items.value.length > 0))),
 );
 
-onMounted(async () => {
-  const result = await client.getTrustedContacts(controller.signal);
-  if (controller.signal.aborted) return;
-  if (result.ok) contacts.value = result.value;
-  else if (result.failure.status === 404) isAbsent.value = true;
-  else failure.value = result.failure;
+onMounted(() => void load());
+watch(loaded, (next) => {
+  contacts.value = next;
 });
-onScopeDispose(() => controller.abort());
 
 const date = (value: string) => {
   const at = Date.parse(value);
@@ -131,9 +133,9 @@ async function revoke(contact: TrustedContactDto) {
             </InertPill>
             <Button
               v-if="contacts.canRevoke && confirming !== contact.userId"
-              type="button"
-              variant="ghost"
-              tone="danger"
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Ghost"
+              :tone="Tone.Danger"
               :is-disabled="revoking !== null"
               @click="askToRevoke(contact.userId)"
             >
@@ -152,13 +154,18 @@ async function revoke(contact: TrustedContactDto) {
                 })
               }}
             </p>
-            <Button type="button" tone="danger" :is-loading="revoking === contact.userId" @click="revoke(contact)">
+            <Button
+              :type="ButtonType.Button"
+              :tone="Tone.Danger"
+              :is-loading="revoking === contact.userId"
+              @click="revoke(contact)"
+            >
               {{ t('TrustedContacts.revokeConfirmed', 'Yes, revoke') }}
             </Button>
             <Button
-              type="button"
-              variant="ghost"
-              tone="neutral"
+              :type="ButtonType.Button"
+              :variant="ButtonVariant.Ghost"
+              :tone="Tone.Neutral"
               :is-disabled="revoking !== null"
               @click="confirming = null"
             >
@@ -175,7 +182,7 @@ async function revoke(contact: TrustedContactDto) {
       </p>
       <AlertSimple
         v-if="isIdentityCode(revokeFailure, IdentityErrorCodeConstants.mainPhoneRequired)"
-        severity="warning"
+        :severity="Severity.Warning"
       >
         {{ t('TrustedContacts.cannotRevoke', 'To revoke a trusted contact, sign in with your own phone.') }}
       </AlertSimple>

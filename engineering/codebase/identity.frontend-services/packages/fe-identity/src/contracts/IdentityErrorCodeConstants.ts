@@ -1,9 +1,4 @@
-/**
- * Mirrors every code of the service's account API: its `IdentityErrorCodeConstants` and the codes declared beside their
- * endpoints (password change, phone sign-in, trusted contacts, bearer sign-in): the code a refused call carries in its problem's `identityCode` extension, beside the
- * message. `tests/ErrorCodeMirror.test.ts` reads every `*ErrorCodeConstants.cs` of the service and fails when one gains a
- * code this object lacks.
- */
+/** Mirrors every `identityCode` the service's account API carries in a refused call's problem. */
 export const IdentityErrorCodeConstants = {
   /** The credentials were right but the email is not confirmed yet; a confirmation email can go out again. */
   emailConfirmationRequired: 'EmailConfirmationRequired',
@@ -13,10 +8,7 @@ export const IdentityErrorCodeConstants = {
   signInNotAllowed: 'SignInNotAllowed',
   /** The first factor was right; a second-factor code or a recovery code completes the sign-in. */
   twoFactorRequired: 'TwoFactorRequired',
-  /**
-   * `403` of a sensitive account change: it needs proof the call did not carry, a current authenticator code or a recovery
-   * code, or, for an account with no password and no second factor, a session signed in moments ago.
-   */
+  /** `403` of a sensitive change: it needs a second-factor proof, or a session signed in moments ago. */
   reauthenticationRequired: 'ReauthenticationRequired',
   /** `403`: the password is missing or wrong; the wrong try counted toward the lockout. */
   passwordMismatch: 'PasswordMismatch',
@@ -74,15 +66,9 @@ export const IdentityErrorCodeConstants = {
   phoneCountryNotAllowed: 'PhoneCountryNotAllowed',
   /** `404`: no Telegram account change of the member's confirmed phone number waits for approval. */
   telegramChangeNotFound: 'TelegramChangeNotFound',
-  /**
-   * `403`: revoking a trusted contact, or changing the own phone, needs a session signed in with the account's own phone.
-   * The slice 1 API table writes it `main_phone_required`; `isIdentityCode` reads either spelling.
-   */
+  /** `403`: revoking a trusted contact or changing the own phone needs a session signed in with that phone. */
   mainPhoneRequired: 'MainPhoneRequired',
-  /**
-   * `409`: the person is the last trusted contact of an account with no phone of its own, so they cannot leave. The slice 1
-   * API table writes it `last_trusted_contact`; `isIdentityCode` reads either spelling.
-   */
+  /** `409`: the last trusted contact of an account with no phone of its own cannot leave. */
   lastTrustedContact: 'LastTrustedContact',
   /** `403` of `phone-sign-in/confirmation`: a contact pressed Deny, so the sign-in stops. */
   deviceConfirmationDenied: 'DeviceConfirmationDenied',
@@ -118,10 +104,7 @@ export const IdentityErrorCodeConstants = {
   passwordBreachCheckUnavailable: 'PasswordBreachCheckUnavailable',
   /** A password was added to an account that already has one. */
   userAlreadyHasPassword: 'UserAlreadyHasPassword',
-  /**
-   * `429`: too many passwords are being checked at once, so the hash queue is full or the wait for a slot ran out; the
-   * `Retry-After` header names the seconds to wait (`readRetryAfterSeconds`).
-   */
+  /** `429`: too many passwords are being checked at once; `Retry-After` names the seconds to wait. */
   passwordChecksBusy: 'PasswordChecksBusy',
   /** A purpose token is malformed, expired, for another purpose or user, or voided by a stamp rotation. */
   invalidToken: 'InvalidToken',
@@ -161,9 +144,7 @@ export const IdentityErrorCodeConstants = {
   invalidTwoFactorCode: 'InvalidTwoFactorCode',
   /** The email sign-in link or code is wrong, spent or expired. */
   invalidEmailSignIn: 'InvalidEmailSignIn',
-  /**
-   * The passkey ceremony failed: expired state, a foreign or reused credential, or a signature that does not verify.
-   */
+  /** The passkey ceremony failed: expired state, a foreign or reused credential, or a bad signature. */
   invalidPasskey: 'InvalidPasskey',
   /** An organization was given an empty or over-long name. */
   organizationNameRequired: 'OrganizationNameRequired',
@@ -179,15 +160,9 @@ export const IdentityErrorCodeConstants = {
   signInMethodOff: 'SignInMethodOff',
   /** The role is not one of the instance role catalog. */
   unknownInstanceRole: 'UnknownInstanceRole',
-  /**
-   * `401`: the signed-in person's account no longer exists: the cookie or token still verifies but names no live
-   * account, so the client signs out. A session cookie whose session row is gone answers a plain `401` without a code.
-   */
+  /** `401`: the cookie or token verifies but names no live account, so the client signs out. */
   accountNotFound: 'AccountNotFound',
-  /**
-   * The service account deletion found no such person for the caller's product: the person never authorized one of
-   * its clients, or does not exist.
-   */
+  /** The service account deletion found no such person for the caller's product. */
   personNotFound: 'PersonNotFound',
   /** The service account deletion refused a person who holds an organization role or a console permission. */
   personHoldsAccess: 'PersonHoldsAccess',
@@ -195,7 +170,7 @@ export const IdentityErrorCodeConstants = {
   bearerSignInUnsupported: 'BearerSignInUnsupported',
   /** The password change code is wrong, spent or expired, or none was entered while confirmation is a code. */
   invalidPasswordChangeCode: 'InvalidPasswordChangeCode',
-  /** The password change link's token is wrong, spent or expired, or links are not how this instance confirms a change. */
+  /** The password change link's token is wrong, spent or expired, or links do not confirm a change here. */
   invalidPasswordChangeLink: 'InvalidPasswordChangeLink',
   /** The password change must go through the link sent to the person, not the signed-in form. */
   passwordChangeLinkRequired: 'PasswordChangeLinkRequired',

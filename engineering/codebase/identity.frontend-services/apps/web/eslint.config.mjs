@@ -19,6 +19,7 @@ export default [
       parserOptions: { parser: tseslint.parser },
     },
     rules: {
+      '@typescript-eslint/array-type': ['error', { default: 'generic', readonly: 'generic' }],
       'vue/max-attributes-per-line': 'off',
       'vue/singleline-html-element-content-newline': 'off',
       // Prettier writes void elements self-closed; keep the two formatters in agreement.

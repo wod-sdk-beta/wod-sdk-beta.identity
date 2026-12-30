@@ -1,45 +1,53 @@
+<script lang="ts">
+import type { OrganizationClient } from '../../../organizations';
+
+/** Defines props for the invitation form. */
+export interface InvitationFormProps {
+  /** The organization the invitation is into. */
+  readonly organizationId: string;
+
+  /** The organization API to call. */
+  readonly client: OrganizationClient;
+
+  /** The ISO codes of the countries the phone may come from, in display order; every country when omitted. */
+  readonly countries?: ReadonlyArray<string>;
+
+  /** The ISO code selected first; the first allowed country when omitted. */
+  readonly defaultCountry?: string;
+
+  /** The signed-in person's id, offered as "Me" while their phone is confirmed; no "Me" without it. */
+  readonly currentUserId?: string | null;
+}
+</script>
 <script setup lang="ts">
+import { ValidateOn } from '@wod-sdk-beta/fe/forms-engine';
+import { useAbortableRequest } from '@wod-sdk-beta/fe/foundation/async';
+import { ButtonType } from '@wod-sdk-beta/fe/foundation/dom';
+import { Severity } from '@wod-sdk-beta/fe/foundation/styles';
 import { object, oneOf, phone as phoneRule } from '@wod-sdk-beta/fe/foundation/validators';
 import { Button } from '@wod-sdk-beta/fe/presentation/actions';
-import { AlertSimple } from '@wod-sdk-beta/fe/presentation/feedback';
-import { Field, PhoneInput } from '@wod-sdk-beta/fe/presentation/forms';
-import { computed, onMounted, onScopeDispose, shallowRef } from 'vue';
+import { AlertSimple, FailureAlert } from '@wod-sdk-beta/fe/presentation/feedback';
+import { Field, PhoneInput, type PickerOption } from '@wod-sdk-beta/fe/presentation/forms';
+import { computed, onMounted, shallowRef } from 'vue';
 import {
-  OrganizationRoleConstants,
+  OrganizationRole,
   organizationRoles,
   type InvitationCreatedDto,
   type OrganizationMemberDto,
 } from '../../../../contracts';
 import { useAccountForm, useAccountText } from '../../../../kit/account/hooks';
-import { FailureAlert } from '../../../../kit/presentation/feedback/failureAlert';
-import type { OrganizationClient } from '../../../organizations';
 import { memberName } from '../../../organizations/OrganizationLabels';
 import { RoleSelect } from '../../roleSelect';
-import { TrustedContactSelect, type TrustedContactOption } from '../../trustedContactSelect';
+import { TrustedContactSelect } from '../../trustedContactSelect';
 
-/**
- * Makes an invitation link with any catalog role and, optionally, the one phone number that may redeem it and a trusted
- * contact who receives the invited person's sign-in codes: the signed-in person ("Me"), or another member whose phone is
- * confirmed. A contact is full access to the new account, which the form says beside the picker. The server's refusal
- * shows above the button.
- */
+/** Renders the invitation form: a role, an optional phone number and an optional trusted contact. */
 defineOptions({ name: 'InvitationForm' });
 
-const props = withDefaults(
-  defineProps<{
-    /** The organization the invitation is into. */
-    organizationId: string;
-    /** The organization API to call. */
-    client: OrganizationClient;
-    /** The ISO codes of the countries the phone may come from, in display order; every country when omitted. */
-    countries?: ReadonlyArray<string>;
-    /** The ISO code selected first; the first allowed country when omitted. */
-    defaultCountry?: string;
-    /** The signed-in person's id, who the picker offers as "Me" while their own phone is confirmed; no "Me" without it. */
-    currentUserId?: string | null;
-  }>(),
-  { countries: undefined, defaultCountry: undefined, currentUserId: null },
-);
+const props = withDefaults(defineProps<InvitationFormProps>(), {
+  countries: undefined,
+  defaultCountry: undefined,
+  currentUserId: null,
+});
 
 const emit = defineEmits<{
   /** Fires with the new invitation and its link, which no later answer carries. */
@@ -49,22 +57,20 @@ const emit = defineEmits<{
 const t = useAccountText();
 /** The picker's value for no trusted contact. */
 const noContact = '__none__';
-const members = shallowRef<ReadonlyArray<OrganizationMemberDto>>([]);
+/** The members, read once to offer as contacts; a failure leaves the picker with what it already knows. */
+const { value: listed, run: readMembers } = useAbortableRequest((signal) =>
+  props.client.listMembers(props.organizationId, signal),
+);
 const trustedContact = shallowRef(noContact);
-const controller = new AbortController();
 
-/** Reads the members to offer as contacts; a failure leaves the picker to what it knows, as the panel lists no members. */
-onMounted(async () => {
-  const result = await props.client.listMembers(props.organizationId, controller.signal);
-  if (!controller.signal.aborted && result.ok) members.value = result.value;
-});
-onScopeDispose(() => controller.abort());
+const members = computed<ReadonlyArray<OrganizationMemberDto>>(() => listed.value ?? []);
+onMounted(() => void readMembers());
 
-/** The picker's choices: none, "Me" while the signed-in person's phone is confirmed, then the other members with one. */
-const contactOptions = computed<ReadonlyArray<TrustedContactOption>>(() => {
+/** The picker's choices: none, "Me" with a confirmed phone, then the other members with one. */
+const contactOptions = computed<ReadonlyArray<PickerOption<string>>>(() => {
   const current = props.currentUserId;
   const own = current ? members.value.find((member) => member.userId === current) : undefined;
-  const choices: TrustedContactOption[] = [];
+  const choices: Array<PickerOption<string>> = [];
   if (current && (!own || own.isPhoneConfirmed))
     choices.push({ value: current, label: t('InvitationsPanel.trustedMe', 'Me') });
   for (const member of members.value) {
@@ -79,8 +85,8 @@ const contactOptions = computed<ReadonlyArray<TrustedContactOption>>(() => {
 const isContactPicked = computed(() => trustedContact.value !== noContact);
 
 const form = useAccountForm({
-  defaultValues: { role: OrganizationRoleConstants.viewer as string, phoneNumber: '' },
-  validateOn: 'blur',
+  defaultValues: { role: OrganizationRole.Viewer as string, phoneNumber: '' },
+  validateOn: ValidateOn.Blur,
   schema: object({
     role: oneOf(organizationRoles),
     phoneNumber: phoneRule({ countries: props.countries, isOptional: true }),
@@ -150,7 +156,7 @@ const form = useAccountForm({
         :is-disabled="form.state.isSubmitting"
       />
     </Field>
-    <AlertSimple v-if="isContactPicked" severity="warning">
+    <AlertSimple v-if="isContactPicked" :severity="Severity.Warning">
       {{
         t(
           'InvitationsPanel.trustedContactWarning',
@@ -159,7 +165,7 @@ const form = useAccountForm({
       }}
     </AlertSimple>
     <FailureAlert :failure="form.state.submitError" />
-    <Button type="submit" :is-loading="form.state.isSubmitting">
+    <Button :type="ButtonType.Submit" :is-loading="form.state.isSubmitting">
       {{ t('InvitationsPanel.create', 'Create the link') }}
     </Button>
   </form>

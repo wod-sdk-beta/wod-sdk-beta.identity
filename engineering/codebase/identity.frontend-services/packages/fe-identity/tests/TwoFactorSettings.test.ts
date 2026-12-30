@@ -1,8 +1,9 @@
 import { flushPromises } from '@vue/test-utils';
+import type { FakeRequest } from '@wod-sdk-beta/fe/testing';
 import { describe, expect, it } from 'vitest';
 import { TwoFactorSettings } from '../src/kit';
-import { fakeAccountApi, noContent, problem, type ReceivedRequest } from './FakeAccountApi';
-import { button, render } from './Mounting';
+import { fakeAccountApi, noContent, problem } from './FakeAccountApi';
+import { button, held, render } from './Mounting';
 
 const setup = {
   sharedKey: 'JBSWY3DPEHPK3PXP',
@@ -20,7 +21,7 @@ const withCode =
 /** Mounts the block over the states answered in turn, the last one repeating. */
 async function mountBlock(
   states: ReadonlyArray<Record<string, unknown>>,
-  answers: Record<string, (request: ReceivedRequest) => Response> = {},
+  answers: Record<string, (request: FakeRequest) => Response> = {},
 ) {
   const queue = [...states];
   const api = fakeAccountApi({
@@ -32,7 +33,7 @@ async function mountBlock(
   return { ...api, wrapper };
 }
 
-const writes = (received: ReadonlyArray<ReceivedRequest>) =>
+const writes = (received: ReadonlyArray<FakeRequest>) =>
   received
     .filter((request) => request.method === 'POST')
     .map((request) => [request.url.pathname.replace('/api/account', ''), request.body]);
@@ -199,6 +200,7 @@ describe('two-factor settings', () => {
 
     expect(wrapper.text()).toContain('Two-factor authentication is already on for this account.');
     expect(wrapper.find('input[name="code"]').exists()).toBe(true);
+    expect(wrapper.emitted('changed')).toBeUndefined();
     await submit(wrapper, 'code', '123456');
     expect(writes(received)).toEqual([
       ['/manage/2fa/authenticator', {}],
@@ -223,5 +225,183 @@ describe('two-factor settings', () => {
     await flushPromises();
 
     expect(wrapper.find('section').exists()).toBe(false);
+  });
+});
+
+describe('two-factor settings reading the state again', () => {
+  /** Mounts the block over `reads`, one answer for each read of the state, with `answers` over accepted changes. */
+  async function mountReads(
+    reads: Array<() => Response | Promise<Response>>,
+    answers: Record<string, (request: FakeRequest) => Response> = {},
+  ) {
+    const api = fakeAccountApi({
+      'GET /manage/2fa': () => reads.shift()!(),
+      'POST /manage/2fa/authenticator': () => Response.json({ data: setup }),
+      'POST /manage/2fa/enable': () => Response.json({ data: codes }),
+      'POST /manage/2fa/recovery-codes': () => Response.json({ data: codes }),
+      'POST /manage/2fa/disable': noContent,
+      ...answers,
+    });
+    const wrapper = render(TwoFactorSettings, { props: { client: api.client } });
+    await flushPromises();
+    return { ...api, wrapper };
+  }
+
+  const state = (data: Record<string, unknown>) => () => Response.json({ data });
+  const unreadable = () => problem(500, 'The state could not be read.');
+  const alerts = (wrapper: ReturnType<typeof render>) => wrapper.findAll('[role="alert"]').map((alert) => alert.text());
+  const buttons = (wrapper: ReturnType<typeof render>) => wrapper.findAll('button').map((found) => found.text());
+  const onActions = ['Replace the authenticator', 'New recovery codes', 'Turn off'];
+
+  async function press(wrapper: ReturnType<typeof render>, text: string) {
+    await button(wrapper, text).trigger('click');
+    await flushPromises();
+  }
+
+  async function newCodes(wrapper: ReturnType<typeof render>) {
+    await press(wrapper, 'New recovery codes');
+    await submit(wrapper, 'code', '123456');
+  }
+
+  it('tells the host the newest state alone when a change lands before the read of the last one did', async () => {
+    const slow = held(state(on));
+    const { wrapper } = await mountReads([state(on), slow.answer, state(off)]);
+
+    await press(wrapper, 'Replace the authenticator');
+    await submit(wrapper, 'code', '123456');
+    await submit(wrapper, 'code', '654321');
+    await press(wrapper, 'I saved the codes');
+    await press(wrapper, 'Turn off');
+    await submit(wrapper, 'code', '111222');
+    slow.release();
+    await flushPromises();
+
+    expect(wrapper.emitted('changed')).toEqual([[{ ...off, preferredMethod: null }]]);
+  });
+
+  it('tells the host nothing when the state cannot be read after a change', async () => {
+    const { wrapper } = await mountReads([state(off), unreadable]);
+
+    await press(wrapper, 'Set up an authenticator');
+    await submit(wrapper, 'code', '654321');
+
+    expect(wrapper.findAll('li').map((item) => item.text())).toEqual(codes.recoveryCodes);
+    expect(alerts(wrapper)).toContain('The state could not be read.');
+    expect(wrapper.emitted('changed')).toBeUndefined();
+  });
+
+  it('keeps the alert of a failed read until the next one settles', async () => {
+    const next = held(state({ ...on, recoveryCodesLeft: 10 }));
+    const { wrapper } = await mountReads([state(on), unreadable, next.answer]);
+
+    await newCodes(wrapper);
+    await press(wrapper, 'I saved the codes');
+    expect(alerts(wrapper)).toEqual(['The state could not be read.']);
+    expect(wrapper.text()).not.toContain('Recovery codes left');
+    await newCodes(wrapper);
+    expect(alerts(wrapper)).toContain('The state could not be read.');
+    await press(wrapper, 'I saved the codes');
+    expect(wrapper.text()).not.toContain('Recovery codes left');
+
+    next.release();
+    await flushPromises();
+
+    expect(alerts(wrapper)).not.toContain('The state could not be read.');
+    expect(wrapper.text()).toContain('Recovery codes left: 10');
+  });
+
+  it('does not say two-factor is on beside a failed read after turning it off', async () => {
+    const { wrapper } = await mountReads([state(on), unreadable]);
+
+    await press(wrapper, 'Turn off');
+    await submit(wrapper, 'code', '111222');
+
+    expect(wrapper.text()).toContain('Two-factor authentication is off.');
+    expect(alerts(wrapper)).toContain('The state could not be read.');
+    expect(wrapper.text()).not.toContain('Two-factor authentication is on.');
+  });
+
+  it('does not say two-factor is off beside a failed read after turning it on', async () => {
+    const { wrapper } = await mountReads([state(off), unreadable]);
+
+    await press(wrapper, 'Set up an authenticator');
+    await submit(wrapper, 'code', '654321');
+    await press(wrapper, 'I saved the codes');
+
+    expect(alerts(wrapper)).toEqual(['The state could not be read.']);
+    expect(wrapper.text()).not.toContain('Add a second step to sign-in');
+    expect(buttons(wrapper)).toEqual(onActions);
+  });
+
+  it('offers setup again beside a failed read after turning it off, asking the password with the code', async () => {
+    const { wrapper, received } = await mountReads([state(on), unreadable, unreadable]);
+
+    await press(wrapper, 'Turn off');
+    await submit(wrapper, 'code', '111222');
+    expect(alerts(wrapper)).toContain('The state could not be read.');
+    expect(wrapper.text()).toContain('Two-factor authentication is off.');
+    expect(buttons(wrapper)).toEqual(['Set up an authenticator']);
+
+    await press(wrapper, 'Set up an authenticator');
+    expect(wrapper.text()).not.toContain('Your current authenticator keeps working');
+    await wrapper.get('input[name="password"]').setValue('right pass');
+    await submit(wrapper, 'code', '654321');
+    expect(writes(received).at(-1)).toEqual(['/manage/2fa/enable', { code: '654321', password: 'right pass' }]);
+  });
+
+  it('follows an accepted change while its read runs, quoting no count from the state read before it', async () => {
+    const next = held(state({ ...on, recoveryCodesLeft: 10 }));
+    const { wrapper } = await mountReads([state(off), next.answer]);
+
+    await press(wrapper, 'Set up an authenticator');
+    await submit(wrapper, 'code', '654321');
+    await press(wrapper, 'I saved the codes');
+    expect(buttons(wrapper)).toEqual(onActions);
+    expect(wrapper.text()).not.toContain('Recovery codes left');
+
+    next.release();
+    await flushPromises();
+    expect(wrapper.text()).toContain('Recovery codes left: 10');
+  });
+
+  it('opens no proof form from a state read before it was turned off', async () => {
+    const { wrapper } = await mountReads([state(on), unreadable, unreadable], {
+      'POST /manage/2fa/authenticator': withCode('ReauthenticationRequired'),
+    });
+
+    await press(wrapper, 'Turn off');
+    await submit(wrapper, 'code', '111222');
+    await press(wrapper, 'Set up an authenticator');
+
+    expect(wrapper.find('form').exists()).toBe(false);
+    expect(alerts(wrapper)).toContain('Refused.');
+  });
+
+  it('tells the host once through the read that replaces the one a change started', async () => {
+    const slow = held(state(off));
+    const { wrapper } = await mountReads([state(on), slow.answer, state(on)], {
+      'POST /manage/2fa/authenticator': withCode('ReauthenticationRequired'),
+    });
+
+    await press(wrapper, 'Turn off');
+    await submit(wrapper, 'code', '111222');
+    await press(wrapper, 'Set up an authenticator');
+    slow.release();
+    await flushPromises();
+
+    expect(wrapper.emitted('changed')).toEqual([[{ ...on, preferredMethod: null }]]);
+  });
+
+  it('tells the host of a change through the next read that succeeds, after one that failed', async () => {
+    const { wrapper } = await mountReads([state(on), unreadable, state(on)], {
+      'POST /manage/2fa/authenticator': withCode('ReauthenticationRequired'),
+    });
+
+    await press(wrapper, 'Turn off');
+    await submit(wrapper, 'code', '111222');
+    expect(wrapper.emitted('changed')).toBeUndefined();
+    await press(wrapper, 'Set up an authenticator');
+
+    expect(wrapper.emitted('changed')).toEqual([[{ ...on, preferredMethod: null }]]);
   });
 });

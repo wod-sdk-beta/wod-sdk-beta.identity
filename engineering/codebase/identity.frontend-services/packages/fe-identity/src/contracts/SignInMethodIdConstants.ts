@@ -1,4 +1,4 @@
-/** Mirrors `SignInMethodIdConstants` of the be contract: the method ids the declaration lists, one kit component each. */
+/** Mirrors the be `SignInMethodIdConstants`: the method ids the declaration lists. */
 export const SignInMethodIdConstants = {
   /** An identifier and password (`PasswordSignIn`). */
   password: 'password',

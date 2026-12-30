@@ -1,21 +1,21 @@
+<script lang="ts">
+/** Defines props for the console brand. */
+export interface ConsoleBrandProps {
+  /** The instance's brand name, from its sign-in declaration. */
+  readonly brandName?: string;
+
+  /** Shows the mark alone where the name does not fit. */
+  readonly isCompact?: boolean;
+}
+</script>
 <script setup lang="ts">
 import { computed } from 'vue';
 import brandMarkDark from '../assets/brand-mark-dark.svg?no-inline';
 import brandMarkLight from '../assets/brand-mark-light.svg?no-inline';
 
-/**
- * Shows the console's name and mark. The default Identity brand uses Keyway and named instances use their monogram.
- */
+/** Renders the console's name and mark: Keyway for the default Identity brand, else a monogram. */
 defineOptions({ name: 'ConsoleBrand' });
-const props = withDefaults(
-  defineProps<{
-    /** The instance's brand name, from its sign-in declaration. */
-    brandName?: string;
-    /** Shows the mark alone where the name does not fit. */
-    isCompact?: boolean;
-  }>(),
-  { brandName: 'Identity', isCompact: false },
-);
+const props = withDefaults(defineProps<ConsoleBrandProps>(), { brandName: 'Identity', isCompact: false });
 
 const initial = computed(() => props.brandName.trim().charAt(0).toUpperCase() || 'I');
 </script>

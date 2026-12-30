@@ -1,1 +1,1 @@
-export { default as SignUpForm } from './SignUpForm.vue';
+export { default as SignUpForm, type SignUpFormProps } from './SignUpForm.vue';
